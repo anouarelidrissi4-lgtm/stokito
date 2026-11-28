@@ -9,6 +9,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
 
     protected function sendModelClass(): string
@@ -97,7 +98,7 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.factures.index', ['factures' => $this->filteredQuery()->paginate(10), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
+        return view('livewire.factures.index', ['details' => $this->detailsFor(\App\Models\Facture::class), 'factures' => $this->filteredQuery()->paginate(10), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

@@ -9,6 +9,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
 
@@ -72,7 +73,7 @@ class Index extends Component
     {
         $bonLivraisons = \App\Support\SalesLists::bonLivraisons($this->filters())->paginate(10);
 
-        return view('livewire.bon-livraisons.index', ['bonLivraisons' => $bonLivraisons, 'totals' => \App\Support\SalesLists::totals('bl', $this->filters()), 'printUrl' => route('bon-livraisons.print', array_filter($this->filters()))])
+        return view('livewire.bon-livraisons.index', ['details' => $this->detailsFor(\App\Models\BonLivraison::class), 'bonLivraisons' => $bonLivraisons, 'totals' => \App\Support\SalesLists::totals('bl', $this->filters()), 'printUrl' => route('bon-livraisons.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

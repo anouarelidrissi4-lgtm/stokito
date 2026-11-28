@@ -9,6 +9,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
 
     protected function sendModelClass(): string
@@ -133,7 +134,7 @@ class Index extends Component
     {
         $devisList = \App\Support\SalesLists::devis($this->filters())->paginate(10);
 
-        return view('livewire.devis.index', ['devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
+        return view('livewire.devis.index', ['details' => $this->detailsFor(\App\Models\Devis::class), 'devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }
