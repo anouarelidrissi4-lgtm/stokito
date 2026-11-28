@@ -68,9 +68,11 @@ class Pos extends Component
         if ($p) {
             $this->addProduct($p->id);
             $this->search = '';
+            $this->dispatch('pos-search', q: '');
         } elseif (($list = $this->results())->count() === 1) {
             $this->addProduct($list->first()->id);
             $this->search = '';
+            $this->dispatch('pos-search', q: '');
         }
     }
 
@@ -143,6 +145,7 @@ class Pos extends Component
             return;
         }
         $this->reset(['cart', 'client_id', 'pay', 'payOpen', 'search']);
+        $this->dispatch('pos-search', q: '');
         $this->lastTicketId = $t->id;
     }
 

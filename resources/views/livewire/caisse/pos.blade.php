@@ -33,8 +33,13 @@
         {{-- products --}}
         <div>
             <div class="flex gap-2">
-                <input type="text" wire:model.live.debounce.250ms="search" wire:keydown.enter.prevent="addByCode" autofocus autocomplete="off"
-                    placeholder="Rechercher ou scanner : désignation, référence, code-barres…" class="{{ $input }} !py-2.5 !text-base">
+                {{-- the browser owns the text: a slow reply can no longer erase the letters typed meanwhile (2026-11-28) --}}
+                <div class="flex-1 min-w-0" wire:ignore x-data="{ q: @js($search), t: null }" x-on:pos-search.window="q = $event.detail.q">
+                    <input type="text" x-model="q" autofocus autocomplete="off"
+                        x-on:input="clearTimeout(t); t = setTimeout(() => $wire.set('search', q), 300)"
+                        x-on:keydown.enter.prevent="clearTimeout(t); $wire.set('search', q, false); $wire.addByCode()"
+                        placeholder="Rechercher ou scanner : désignation, référence, code-barres…" class="{{ $input }} !py-2.5 !text-base">
+                </div>
                 <x-barcode-scanner on-scan="addByCode" label="Scanner" />
             </div>
             <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
