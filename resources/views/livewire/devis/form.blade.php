@@ -269,8 +269,13 @@
                                 </td>
                                 <td class="px-2 py-2" data-label="Prix U. HT">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
+                                    {{-- shows the OTHER tariff: Normal -> « Prix gros », En Gros -> « Prix détail » (2026-11-28) --}}
                                     @if (! empty($lp) && $lp->wholesale_price !== null)
-                                        <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->wholesale_price) }}</b> <span class="text-gray-400">TTC</span></button>
+                                        @if ($tarif_gros)
+                                            <button type="button" wire:click="applyPrice({{ $index }}, 'detail')" title="Mettre le prix de détail sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix détail : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->sale_price) }}</b> <span class="text-gray-400">TTC</span></button>
+                                        @else
+                                            <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->wholesale_price) }}</b> <span class="text-gray-400">TTC</span></button>
+                                        @endif
                                     @endif
                                 </td>
                                 <td class="px-2 py-2" data-label="Prix TTC">
