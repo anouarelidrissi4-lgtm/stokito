@@ -55,7 +55,7 @@
     };
     // industrial style (2026-11-23): active = yellow label with ink border
     $linkClass = fn ($on) => 'flex items-center gap-2.5 px-3 py-2 text-[14px] transition-colors rounded-lg '
-        .($on ? 'bg-white text-zinc-900 font-semibold shadow-sm ring-1 ring-zinc-200' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium');
+        .($on ? 'sp-nav-on text-zinc-900 font-semibold' : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 font-medium');
 @endphp
 
 <div x-show="nav" x-cloak @click="nav = false" class="fixed inset-0 z-40 bg-slate-900/50 sm:hidden print:hidden"></div>

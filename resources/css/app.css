@@ -196,3 +196,19 @@ html.dark .sp-topbar > div:last-child > span, html.dark .sp-topbar > div:last-ch
     border: 1px solid rgba(255, 204, 0, .22) !important; border-radius: .65rem !important;
     background-image: linear-gradient(90deg, transparent 45%, rgba(255, 204, 0, .10) 100%);
 }
+
+/* sidebar: the page you are on looks like the header buttons (2026-11-28) — white to brand-yellow, yellow border */
+html:not(.dark) .sp-sidebar .sp-nav-on {
+    background-color: #fff;
+    background-image: linear-gradient(90deg, #fff 0%, #fff 40%, rgba(255, 204, 0, .30) 100%);
+    border: 1px solid rgba(234, 179, 8, .45);
+    border-radius: .65rem;
+    box-shadow: 0 1px 3px rgba(161, 98, 7, .12);
+}
+html:not(.dark) [dir=rtl] .sp-sidebar .sp-nav-on { background-image: linear-gradient(270deg, #fff 0%, #fff 40%, rgba(255, 204, 0, .30) 100%); }
+html.dark .sp-sidebar .sp-nav-on {
+    background-image: linear-gradient(90deg, transparent 40%, rgba(255, 204, 0, .16) 100%);
+    border: 1px solid rgba(255, 204, 0, .30);
+    border-radius: .65rem;
+    color: #fff !important;
+}
