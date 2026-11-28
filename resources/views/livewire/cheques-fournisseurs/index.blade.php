@@ -95,9 +95,9 @@
                                         <button wire:click="markStatus({{ $c->id }}, 'encaisse')" class="h-7 px-2 rounded-md bg-[#16a34a] text-white text-xs font-semibold hover:bg-[#15803d]">Payé</button>
                                         <button wire:click="markStatus({{ $c->id }}, 'rejete')" class="h-7 px-2 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900">Rejeté</button>
                                     @else
-                                        <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-7 px-2 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900">Annuler</button>
+                                        <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-7 px-2 rounded-md bg-[#d92d20] text-xs font-semibold text-white hover:bg-[#b42318]">Annuler</button>
                                     @endif
-                                    <button wire:click="edit({{ $c->id }})" class="h-7 px-2 rounded-md border border-gray-300 text-gray-700 hover:border-zinc-900 align-middle inline-flex items-center" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
+                                    <button wire:click="edit({{ $c->id }})" class="h-7 px-2 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] align-middle inline-flex items-center gap-1" title="Modifier"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>
                                     <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="p-1 rounded text-red-600 hover:text-red-700 align-middle" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                                 </td>
                             </tr>
@@ -131,9 +131,9 @@
                                 <button wire:click="markStatus({{ $c->id }}, 'encaisse')" class="h-8 px-3 rounded-md bg-[#16a34a] text-white text-xs font-semibold">Payé</button>
                                 <button wire:click="markStatus({{ $c->id }}, 'rejete')" class="h-8 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700">Rejeté</button>
                             @else
-                                <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-8 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700">Annuler</button>
+                                <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-8 px-3 rounded-md bg-[#d92d20] text-xs font-semibold text-white">Annuler</button>
                             @endif
-                            <button wire:click="edit({{ $c->id }})" class="h-8 px-2 rounded-md border border-gray-300 text-gray-700" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
+                            <button wire:click="edit({{ $c->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 inline-flex items-center gap-1" title="Modifier"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>
                             <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="h-8 px-2 rounded-md text-red-600" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                         </div>
                     </div>
@@ -188,7 +188,7 @@
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 mt-5">
-                    <button type="button" wire:click="$set('showModal', false)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>
+                    <button type="button" wire:click="$set('showModal', false)" class="h-10 px-5 rounded-lg bg-[#d92d20] text-sm font-semibold text-white hover:bg-[#b42318]">Annuler</button>
                     <button type="button" wire:click="save" class="h-10 px-5 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
                 </div>
             </div>
