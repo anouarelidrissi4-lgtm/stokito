@@ -131,7 +131,7 @@
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
 <table class="sp-lines min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+                    <thead style="background:#fffbeb" class="bg-gray-50">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produit</th>
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Quantité</th>

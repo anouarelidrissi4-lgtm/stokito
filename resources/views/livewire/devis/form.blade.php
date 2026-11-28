@@ -19,7 +19,7 @@
 
 
     @if (! $devis && ! $justSaved)
-        <div class="bg-white shadow rounded-lg p-4 mb-4">
+        <div style="background:#fffbeb;border:1px solid #fde68a" class="shadow rounded-lg p-4 mb-4">
             <label class="block text-sm font-medium text-gray-700 mb-1">Rechercher un devis existant par numéro</label>
             <form wire:submit.prevent="searchByNumero" class="flex gap-2">
                 <input wire:model="numeroSearch" type="text" placeholder="N&deg; de devis..." class="w-full sm:w-64 rounded-md border-gray-300 text-sm">
@@ -165,7 +165,7 @@
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
 <table class="sp-lines min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
+                    <thead style="background:#fffbeb" class="bg-gray-50">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Quantité</th>
