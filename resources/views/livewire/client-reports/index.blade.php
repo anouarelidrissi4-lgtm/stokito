@@ -35,7 +35,7 @@
                             @endif
                         </td>
                         <td class="px-6 py-4 text-right text-sm">
-                            <a href="{{ route('dossier-clients.show', $client->id) }}" wire:navigate title="Voir le dossier" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 align-middle"><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir le dossier</span></a>
+                            <a href="{{ route('dossier-clients.show', $client->id) }}" wire:navigate title="Voir le dossier" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900 align-middle"><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir le dossier</span></a>
                         </td>
                     </tr>
                 @empty
