@@ -24,9 +24,9 @@
                         <tr wire:key="cat-{{ $category->id }}">
                             <td class="px-6 py-4 text-sm text-gray-900">{{ $category->name }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $category->products_count }}</td>
-                            <td class="px-6 py-4 text-right text-sm space-x-2">
-                                <button wire:click="edit({{ $category->id }})" class="text-indigo-600 hover:underline">Modifier</button>
-                                <button wire:click="delete({{ $category->id }})" wire:confirm="Supprimer cette categorie ?" class="text-red-600 hover:underline">Supprimer</button>
+                            <td class="px-6 py-4 text-right text-sm whitespace-nowrap space-x-1">
+                                <button wire:click="edit({{ $category->id }})" class="h-8 px-3 inline-flex items-center gap-1 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>
+                                <button wire:click="delete({{ $category->id }})" wire:confirm="Supprimer cette categorie ?" title="Supprimer" class="h-8 w-8 inline-flex items-center justify-center rounded-md text-[#d92d20] hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                             </td>
                         </tr>
                     @empty
