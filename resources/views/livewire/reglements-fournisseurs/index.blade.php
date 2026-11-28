@@ -12,14 +12,14 @@
         $periodes = \App\Livewire\ReglementsFournisseurs\Index::PERIODES;
         $filtre = $search || $from || $to || $fournisseurIds;
     @endphp
-    <div class="bg-white shadow rounded-lg p-4 mb-4">
+    <div style="background:#fff1a6;border:1px solid #ffcc00" class="bg-white shadow rounded-lg p-4 mb-4">
         <div class="flex flex-wrap items-end gap-3">
             <div class="grow min-w-[200px]">
-                <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
                 <input wire:model.live.debounce.300ms="search" type="search" placeholder="Nom du fournisseur…" class="{{ $field }} w-full">
             </div>
             <div class="w-full sm:w-auto" x-data="{ open: false, q: '' }" @click.outside="open = false" @keydown.escape="open = false">
-                <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseurs</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Fournisseurs</label>
                 <div class="relative">
                     <button type="button" @click="open = !open; $nextTick(() => open && $refs.q.focus())" class="{{ $field }} w-full sm:w-64 h-10 px-3 border bg-white flex items-center justify-between gap-2 text-left rounded-lg">
                         <span class="truncate {{ $choisis->isEmpty() ? 'text-gray-500' : 'text-gray-900 font-medium' }}">
@@ -54,17 +54,17 @@
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Période</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Période</label>
                 <select wire:model.live="periode" class="{{ $field }}">
                     @foreach ($periodes as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
                 </select>
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Du</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Du</label>
                 <input wire:model.live="from" type="date" class="{{ $field }}">
             </div>
             <div>
-                <label class="block text-xs font-medium text-gray-500 mb-1">Au</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Au</label>
                 <input wire:model.live="to" type="date" class="{{ $field }}">
             </div>
             @if ($filtre)

@@ -6,7 +6,7 @@
 
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="p-4 border-b">
+        <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b">
             <input wire:model.live.debounce.300ms="search" type="text" placeholder="Rechercher..." class="w-full rounded-md border-gray-300 text-sm">
         </div>
         <div class="overflow-x-auto">

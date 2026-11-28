@@ -37,7 +37,7 @@
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2">
+        <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b border-slate-100 flex flex-wrap gap-2">
             <select wire:model.live="mois" class="rounded-md border-gray-300 text-sm">
                 @foreach ($moisOptions as $k => $label)
                     <option value="{{ $k }}">{{ $label }}</option>

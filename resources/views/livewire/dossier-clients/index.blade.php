@@ -6,7 +6,7 @@
     </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="p-4 border-b border-gray-200">
+        <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b border-gray-200">
             <input wire:model.live.debounce.300ms="search" type="search" placeholder="Nom, prénom, code client ou téléphone…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm">
         </div>
         <div class="divide-y divide-gray-100">

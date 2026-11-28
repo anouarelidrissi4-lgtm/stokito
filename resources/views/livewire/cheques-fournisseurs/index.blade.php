@@ -17,21 +17,21 @@
     </div>
 
     {{-- filters --}}
-    <div class="bg-white shadow rounded-lg p-4 flex flex-wrap items-end gap-3">
+    <div style="background:#fff1a6;border:1px solid #ffcc00" class="bg-white shadow rounded-lg p-4 flex flex-wrap items-end gap-3">
         <div class="grow min-w-[200px]">
-            <label class="block text-xs font-medium text-gray-500 mb-1">Recherche</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
             <input wire:model.live.debounce.300ms="search" type="search" placeholder="Fournisseur, n° de chèque, banque…" class="{{ $field }} w-full">
         </div>
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Échéance du</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Échéance du</label>
             <input wire:model.live="from" type="date" class="{{ $field }}">
         </div>
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">au</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">au</label>
             <input wire:model.live="to" type="date" class="{{ $field }}">
         </div>
         <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">Paiement</label>
+            <label class="block text-xs font-medium text-zinc-700 mb-1">Paiement</label>
             <select wire:model.live="statut" class="{{ $field }}">
                 @foreach ($statuts as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
             </select>

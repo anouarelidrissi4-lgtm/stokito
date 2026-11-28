@@ -13,21 +13,21 @@
     <x-list-totals :totals="$totals" />
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="p-4 border-b border-zinc-200 grid grid-cols-2 md:flex md:flex-wrap md:items-end gap-2">
+        <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b border-zinc-200 grid grid-cols-2 md:flex md:flex-wrap md:items-end gap-2">
             <div class="col-span-2 md:flex-1 md:min-w-[220px]">
-                <label class="block text-xs font-medium text-zinc-500 mb-1">Recherche</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
                 <input wire:model.live.debounce.300ms="search" type="search" placeholder="N° de facture, n° fournisseur, fournisseur, bon de commande…" class="w-full rounded-md border-gray-300 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-zinc-500 mb-1">Du</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Du</label>
                 <input wire:model.live="dateStart" type="date" class="w-full rounded-md border-gray-300 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-zinc-500 mb-1">Au</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Au</label>
                 <input wire:model.live="dateEnd" type="date" class="w-full rounded-md border-gray-300 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-medium text-zinc-500 mb-1">Paiement</label>
+                <label class="block text-xs font-medium text-zinc-700 mb-1">Paiement</label>
                 <select wire:model.live="statut" class="w-full rounded-md border-gray-300 text-sm">
                     @foreach (\App\Livewire\FacturesAchat\Index::FILTRES as $k => $l)
                         <option value="{{ $k }}">{{ $l }}</option>
