@@ -69,12 +69,8 @@
                 <span class="ind-mono text-[11px] text-[#bbb]">{{ count($cart) }} ligne(s)</span>
             </div>
             <div class="p-3 border-b border-zinc-200">
-                <select wire:model="client_id" class="{{ $input }}">
-                    <option value="">Client comptoir</option>
-                    @foreach ($clients as $c)
-                        <option value="{{ $c->id }}">{{ $c->name }}</option>
-                    @endforeach
-                </select>
+                @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
+<x-search-select model="client_id" :options="$cliOptions" placeholder="Client comptoir (ou chercher un client…)" empty="Aucun client trouvé." />
             </div>
             <div class="max-h-[46vh] overflow-y-auto divide-y divide-[#e3e0d8]">
                 @forelse ($cart as $i => $l)

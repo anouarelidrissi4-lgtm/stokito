@@ -154,10 +154,8 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
-                        <select wire:model="fournisseur_id" @disabled($linked) class="w-full {{ $field }} disabled:bg-gray-100 disabled:text-gray-500">
-                            <option value="">— Choisir —</option>
-                            @foreach ($fournisseurs as $f)<option value="{{ $f->id }}">{{ $f->name }}</option>@endforeach
-                        </select>
+                        @php $supOptions = $fournisseurs->map(fn ($f) => ['id' => $f->id, 'label' => $f->name, 'sub' => implode(' · ', array_filter([$f->phone, $f->ice])), 'search' => trim($f->name.' '.$f->phone.' '.$f->ice.' '.$f->email.' '.$f->address)])->values(); @endphp
+<x-search-select model="fournisseur_id" :options="$supOptions" placeholder="Nom, téléphone, ICE…" empty="Aucun fournisseur trouvé." :disabled="(bool) ($linked)" />
                         @error('fournisseur_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>

@@ -63,12 +63,8 @@
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editId ? 'Modifier le règlement' : 'Nouveau règlement client' }}</h2>
 
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
-                <select wire:model="client_id" class="w-full rounded-md border-gray-300 text-sm mb-1">
-                    <option value="">-- Choisir --</option>
-                    @foreach ($clients as $client)
-                        <option value="{{ $client->id }}">{{ \App\Support\SalesLists::clientLabel($client) }}{{ $client->code ? ' ('.$client->code.')' : '' }}</option>
-                    @endforeach
-                </select>
+                @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
+<x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
                 @error('client_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Compte trésorerie</label>
