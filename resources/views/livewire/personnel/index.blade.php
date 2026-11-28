@@ -69,7 +69,7 @@
                                 <button type="button" wire:click="openAvance({{ $e->id }})" class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50">Avance</button>
                                 <a href="{{ route('personnel.show', $e->id) }}" wire:navigate class="inline-flex items-center h-9 px-3 rounded-lg bg-[#16a34a] text-sm font-semibold text-white hover:bg-[#15803d]">Paie et fiche</a>
                                 <button type="button" wire:click="edit({{ $e->id }})" class="h-9 px-3 rounded-lg bg-[#ffcc00] text-sm font-semibold text-zinc-900 hover:bg-[#ffd633]">Modifier</button>
-                                <button type="button" wire:click="toggleActif({{ $e->id }})" wire:confirm="{{ $e->actif ? 'Marquer '.$e->nom.' comme ancien employé ? Son historique est gardé.' : 'Réactiver '.$e->nom.' ?' }}" class="h-9 px-3 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-900">{{ $e->actif ? 'Ne travaille plus ici' : 'Réactiver' }}</button>
+                                <button type="button" wire:click="toggleActif({{ $e->id }})" wire:confirm="{{ $e->actif ? 'Marquer '.$e->nom.' comme ancien employé ? Son historique est gardé.' : 'Réactiver '.$e->nom.' ?' }}" title="{{ $e->actif ? 'Ne travaille plus ici' : 'Réactiver' }}" class="h-9 {{ $e->actif ? 'w-9 justify-center text-red-600 hover:bg-red-50 hover:text-red-700' : 'px-3 text-slate-500 hover:text-slate-900' }} inline-flex items-center rounded-lg text-sm font-semibold">@if ($e->actif)<x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Ne travaille plus ici</span>@else Réactiver @endif</button>
                             </div>
                         </li>
                     @endforeach
