@@ -45,7 +45,6 @@
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bon(s) de commande</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Échéance</th>
                         <th class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total TTC</th>
                         <th class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Reste</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
@@ -61,8 +60,9 @@
                             </td>
                             <td class="px-3 py-4 text-sm text-gray-700">{{ $f->fournisseur->name ?? '—' }}</td>
                             <td class="px-3 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $f->commandes->pluck('numero')->join(', ') ?: 'Directe' }}</td>
-                            <td class="px-3 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $f->date->format('d/m/Y') }}</td>
-                            <td class="px-3 py-4 text-sm whitespace-nowrap {{ $f->enRetard() ? 'text-red-600 font-semibold' : 'text-gray-500' }}">{{ $f->due_date?->format('d/m/Y') ?? '—' }}</td>
+                            <td class="px-3 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $f->date->format('d/m/Y') }}
+                                @if ($f->due_date)<span class="block text-xs {{ $f->enRetard() ? 'text-red-600 font-semibold' : 'text-gray-400' }}">éch. {{ $f->due_date->format('d/m/Y') }}</span>@endif
+                            </td>
                             <td class="px-3 py-4 text-sm text-right text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($f->total_ttc) }}</td>
                             <td class="px-3 py-4 text-sm text-right whitespace-nowrap {{ $f->resteAPayer() > 0 ? 'text-red-600 font-semibold' : 'text-gray-400' }}">{{ \App\Support\Fmt::money($f->resteAPayer()) }}</td>
                             <td class="px-3 py-4 text-sm"><span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$f->status] ?? '' }}">{{ $label[$f->status] ?? $f->status }}</span></td>
@@ -81,7 +81,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="9" class="px-4 py-10 text-center text-sm text-gray-400">Aucune facture d’achat. Créez-la depuis un bon de commande reçu (« Facturer ») ou avec « + Ajouter une facture d’achat ».</td></tr>
+                        <tr><td colspan="8" class="px-4 py-10 text-center text-sm text-gray-400">Aucune facture d’achat. Créez-la depuis un bon de commande reçu (« Facturer ») ou avec « + Ajouter une facture d’achat ».</td></tr>
                     @endforelse
                 </tbody>
             </table>
