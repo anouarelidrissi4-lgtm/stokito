@@ -264,11 +264,10 @@
                                         {{-- stock + prix du catalogue (TTC) sous la ligne, comme dans Stokio (2026-11-27) --}}
                                         <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
                                             <span class="{{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span>
-                                            <button type="button" wire:click="applyPrice({{ $index }}, 'detail')" title="Mettre le prix de détail sur la ligne" class="hover:text-gray-900 hover:underline">Prix détail : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->sale_price) }}</b></button>
                                             @if ($lp->wholesale_price !== null)
                                                 <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->wholesale_price) }}</b></button>
+                                                <span class="text-gray-400">TTC</span>
                                             @endif
-                                            <span class="text-gray-400">TTC</span>
                                         </p>
                                     @endif
                                 </td>
