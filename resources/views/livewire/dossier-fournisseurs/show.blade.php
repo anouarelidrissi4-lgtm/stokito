@@ -20,6 +20,7 @@
 
     @foreach ([
         ['title' => 'Commandes', 'rows' => $commandes, 'cols' => ['numero', 'date', 'total', 'status']],
+        ['title' => 'Factures d’achat', 'rows' => $facturesAchat, 'cols' => ['numero', 'numero_fournisseur', 'date', 'total_ttc', 'montant_paye']],
         ['title' => 'Reglements', 'rows' => $reglements, 'cols' => ['date', 'montant', 'mode']],
         ['title' => 'Avoirs', 'rows' => $avoirs, 'cols' => ['numero', 'date', 'montant', 'motif']],
         ['title' => 'Cheques / Effets', 'rows' => $cheques, 'cols' => ['numero_cheque', 'date_echeance', 'montant', 'status']],
@@ -37,8 +38,8 @@
                         @foreach ($section['rows'] as $row)
                             <tr>
                                 @foreach ($section['cols'] as $col)
-                                    <td class="px-5 py-2 {{ in_array($col, ['total', 'montant']) ? 'text-right' : '' }}">
-                                        @if (in_array($col, ['total', 'montant']))
+                                    <td class="px-5 py-2 {{ in_array($col, ['total', 'montant', 'total_ttc', 'montant_paye']) ? 'text-right' : '' }}">
+                                        @if (in_array($col, ['total', 'montant', 'total_ttc', 'montant_paye']))
                                             {{ \App\Support\Fmt::money($row->{$col}) }}
                                         @elseif (in_array($col, ['date', 'date_echeance']))
                                             {{ $row->{$col}->format('d/m/Y') }}
