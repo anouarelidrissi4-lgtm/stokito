@@ -59,12 +59,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
-                <select wire:model="client_id" class="w-full rounded-md border-gray-300 text-sm">
-                    <option value="">-- Choisir --</option>
-                    @foreach ($clients as $client)
-                        <option value="{{ $client->id }}">{{ $client->name }}</option>
-                    @endforeach
-                </select>
+                @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
+                <x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
                 @error('client_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
