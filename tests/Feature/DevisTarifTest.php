@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Tarif « Normal / En Gros » of the quote form and the hint of the other tariff under « Prix U. HT » (2026-11-28). */
+/** Quote form lines: Tarif « Normal / En Gros », hint of the other tariff, purchase price under the product (2026-11-28). */
 class DevisTarifTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,5 +26,22 @@ class DevisTarifTest extends TestCase
             ->assertSee('Prix détail')->assertDontSee('Prix gros')
             ->set('tarif_gros', false)
             ->assertSet('items.0.unit_price', 11.0);
+    }
+
+    public function test_purchase_price_is_shown_under_the_product_only_with_the_permission(): void
+    {
+        $this->companyUser('FR');
+        $p = $this->product('Cornière 40x40');
+        $p->update(['purchase_price' => 8.5]);
+        Livewire::test(\App\Livewire\Devis\Form::class)
+            ->set('items.0.product_id', $p->id)
+            ->assertSee('Prix d’achat');
+
+        $this->companyUser('FR', [], ['role' => 'user', 'permissions' => ['devis_consulter', 'devis_creer']]);   // no produits_prix_achat
+        $q = $this->product('Autre produit');
+        $q->update(['purchase_price' => 7.25]);
+        Livewire::test(\App\Livewire\Devis\Form::class)
+            ->set('items.0.product_id', $q->id)
+            ->assertDontSee('Prix d’achat')->assertDontSee('7,25');
     }
 }
