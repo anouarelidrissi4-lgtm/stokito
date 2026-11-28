@@ -2,7 +2,12 @@
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold text-gray-900">{{ $facture ? 'Facture d’achat '.$facture->numero : 'Nouvelle facture d’achat' }}</h1>
-        <a href="{{ route('factures-achat.index') }}" wire:navigate class="text-sm text-gray-500 hover:underline">&larr; Retour</a>
+        <div class="flex items-center gap-3">
+            @if ($facture)
+                <a href="{{ route('factures-achat.pdf', $facture->id) }}" target="_blank" rel="noopener" class="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> PDF</a>
+            @endif
+            <a href="{{ route('factures-achat.index') }}" wire:navigate class="text-sm text-gray-500 hover:underline">&larr; Retour</a>
+        </div>
     </div>
 
 

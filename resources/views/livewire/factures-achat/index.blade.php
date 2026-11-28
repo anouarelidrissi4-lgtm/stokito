@@ -67,7 +67,8 @@
                             <td class="px-3 py-4 text-sm text-right whitespace-nowrap {{ $f->resteAPayer() > 0 ? 'text-red-600 font-semibold' : 'text-gray-400' }}">{{ \App\Support\Fmt::money($f->resteAPayer()) }}</td>
                             <td class="px-3 py-4 text-sm"><span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$f->status] ?? '' }}">{{ $label[$f->status] ?? $f->status }}</span></td>
                             <td class="px-3 py-4 text-right text-sm whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="{{ route('factures-achat.pdf', $f->id) }}" target="_blank" rel="noopener" title="Ouvrir le PDF" class="h-7 px-2 inline-flex items-center gap-1 rounded-md bg-[#d92d20] text-white text-xs font-bold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-3.5 h-3.5" /> PDF</a>
                                     @if ($f->resteAPayer() > 0)
                                         <a href="{{ route('factures-achat.edit', ['factureId' => $f->id, 'payer' => 1]) }}" wire:navigate class="h-7 px-2 inline-flex items-center rounded-md bg-[#16a34a] text-white text-xs font-semibold hover:bg-[#15803d]">Payer</a>
                                     @endif
@@ -103,6 +104,7 @@
                         </div>
                     </div>
                     <div class="mt-2 flex justify-end gap-2">
+                        <a href="{{ route('factures-achat.pdf', $f->id) }}" target="_blank" rel="noopener" class="h-8 px-3 inline-flex items-center gap-1 rounded-md bg-[#d92d20] text-white text-xs font-bold"><x-sp-icon name="printer" class="w-3.5 h-3.5" /> PDF</a>
                         @if ($f->resteAPayer() > 0)
                             <a href="{{ route('factures-achat.edit', ['factureId' => $f->id, 'payer' => 1]) }}" wire:navigate class="h-8 px-3 inline-flex items-center rounded-md bg-[#16a34a] text-white text-xs font-semibold">Payer</a>
                         @endif

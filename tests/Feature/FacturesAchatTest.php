@@ -94,6 +94,24 @@ class FacturesAchatTest extends TestCase
         $this->assertEquals(0.0, $f->fresh()->solde());
     }
 
+    public function test_pdf_and_statistics_count_each_purchase_once(): void
+    {
+        $this->companyUser('MA');
+        $f = Fournisseur::create(['name' => 'Sonasid']);
+        $bc = $this->commandeRecue($f, $this->product('FER-12', 0, 10), 10, 10);       // 120 TTC
+        $this->commandeRecue($f, $this->product('FER-14', 0, 10), 5, 10);               // 60 TTC, not invoiced
+        Livewire::withQueryParams(['bc' => (string) $bc->id])->test(Form::class)->set('numero_fournisseur', 'F-9')->call('save');
+        Livewire::test(Form::class)->set('fournisseur_id', $f->id)->set('items.0.product_id', $this->product('VIS', 0, 1)->id)
+            ->set('items.0.quantity', 10)->set('items.0.unit_price', 1)->call('save');                   // direct, 12 TTC
+        $fa = FactureAchat::where('numero_fournisseur', 'F-9')->firstOrFail();
+
+        $r = $this->get(route('factures-achat.pdf', $fa->id))->assertOk();
+        $this->assertSame('application/pdf', $r->headers->get('Content-Type'));
+
+        // 60 (order not invoiced) + 120 + 12 (purchase invoices) — the invoiced order is not counted again
+        $this->get(route('statistiques.index'))->assertOk()->assertViewHas('totalAchats', fn ($v) => abs($v - 192.0) < 0.001);
+    }
+
     public function test_pages_menu_and_order_action(): void
     {
         $this->companyUser('MA');

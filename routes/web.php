@@ -443,6 +443,33 @@ Route::middleware(['auth'])->group(function () {
 
         return \Illuminate\Support\Facades\Storage::disk('local')->response($f->document_path, $f->numero.'.'.pathinfo($f->document_path, PATHINFO_EXTENSION));
     })->name('factures-achat.document');
+    Route::get('factures-achat/{factureId}/pdf', function ($factureId) {
+        abort_unless(auth()->user()->hasPermission('gestion_commandes_fournisseurs'), 403);
+        $f = \App\Models\FactureAchat::with(['fournisseur', 'items.product', 'commandes'])->findOrFail($factureId);
+        $notes = implode(' · ', array_filter([
+            $f->numero_fournisseur ? 'N° facture fournisseur : '.$f->numero_fournisseur : null,
+            $f->commandes->isNotEmpty() ? 'Bon(s) de commande : '.$f->commandes->pluck('numero')->join(', ') : null,
+            'Réglé : '.\App\Support\Fmt::money($f->montant_paye).' · Reste à payer : '.\App\Support\Fmt::money($f->resteAPayer()),
+            $f->notes,
+        ]));
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', [
+            'societe' => \App\Models\Societe::current(),
+            'title' => 'Facture d’achat',
+            'numero' => $f->numero,
+            'date' => $f->date->format('d/m/Y'),
+            'dueDate' => $f->due_date?->format('d/m/Y'),
+            'status' => $f->status,
+            'partyLabel' => 'Fournisseur',
+            'party' => $f->fournisseur,
+            'items' => $f->items->map(fn ($i) => ['name' => $i->product->name ?? '-', 'unit' => $i->product->unit ?? '', 'quantity' => $i->quantity,
+                'unit_price' => $i->unit_price, 'total' => $i->total]),
+            'showPrices' => true,
+            'totals' => ['brut' => $f->montantBrutHt(), 'remise' => $f->montantRemise(), 'ht' => $f->total_ht, 'tva_rate' => $f->tva_rate, 'ttc' => $f->total_ttc],
+            'notes' => $notes,
+        ]);
+
+        return $pdf->stream($f->numero.'.pdf');
+    })->name('factures-achat.pdf');
     Route::get('commande-fournisseurs/{commandeId}/pdf', function ($commandeId) {
         abort_unless(auth()->user()->hasPermission('gestion_commandes_fournisseurs'), 403);
         $commande = \App\Models\CommandeFournisseur::with(['fournisseur', 'items.product'])->findOrFail($commandeId);
@@ -613,7 +640,8 @@ Route::middleware(['auth'])->group(function () {
             'caEncaisse' => (float) \App\Models\ReglementClient::sum('montant') + (float) \App\Models\CaissePaiement::whereIn('ticket_id', \App\Models\CaisseTicket::select('id'))->sum('montant'),
             'caCaisse' => (float) \App\Models\CaissePaiement::whereIn('ticket_id', \App\Models\CaisseTicket::select('id'))->sum('montant'),
             'creancesEnCours' => $factures->sum(fn ($f) => $f->resteAPayer()),
-            'totalAchats' => \App\Models\CommandeFournisseur::sum('total'),
+            // purchases = orders not invoiced + purchase invoices (an invoiced order is counted once, through its invoice) (2026-11-28)
+            'totalAchats' => (float) \App\Models\CommandeFournisseur::whereNull('facture_achat_id')->sum('total') + (float) \App\Models\FactureAchat::sum('total_ttc'),
             'soldeTresorerie' => $comptes->sum(fn ($c) => $c->currentBalance()),
             'topClients' => $topClients,
             'topProduits' => $topProduits,
