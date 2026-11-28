@@ -88,13 +88,18 @@ class Index extends Component
 
     public $importFile = null;
 
+    // quick add from the product modal (2026-11-28)
+    public string $newCategory = '';
+
+    public string $newBrand = '';
+
     public ?array $importReport = null;
 
     public function create(): void
     {
         $this->requirePermission('produits_creer');
         $this->resetForm();
-        $this->reset(['image', 'imagePath', 'removeImage']);
+        $this->reset(['image', 'imagePath', 'removeImage', 'newCategory', 'newBrand']);
         $this->showModal = true;
     }
 
@@ -120,9 +125,34 @@ class Index extends Component
         $this->conditionnement = $p->conditionnement ?? '';
         $this->poids = $p->poids;
         $this->prix_achat_kg = auth()->user()->hasPermission('produits_prix_achat') ? $p->prix_achat_kg : null;
-        $this->reset(['image', 'removeImage']);
+        $this->reset(['image', 'removeImage', 'newCategory', 'newBrand']);
         $this->imagePath = $p->image_path;
         $this->showModal = true;
+    }
+
+    /** « + Nouvelle » next to Catégorie: creates the category (or reuses the one with the same name) and selects it. */
+    public function addCategory(): void
+    {
+        $this->category_id = $this->quickAdd(Category::class, 'newCategory', 'catégorie');
+    }
+
+    /** « + Nouvelle » next to Marque. */
+    public function addBrand(): void
+    {
+        $this->brand_id = $this->quickAdd(Brand::class, 'newBrand', 'marque');
+    }
+
+    private function quickAdd(string $cls, string $prop, string $label): int
+    {
+        $u = auth()->user();
+        abort_unless($u && ($u->hasPermission('produits_creer') || $u->hasPermission('produits_edition')), 403);
+        $this->validate([$prop => 'required|string|max:255'], [], [$prop => $label]);
+        $name = trim($this->{$prop});
+        $m = $cls::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first() ?? $cls::create(['name' => $name]);
+        $this->{$prop} = '';
+        $this->dispatch('quick-added');
+
+        return $m->id;
     }
 
     /**
@@ -247,7 +277,7 @@ class Index extends Component
         $this->category_id = null;
         $this->brand_id = null;
         $this->fournisseur_id = null;
-        $this->unit = 'piece';
+        $this->unit = \App\Support\Units::normalize('pièce');
         $this->purchase_price = 0;
         $this->sale_price = 0;
         $this->wholesale_price = null;

@@ -164,14 +164,45 @@
                         </div>
                         @error('barcode') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
-                    <div>
+                    <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
-                        <select wire:model="category_id" class="w-full rounded-md border-gray-300 text-sm">
-                            <option value="">-- Aucune --</option>
-                            @foreach ($categories as $cat)
-                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                            @endforeach
-                        </select>
+                        <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
+                            <select wire:model="category_id" class="w-full rounded-md border-gray-300 text-sm">
+                                <option value="">-- Aucune --</option>
+                                @foreach ($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="button" x-on:click="adding = true; $nextTick(() => $refs.nouveau.focus())" title="Ajouter une catégorie"
+                                class="shrink-0 rounded-md border border-green-600 bg-transparent px-2.5 sm:px-3 text-sm font-semibold text-green-700 whitespace-nowrap hover:bg-green-50"><span class="sm:hidden" aria-hidden="true">+</span><span class="hidden sm:inline">+ Nouvelle</span></button>
+                        </div>
+                        <div x-show="adding" x-cloak class="flex gap-1.5 sm:gap-2">
+                            <input x-ref="nouveau" wire:model="newCategory" wire:keydown.enter.prevent="addCategory" x-on:keydown.escape.stop="adding = false" type="text" maxlength="255"
+                                placeholder="Nom de la nouvelle catégorie" class="w-full rounded-md border-gray-300 text-sm">
+                            <button type="button" wire:click="addCategory" class="shrink-0 rounded-md bg-green-600 px-2.5 sm:px-3 text-sm font-semibold text-white hover:bg-green-700"><span class="sm:hidden" aria-hidden="true">✓</span><span class="hidden sm:inline">Ajouter</span></button>
+                            <button type="button" x-on:click="adding = false" title="Annuler" class="shrink-0 rounded-md border border-gray-300 bg-white px-2.5 sm:px-3 text-sm font-semibold text-gray-700 hover:border-zinc-900">✕</button>
+                        </div>
+                        @error('newCategory') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Marque</label>
+                        <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
+                            <select wire:model="brand_id" class="w-full rounded-md border-gray-300 text-sm">
+                                <option value="">Sans marque</option>
+                                @foreach ($brands as $brand)
+                                    <option value="{{ $brand->id }}">{{ $brand->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="button" x-on:click="adding = true; $nextTick(() => $refs.nouveau.focus())" title="Ajouter une marque"
+                                class="shrink-0 rounded-md border border-green-600 bg-transparent px-2.5 sm:px-3 text-sm font-semibold text-green-700 whitespace-nowrap hover:bg-green-50"><span class="sm:hidden" aria-hidden="true">+</span><span class="hidden sm:inline">+ Nouvelle</span></button>
+                        </div>
+                        <div x-show="adding" x-cloak class="flex gap-1.5 sm:gap-2">
+                            <input x-ref="nouveau" wire:model="newBrand" wire:keydown.enter.prevent="addBrand" x-on:keydown.escape.stop="adding = false" type="text" maxlength="255"
+                                placeholder="Nom de la nouvelle marque" class="w-full rounded-md border-gray-300 text-sm">
+                            <button type="button" wire:click="addBrand" class="shrink-0 rounded-md bg-green-600 px-2.5 sm:px-3 text-sm font-semibold text-white hover:bg-green-700"><span class="sm:hidden" aria-hidden="true">✓</span><span class="hidden sm:inline">Ajouter</span></button>
+                            <button type="button" x-on:click="adding = false" title="Annuler" class="shrink-0 rounded-md border border-gray-300 bg-white px-2.5 sm:px-3 text-sm font-semibold text-gray-700 hover:border-zinc-900">✕</button>
+                        </div>
+                        @error('newBrand') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Désignation</label>
@@ -196,15 +227,6 @@
                         @error('name') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Marque</label>
-                        <select wire:model="brand_id" class="w-full rounded-md border-gray-300 text-sm">
-                            <option value="">Sans marque</option>
-                            @foreach ($brands as $brand)
-                                <option value="{{ $brand->id }}">{{ $brand->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
                         <select wire:model="fournisseur_id" class="w-full rounded-md border-gray-300 text-sm">
                             <option value="">-- Aucun --</option>
@@ -215,7 +237,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Unité</label>
-                        <input wire:model="unit" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        <x-unit-select model="unit" :value="$unit" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Seuil d'alerte</label>

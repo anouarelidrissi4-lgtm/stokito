@@ -399,7 +399,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Unité</label>
-                        <input wire:model="new_product_unit" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        <x-unit-select model="new_product_unit" :value="$new_product_unit" />
                         @error('new_product_unit') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     <div>

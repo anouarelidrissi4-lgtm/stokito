@@ -361,7 +361,7 @@ class Form extends Component
             'new_product_unit', 'new_product_stock_alert_threshold', 'new_product_purchase_price',
             'new_product_sale_price', 'new_product_wholesale_price', 'new_product_stock_qty',
         ]);
-        $this->new_product_unit = 'piece';
+        $this->new_product_unit = \App\Support\Units::normalize('pièce');
         $scan = is_null($itemIndex) ? null : ($this->items[$itemIndex]['scan'] ?? null);
         if ($scan) {
             $this->new_product_name = mb_substr($scan['text'] ?? '', 0, 255);
