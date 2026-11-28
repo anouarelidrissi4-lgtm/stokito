@@ -129,7 +129,7 @@
                         <td class="px-6 py-4 text-sm text-gray-500">{{ ucfirst($reglement->mode) }}</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold text-red-700 whitespace-nowrap">{{ \App\Support\Fmt::money($reglement->montant) }}</td>
                         <td class="px-6 py-4 text-right text-sm">
-                            <button wire:click="delete({{ $reglement->id }})" wire:confirm="Supprimer ce reglement ?" class="text-red-600 hover:underline">Supprimer</button>
+                            <button wire:click="delete({{ $reglement->id }})" wire:confirm="Supprimer ce reglement ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                         </td>
                     </tr>
                 @empty

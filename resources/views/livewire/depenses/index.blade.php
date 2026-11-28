@@ -81,8 +81,8 @@
                                 @if ($d->justificatif_path)
                                     <a href="{{ route('depenses.justificatif', $d->id) }}" target="_blank" class="font-semibold text-indigo-600 hover:underline me-3">Reçu</a>
                                 @endif
-                                <button type="button" wire:click="edit({{ $d->id }})" class="font-semibold text-indigo-600 hover:underline me-3">Modifier</button>
-                                <button type="button" wire:click="delete({{ $d->id }})" wire:confirm="Supprimer cette dépense ?" class="text-red-600 hover:underline">Supprimer</button>
+                                <button type="button" wire:click="edit({{ $d->id }})" class="inline-flex items-center gap-1 h-8 px-3 me-2 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
+                                <button type="button" wire:click="delete({{ $d->id }})" wire:confirm="Supprimer cette dépense ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                             </td>
                         </tr>
                     @empty

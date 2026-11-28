@@ -30,8 +30,8 @@
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold text-red-600 whitespace-nowrap">-{{ \App\Support\Fmt::money($avoir->montant) }}</td>
                         <td class="px-6 py-4 text-right text-sm space-x-2">
-                            <button wire:click="edit({{ $avoir->id }})" class="text-indigo-600 hover:underline">Modifier</button>
-                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="Supprimer cet avoir ?" class="text-red-600 hover:underline">Supprimer</button>
+                            <button wire:click="edit({{ $avoir->id }})" class="inline-flex items-center gap-1 h-8 px-3 me-2 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
+                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="Supprimer cet avoir ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                         </td>
                     </tr>
                 @empty

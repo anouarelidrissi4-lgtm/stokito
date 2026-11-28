@@ -24,7 +24,7 @@
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $doc->created_at->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-right text-sm space-x-2">
                             <a href="{{ \Illuminate\Support\Facades\Storage::url($doc->file_path) }}" target="_blank" class="text-indigo-600 hover:underline">Télécharger</a>
-                            <button wire:click="delete({{ $doc->id }})" wire:confirm="Supprimer ce document ?" class="text-red-600 hover:underline">Supprimer</button>
+                            <button wire:click="delete({{ $doc->id }})" wire:confirm="Supprimer ce document ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                         </td>
                     </tr>
                 @empty

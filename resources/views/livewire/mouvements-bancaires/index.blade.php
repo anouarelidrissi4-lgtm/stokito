@@ -36,7 +36,7 @@
                         <td class="px-6 py-4 text-sm text-right text-red-700 font-semibold whitespace-nowrap">{{ $mvt->type === 'exit' ? \App\Support\Fmt::money($mvt->montant) : '' }}</td>
                         <td class="px-6 py-4 text-right text-sm">
                             @if ($mvt->reference_type === 'manuel')
-                                <button wire:click="delete({{ $mvt->id }})" wire:confirm="Supprimer ce mouvement ?" class="text-red-600 hover:underline">Supprimer</button>
+                                <button wire:click="delete({{ $mvt->id }})" wire:confirm="Supprimer ce mouvement ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                             @endif
                         </td>
                     </tr>
