@@ -37,7 +37,7 @@
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-            <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
+            <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
                 <input type="search" wire:model.live.debounce.300ms="search" placeholder="Nom, poste ou téléphone…" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm">
                 <label class="inline-flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" wire:model.live="inactifs" class="rounded border-gray-300"> Afficher les anciens employés</label>
             </div>

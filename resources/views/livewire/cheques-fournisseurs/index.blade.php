@@ -17,7 +17,7 @@
     </div>
 
     {{-- filters --}}
-    <div style="background:#fff1a6;border:1px solid #ffcc00" class="bg-white shadow rounded-lg p-4 flex flex-wrap items-end gap-3">
+    <div style="background:#fffbeb;border:1px solid #fde68a" class="bg-white shadow rounded-lg p-4 flex flex-wrap items-end gap-3">
         <div class="grow min-w-[200px]">
             <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
             <input wire:model.live.debounce.300ms="search" type="search" placeholder="Fournisseur, n° de chèque, banque…" class="{{ $field }} w-full">

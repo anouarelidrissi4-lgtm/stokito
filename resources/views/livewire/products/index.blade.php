@@ -31,7 +31,7 @@
 
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div style="background:#fff1a6;border-bottom:1px solid #ffcc00" class="p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
+        <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">{{ __('Liste des produits') }}</h2>
                 <p class="text-sm text-gray-400">{{ $products->total() }} produit(s)</p>
