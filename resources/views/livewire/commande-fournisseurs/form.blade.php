@@ -228,9 +228,16 @@
                                 </td>
                                 <td class="px-4 py-2" data-label="Quantité">
                                     <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                    @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
+                                    @if ($lp)
+                                        <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-2" data-label="Prix Achat U.">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                    @if (! empty($lp) && auth()->user()->hasPermission('produits_prix_achat') && abs((float) $lp->purchase_price - (float) ($item['unit_price'] ?? 0)) > 0.004)
+                                        <button type="button" wire:click="applyCataloguePrice({{ $index }})" title="Remettre le prix d’achat du catalogue sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix d’achat catalogue : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price) }}</b> <span class="text-gray-400">HT</span></button>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-2 text-right text-sm text-gray-900 pt-[1.05rem]" data-label="Total">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}

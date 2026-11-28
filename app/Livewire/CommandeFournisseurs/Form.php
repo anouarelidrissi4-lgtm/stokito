@@ -738,4 +738,15 @@ class Form extends Component
             'comptes' => \App\Models\TresorerieCompte::where('is_active', true)->orderBy('name')->get(),
         ])->layout('layouts.app');
     }
+
+    /** Puts the product's catalogue purchase price back on the line (2026-11-28). */
+    public function applyCataloguePrice($index): void
+    {
+        abort_unless(auth()->user()->hasPermission('produits_prix_achat'), 403);
+        $item = $this->items[$index] ?? null;
+        $product = $item && ! empty($item['product_id']) ? Product::find($item['product_id']) : null;
+        if ($product) {
+            $this->items[$index]['unit_price'] = (float) $product->purchase_price;
+        }
+    }
 }
