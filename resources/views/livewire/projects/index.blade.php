@@ -26,6 +26,7 @@
                     <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $planBadge($eff) }}">{{ \App\Support\Plans::LABELS[$eff] }}{{ $project->plan_trial && $eff !== 'free' ? ' · essai' : '' }}</span>
                     @if ($eff !== 'free' && $project->plan_ends_at)<span class="text-xs text-gray-500">jusqu’au {{ $project->plan_ends_at->format('d/m/Y') }}</span>@endif
                 </div>
+                <div class="mt-3"><a href="{{ route('inscriptions.index', ['gerer' => $project->id]) }}" wire:navigate class="inline-flex items-center h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633]">Gérer : plan, date, activité →</a></div>
                 <p class="mt-3 text-xs font-medium text-gray-500">Changer le plan</p>
                 <div class="mt-1.5 grid grid-cols-2 gap-2">
                     @foreach ($planBtns as [$pl, $m, $lab])
@@ -69,6 +70,7 @@
                         <td class="px-6 py-4 text-sm min-w-[280px]">
                             <span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $planBadge($eff) }}">{{ \App\Support\Plans::LABELS[$eff] }}{{ $project->plan_trial && $eff !== 'free' ? ' · essai' : '' }}</span>
                             @if ($eff !== 'free' && $project->plan_ends_at)<span class="block mt-1 text-xs text-gray-500">jusqu’au {{ $project->plan_ends_at->format('d/m/Y') }}</span>@endif
+                            <div class="mt-2"><a href="{{ route('inscriptions.index', ['gerer' => $project->id]) }}" wire:navigate class="inline-flex items-center h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633]">Gérer : plan, date, activité →</a></div>
                             <div class="mt-2 flex flex-wrap gap-1">
                                 @foreach ($planBtns as [$pl, $m, $lab])
                                     <button type="button" wire:click="setPlan({{ $project->id }}, '{{ $pl }}', {{ $m }})" wire:confirm="{{ $project->name }} : {{ $lab }} ?" class="px-2 py-0.5 rounded border border-gray-300 text-[11px] font-semibold text-gray-700 whitespace-nowrap hover:border-zinc-900">{{ $lab }}</button>
