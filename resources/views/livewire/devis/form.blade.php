@@ -260,15 +260,12 @@
                                     </div>
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                     @php $lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null; @endphp
-                                    @if ($lp)
-                                        {{-- stock + prix du catalogue (TTC) sous la ligne, comme dans Stokio (2026-11-27) --}}
-                                        <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500">
-                                            <span class="{{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span>
-                                        </p>
-                                    @endif
                                 </td>
                                 <td class="px-2 py-2" data-label="Quantité">
                                     <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full min-w-[4.5rem] rounded-md border-gray-300 text-sm text-right">
+                                    @if (! empty($lp))
+                                        <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap {{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                    @endif
                                 </td>
                                 <td class="px-2 py-2" data-label="Prix U. HT">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
