@@ -41,7 +41,7 @@ class DemoReset extends Command
         'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
         'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
         'cheques_effets_fournisseurs', 'mouvements_bancaires', 'bons_de_chargement',
-        'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'stock_movements',
+        'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'stock_movements',
         'rappels', 'documents_externes', 'inventaires', 'products', 'categories', 'brands', 'clients',
         'fournisseurs', 'tresorerie_comptes', 'societe',
     ];
@@ -53,6 +53,7 @@ class DemoReset extends Command
         'bon_livraison_items' => ['bon_livraison_id', 'bon_livraisons'],
         'facture_items' => ['facture_id', 'factures'],
         'commande_fournisseur_items' => ['commande_fournisseur_id', 'commande_fournisseurs'],
+        'facture_achat_items' => ['facture_achat_id', 'factures_achat'],
         'bon_chargement_items' => ['bon_de_chargement_id', 'bons_de_chargement'],
         'inventaire_items' => ['inventaire_id', 'inventaires'],
     ];

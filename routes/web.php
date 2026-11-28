@@ -432,6 +432,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('commande-fournisseurs', \App\Livewire\CommandeFournisseurs\Index::class)->name('commande-fournisseurs.index');
     Route::get('commande-fournisseurs/create', \App\Livewire\CommandeFournisseurs\Form::class)->name('commande-fournisseurs.create');
     Route::get('commande-fournisseurs/{commandeId}/edit', \App\Livewire\CommandeFournisseurs\Form::class)->name('commande-fournisseurs.edit');
+    // factures d'achat (2026-11-28)
+    Route::get('factures-achat', \App\Livewire\FacturesAchat\Index::class)->name('factures-achat.index');
+    Route::get('factures-achat/create', \App\Livewire\FacturesAchat\Form::class)->name('factures-achat.create');
+    Route::get('factures-achat/{factureId}/edit', \App\Livewire\FacturesAchat\Form::class)->name('factures-achat.edit');
+    Route::get('factures-achat/{factureId}/document', function ($factureId) {
+        abort_unless(auth()->user()->hasPermission('gestion_commandes_fournisseurs'), 403);
+        $f = \App\Models\FactureAchat::findOrFail($factureId);
+        abort_unless($f->document_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($f->document_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($f->document_path, $f->numero.'.'.pathinfo($f->document_path, PATHINFO_EXTENSION));
+    })->name('factures-achat.document');
     Route::get('commande-fournisseurs/{commandeId}/pdf', function ($commandeId) {
         abort_unless(auth()->user()->hasPermission('gestion_commandes_fournisseurs'), 403);
         $commande = \App\Models\CommandeFournisseur::with(['fournisseur', 'items.product'])->findOrFail($commandeId);

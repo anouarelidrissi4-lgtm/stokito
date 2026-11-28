@@ -15,6 +15,11 @@ class Fournisseur extends Model
         return $this->hasMany(CommandeFournisseur::class);
     }
 
+    public function facturesAchat()
+    {
+        return $this->hasMany(FactureAchat::class);
+    }
+
     public function reglements()
     {
         return $this->hasMany(ReglementFournisseur::class);
@@ -32,7 +37,8 @@ class Fournisseur extends Model
 
     public function solde(): float
     {
-        $totalCommandes = $this->commandes()->sum('total');
+        // an invoiced purchase order is counted through its purchase invoice, never twice (2026-11-28)
+        $totalCommandes = (float) $this->commandes()->whereNull('facture_achat_id')->sum('total') + (float) $this->facturesAchat()->sum('total_ttc');
         $totalRegle = $this->reglements()->sum('montant');
         $totalAvoirs = $this->avoirs()->sum('montant');
 

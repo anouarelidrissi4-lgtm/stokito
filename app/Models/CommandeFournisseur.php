@@ -11,7 +11,7 @@ class CommandeFournisseur extends Model
     use ScopedToDemoMode;
 
     protected $fillable = [
-        'fournisseur_id', 'numero', 'reference_fournisseur', 'date', 'status', 'total',
+        'fournisseur_id', 'facture_achat_id', 'numero', 'reference_fournisseur', 'date', 'status', 'total',
         'total_ht', 'tva_rate', 'remise_type', 'remise_value',
     ];
 
@@ -22,6 +22,12 @@ class CommandeFournisseur extends Model
     public function fournisseur(): BelongsTo
     {
         return $this->belongsTo(Fournisseur::class);
+    }
+
+    /** the purchase invoice that bills this order (2026-11-28) */
+    public function factureAchat(): BelongsTo
+    {
+        return $this->belongsTo(FactureAchat::class);
     }
 
     public function items(): HasMany

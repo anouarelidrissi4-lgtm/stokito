@@ -34,7 +34,7 @@ class Index extends Component
     public function render()
     {
         $commandes = CommandeFournisseur::query()
-            ->with('fournisseur')
+            ->with(['fournisseur', 'factureAchat'])
             ->when($this->search, fn ($q) => $q->where('numero', 'like', "%{$this->search}%")
                 ->orWhereHas('fournisseur', fn ($q2) => $q2->where('name', 'like', "%{$this->search}%")))
             ->latest('date')

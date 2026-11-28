@@ -26,7 +26,7 @@
     // document sub-groups (2026-11-25): an "Ajouter" row and a "Liste" row folded under the document name
     $docGroups = [
         'devis' => ['Devis', 'doc'], 'bon-livraisons' => ['Bons de livraison', 'truck'], 'factures' => ['Factures', 'doc'],
-        'avoirs-clients' => ['Avoirs', 'coins'], 'commande-fournisseurs' => ['Bons de commande', 'cart'], 'avoirs-fournisseurs' => ['Avoirs', 'coins'],
+        'avoirs-clients' => ['Avoirs', 'coins'], 'commande-fournisseurs' => ['Bons de commande', 'cart'], 'factures-achat' => ['Factures d’achat', 'doc'], 'avoirs-fournisseurs' => ['Avoirs', 'coins'],
     ];
     $groupOf = function ($item) use ($docGroups) {
         $k = $item['key'];

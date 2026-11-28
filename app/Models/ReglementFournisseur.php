@@ -12,7 +12,7 @@ class ReglementFournisseur extends Model
     protected $table = 'reglements_fournisseurs';
 
     protected $fillable = [
-        'fournisseur_id', 'commande_fournisseur_id', 'tresorerie_compte_id',
+        'fournisseur_id', 'commande_fournisseur_id', 'facture_achat_id', 'tresorerie_compte_id',
         'montant', 'date', 'mode', 'numero_cheque', 'notes', 'banque', 'date_echeance', 'tireur',
     ];
 
@@ -29,7 +29,10 @@ class ReglementFournisseur extends Model
         });
         static::deleted(function (ReglementFournisseur $r) {
             MouvementBancaire::where('reference_type', 'reglement_fournisseur')->where('reference_id', $r->id)->delete();
+            $r->refreshFactureAchat();
         });
+        // the purchase invoice's paid amount and status follow its payments, wherever they are edited (2026-11-28)
+        static::saved(fn (ReglementFournisseur $r) => $r->refreshFactureAchat());
     }
 
     /** undo applyEffects() before an edit */
@@ -41,6 +44,18 @@ class ReglementFournisseur extends Model
     public function modeLabel(): string
     {
         return \App\Support\SalesLists::MODES[$this->mode] ?? ucfirst((string) $this->mode);
+    }
+
+    public function factureAchat(): BelongsTo
+    {
+        return $this->belongsTo(FactureAchat::class);
+    }
+
+    public function refreshFactureAchat(): void
+    {
+        foreach (array_unique(array_filter([$this->facture_achat_id, $this->getOriginal('facture_achat_id')])) as $id) {
+            FactureAchat::find($id)?->refreshStatus();
+        }
     }
 
     public function fournisseur(): BelongsTo
