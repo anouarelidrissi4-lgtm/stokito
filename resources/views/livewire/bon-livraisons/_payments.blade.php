@@ -20,7 +20,7 @@
     $editing = $payEditKey !== null;
 @endphp
 <div id="reglements" class="rounded-xl border border-gray-200 bg-white" x-data="{ choose: false }">
-    <div class="p-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
+    <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
         <div>
             <h3 class="font-semibold text-gray-900">Règlements</h3>
             <p class="text-xs text-gray-500">{{ $payments ? 'Chaque règlement est enregistré tout de suite.' : ($payLater ?? 'Ils seront enregistrés avec le bon de livraison.') }}</p>

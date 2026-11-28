@@ -26,7 +26,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-white rounded-xl shadow overflow-hidden">
-                <div class="px-5 py-3 border-b bg-gray-50"><h3 class="font-semibold text-gray-800">Top 5 Clients (par solde du)</h3></div>
+                <div class="sp-band px-5 py-3 border-b bg-gray-50"><h3 class="font-semibold text-gray-800">Top 5 Clients (par solde du)</h3></div>
                 <div class="overflow-x-auto">
 <table class="min-w-full divide-y divide-gray-100 text-sm">
                     <tbody class="divide-y divide-gray-100">
@@ -44,7 +44,7 @@
             </div>
 
             <div class="bg-white rounded-xl shadow overflow-hidden">
-                <div class="px-5 py-3 border-b bg-gray-50"><h3 class="font-semibold text-gray-800">Produits les plus vendus</h3></div>
+                <div class="sp-band px-5 py-3 border-b bg-gray-50"><h3 class="font-semibold text-gray-800">Produits les plus vendus</h3></div>
                 <div class="overflow-x-auto">
 <table class="min-w-full divide-y divide-gray-100 text-sm">
                     <tbody class="divide-y divide-gray-100">
@@ -63,7 +63,7 @@
         </div>
 
         <div class="bg-white rounded-xl shadow overflow-hidden">
-            <div class="px-5 py-3 border-b border-zinc-200"><h3 class="font-semibold text-red-700">Chèques en retard</h3></div>
+            <div class="sp-band px-5 py-3 border-b border-zinc-200"><h3 class="font-semibold text-red-700">Chèques en retard</h3></div>
             <div class="overflow-x-auto">
 <table class="min-w-full divide-y divide-gray-100 text-sm">
                 <tbody class="divide-y divide-gray-100">

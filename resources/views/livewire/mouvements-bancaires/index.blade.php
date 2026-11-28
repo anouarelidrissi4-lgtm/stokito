@@ -6,7 +6,7 @@
 
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="p-4 border-b">
+        <div class="sp-band p-4 border-b">
             <select wire:model.live="compteFilter" class="w-full sm:w-64 rounded-md border-gray-300 text-sm">
                 <option value="">Tous les comptes</option>
                 @foreach ($comptes as $compte)

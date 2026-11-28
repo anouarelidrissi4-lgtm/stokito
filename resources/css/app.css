@@ -212,3 +212,11 @@ html.dark .sp-sidebar .sp-nav-on {
     border-radius: .65rem;
     color: #fff !important;
 }
+
+
+/* Cream section headers (2026-11-28): same tone as the demo banner */
+html:not(.dark) .sp-band { background-color: #fffbeb !important; border-bottom: 1px solid #fde68a !important; }
+html:not(.dark) .sp-band-card { background-color: #fffbeb !important; border: 1px solid #fde68a !important; }
+html:not(.dark) .sp-app table:not(.sp-keep) > thead,
+html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr { background-color: #fffbeb; }
+html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 11, 0.12) !important; }

@@ -1,6 +1,6 @@
 @php $__ic = ['tableau_de_bord' => 'home', 'catalogue' => 'cube', 'caisse' => 'receipt', 'ventes' => 'cart', 'achats' => 'truck', 'tresorerie' => 'wallet', 'administration' => 'cog']; @endphp
 <div class="bg-white shadow rounded-lg overflow-hidden mt-6">
-    <div class="p-6 flex items-center justify-between border-b border-gray-100">
+    <div class="sp-band p-6 flex items-center justify-between border-b border-gray-100">
         <div>
             <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide">Menu lateral</h2>
             <p class="text-xs text-gray-400 mt-1">Renommez les liens, reorganisez les sections ou deplacez des liens hors section. Cliquez sur une section pour la deplier.</p>

@@ -124,7 +124,7 @@
         @endphp
         <div class="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center overflow-y-auto p-3 sm:p-6" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.fermer(); bd = false" @keydown.escape.window="$wire.fermer()">
             <div class="bg-white w-full max-w-3xl rounded-xl shadow-2xl">
-                <div class="flex items-start justify-between gap-3 p-5 border-b">
+                <div class="sp-band flex items-start justify-between gap-3 p-5 border-b">
                     <div>
                         <div class="text-xs font-semibold text-slate-500">Gérer le client</div>
                         <h2 class="text-xl font-bold text-slate-900">{{ $g['societe'] ?: $p->name }}</h2>

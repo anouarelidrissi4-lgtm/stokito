@@ -50,7 +50,7 @@
 
         {{-- month grid --}}
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
-            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center gap-2">
+            <div class="sp-band p-4 border-b border-slate-100 flex flex-wrap items-center gap-2">
                 <button type="button" wire:click="moisPrecedent" class="h-9 w-9 grid place-items-center rounded-lg border border-slate-300 hover:bg-slate-50" aria-label="Mois précédent"><x-sp-icon name="chevron" class="w-4 h-4 rotate-180" /></button>
                 <span class="min-w-[9rem] text-center font-semibold text-slate-900">{{ $moisLabel }}</span>
                 <button type="button" wire:click="moisSuivant" class="h-9 w-9 grid place-items-center rounded-lg border border-slate-300 hover:bg-slate-50" aria-label="Mois suivant"><x-sp-icon name="chevron" class="w-4 h-4" /></button>

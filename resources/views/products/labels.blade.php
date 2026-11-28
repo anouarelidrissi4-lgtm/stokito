@@ -21,7 +21,7 @@
         <div id="lbl-app" class="grid lg:grid-cols-[1fr_380px] gap-6 items-start [&>*]:min-w-0">
             {{-- products --}}
             <div class="rounded-xl border border-zinc-200 bg-white shadow-sm">
-                <div class="p-4 border-b border-zinc-200 grid sm:grid-cols-[1fr_200px] gap-2">
+                <div class="sp-band p-4 border-b border-zinc-200 grid sm:grid-cols-[1fr_200px] gap-2">
                     <input id="lbl-search" type="search" placeholder="Rechercher un produit, une référence, un code barre…" class="{{ $field }}">
                     <select id="lbl-cat" class="{{ $field }}">
                         <option value="">Toutes les catégories</option>

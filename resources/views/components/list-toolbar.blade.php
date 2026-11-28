@@ -1,6 +1,6 @@
 {{-- Search + period + reset + print, shared by the sales lists (2026-11-26). Lives inside a Livewire component. --}}
 @props(['printUrl' => null, 'placeholder' => 'Rechercher…', 'dates' => true])
-<div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="p-4 rounded-t-xl grid grid-cols-2 md:flex md:flex-wrap md:items-end gap-2">
+<div class="sp-band p-4 rounded-t-xl grid grid-cols-2 md:flex md:flex-wrap md:items-end gap-2">
     <div class="col-span-2 md:flex-1 md:min-w-[220px]">
         <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
         <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ $placeholder }}" class="w-full rounded-md border-gray-300 bg-white text-sm">

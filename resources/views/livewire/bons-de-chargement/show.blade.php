@@ -51,7 +51,7 @@
     </div>
 
     <div class="mt-5 bg-white shadow rounded-lg overflow-hidden">
-        <div class="p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="sp-band p-4 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-semibold text-gray-900">Produits à charger</h2>
             <button type="button" wire:click="toutCharger" class="h-9 px-3 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:border-zinc-900">Tout chargé</button>
         </div>

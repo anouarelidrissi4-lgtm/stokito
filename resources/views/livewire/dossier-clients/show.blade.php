@@ -20,7 +20,7 @@
 
     {{-- client --}}
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="px-4 py-2.5 border-b border-gray-200 bg-gray-50 text-sm font-semibold text-gray-900">Client</div>
+        <div class="sp-band px-4 py-2.5 border-b border-gray-200 bg-gray-50 text-sm font-semibold text-gray-900">Client</div>
         <dl class="grid sm:grid-cols-2 text-sm">
             <div class="flex gap-3 px-4 py-2.5 border-b sm:border-r border-gray-100"><dt class="w-20 shrink-0 font-semibold text-gray-500">Nom</dt><dd class="text-gray-900">{{ trim($client->name.' '.($client->prenom ?? '')) }}</dd></div>
             <div class="flex gap-3 px-4 py-2.5 border-b border-gray-100"><dt class="w-20 shrink-0 font-semibold text-gray-500">GSM</dt><dd class="text-gray-900 break-all">{{ $phones ?: '—' }}</dd></div>

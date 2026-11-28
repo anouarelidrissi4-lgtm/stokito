@@ -31,7 +31,7 @@
 
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
+        <div class="sp-band p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">{{ __('Liste des produits') }}</h2>
                 <p class="text-sm text-gray-400">{{ $products->total() }} produit(s)</p>
@@ -51,7 +51,7 @@
             </div>
         </div>
 
-        <div class="p-4 border-b grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 print:hidden">
+        <div class="sp-band p-4 border-b grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 print:hidden">
             <button wire:click="create" class="col-span-2 sm:col-span-1 justify-center flex items-center gap-1.5 bg-[#16a34a] text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">
                 <span>+</span> Ajouter un produit
             </button>

@@ -26,7 +26,7 @@
         ['title' => 'Cheques / Effets', 'rows' => $cheques, 'cols' => ['numero_cheque', 'date_echeance', 'montant', 'status']],
     ] as $section)
         <div class="bg-white rounded-xl shadow overflow-hidden">
-            <div class="px-5 py-3 border-b bg-gray-50">
+            <div class="sp-band px-5 py-3 border-b bg-gray-50">
                 <h3 class="font-semibold text-gray-800">{{ $section['title'] }}</h3>
             </div>
             @if ($section['rows']->isEmpty())

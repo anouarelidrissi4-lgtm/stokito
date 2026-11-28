@@ -167,7 +167,7 @@
         <div class="grid lg:grid-cols-5 gap-4 sm:gap-6">
             {{-- 6-month sales chart --}}
             <div class="{{ $card }} p-5 lg:col-span-3 overflow-hidden">
-                <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="flex items-center justify-between -mx-5 -mt-5 px-5 py-4">
+                <div class="sp-band flex items-center justify-between -mx-5 -mt-5 px-5 py-4">
                     <h2 class="text-base font-semibold">{{ __('Ventes des 6 derniers mois') }}</h2>
                     <span class="text-xs text-slate-400">{{ __('Factures TTC') }}, {{ $currency }}</span>
                 </div>
@@ -185,7 +185,7 @@
 
             {{-- unpaid invoices --}}
             <div class="{{ $card }} lg:col-span-2 overflow-hidden">
-                <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="px-5 py-4 border-b flex items-center justify-between">
+                <div class="sp-band px-5 py-4 border-b flex items-center justify-between">
                     <div>
                         <h2 class="text-base font-semibold">{{ __('À encaisser') }}</h2>
                         @if ($aEncaisser30 > 0)<div class="text-xs text-slate-500">{{ __('Sous 30 jours') }} : <strong class="text-slate-900">{{ $money($aEncaisser30) }} {{ $currency }}</strong></div>@endif
@@ -226,7 +226,7 @@
             @foreach ([[__('Top produits'), $topProduits, __('CA HT')], [__('Top clients'), $topClients, __('CA TTC')]] as [$titre, $rows, $unite])
                 @php $topMax = max(1, $rows->max('ca')); @endphp
                 <div class="{{ $card }} overflow-hidden">
-                    <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="px-5 py-4 border-b flex items-center justify-between">
+                    <div class="sp-band px-5 py-4 border-b flex items-center justify-between">
                         <h2 class="text-base font-semibold">{{ $titre }}</h2>
                         <span class="text-xs text-zinc-400">{{ __('90 derniers jours') }} · {{ $unite }}</span>
                     </div>
@@ -247,7 +247,7 @@
 
         {{-- low stock --}}
         <div class="{{ $card }} overflow-hidden">
-            <div style="background:#fffbeb;border-bottom:1px solid #fde68a" class="px-5 py-4 border-b flex items-center justify-between">
+            <div class="sp-band px-5 py-4 border-b flex items-center justify-between">
                 <h2 class="text-base font-semibold">{{ __('Produits en alerte de stock') }}</h2>
                 <a href="{{ route('products.index') }}" wire:navigate class="text-sm font-medium text-zinc-500 hover:text-zinc-900">{{ __('Voir les produits') }}</a>
             </div>

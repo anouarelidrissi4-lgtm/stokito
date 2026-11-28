@@ -42,7 +42,7 @@
         <div class="grid lg:grid-cols-2 gap-6">
             {{-- pays --}}
             <div class="{{ $card }} lg:col-span-2">
-                <div class="px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Paies</div>
+                <div class="sp-band px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Paies</div>
                 @forelse ($paies as $p)
                     <div wire:key="paie-{{ $p->id }}" class="px-4 py-3 border-b border-slate-50 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                         <span class="font-medium text-slate-900 min-w-[11rem]">{{ $p->periodeLabel() }}</span>
@@ -59,7 +59,7 @@
 
             {{-- advances --}}
             <div class="{{ $card }}">
-                <div class="px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Avances</div>
+                <div class="sp-band px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Avances</div>
                 @forelse ($avances as $a)
                     <div wire:key="av-{{ $a->id }}" class="px-4 py-2.5 border-b border-slate-50 flex items-center gap-3 text-sm">
                         <span class="text-slate-500 w-20">{{ $a->date->format('d/m/Y') }}</span>
@@ -75,7 +75,7 @@
 
             {{-- loans --}}
             <div class="{{ $card }}">
-                <div class="px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Crédits</div>
+                <div class="sp-band px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Crédits</div>
                 @forelse ($credits as $c)
                     @php $pct = (float) $c->montant > 0 ? min(100, round((float) $c->rembourse / (float) $c->montant * 100)) : 0; @endphp
                     <div wire:key="cr-{{ $c->id }}" class="px-4 py-3 border-b border-slate-50 text-sm">
