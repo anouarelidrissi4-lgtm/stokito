@@ -24,6 +24,13 @@ class Index extends Component
 
     public bool $showModal = false;
 
+    public ?int $editingId = null;
+
+    /** the cheque comes from a supplier payment (bon de commande / règlements page): amount, supplier and deposit date follow that payment */
+    public bool $linked = false;
+
+    public ?string $lien = null;
+
     public $fournisseur_id = '';
 
     public $type = 'cheque';
@@ -42,11 +49,29 @@ class Index extends Component
 
     public function create(): void
     {
-        $this->reset(['fournisseur_id', 'numero_cheque', 'banque', 'montant']);
+        $this->reset(['fournisseur_id', 'numero_cheque', 'banque', 'montant', 'editingId', 'linked', 'lien']);
         $this->resetValidation();
         $this->type = 'cheque';
         $this->date_emission = now()->format('Y-m-d');
         $this->date_echeance = now()->addDays(30)->format('Y-m-d');
+        $this->showModal = true;
+    }
+
+    public function edit($id): void
+    {
+        $c = ChequeEffetFournisseur::with('reglementFournisseur.commandeFournisseur')->findOrFail($id);
+        $this->resetValidation();
+        $this->editingId = $c->id;
+        $this->fournisseur_id = $c->fournisseur_id;
+        $this->type = $c->type ?: 'cheque';
+        $this->numero_cheque = $c->numero_cheque;
+        $this->banque = $c->banque;
+        $this->montant = (float) $c->montant;
+        $this->date_emission = $c->date_emission?->format('Y-m-d');
+        $this->date_echeance = $c->date_echeance?->format('Y-m-d');
+        $r = $c->reglementFournisseur;
+        $this->linked = (bool) $r;
+        $this->lien = $r ? ($r->commandeFournisseur ? 'Règlement du bon de commande '.$r->commandeFournisseur->numero : 'Règlement fournisseur du '.$r->date?->format('d/m/Y')) : null;
         $this->showModal = true;
     }
 
@@ -63,6 +88,22 @@ class Index extends Component
         ], [], ['fournisseur_id' => 'fournisseur', 'numero_cheque' => 'numéro', 'date_emission' => 'date de dépôt', 'date_echeance' => 'échéance']);
         if (! Fournisseur::find($this->fournisseur_id)) {
             $this->addError('fournisseur_id', 'Fournisseur introuvable.');
+
+            return;
+        }
+        if ($this->editingId) {
+            $c = ChequeEffetFournisseur::with('reglementFournisseur')->findOrFail($this->editingId);
+            $r = $c->reglementFournisseur;
+            $commun = ['numero_cheque' => $this->numero_cheque, 'banque' => $this->banque ?: null, 'date_echeance' => $this->date_echeance];
+            if ($r) {
+                // linked to a payment: only what is written on the cheque; the payment keeps the same values
+                $c->update($commun);
+                $r->update($commun);
+            } else {
+                $c->update($commun + ['fournisseur_id' => $this->fournisseur_id, 'type' => $this->type, 'montant' => $this->montant, 'date_emission' => $this->date_emission]);
+            }
+            $this->showModal = false;
+            session()->flash('success', ($c->type === 'effet' ? 'Effet' : 'Chèque').' modifié.');
 
             return;
         }

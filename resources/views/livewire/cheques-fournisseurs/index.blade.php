@@ -97,6 +97,7 @@
                                     @else
                                         <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-7 px-2 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900">Annuler</button>
                                     @endif
+                                    <button wire:click="edit({{ $c->id }})" class="h-7 px-2 rounded-md border border-gray-300 text-gray-700 hover:border-zinc-900 align-middle inline-flex items-center" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
                                     <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="p-1 rounded text-red-600 hover:text-red-700 align-middle" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                                 </td>
                             </tr>
@@ -132,6 +133,7 @@
                             @else
                                 <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-8 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700">Annuler</button>
                             @endif
+                            <button wire:click="edit({{ $c->id }})" class="h-8 px-2 rounded-md border border-gray-300 text-gray-700" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
                             <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="h-8 px-2 rounded-md text-red-600" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                         </div>
                     </div>
@@ -145,11 +147,14 @@
     @if ($showModal)
         <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto">
-                <h2 class="text-lg font-semibold mb-4 text-gray-900">Nouveau chèque / effet fournisseur</h2>
+                <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editingId ? 'Modifier le chèque / effet' : 'Nouveau chèque / effet fournisseur' }}</h2>
+                @if ($linked)
+                    <p class="-mt-2 mb-4 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900">{{ $lien }} : le fournisseur, le type, le montant et la date de dépôt se modifient dans ce règlement. Ici : numéro, banque et échéance.</p>
+                @endif
                 <div class="grid grid-cols-2 gap-3">
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-500 mb-1">Fournisseur</label>
-                        <select wire:model="fournisseur_id" class="w-full {{ $field }}">
+                        <select wire:model="fournisseur_id" @disabled($linked) class="w-full {{ $field }} disabled:bg-gray-100 disabled:text-gray-500">
                             <option value="">— Choisir —</option>
                             @foreach ($fournisseurs as $f)<option value="{{ $f->id }}">{{ $f->name }}</option>@endforeach
                         </select>
@@ -157,7 +162,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Type</label>
-                        <select wire:model="type" class="w-full {{ $field }}"><option value="cheque">Chèque</option><option value="effet">Effet</option></select>
+                        <select wire:model="type" @disabled($linked) class="w-full {{ $field }} disabled:bg-gray-100 disabled:text-gray-500"><option value="cheque">Chèque</option><option value="effet">Effet</option></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">N° CH / EFF</label>
@@ -170,12 +175,12 @@
                     </div>
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-500 mb-1">Montant</label>
-                        <input wire:model="montant" type="number" step="0.01" min="0" class="w-full {{ $field }}">
+                        <input wire:model="montant" type="number" step="0.01" min="0" @disabled($linked) class="w-full {{ $field }} disabled:bg-gray-100 disabled:text-gray-500">
                         @error('montant') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Dépôt</label>
-                        <input wire:model="date_emission" type="date" class="w-full {{ $field }}">
+                        <input wire:model="date_emission" type="date" @disabled($linked) class="w-full {{ $field }} disabled:bg-gray-100 disabled:text-gray-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-gray-500 mb-1">Échéance</label>
