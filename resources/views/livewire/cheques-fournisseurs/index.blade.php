@@ -143,7 +143,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" wire:click.self="$set('showModal', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">Nouveau chèque / effet fournisseur</h2>
                 <div class="grid grid-cols-2 gap-3">

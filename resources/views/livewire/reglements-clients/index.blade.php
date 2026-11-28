@@ -58,7 +58,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" wire:click.self="$set('showModal', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editId ? 'Modifier le règlement' : 'Nouveau règlement client' }}</h2>
 

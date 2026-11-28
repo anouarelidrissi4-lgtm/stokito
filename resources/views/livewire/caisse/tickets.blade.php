@@ -54,7 +54,7 @@
     <p class="mt-3 text-xs text-zinc-500">Un ticket enregistré ne peut être ni modifié ni supprimé. Pour corriger une erreur, annulez-le : un ticket d’annulation (montants négatifs) est créé, le stock et les paiements sont repris. Chaque réimpression est notée « Duplicata ».</p>
 
     @if ($cancelId)
-        <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" wire:click.self="$set('cancelId', null)">
+        <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('cancelId', null); bd = false">
             <div class="w-full max-w-md bg-white border border-zinc-200 shadow-xl shadow-zinc-900/10 p-5 rounded-xl">
                 <h2 class="ind-h text-2xl">Annuler le ticket</h2>
                 <p class="mt-1 text-sm text-zinc-600">Un ticket d’annulation sera créé. Le stock et les paiements seront repris.</p>

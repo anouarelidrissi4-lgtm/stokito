@@ -1,5 +1,5 @@
 @if ($showSend)
-    <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" wire:click.self="$set('showSend', false)">
+    <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showSend', false); bd = false">
         <div class="bg-white border border-zinc-200 shadow-xl shadow-zinc-900/10 w-full max-w-lg rounded-xl">
             <div class="h-2 bg-[#ffcc00] border-b border-zinc-200"></div>
             <div class="p-5 space-y-3">

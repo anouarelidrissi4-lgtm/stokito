@@ -112,7 +112,7 @@
     {{-- manual loading slip (2026-11-27): several delivery notes in one truck, lines merged by product --}}
     @if ($showModal)
         @php $f = 'w-full rounded-md border-gray-300 text-sm'; @endphp
-        <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" wire:click.self="$set('showModal', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl p-5 w-full max-w-lg max-h-[92vh] overflow-y-auto" x-data="{ q: '' }">
                 <h2 class="text-lg font-semibold text-gray-900">Nouveau bon de chargement</h2>
                 <p class="text-xs text-gray-500 mb-4">Choisissez les bons de livraison à charger : les produits sont regroupés sur un seul bon.</p>

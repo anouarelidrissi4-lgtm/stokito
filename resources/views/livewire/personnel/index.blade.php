@@ -81,7 +81,7 @@
 
     {{-- employee form --}}
     @if ($showForm)
-        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" wire:click.self="$set('showForm', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showForm', false); bd = false">
             <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ $editId ? 'Modifier l’employé' : 'Nouvel employé' }}</h2>
                 <div class="grid sm:grid-cols-2 gap-3">
@@ -107,7 +107,7 @@
     {{-- quick advance --}}
     @if ($avanceFor)
         @php $avEmp = $employes->firstWhere('id', $avanceFor); @endphp
-        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" wire:click.self="$set('avanceFor', null)">
+        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('avanceFor', null); bd = false">
             <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
                 <h2 class="text-lg font-semibold text-gray-900">Avance sur salaire</h2>
                 <p class="text-sm text-gray-500 mb-4">{{ $avEmp->nom ?? '' }} · retirée automatiquement de sa prochaine paie.</p>

@@ -40,7 +40,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" wire:click.self="$set('showModal', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
                 <h2 class="text-lg font-semibold mb-4">{{ $editingId ? 'Modifier' : 'Nouvelle' }} categorie</h2>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Nom</label>

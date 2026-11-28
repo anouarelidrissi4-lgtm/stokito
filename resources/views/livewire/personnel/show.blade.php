@@ -97,7 +97,7 @@
 
     {{-- panels --}}
     @if ($panel)
-        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" wire:click.self="$set('panel', '')">
+        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('panel', ''); bd = false">
             <div class="bg-white rounded-xl shadow-xl w-full {{ $panel === 'paie' ? 'max-w-xl' : 'max-w-md' }} p-6">
                 @if ($panel === 'paie')
                     <h2 class="text-lg font-semibold text-gray-900">Paie de {{ $e->nom }}</h2>

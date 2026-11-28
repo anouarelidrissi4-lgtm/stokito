@@ -98,7 +98,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" wire:click.self="$set('showModal', false)">
+        <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <form wire:submit="save" class="bg-white rounded-lg shadow-xl p-6 w-full max-w-lg">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editId ? 'Modifier la dépense' : 'Nouvelle dépense' }}</h2>
 
