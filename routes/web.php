@@ -396,7 +396,7 @@ Route::middleware(['auth'])->group(function () {
         $devis = \App\Models\Devis::with(['client', 'items.product'])->findOrFail($devisId);
         $pdf = \App\Support\DocumentPdf::devis($devis);
 
-        return $pdf->download($devis->numero.'.pdf');
+        return request()->boolean('voir') ? $pdf->stream($devis->numero.'.pdf') : $pdf->download($devis->numero.'.pdf');
     })->name('devis.pdf');
     // quotes ticked in the list -> one PDF, one per page (2026-11-27)
     Route::get('devis/pdf-selection', function (\Illuminate\Http\Request $request) {
@@ -417,7 +417,10 @@ Route::middleware(['auth'])->group(function () {
 
         $sansPrix = request()->boolean('sans_prix');
 
-        return \App\Support\DocumentPdf::bonLivraison($bl, $sansPrix)->download($bl->numero.($sansPrix ? '-sans-prix' : '').'.pdf');
+        $pdfBl = \App\Support\DocumentPdf::bonLivraison($bl, $sansPrix);
+        $nomBl = $bl->numero.($sansPrix ? '-sans-prix' : '').'.pdf';
+
+        return request()->boolean('voir') ? $pdfBl->stream($nomBl) : $pdfBl->download($nomBl);
     })->name('bon-livraisons.pdf');
     // delivery notes ticked in the list -> one PDF, one per page (2026-11-27)
     Route::get('bon-livraisons/pdf-selection', function (\Illuminate\Http\Request $request) {
@@ -516,7 +519,7 @@ Route::middleware(['auth'])->group(function () {
         $facture = \App\Models\Facture::with(['client', 'items.product'])->findOrFail($factureId);
         $pdf = \App\Support\DocumentPdf::facture($facture);
 
-        return \App\Support\FacturX::response($facture, $pdf); // Factur-X (EN 16931) for companies in France
+        return \App\Support\FacturX::response($facture, $pdf, request()->boolean('voir') ? 'inline' : 'attachment'); // Factur-X (EN 16931) for companies in France
     })->name('factures.pdf');
     Route::get('factures/{factureId}/xml', function ($factureId) {
         abort_unless(auth()->user()->hasPermission('factures_consulter'), 403);
