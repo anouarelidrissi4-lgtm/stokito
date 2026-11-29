@@ -12,3 +12,4 @@ Artisan::command('inspire', function () {
 \Illuminate\Support\Facades\Schedule::command('factures:relancer')->dailyAt('09:00');
 \Illuminate\Support\Facades\Schedule::command('caisse:cloturer')->dailyAt('00:15');
 \Illuminate\Support\Facades\Schedule::command('depenses:recurrentes')->dailyAt('06:10');
+\Illuminate\Support\Facades\Schedule::command('seo:indexnow')->weeklyOn(1, '07:30');

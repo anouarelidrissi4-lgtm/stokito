@@ -57,6 +57,7 @@
         <span>&copy; {{ date('Y') }} Stokito · {{ __('Tous droits réservés.') }}</span>
         <a href="{{ route('legal.terms') }}" class="hover:text-white">{{ __('Conditions d’utilisation') }}</a>
         <a href="{{ route('legal.privacy') }}" class="hover:text-white">{{ __('Politique de confidentialité') }}</a>
+        <a href="{{ route('seo.a-propos') }}" class="hover:text-white">{{ __('À propos') }}</a>
         <a href="{{ route('legal.mentions') }}" class="hover:text-white">{{ __('Mentions légales') }}</a>
         <button type="button" onclick="window.stkConsent && stkConsent.open()" class="hover:text-white">{{ __('Gérer les cookies') }}</button>
     </div>

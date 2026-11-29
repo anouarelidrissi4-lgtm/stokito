@@ -28,6 +28,36 @@ Route::view('gestion-de-stock-excel', 'seo.gestion-de-stock-excel')->name('seo.s
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
+Route::view('a-propos', 'seo.a-propos')->name('seo.a-propos');
+
+// /llms.txt (2026-11-29): a short plain-text summary for AI assistants. Google says it ignores it; harmless elsewhere.
+Route::get('llms.txt', function () {
+    $P = \App\Support\Plans::PRICES;
+    $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
+    $lines = [
+        '# Stokito',
+        '',
+        '> Logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse pour commerces, grossistes, artisans et petites entreprises (France, Maroc, pays francophones). Interface en français, arabe et anglais.',
+        '',
+        '- Plan gratuit : devis, bons de livraison, stock, caisse et '.$free.' factures par mois, sans carte bancaire.',
+        '- Pro : '.$P['pro']['annee']['EUR'].' € par an. Premium : '.$P['premium']['annee']['EUR'].' € par an. '.\App\Support\Plans::TRIAL_MONTHS.' mois de Premium offerts à l’inscription.',
+        '- Factures au format Factur-X (EN 16931) pour les entreprises françaises. Stokito n’est pas une plateforme agréée. La caisse n’est pas certifiée NF525.',
+        '',
+        '## Pages',
+        '- [À propos : faits, prix, limites]('.route('seo.a-propos').')',
+        '- [Accueil et tarifs]('.url('/').')',
+        '- [Gestion de stock]('.route('seo.logiciel-gratuit').')',
+        '- [Devis et factures]('.route('seo.logiciel-devis-facture').')',
+        '- [Factur-X]('.route('seo.factur-x').')',
+        '- [Facturation auto-entrepreneur]('.route('seo.facturation-auto-entrepreneur').')',
+        '- [Facturation BTP]('.route('seo.facturation-btp').')',
+        '- [Caisse]('.route('seo.caisse').')',
+        '- [Blog]('.route('blog.index').')',
+        '- Contact : contact@stokito.com',
+    ];
+
+    return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('llms');
 
 // old guide file names (before the Stokito rebrand, 2026-11-24) -> new ones
 Route::get('docs/guide-stockpilot-{lang}.pdf', fn (string $lang) => redirect('/docs/guide-stokito-'.$lang.'.pdf', 301))->where('lang', 'fr|ar|en');
@@ -48,6 +78,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.factur-x'), 'lastmod' => '2026-11-28', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('blog.index'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'daily', 'priority' => '0.8'],
     ]);
 
