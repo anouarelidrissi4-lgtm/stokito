@@ -42,7 +42,7 @@
 <div>
     <section class="bg-zinc-900 text-white">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-12">
-            <nav aria-label="Fil d’Ariane" class="ind-mono text-xs text-zinc-400"><a href="{{ url('/') }}" class="hover:text-zinc-900">Accueil</a> <span aria-hidden="true">/</span> <span class="text-[#d6d6d6]">À propos</span></nav>
+            <nav aria-label="Fil d’Ariane" class="ind-mono text-xs text-zinc-400"><a href="{{ url('/') }}" class="hover:text-white">Accueil</a> <span aria-hidden="true">/</span> <span class="text-[#d6d6d6]">À propos</span></nav>
             <h1 class="mt-6 ind-h text-4xl sm:text-5xl leading-[0.95]">À propos de <span class="text-amber-300">Stokito</span></h1>
             <p class="mt-5 text-lg text-zinc-300 leading-relaxed">Stokito est un logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse, pour les commerces, grossistes, artisans et petites entreprises, en France, au Maroc et dans d’autres pays francophones.</p>
             <p class="mt-3 ind-mono text-xs text-zinc-400">Dernière mise à jour : 29 novembre 2026</p>
@@ -51,7 +51,7 @@
 
     <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-[17px] leading-[1.85] text-zinc-700 [&_h2]:font-bold [&_h2]:text-zinc-900 [&_h2]:text-2xl [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:pt-4 [&_h2]:border-t [&_h2]:border-zinc-200 [&_p]:mb-4 [&_strong]:text-zinc-900 [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:mb-6 [&_ul]:space-y-2 [&_a]:font-semibold [&_a]:text-zinc-900 [&_a]:underline [&_a]:decoration-[#ffcc00] [&_a]:decoration-2 [&_a]:underline-offset-4">
 
-        <h2 id="fiche">Stokito en une fiche</h2>
+        <h2 id="fiche" class="!mt-0 !border-0 !pt-0">Stokito en une fiche</h2>
         <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
             <table class="min-w-full text-[15px]">
                 <tbody class="divide-y divide-zinc-200">
