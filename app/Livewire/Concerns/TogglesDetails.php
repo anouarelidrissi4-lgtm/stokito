@@ -16,12 +16,12 @@ trait TogglesDetails
     }
 
     /** open documents with what the details panel shows (same scopes as the list: company + demo mode) */
-    protected function detailsFor(string $model)
+    protected function detailsFor(string $model, array $with = ['client', 'items.product'])
     {
         if (! $this->openDetails) {
             return collect();
         }
 
-        return $model::with(['client', 'items.product'])->whereIn('id', $this->openDetails)->get()->keyBy('id');
+        return $model::with($with)->whereIn('id', $this->openDetails)->get()->keyBy('id');
     }
 }

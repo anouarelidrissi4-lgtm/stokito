@@ -11,6 +11,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
 
@@ -121,6 +122,7 @@ class Index extends Component
             ->paginate(20);
 
         return view('livewire.bons-de-chargement.index', [
+            'details' => $this->detailsFor(BonDeChargement::class, ['bonLivraison.client', 'bonLivraisons.client', 'lignes']),
             'chargements' => $chargements,
             'availableBonLivraisons' => $this->showModal ? BonLivraison::with('client')->orderByDesc('date')->orderByDesc('id')->limit(300)->get() : collect(),
         ])->layout('layouts.app');

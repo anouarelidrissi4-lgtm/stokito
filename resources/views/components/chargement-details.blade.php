@@ -1,0 +1,56 @@
+{{-- Details of a loading slip, opened under its row by the eye button (2026-11-29). Same idea as x-doc-details. --}}
+@props(['bc'])
+@php
+    $bls = $bc->bonLivraisons->isNotEmpty() ? $bc->bonLivraisons : collect([$bc->bonLivraison])->filter();
+    $clients = $bls->map(fn ($b) => $b->client ? \App\Support\SalesLists::clientLabel($b->client) : null)->filter()->unique()->values();
+    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-amber-100 text-amber-800', 'charge' => 'bg-green-100 text-green-700'];
+    $lineLabel = \App\Models\BonChargementLigne::STATUTS;
+    $statutLabel = \App\Models\BonDeChargement::STATUTS[$bc->status] ?? $bc->status;
+@endphp
+<div class="p-4 sm:p-5 text-sm text-zinc-800 space-y-4">
+    <div class="flex flex-wrap gap-x-10 gap-y-3">
+        <div class="min-w-[10rem]">
+            <div class="text-xs font-medium text-zinc-500">Bon(s) de livraison</div>
+            <div class="font-semibold text-zinc-900">{{ $bls->pluck('numero')->filter()->implode(', ') ?: '—' }}</div>
+        </div>
+        <div class="min-w-[10rem]">
+            <div class="text-xs font-medium text-zinc-500">Client</div>
+            <div class="font-semibold text-zinc-900">{{ $clients->implode(', ') ?: '—' }}</div>
+        </div>
+        <div><div class="text-xs font-medium text-zinc-500">Date</div><div class="font-medium">{{ $bc->date?->format('d/m/Y') ?? '—' }}</div></div>
+        <div><div class="text-xs font-medium text-zinc-500">Statut</div><div class="font-medium">{{ $statutLabel }}</div></div>
+        @if ($bc->chauffeur)<div><div class="text-xs font-medium text-zinc-500">Chauffeur</div><div class="font-medium">{{ $bc->chauffeur }}</div></div>@endif
+        @if ($bc->vehicule)<div><div class="text-xs font-medium text-zinc-500">Véhicule</div><div class="font-medium">{{ $bc->vehicule }}</div></div>@endif
+        @if ($bc->commercial)<div><div class="text-xs font-medium text-zinc-500">Commercial</div><div class="font-medium">{{ $bc->commercial }}</div></div>@endif
+    </div>
+
+    <div class="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="text-xs text-zinc-500 text-left">
+                    <th class="px-3 py-2 font-medium">Produit</th>
+                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap">Chargé / à charger</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+                @forelse ($bc->lignes as $l)
+                    @php $st = $l->statut(); @endphp
+                    <tr>
+                        <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}<span class="mt-1 block"><span class="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></span></td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums"><b>{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</b> / {{ \App\Support\Fmt::qty($l->quantite_commandee) }} <span class="text-xs text-zinc-400">{{ $l->unite }}</span></td>
+                    </tr>
+                @empty
+                    <tr><td colspan="2" class="px-3 py-4 text-center text-zinc-400">Aucune ligne.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if ($bc->notes)
+        <p class="text-zinc-600"><span class="font-medium text-zinc-500">Notes :</span> {{ $bc->notes }}</p>
+    @endif
+
+    <div>
+        <a href="{{ route('bons-de-chargement.show', $bc->id) }}" wire:navigate class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]">Charger</a>
+    </div>
+</div>

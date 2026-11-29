@@ -72,11 +72,15 @@
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-right text-sm whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <button type="button" wire:click="delete({{ $bc->id }})" wire:confirm="Supprimer {{ $bc->numero }} ?{{ $bc->bon_livraison_id ? ' Il ne sera pas recréé pour ce bon de livraison.' : '' }}" class="p-1 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
+                                    <button type="button" wire:click="toggleDetails({{ $bc->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($bc->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($bc->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
                                     <a href="{{ route('bons-de-chargement.pdf', $bc->id) }}" target="_blank" class="{{ $pdfBtn }}"><x-sp-icon name="printer" class="w-3.5 h-3.5" />PDF</a>
                                     <a href="{{ route('bons-de-chargement.show', $bc->id) }}" wire:navigate class="inline-flex items-center gap-1 border border-gray-300 bg-white px-2 py-1 rounded-md text-xs font-bold text-gray-800 hover:border-zinc-900">Charger</a>
                                 </div>
                             </td>
                         </tr>
+                    @if (isset($details[$bc->id]))
+                        <tr wire:key="bc-d-{{ $bc->id }}"><td colspan="10" class="p-0 bg-zinc-50 border-b border-zinc-200"><x-chargement-details :bc="$details[$bc->id]" /></td></tr>
+                    @endif
                     @empty
                         <tr><td colspan="10" class="px-6 py-8 text-center text-sm text-gray-400">Aucun bon de chargement.</td></tr>
                     @endforelse
@@ -97,9 +101,11 @@
                         @if ($bc->chauffeur || $bc->vehicule || $bc->commercial)<span class="block text-xs text-gray-500">{{ implode(' · ', array_filter([$bc->chauffeur, $bc->vehicule, $bc->commercial ? 'Commercial : '.$bc->commercial : null])) }}</span>@endif</div>
                     <div class="mt-3 flex justify-end gap-2">
                         <button type="button" wire:click="delete({{ $bc->id }})" wire:confirm="Supprimer {{ $bc->numero }} ?{{ $bc->bon_livraison_id ? ' Il ne sera pas recréé pour ce bon de livraison.' : '' }}" class="p-1 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
+                        <button type="button" wire:click="toggleDetails({{ $bc->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($bc->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($bc->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
                         <a href="{{ route('bons-de-chargement.pdf', $bc->id) }}" target="_blank" class="{{ $pdfBtn }}"><x-sp-icon name="printer" class="w-3.5 h-3.5" />PDF</a>
                         <a href="{{ route('bons-de-chargement.show', $bc->id) }}" wire:navigate class="inline-flex items-center border border-gray-300 bg-white px-2 py-1 rounded-md text-xs font-bold text-gray-800">Charger</a>
                     </div>
+                    @if (isset($details[$bc->id]))<div class="mt-3 border-t border-zinc-200 pt-3"><x-chargement-details :bc="$details[$bc->id]" /></div>@endif
                 </div>
             @empty
                 <div class="px-6 py-8 text-center text-sm text-gray-400">Aucun bon de chargement.</div>
