@@ -1,6 +1,7 @@
 {{-- Administration › Abonnement (2026-11-27): current plan, usage this month, the 3 plans and how to pay (WhatsApp / transfer now, PayPal later) --}}
 @php
     $L = \App\Support\Plans::LABELS;
+    $online = \App\Support\Checkout::availableFor(auth()->user());   // PayPal checkout (2026-11-29)
     $ends = $project?->plan_ends_at;
     $daysLeft = $ends && $plan !== 'free' ? max(0, (int) now()->startOfDay()->diffInDays($ends->copy()->startOfDay(), false)) : null;
     $fmtLimit = fn ($used, $limit, $none = 'Non inclus') => $limit === null ? $used.' · illimité' : ($limit === 0 ? $none : $used.' / '.$limit);
@@ -93,6 +94,16 @@
                         <span class="flex h-11 items-center justify-center rounded-lg border border-zinc-200 text-sm {{ $isCurrent ? 'font-semibold text-zinc-600' : 'text-zinc-400' }}">{{ $isCurrent ? 'Votre plan actuel' : 'Toujours disponible' }}</span>
                     @else
                         @if ($renew)<p class="mb-2 text-center text-xs font-semibold {{ $top ? 'text-[#d4af37]' : 'text-zinc-500' }}">Votre plan actuel</p>@endif
+                        @if ($online)
+                            <a :href="period === 'annee' ? @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'annee'])) : @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'trimestre']))"
+                               class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
+                                {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }} · payer en ligne
+                            </a>
+                            <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
+                               class="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold {{ $top ? 'border-[#d4af37]/60 bg-transparent text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900' }}">
+                                <x-sp-icon name="whatsapp" class="w-4 h-4" /> Payer par virement
+                            </a>
+                        @else
                         <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
                            class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 font-bold shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
                             <x-sp-icon name="whatsapp" class="w-4 h-4" /> {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
@@ -101,6 +112,7 @@
                            class="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold {{ $top ? 'border-[#d4af37]/60 bg-transparent text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900' }}">
                             Payer avec PayPal · <span x-text="period === 'annee' ? @js(\App\Support\Plans::PRICES[$p]['annee']['EUR'].' €') : @js(\App\Support\Plans::PRICES[$p]['trimestre']['EUR'].' €')"></span>
                         </a>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -109,7 +121,8 @@
 
     <div class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600 leading-relaxed">
         <p><strong class="text-zinc-900">Comment payer ?</strong> Cliquez sur « Choisir » : votre demande part sur WhatsApp. Nous vous envoyons les coordonnées pour payer par virement ou versement bancaire, et votre plan est activé dès réception du paiement.</p>
-        <p class="mt-2"><strong class="text-zinc-900">PayPal ?</strong> Cliquez sur « Payer avec PayPal » (montant en euros) et choisissez « Biens et services ». Envoyez ensuite la confirmation sur WhatsApp : votre plan est activé dans la journée.</p>
+        @if ($online)<p class="mt-2"><strong class="text-zinc-900">En ligne.</strong> « Payer en ligne » ouvre le paiement PayPal (montant en euros) : le plan est activé dès que PayPal confirme.</p>@endif
+        <p class="mt-2 {{ $online ? 'hidden' : '' }}"><strong class="text-zinc-900">PayPal ?</strong> Cliquez sur « Payer avec PayPal » (montant en euros) et choisissez « Biens et services ». Envoyez ensuite la confirmation sur WhatsApp : votre plan est activé dans la journée.</p>
         <p class="mt-2"><strong class="text-zinc-900">Sans engagement.</strong> Pas de renouvellement automatique : à la fin de la période, votre compte repasse au plan Free et vos données restent là. Premier paiement remboursé sur simple demande dans les 14 jours. Voir les <a href="{{ route('legal.terms') }}" target="_blank" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">conditions générales de vente</a>.</p>
     </div>
 </div>

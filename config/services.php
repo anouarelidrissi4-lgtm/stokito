@@ -35,6 +35,13 @@ return [
         'copilot_per_month' => (int) env('AI_COPILOT_PER_MONTH', 150),
     ],
 
+    // Online payment of plans (2026-11-29). Without both keys the checkout page doesn't exist. mode: sandbox (test) | live.
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'secret' => env('PAYPAL_CLIENT_SECRET'),
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),
