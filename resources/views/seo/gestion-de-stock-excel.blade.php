@@ -175,7 +175,7 @@
         <p class="mb-5">Vous n’avez rien à ressaisir : <strong class="text-zinc-900">ce modèle Excel s’importe tel quel</strong> dans Stokito (Catalogue › Produits › Importer Excel). Références, désignations, catégories, unités, prix, stock et seuils d’alerte sont repris. Vos codes barres s’impriment ensuite avec le <a href="{{ route('seo.etiquette-code-barre') }}" class="{{ $a }}">créateur d’étiquettes code barre</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Votre stock, vos devis et vos factures au même endroit</p>
-            <p class="mt-2 text-zinc-300">Stokito est un <a href="{{ route('seo.logiciel-gratuit') }}" class="underline decoration-amber-400 decoration-2 underline-offset-4">logiciel de gestion de stock gratuit</a>, sans carte bancaire. Importez ce fichier Excel et votre catalogue est prêt en une minute.</p>
+            <p class="mt-2 text-zinc-300">Stokito est un <a href="{{ route('seo.logiciel-gratuit') }}" class="underline decoration-amber-400 decoration-2 underline-offset-4">logiciel de gestion de stock gratuit</a>, sans carte bancaire (factures : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} par mois dans le plan gratuit). Importez ce fichier Excel et votre catalogue est prêt en une minute.</p>
             <div class="mt-5 flex flex-wrap gap-3">
                 <a href="{{ route('register') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold">Créer un compte gratuit</a>
                 <a href="{{ route('demo.login') }}" class="inline-flex items-center h-11 px-5 rounded-lg border border-white/25 font-semibold hover:bg-white/10">Tester la démo</a>

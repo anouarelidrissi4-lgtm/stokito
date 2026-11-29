@@ -12,7 +12,7 @@
         ['Factur-X est-il obligatoire ?', 'Aucun des trois formats n’est imposé : Factur-X, UBL et CII sont tous acceptés par les plateformes agréées. Factur-X a un avantage pour les petites entreprises : le même fichier se lit comme un PDF classique et se traite automatiquement par les logiciels.'],
         ['Un PDF Factur-X envoyé par email suffit-il ?', 'Pas une fois votre obligation d’émission commencée (le 1er septembre 2027 pour les PME et micro-entreprises) : vos factures à des entreprises établies en France devront alors passer par une plateforme agréée. D’ici là, un PDF Factur-X envoyé par email reste une facture PDF normale, que le logiciel de votre client peut en plus lire automatiquement.'],
         ['Comment vérifier qu’un PDF contient bien Factur-X ?', 'Ouvrez le PDF dans Adobe Acrobat Reader et cliquez sur le trombone (Pièces jointes) : un fichier factur-x.xml doit apparaître. Dans Stokito, le menu Actions de chaque facture propose aussi « XML Factur-X » pour télécharger ce fichier seul.'],
-        ['Factur-X est-il payant dans Stokito ?', 'Non. Factur-X est inclus dans toutes les formules de Stokito, y compris l’offre gratuite, pour toutes les entreprises établies en France.'],
+        ['Factur-X est-il payant dans Stokito ?', 'Non. Factur-X est inclus dans toutes les formules de Stokito, y compris l’offre gratuite (' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois), pour toutes les entreprises établies en France.'],
         ['Je suis auto-entrepreneur sans TVA, ça marche ?', 'Oui. Si la franchise en base de TVA est cochée dans Ma Société, le XML indique la catégorie de TVA « exonérée » avec la mention « TVA non applicable, art. 293 B du CGI », et votre SIRET sert d’identifiant fiscal si vous n’avez pas de numéro de TVA.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
@@ -51,7 +51,7 @@
 @endphp
 @component('layouts.public', [
     'title' => 'Factur-X gratuit : facture électronique EN 16931 prête pour 2027 | Stokito',
-    'description' => 'Créez vos factures Factur-X gratuitement : PDF/A-3 avec XML EN 16931 joint, validé par les règles officielles. Prêt pour la facture électronique 2027.',
+    'description' => 'Factures Factur-X : PDF/A-3 avec XML EN 16931 joint. Gratuit jusqu’à ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois. Prêt pour la facture électronique 2027.',
     'canonical' => $url,
     'jsonLd' => $jsonLd,
 ])
@@ -70,7 +70,7 @@
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900">Tester la démo</a>
                 </div>
-                <p class="mt-4 ind-mono text-xs text-zinc-400">Profil EN 16931 · PDF/A-3 · Sans carte bancaire</p>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Profil EN 16931 · PDF/A-3 · plan gratuit : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</p>
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <img src="/images/screens/facture-electronique-factur-x.webp?v=20261128" width="1400" height="900" alt="Facture Factur-X générée par Stokito : le PDF de la facture et le fichier factur-x.xml joint au format EN 16931" class="w-full">
@@ -216,7 +216,7 @@
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">
                 <p class="!mb-2 ind-h text-xl leading-none text-white">Votre première facture Factur-X</p>
-                <p class="!mb-5 text-zinc-300">Créez votre compte, renseignez votre SIRET dans Ma Société, puis faites une facture : le PDF contient déjà son XML.</p>
+                <p class="!mb-5 text-zinc-300">Créez votre compte, renseignez votre SIRET dans Ma Société, puis faites une facture : le PDF contient déjà son XML ({{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois dans le plan gratuit).</p>
                 <div class="flex flex-wrap gap-3">
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] !text-[#111] !no-underline">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white !text-[#111] !no-underline">Tester la démo</a>

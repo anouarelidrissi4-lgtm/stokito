@@ -278,7 +278,7 @@
         </ul>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Vos codes barres, votre stock et votre caisse au même endroit</p>
-            <p class="mt-2 text-zinc-300">Stokito est un <a href="{{ route('seo.logiciel-gratuit') }}" class="underline decoration-amber-400 decoration-2 underline-offset-4">logiciel de gestion de stock gratuit</a>, sans carte bancaire : produits, codes barres, devis, factures et caisse.</p>
+            <p class="mt-2 text-zinc-300">Stokito est un <a href="{{ route('seo.logiciel-gratuit') }}" class="underline decoration-amber-400 decoration-2 underline-offset-4">logiciel de gestion de stock gratuit</a>, sans carte bancaire : produits, codes barres, devis, caisse et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois dans le plan gratuit.</p>
             <div class="mt-5 flex flex-wrap gap-3">
                 <a href="{{ route('register') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold">Créer un compte gratuit</a>
                 <a href="{{ route('demo.login') }}" class="inline-flex items-center h-11 px-5 rounded-lg border border-white/25 font-semibold hover:bg-white/10">Tester la démo</a>

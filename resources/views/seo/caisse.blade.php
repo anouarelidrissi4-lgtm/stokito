@@ -98,7 +98,7 @@
         <p>Sans l’un ou l’autre, l’amende est de <strong>7 500 € par logiciel</strong> (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051203251" target="_blank" rel="noopener">article 1770 duodecies du CGI</a>), avec 60 jours pour se mettre en règle.</p>
 
         <h2 id="stokito">La caisse Stokito</h2>
-        <p>Stokito est un logiciel en ligne de gestion de stock, de devis et de factures, <strong>actuellement gratuit</strong>. La caisse s’active dans « Ma Société » et utilise le même catalogue, le même stock et le même tableau de bord que vos factures.</p>
+        <p>Stokito est un logiciel en ligne de gestion de stock, de devis et de factures. La caisse est comprise dans le <strong>plan gratuit</strong>, limité à {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois. La caisse s’active dans « Ma Société » et utilise le même catalogue, le même stock et le même tableau de bord que vos factures.</p>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
             @foreach ([
                 ['Vendre', 'Touchez un produit ou scannez son code-barres, ajustez la quantité, le prix ou une remise. Paiement en espèces, carte, chèque ou un mélange ; le rendu de monnaie se calcule.'],

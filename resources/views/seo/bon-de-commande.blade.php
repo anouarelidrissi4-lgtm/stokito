@@ -156,7 +156,7 @@
         </ul>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Arrêtez de remplir vos bons de commande à la main</p>
-            <p class="mt-2 text-zinc-300">Stokito est gratuit, sans carte bancaire. Bons de commande, devis, bons de livraison, factures et stock au même endroit.</p>
+            <p class="mt-2 text-zinc-300">Stokito a un plan gratuit, sans carte bancaire : bons de commande, devis, bons de livraison, stock et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois.</p>
             <div class="mt-5 flex flex-wrap gap-3">
                 <a href="{{ route('register') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold">Créer un compte gratuit</a>
                 <a href="{{ route('demo.login') }}" class="inline-flex items-center h-11 px-5 rounded-lg border border-white/25 font-semibold hover:bg-white/10">Tester la démo</a>

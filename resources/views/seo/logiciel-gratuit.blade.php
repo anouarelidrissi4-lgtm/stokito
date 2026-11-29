@@ -2,7 +2,7 @@
 @php
     $url = route('seo.logiciel-gratuit');
     $faqs = [
-        ['Existe-t-il un logiciel de gestion de stock vraiment gratuit ?', 'Oui. Certains logiciels sont gratuits sans limite de durée, d’autres sont des essais de quelques jours ou des versions limitées en nombre de produits, d’utilisateurs ou de documents. Lisez toujours ce qui est inclus avant d’y mettre vos données. Stokito est actuellement gratuit, sans carte bancaire.'],
+        ['Existe-t-il un logiciel de gestion de stock vraiment gratuit ?', 'Oui. Certains logiciels sont gratuits sans limite de durée, d’autres sont des essais de quelques jours ou des versions limitées en nombre de produits, d’utilisateurs ou de documents. Lisez toujours ce qui est inclus avant d’y mettre vos données. Stokito propose un plan gratuit sans carte bancaire : stock, devis, bons de livraison, caisse et ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois.'],
         ['Quels sont les logiciels de gestion de stock les plus utilisés ?', 'On trouve trois familles : les tableurs comme Excel ou Google Sheets, les logiciels de gestion commerciale en ligne qui relient stock, devis et factures, et les ERP plus complets pour les grandes structures. Pour une PME qui vend tous les jours, un logiciel en ligne relié aux factures est souvent le bon compromis.'],
         ['Combien coûte un logiciel de gestion de stock ?', 'Cela dépend du modèle : gratuit, abonnement mensuel (souvent par utilisateur), ou licence achetée une fois avec des frais de mise à jour. Comparez le coût total sur un an pour votre nombre d’utilisateurs, et vérifiez ce qui est facturé en plus : utilisateurs, dépôts, modules, support.'],
         ['Peut-on gérer son stock avec Excel ?', 'Oui pour démarrer avec peu de références et un seul utilisateur. Dès que plusieurs personnes vendent et livrent chaque jour, la mise à jour à la main crée des écarts. Notre guide sur la gestion de stock compare les deux en détail.'],
@@ -55,7 +55,7 @@
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900">Tester la démo</a>
                 </div>
-                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · Sans installation · FR / AR / EN</p>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · plan gratuit : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois · FR / AR / EN</p>
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/products</div>
@@ -140,7 +140,7 @@
         <p>Un dernier point : la <strong>facturation électronique</strong>. En France comme au Maroc, elle devient obligatoire par étapes, avec des plateformes et des formats imposés. Demandez à l’éditeur où il en est. Pour le Maroc, voir notre article sur <a href="{{ $ice }}">l’ICE, l’IF, le RC et la facturation électronique DGI</a>.</p>
 
         <h2 id="stokito">Stokito : ce qui est inclus gratuitement</h2>
-        <p>Stokito est un logiciel de gestion de stock en ligne pensé pour les commerces, grossistes et sociétés de négoce. L’inscription et l’utilisation sont <strong>actuellement gratuites</strong>, sans carte bancaire. Si des offres payantes sont créées plus tard, elles seront annoncées à l’avance (voir nos <a href="{{ route('legal.terms') }}">conditions d’utilisation</a>).</p>
+        <p>Stokito est un logiciel de gestion de stock en ligne pensé pour les commerces, grossistes et sociétés de négoce. Le plan Free est <strong>gratuit</strong>, sans carte bancaire : stock, devis, bons de livraison, caisse et <strong>{{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</strong>. Les offres payantes ajoutent les factures illimitées (Pro : {{ \App\Support\Plans::PRICES['pro']['annee']['EUR'] }} € par an) et les fonctions IA. Chaque nouveau compte profite de 3 mois de Premium offerts (voir nos <a href="{{ route('legal.terms') }}">conditions</a>).</p>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
             @foreach ([
                 ['Catalogue', 'Produits, catégories, marques, code-barres, import et export Excel, seuil d’alerte par produit.'],
@@ -157,7 +157,7 @@
                 </div>
             @endforeach
         </div>
-        <p>Ce que Stokito ne fait pas encore : ce n’est pas une plateforme de facturation électronique agréée, et la gestion de plusieurs dépôts n’est pas disponible. Les factures sont produites en PDF.</p>
+        <p>Ce que Stokito ne fait pas encore : ce n’est pas une plateforme de facturation électronique agréée, et la gestion de plusieurs dépôts n’est pas disponible. Les factures sont produites en PDF (au format Factur-X pour les entreprises établies en France).</p>
         <figure class="my-8 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
             <img src="/images/screens/screen-inventaire.webp?v=20261125m" width="1400" height="871" loading="lazy" alt="Écran d’inventaire du logiciel de gestion de stock Stokito : stock système, quantité comptée et écart par produit" class="w-full">
             <figcaption class="px-4 py-2 border-t border-zinc-200 text-sm text-zinc-600">L’inventaire dans Stokito : l’écart apparaît avant de corriger le stock (démo, données fictives).</figcaption>

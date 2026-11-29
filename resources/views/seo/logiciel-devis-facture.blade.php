@@ -37,7 +37,7 @@
 @endphp
 @component('layouts.public', [
     'title' => 'Logiciel devis facture gratuit : devis et factures en ligne (2026) | Stokito',
-    'description' => 'Logiciel devis facture gratuit en ligne : transformez un devis en facture en 2 clics, mentions obligatoires 2026, facture électronique, Mac et PC. Sans carte bancaire.',
+    'description' => 'Devis et factures en ligne : un devis devient facture en 2 clics, mentions 2026, Mac et PC. Gratuit jusqu’à ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois.',
     'canonical' => $url,
     'jsonLd' => $jsonLd,
 ])
@@ -56,7 +56,7 @@
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900">Tester la démo</a>
                 </div>
-                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · Mac, PC et mobile · FR / AR / EN</p>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · plan gratuit : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois · Mac, PC et mobile</p>
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/devis/create</div>
@@ -166,7 +166,7 @@
         <p>Si vous vendez aussi de la marchandise, ajoutez un septième critère : le lien avec le stock. Voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a>.</p>
 
         <h2 id="stokito">Du devis à la facture avec Stokito</h2>
-        <p>Stokito est un logiciel en ligne de devis, factures et gestion de stock pour les commerces, grossistes et PME. Il est <strong>actuellement gratuit</strong>, sans carte bancaire. Si des offres payantes sont créées plus tard, elles seront annoncées à l’avance (voir nos <a href="{{ route('legal.terms') }}">conditions d’utilisation</a>).</p>
+        <p>Stokito est un logiciel en ligne de devis, factures et gestion de stock pour les commerces, grossistes et PME. Le plan Free est <strong>gratuit</strong>, sans carte bancaire : devis, bons de livraison, stock, caisse et <strong>{{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</strong>. Pour facturer sans limite, le plan Pro coûte {{ \App\Support\Plans::PRICES['pro']['annee']['EUR'] }} € par an (ou {{ \App\Support\Plans::PRICES['pro']['trimestre']['EUR'] }} € les 3 mois). Chaque nouveau compte profite de 3 mois de Premium offerts (voir nos <a href="{{ route('legal.terms') }}">conditions</a>).</p>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
             @foreach ([
                 ['1. Devis', 'Choisissez le client, ajoutez vos produits ou prestations, une remise par ligne ou sur le total. Le devis passe de « Brouillon » à « Envoyé » puis « Accepté ».'],
