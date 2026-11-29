@@ -17,6 +17,7 @@ Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
 Allow: /a-propos
 Allow: /llms.txt
+Allow: /BingSiteAuth.xml
 Allow: /6e81f7cf424e640a11c81b5831d3b3f8.txt
 Allow: /js/code-barre.js
 Allow: /js/scanner-code-barre.js
