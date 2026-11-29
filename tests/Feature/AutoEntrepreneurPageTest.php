@@ -1,0 +1,35 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** SEO page « logiciel facturation auto-entrepreneur » (2026-11-29). */
+class AutoEntrepreneurPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_page_is_public_complete_and_structured(): void
+    {
+        $html = $this->get('/logiciel-facturation-auto-entrepreneur')->assertOk()
+            ->assertSee('Logiciel de facturation', false)
+            ->assertSee('TVA non applicable, art. 293 B du CGI', false)
+            ->assertSee('85 000', false)->assertSee('37 500', false)
+            ->assertSee('1er septembre 2027', false)
+            ->getContent();
+        $this->assertStringContainsString('"@type":"FAQPage"', $html);
+        $this->assertStringContainsString('"@type":"SoftwareApplication"', $html);
+        $this->assertStringContainsString('rel="canonical" href="'.url('/logiciel-facturation-auto-entrepreneur').'"', str_replace("'", '"', $html));
+        $this->assertSame(1, substr_count($html, '<h1'));
+    }
+
+    public function test_page_is_in_the_sitemap_and_linked_from_related_pages_and_the_footer(): void
+    {
+        $this->get('/sitemap.xml')->assertOk()->assertSee('/logiciel-facturation-auto-entrepreneur', false);
+        foreach (['/logiciel-devis-facture-gratuit', '/facture-electronique-factur-x', '/'] as $url) {
+            $this->get($url)->assertOk()->assertSee('/logiciel-facturation-auto-entrepreneur', false);
+        }
+        $this->assertStringContainsString('Allow: /logiciel-facturation-auto-entrepreneur', file_get_contents(public_path('robots.txt')));
+    }
+}
