@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // PayPal posts without our CSRF token; the route verifies PayPal's own signature instead
+        $middleware->validateCsrfTokens(except: ['webhooks/paypal']);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\EnsureProjectActive::class,

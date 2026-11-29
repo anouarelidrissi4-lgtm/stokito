@@ -91,4 +91,57 @@ class PayPal
 
         throw new RuntimeException('PayPal capture failed: HTTP '.$r->status().' '.($r->json('details.0.issue') ?? $r->json('name') ?? ''));
     }
+
+    /**
+     * Asks PayPal whether this notification really comes from it. The event is passed through byte for byte:
+     * re-encoding the JSON would break the signature check.
+     */
+    public static function verifyWebhook(array $headers, string $rawBody): bool
+    {
+        $webhookId = (string) config('services.paypal.webhook_id');
+        if ($webhookId === '' || json_decode($rawBody) === null) {
+            return false;
+        }
+        $meta = json_encode([
+            'auth_algo' => $headers['auth_algo'] ?? '',
+            'cert_url' => $headers['cert_url'] ?? '',
+            'transmission_id' => $headers['transmission_id'] ?? '',
+            'transmission_sig' => $headers['transmission_sig'] ?? '',
+            'transmission_time' => $headers['transmission_time'] ?? '',
+            'webhook_id' => $webhookId,
+        ], JSON_UNESCAPED_SLASHES);
+        $body = substr($meta, 0, -1).',"webhook_event":'.$rawBody.'}';
+
+        $r = self::api()->withBody($body, 'application/json')->post('/v1/notifications/verify-webhook-signature');
+        if ($r->serverError()) {
+            throw new RuntimeException('PayPal webhook verification failed: HTTP '.$r->status());   // PayPal side: let it retry
+        }
+        if (! $r->successful()) {
+            return false;                                           // PayPal refuses to verify it: forged or malformed, not our error
+        }
+
+        return $r->json('verification_status') === 'SUCCESS';
+    }
+
+    /** returns the id of the webhook pointing at $url, creating it if needed */
+    public static function ensureWebhook(string $url, array $events): string
+    {
+        $list = self::api()->get('/v1/notifications/webhooks');
+        if ($list->successful()) {
+            foreach ((array) $list->json('webhooks') as $w) {
+                if (($w['url'] ?? '') === $url) {
+                    return $w['id'];
+                }
+            }
+        }
+        $r = self::api()->post('/v1/notifications/webhooks', [
+            'url' => $url,
+            'event_types' => array_map(fn ($e) => ['name' => $e], $events),
+        ]);
+        if (! $r->successful() || ! $r->json('id')) {
+            throw new RuntimeException('PayPal webhook registration refused: HTTP '.$r->status().' '.mb_substr((string) $r->body(), 0, 300));
+        }
+
+        return $r->json('id');
+    }
 }

@@ -88,6 +88,28 @@ Route::get('locale/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('locale.switch');
 
+// PayPal notifications (2026-11-29): public, no session needed; every event is verified with PayPal before being read.
+Route::post('webhooks/paypal', function (\Illuminate\Http\Request $request) {
+    abort_unless(\App\Support\PayPal::configured() && filled(config('services.paypal.webhook_id')), 404);
+    $raw = (string) $request->getContent();
+    abort_unless(strlen($raw) < 200_000 && $request->hasHeader('PAYPAL-TRANSMISSION-SIG'), 400);
+
+    $genuine = \App\Support\PayPal::verifyWebhook([
+        'auth_algo' => $request->header('PAYPAL-AUTH-ALGO'),
+        'cert_url' => $request->header('PAYPAL-CERT-URL'),
+        'transmission_id' => $request->header('PAYPAL-TRANSMISSION-ID'),
+        'transmission_sig' => $request->header('PAYPAL-TRANSMISSION-SIG'),
+        'transmission_time' => $request->header('PAYPAL-TRANSMISSION-TIME'),
+    ], $raw);
+    if (! $genuine) {
+        \Illuminate\Support\Facades\Log::warning('paypal webhook: signature refused');
+        abort(400);
+    }
+    \App\Support\PayPalWebhook::handle((array) json_decode($raw, true));
+
+    return response()->noContent();
+})->middleware('throttle:60,1')->name('paypal.webhook');
+
 // « Payer maintenant » of the homepage (2026-11-29): keeps the chosen plan through sign-up / sign-in.
 Route::get('payer/{plan}/{period}', function (string $plan, string $period) {
     abort_unless(\App\Support\Checkout::shownPublicly()

@@ -30,6 +30,12 @@
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>
+        <!-- tests never see real payment or AI keys from .env -->
+        <env name="PAYPAL_CLIENT_ID" value="" force="true"/>
+        <env name="PAYPAL_CLIENT_SECRET" value="" force="true"/>
+        <env name="PAYPAL_MODE" value="sandbox" force="true"/>
+        <env name="PAYPAL_WEBHOOK_ID" value="" force="true"/>
+        <env name="ANTHROPIC_API_KEY" value="" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

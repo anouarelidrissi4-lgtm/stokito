@@ -114,7 +114,7 @@ class Checkout
             if ($pay->mode === 'live') {                                // a sandbox (test) payment changes nothing
                 $project->forceFill(['plan' => $pay->plan, 'plan_period' => $pay->period, 'plan_ends_at' => $until, 'plan_trial' => false])->save();
             }
-            $pay->update(['status' => 'completed', 'paypal_capture_id' => $c['capture_id'], 'payer_email' => $c['payer_email'], 'plan_ends_at' => $until, 'paid_at' => now()]);
+            $pay->update(['status' => 'completed', 'paypal_capture_id' => $c['capture_id'], 'payer_email' => $c['payer_email'] ?? $pay->payer_email, 'plan_ends_at' => $until, 'paid_at' => now()]);
 
             return 'completed';
         });
