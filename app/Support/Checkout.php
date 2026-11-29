@@ -33,6 +33,12 @@ class Checkout
         return PayPal::live() || $u->isSuperAdmin();
     }
 
+    /** « Payer maintenant » on the public pricing: for everybody once PayPal is live, for the superadmin while testing */
+    public static function shownPublicly(): bool
+    {
+        return PayPal::configured() && (PayPal::live() || (bool) auth()->user()?->isSuperAdmin());
+    }
+
     /** price of a plan for a period, decided here and nowhere else */
     public static function amount(string $plan, string $period): int
     {

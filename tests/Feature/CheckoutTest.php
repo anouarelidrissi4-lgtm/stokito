@@ -153,4 +153,20 @@ class CheckoutTest extends TestCase
         $this->assertSame('free', $u->project->fresh()->plan);
         Http::assertSent(fn ($r) => str_starts_with($r->url(), 'https://api-m.sandbox.paypal.com'));
     }
+
+    public function test_homepage_pay_button_is_public_only_when_live(): void
+    {
+        $this->keys('sandbox');
+        $this->get('/')->assertDontSee('Payer maintenant');
+        $this->get('/payer/pro/annee')->assertNotFound();
+
+        $this->keys('live');
+        $this->get('/')->assertSee('Payer maintenant');
+        $this->get('/payer/pro/annee')->assertRedirect(route('register'));
+        $this->assertSame('/abonnement/payer?plan=pro&period=annee', session('checkout_intent'));
+        $this->get('/payer/free/annee')->assertNotFound();
+
+        $this->companyUser('FR');
+        $this->get('/payer/premium/trimestre')->assertRedirect('/abonnement/payer?plan=premium&period=trimestre');
+    }
 }

@@ -81,7 +81,8 @@ new #[Layout('layouts.guest')] class extends Component
         session()->flash('welcome', true);
 
         session()->flash('gtm_event', ['event' => 'sign_up', 'method' => 'email']);   // GA4 conversion (sent only with consent)
-        $this->redirect(route('dashboard', absolute: false), navigate: false);
+        // came from « Payer maintenant » (2026-11-29): go to the checkout instead of the dashboard
+        $this->redirect(session()->pull('checkout_intent') ?: route('dashboard', absolute: false), navigate: false);
     }
 
     public function with(): array

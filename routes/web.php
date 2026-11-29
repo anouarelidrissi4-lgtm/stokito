@@ -88,6 +88,19 @@ Route::get('locale/{locale}', function (string $locale) {
     return redirect()->back();
 })->name('locale.switch');
 
+// « Payer maintenant » of the homepage (2026-11-29): keeps the chosen plan through sign-up / sign-in.
+Route::get('payer/{plan}/{period}', function (string $plan, string $period) {
+    abort_unless(\App\Support\Checkout::shownPublicly()
+        && in_array($plan, \App\Support\Checkout::PLANS, true) && isset(\App\Support\Plans::PERIODS[$period]), 404);
+    $checkout = route('abonnement.checkout', ['plan' => $plan, 'period' => $period], false);
+    if (auth()->check()) {
+        return redirect($checkout);
+    }
+    session(['checkout_intent' => $checkout, 'url.intended' => $checkout]);
+
+    return redirect()->route('register');
+})->name('pay.start');
+
 // One-click free trial: logs the visitor into the sandboxed demo account.
 // The demo account only ever sees/creates data flagged is_demo = true
 // (see App\Models\Concerns\ScopedToDemoMode), so nothing here can touch

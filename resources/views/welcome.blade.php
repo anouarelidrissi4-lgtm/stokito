@@ -786,6 +786,12 @@
                        class="mt-7 flex h-12 items-center justify-center rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : ($key === 'pro' ? 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' : 'border border-zinc-300 text-zinc-900 hover:border-zinc-900') }}">
                         {{ $key === 'free' ? __('Créer un compte gratuit') : __('Essayer 3 mois gratuits') }}
                     </a>
+                    @if ($key !== 'free' && \App\Support\Checkout::shownPublicly())
+                        <a :href="period === 'annee' ? @js(route('pay.start', [$key, 'annee'])) : @js(route('pay.start', [$key, 'trimestre']))" rel="nofollow"
+                           class="mt-2 flex h-11 items-center justify-center rounded-lg border text-sm font-bold {{ $top ? 'border-[#d4af37]/60 text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900' }}">
+                            {{ __('Payer maintenant') }}
+                        </a>
+                    @endif
                 </div>
             @endforeach
         </div>
