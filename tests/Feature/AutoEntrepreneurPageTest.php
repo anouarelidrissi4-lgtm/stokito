@@ -50,4 +50,13 @@ class AutoEntrepreneurPageTest extends TestCase
         $this->assertStringContainsString('Allow: /logiciel-facturation-btp', file_get_contents(public_path('robots.txt')));
         $this->assertFileExists(public_path('images/screens/devis-btp-assurance-decennale.webp'));
     }
+
+    public function test_new_pages_state_the_free_limit(): void
+    {
+        $limit = \App\Support\Plans::FREE_INVOICES_PER_MONTH.' factures par mois';
+        foreach (['/logiciel-facturation-auto-entrepreneur', '/logiciel-facturation-btp'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertGreaterThanOrEqual(3, substr_count($html, $limit), $url);   // hero note, FAQ, FAQ JSON-LD
+        }
+    }
 }
