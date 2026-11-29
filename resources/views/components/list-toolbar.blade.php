@@ -3,7 +3,7 @@
 <div class="sp-band p-4 rounded-t-xl grid grid-cols-2 md:flex md:flex-wrap md:items-end gap-2">
     <div class="col-span-2 md:flex-1 md:min-w-[220px]">
         <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
-        <input wire:model.live.debounce.300ms="search" type="search" placeholder="{{ $placeholder }}" class="w-full rounded-md border-gray-300 bg-white text-sm">
+        <x-search-input type="search" placeholder="{{ $placeholder }}" class="w-full rounded-md border-gray-300 bg-white text-sm" />
     </div>
     @if ($dates)
         <div>

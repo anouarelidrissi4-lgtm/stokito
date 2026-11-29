@@ -7,7 +7,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="sp-band p-4 border-b border-gray-200">
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Nom, prénom, code client ou téléphone…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm">
+            <x-search-input type="search" placeholder="Nom, prénom, code client ou téléphone…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm" />
         </div>
         <div class="divide-y divide-gray-100">
             @forelse ($clients as $client)

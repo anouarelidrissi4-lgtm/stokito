@@ -8,7 +8,7 @@
     </div>
 
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-4 flex flex-wrap items-center gap-3">
-        <input wire:model.live.debounce.300ms="search" type="text" placeholder="Rechercher référence, désignation, code-barres..." class="flex-1 min-w-[220px] rounded-lg border-slate-300 text-sm">
+        <x-search-input type="text" placeholder="Rechercher référence, désignation, code-barres..." class="flex-1 min-w-[220px] rounded-lg border-slate-300 text-sm" />
         <select wire:model.live="category" class="rounded-lg border-slate-300 text-sm">
             <option value="">Toutes les catégories</option>
             @foreach ($categories as $c)

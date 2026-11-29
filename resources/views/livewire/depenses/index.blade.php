@@ -50,7 +50,7 @@
                     <option value="{{ $k }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <input type="search" wire:model.live.debounce.400ms="search" placeholder="Rechercher un libellé ou une référence" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm">
+            <x-search-input type="search" placeholder="Rechercher un libellé ou une référence" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm" />
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100">

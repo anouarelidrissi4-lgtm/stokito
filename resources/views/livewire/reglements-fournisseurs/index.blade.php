@@ -16,7 +16,7 @@
         <div class="flex flex-wrap items-end gap-3">
             <div class="grow min-w-[200px]">
                 <label class="block text-xs font-medium text-zinc-700 mb-1">Recherche</label>
-                <input wire:model.live.debounce.300ms="search" type="search" placeholder="Nom du fournisseur…" class="{{ $field }} w-full">
+                <x-search-input type="search" placeholder="Nom du fournisseur…" class="{{ $field }} w-full" />
             </div>
             <div class="w-full sm:w-auto" x-data="{ open: false, q: '' }" @click.outside="open = false" @keydown.escape="open = false">
                 <label class="block text-xs font-medium text-zinc-700 mb-1">Fournisseurs</label>

@@ -38,7 +38,7 @@
 
 
     <div class="bg-white border border-zinc-200 p-4 flex flex-wrap items-center gap-3 rounded-xl">
-        <input wire:model.live.debounce.400ms="search" type="search" placeholder="Société, nom ou email…" class="flex-1 min-w-[220px] rounded-md border-gray-300 text-sm">
+        <x-search-input type="search" placeholder="Société, nom ou email…" class="flex-1 min-w-[220px] rounded-md border-gray-300 text-sm" />
         <select wire:model.live="periode" class="rounded-md border-gray-300 text-sm">
             <option value="all">Toutes les dates</option>
             <option value="7">7 derniers jours</option>

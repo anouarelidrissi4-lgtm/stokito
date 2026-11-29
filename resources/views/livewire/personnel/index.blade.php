@@ -38,7 +38,7 @@
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="sp-band p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
-                <input type="search" wire:model.live.debounce.300ms="search" placeholder="Nom, poste ou téléphone…" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm">
+                <x-search-input type="search" placeholder="Nom, poste ou téléphone…" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm" />
                 <label class="inline-flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" wire:model.live="inactifs" class="rounded border-gray-300"> Afficher les anciens employés</label>
             </div>
             @if ($employes->isEmpty())

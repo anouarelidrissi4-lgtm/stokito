@@ -39,7 +39,7 @@
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="flex items-center gap-2 w-full sm:w-auto">
                     <span class="hidden xl:inline text-sm text-gray-500 whitespace-nowrap">Recherche :</span>
-                    <input wire:model.live.debounce.300ms="search" type="search" placeholder="Référence, désignation ou code-barres" class="flex-1 min-w-0 w-full sm:w-72 rounded-md border-gray-300 text-sm">
+                    <x-search-input type="search" placeholder="Référence, désignation ou code-barres" class="flex-1 min-w-0 w-full sm:w-72 rounded-md border-gray-300 text-sm" />
                     <x-barcode-scanner on-scan="onBarcodeSearch" label="Scanner" compact />
                 </div>
                 <select wire:model.live="categoryFilter" class="w-full sm:w-auto rounded-md border-gray-300 text-sm">

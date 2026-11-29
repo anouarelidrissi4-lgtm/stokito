@@ -23,7 +23,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="sp-band p-4 border-b border-gray-200">
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="N° de chargement, N° de BL, client, code client…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm">
+            <x-search-input type="search" placeholder="N° de chargement, N° de BL, client, code client…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm" />
         </div>
         <div x-show="sel.length" x-cloak class="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#ffcc00]/20 border-b border-amber-300">
             <span class="text-sm font-semibold text-zinc-900" x-text="sel.length + (sel.length > 1 ? ' bons de chargement sélectionnés' : ' bon de chargement sélectionné')"></span>

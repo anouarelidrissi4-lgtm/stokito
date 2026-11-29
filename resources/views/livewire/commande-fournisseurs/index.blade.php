@@ -7,7 +7,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="sp-band p-4 border-b">
-            <input wire:model.live.debounce.300ms="search" type="text" placeholder="Rechercher par numéro ou fournisseur..." class="w-full rounded-md border-gray-300 text-sm">
+            <x-search-input type="text" placeholder="Rechercher par numéro ou fournisseur..." class="w-full rounded-md border-gray-300 text-sm" />
         </div>
         <div class="overflow-x-auto">
 <table class="min-w-full divide-y divide-gray-200">
