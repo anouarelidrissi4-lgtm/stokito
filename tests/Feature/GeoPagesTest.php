@@ -24,6 +24,16 @@ class GeoPagesTest extends TestCase
         $this->get('/')->assertSee('/a-propos', false);
     }
 
+    public function test_public_profiles_are_linked_and_declared(): void
+    {
+        foreach (['/', '/a-propos'] as $page) {
+            $html = $this->get($page)->assertOk()->getContent();
+            $this->assertStringContainsString('href="https://www.youtube.com/@sto-kito"', $html);
+            $this->assertStringContainsString('href="https://www.g2.com/products/stokito/reviews"', $html);
+            $this->assertStringContainsString('"sameAs":["https://www.youtube.com/@sto-kito","https://www.g2.com/products/stokito/reviews"]', str_replace('\/', '/', $html));
+        }
+    }
+
     public function test_llms_txt_and_indexnow_key_are_public_and_allowed(): void
     {
         $this->get('/llms.txt')->assertOk()->assertSee('# Stokito', false)->assertSee(Plans::FREE_INVOICES_PER_MONTH.' factures par mois', false);
