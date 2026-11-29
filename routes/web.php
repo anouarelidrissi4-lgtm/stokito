@@ -27,6 +27,7 @@ Route::view('etiquette-code-barre', 'seo.etiquette-code-barre')->name('seo.etiqu
 Route::view('gestion-de-stock-excel', 'seo.gestion-de-stock-excel')->name('seo.stock-excel');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
+Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
 
 // old guide file names (before the Stokito rebrand, 2026-11-24) -> new ones
 Route::get('docs/guide-stockpilot-{lang}.pdf', fn (string $lang) => redirect('/docs/guide-stokito-'.$lang.'.pdf', 301))->where('lang', 'fr|ar|en');
@@ -46,6 +47,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.stock-excel'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.factur-x'), 'lastmod' => '2026-11-28', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('blog.index'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'daily', 'priority' => '0.8'],
     ]);
 

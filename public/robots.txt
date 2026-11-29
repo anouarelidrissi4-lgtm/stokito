@@ -14,6 +14,7 @@ Allow: /etiquette-code-barre
 Allow: /gestion-de-stock-excel
 Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
+Allow: /logiciel-facturation-btp
 Allow: /js/code-barre.js
 Allow: /js/scanner-code-barre.js
 Allow: /js/etiquette-code-barre.js

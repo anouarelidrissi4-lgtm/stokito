@@ -32,4 +32,22 @@ class AutoEntrepreneurPageTest extends TestCase
         }
         $this->assertStringContainsString('Allow: /logiciel-facturation-auto-entrepreneur', file_get_contents(public_path('robots.txt')));
     }
+
+    public function test_btp_page_is_public_wired_and_honest(): void
+    {
+        $html = $this->get('/logiciel-facturation-btp')->assertOk()
+            ->assertSee('Assurance décennale', false)
+            ->assertSee('5,5 %', false)
+            ->assertSee('Ce que Stokito ne fait pas encore', false)
+            ->assertSee('devis-btp-assurance-decennale.webp', false)
+            ->getContent();
+        $this->assertSame(1, substr_count($html, '<h1'));
+        $this->assertStringContainsString('"@type":"FAQPage"', $html);
+        $this->get('/sitemap.xml')->assertSee('/logiciel-facturation-btp', false);
+        foreach (['/logiciel-devis-facture-gratuit', '/logiciel-facturation-auto-entrepreneur', '/'] as $url) {
+            $this->get($url)->assertOk()->assertSee('/logiciel-facturation-btp', false);
+        }
+        $this->assertStringContainsString('Allow: /logiciel-facturation-btp', file_get_contents(public_path('robots.txt')));
+        $this->assertFileExists(public_path('images/screens/devis-btp-assurance-decennale.webp'));
+    }
 }

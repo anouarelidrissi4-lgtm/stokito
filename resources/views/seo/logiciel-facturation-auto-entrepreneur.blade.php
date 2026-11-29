@@ -173,7 +173,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
-        <p>À lire aussi : <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ $factur }}">Facture électronique Factur-X</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('seo.bon-de-commande') }}">Modèle de bon de commande</a></p>
+        <p>À lire aussi : <a href="{{ route('seo.facturation-btp') }}">Facturation BTP</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ $factur }}">Facture électronique Factur-X</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('seo.bon-de-commande') }}">Modèle de bon de commande</a></p>
         <p class="text-sm text-zinc-500">Sources : <a href="{{ $eco }}" target="_blank" rel="noopener">economie.gouv.fr, mentions obligatoires d’une facture</a> ; <a href="{{ $urssaf }}" target="_blank" rel="noopener">Urssaf, modèle de facture</a> ; <a href="{{ $tva }}" target="_blank" rel="noopener">economie.gouv.fr, franchise de TVA</a> ; <a href="{{ $dgfip }}" target="_blank" rel="noopener">impots.gouv.fr, facturation électronique</a>, consultées en novembre 2026. Ce guide ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>

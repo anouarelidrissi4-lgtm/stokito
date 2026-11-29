@@ -16,6 +16,7 @@
                 <li><a href="{{ route('seo.logiciel-gratuit') }}" class="hover:text-white">{{ __('Logiciel de gestion de stock gratuit') }}</a></li>
                 <li><a href="{{ route('seo.logiciel-devis-facture') }}" class="hover:text-white">{{ __('Logiciel devis facture gratuit') }}</a></li>
                 <li><a href="{{ route('seo.facturation-auto-entrepreneur') }}" class="hover:text-white">{{ __('Facturation auto-entrepreneur') }}</a></li>
+                <li><a href="{{ route('seo.facturation-btp') }}" class="hover:text-white">{{ __('Facturation BTP') }}</a></li>
                 <li><a href="{{ route('seo.scanner-facture') }}" class="hover:text-white">{{ __('Scanner de factures fournisseurs') }}</a></li>
                 <li><a href="{{ route('seo.caisse') }}" class="hover:text-white">{{ __('Logiciel de caisse gratuit') }}</a></li>
                 <li><a href="{{ route('seo.bon-de-commande') }}" class="hover:text-white">{{ __('Modèle de bon de commande') }}</a></li>
