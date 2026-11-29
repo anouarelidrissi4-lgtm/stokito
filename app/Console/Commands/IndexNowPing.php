@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * Tells the IndexNow search engines (Bing, Yandex…) which public pages are new or changed (2026-11-29). Reads the two
- * sitemaps; without --all only the pages dated in the last 2 days are sent.
+ * sitemaps; without --all only the pages dated in the last 8 days are sent (it runs weekly).
  */
 class IndexNowPing extends Command
 {
@@ -24,7 +24,7 @@ class IndexNowPing extends Command
         foreach (['/sitemap.xml', '/blog-sitemap.xml'] as $map) {
             $xml = @simplexml_load_string(Http::timeout(30)->get($base.$map)->body());
             foreach ($xml ? $xml->url : [] as $u) {
-                $recent = (string) $u->lastmod !== '' && strtotime((string) $u->lastmod) >= now()->subDays(2)->startOfDay()->timestamp;
+                $recent = (string) $u->lastmod !== '' && strtotime((string) $u->lastmod) >= now()->subDays(8)->startOfDay()->timestamp;
                 if ($this->option('all') || $recent) {
                     $urls[(string) $u->loc] = true;
                 }
