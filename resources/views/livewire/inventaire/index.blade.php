@@ -31,7 +31,7 @@
                             <td class="px-5 py-3 text-sm text-slate-600">{{ $inv->user->name ?? '-' }}</td>
                             <td class="px-5 py-3 text-sm text-end text-slate-900">{{ $inv->nb_produits }}</td>
                             <td class="px-5 py-3 text-sm text-end {{ $inv->nb_ecarts ? 'text-amber-600 font-semibold' : 'text-slate-500' }}">{{ $inv->nb_ecarts }}</td>
-                            <td class="px-5 py-3 text-end"><a href="{{ route('inventaire.show', $inv->id) }}" wire:navigate class="text-sm font-semibold text-indigo-600 hover:underline">Voir</a></td>
+                            <td class="px-5 py-3 text-end"><a href="{{ route('inventaire.show', $inv->id) }}" wire:navigate title="Voir l’inventaire" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900 align-middle"><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir l’inventaire</span></a></td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="px-5 py-12 text-center">
