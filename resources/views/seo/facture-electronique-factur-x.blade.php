@@ -27,6 +27,16 @@
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         ],
         [
+            '@type' => 'VideoObject',
+            'name' => 'Facture électronique et Factur-X : ce qui change en 2026-2027',
+            'description' => 'En 37 secondes : le calendrier de la facture électronique (réception en septembre 2026, émission des PME en septembre 2027) et comment Stokito produit chaque facture au format Factur-X, PDF lisible avec le fichier XML à l’intérieur.',
+            'thumbnailUrl' => url('/images/video/stokito-facturx.jpg'),
+            'uploadDate' => '2026-11-29T12:00:00+01:00',
+            'duration' => 'PT37S',
+            'contentUrl' => url('/videos/stokito-facturx.mp4'),
+            'inLanguage' => 'fr',
+        ],
+        [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
@@ -97,6 +107,18 @@
         <p>L’administration fiscale retient trois formats pour la facture électronique entre entreprises : <strong>UBL, CII et Factur-X</strong>, tous fondés sur la norme européenne EN 16931 (<a href="{{ $dgfip }}" target="_blank" rel="noopener">source : impots.gouv.fr</a>). Factur-X est le plus simple pour une petite entreprise, parce qu’il reste une facture lisible à l’œil nu.</p>
         <h3>Les profils Factur-X</h3>
         <p>Factur-X existe en plusieurs niveaux de détail : MINIMUM, BASIC WL, BASIC, <strong>EN 16931</strong> et EXTENDED. Les deux premiers ne contiennent pas le détail des lignes de la facture. Stokito utilise le profil <strong>EN 16931</strong>, qui reprend toute la norme européenne.</p>
+
+        <h2 id="video">En 37 secondes</h2>
+        <figure class="my-6 mx-auto w-full max-w-[300px] bg-black border border-zinc-200 rounded-2xl overflow-hidden shadow-xl shadow-zinc-900/10">
+            <video controls playsinline preload="none" width="1080" height="1920" poster="/images/video/stokito-facturx.jpg?v=20261129" class="block w-full h-auto" aria-label="Vidéo : la facture électronique et Factur-X expliquées en 37 secondes">
+                <source src="/videos/stokito-facturx.mp4?v=20261129" type="video/mp4">
+                Votre navigateur ne lit pas la vidéo : <a href="/videos/stokito-facturx.mp4">téléchargez-la</a>.
+            </video>
+        </figure>
+        <details class="my-4 text-[15px] leading-relaxed text-zinc-600">
+            <summary class="cursor-pointer font-semibold text-zinc-800">Lire le texte de la vidéo</summary>
+            <p class="mt-2">Facture électronique : ça devient obligatoire. Depuis septembre 2026, toutes les entreprises doivent savoir recevoir des factures électroniques, et en septembre 2027, les PME devront en émettre. Avec Stokito, chaque facture est au format Factur-X : un PDF lisible, avec le fichier XML à l’intérieur. Rien à configurer : le PDF, l’email et le lien WhatsApp le contiennent déjà. Essayez Stokito gratuitement sur stokito.com.</p>
+        </details>
 
         <h2 id="calendrier">Facture électronique : les dates à retenir</h2>
         <div class="my-6 grid sm:grid-cols-2 gap-4">
