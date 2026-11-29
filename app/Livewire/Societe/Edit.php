@@ -48,6 +48,8 @@ class Edit extends Component
 
     public $conditions_paiement = '';
 
+    public $assurance_pro = '';
+
     public $currency = 'MAD';
 
     public $tva_rate_default = 20;
@@ -114,6 +116,7 @@ class Edit extends Component
         $this->patente = $this->societe->patente;
         $this->cnss = $this->societe->cnss;
         $this->conditions_paiement = $this->societe->conditions_paiement;
+        $this->assurance_pro = $this->societe->assurance_pro ?? '';
         $this->currency = $this->societe->currency;
         $this->tva_rate_default = $this->societe->tva_rate_default;
         $this->qty_decimals = $this->societe->qty_decimals ?? 2;
@@ -166,6 +169,7 @@ class Edit extends Component
             'phone2' => 'nullable|string|max:50',
             'activite' => 'nullable|string|max:255',
             'rib' => 'nullable|string|max:255',
+            'assurance_pro' => 'nullable|string|max:500',
             'fax' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'tva_rate_default' => 'required|numeric|min:0|max:100',
@@ -198,6 +202,7 @@ class Edit extends Component
             'patente' => $this->patente ?: null,
             'cnss' => $this->cnss ?: null,
             'conditions_paiement' => $this->conditions_paiement ?: null,
+            'assurance_pro' => trim((string) $this->assurance_pro) ?: null,
             'currency' => $this->currency,
             'tva_rate_default' => $this->tva_rate_default,
             'qty_decimals' => $this->qty_decimals,

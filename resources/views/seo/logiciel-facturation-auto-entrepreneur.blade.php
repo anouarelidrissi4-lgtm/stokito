@@ -103,7 +103,7 @@
             <li>les <strong>conditions de paiement</strong> : date d’échéance, <strong>taux des pénalités de retard</strong> et <strong>indemnité forfaitaire de 40 € pour frais de recouvrement</strong> (pour les clients professionnels) ;</li>
             <li>le cas échéant, votre <strong>assurance professionnelle</strong> (par exemple la garantie décennale dans le bâtiment).</li>
         </ul>
-        <p>Dans Stokito, vous saisissez ces informations <strong>une seule fois</strong> dans « Ma Société » : elles s’impriment ensuite sur chaque facture, avec votre logo.</p>
+        <p>Dans Stokito, vos informations (identité, SIRET, conditions de paiement, assurance professionnelle) se saisissent <strong>une seule fois</strong> dans « Ma Société » et s’impriment ensuite sur vos documents, avec votre logo ; celles du client viennent de sa fiche.</p>
 
         <h2 id="tva">TVA et franchise en base : les seuils 2026</h2>
         <p>Tant que votre chiffre d’affaires reste sous les seuils de la <strong>franchise en base de TVA</strong>, vous ne facturez pas de TVA et vous ne la récupérez pas non plus sur vos achats. Pour 2026, les seuils sont les suivants (<a href="{{ $tva }}" target="_blank" rel="noopener">economie.gouv.fr</a>, <a href="{{ $bofip }}" target="_blank" rel="noopener">BOFiP</a>) :</p>

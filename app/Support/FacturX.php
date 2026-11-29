@@ -117,6 +117,9 @@ class FacturX
         if ($f->nature_operation && isset($nat[$f->nature_operation])) {
             $d->addDocumentNote('Nature des opérations : '.$nat[$f->nature_operation].'.', null, 'AAI');
         }
+        if ($s->assurance_pro) {
+            $d->addDocumentNote('Assurance professionnelle : '.$s->assurance_pro, null, 'AAI');
+        }
         if ($s->tva_debits) {
             $d->addDocumentNote('Option pour le paiement de la taxe d’après les débits.', null, 'AAI');
         }

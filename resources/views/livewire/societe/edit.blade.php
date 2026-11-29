@@ -236,6 +236,11 @@
                 <textarea wire:model="conditions_paiement" rows="2" class="w-full rounded-md border-gray-300 text-sm" placeholder="Ex. Paiement à 30 jours par virement ou chèque."></textarea>
             </div>
             <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Assurance professionnelle <span class="text-gray-400 font-normal">(imprimée sur les devis et les factures)</span></label>
+                <textarea wire:model="assurance_pro" rows="2" maxlength="500" class="w-full rounded-md border-gray-300 text-sm" placeholder="Ex. Assurance décennale : nom et adresse de l’assureur, contrat n° …, couverture : France métropolitaine"></textarea>
+                @error('assurance_pro') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            <div class="mb-4">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Banque et RIB <span class="text-gray-400 font-normal">(imprimés en bas des factures)</span></label>
                 <input wire:model="rib" type="text" maxlength="255" placeholder="Ex. RIB : 000 000 0000000000000000 00 · Banque, agence" class="w-full rounded-md border-gray-300 text-sm">
             </div>
