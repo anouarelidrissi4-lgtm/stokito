@@ -40,8 +40,19 @@ class AssuranceProTest extends TestCase
 
         $html = fn (array $data) => html_entity_decode(view('pdf.document', ['societe' => Societe::current()] + $data)->render(), ENT_QUOTES);
 
-        $this->assertStringContainsString('Assurance professionnelle : '.self::TEXTE, $html(\App\Support\DocumentPdf::factureData($f)));
-        $this->assertStringContainsString('Assurance professionnelle : '.self::TEXTE, $html(\App\Support\DocumentPdf::devisData($d)));
+        $this->assertStringContainsString(self::TEXTE, $html(\App\Support\DocumentPdf::factureData($f)));
+        $this->assertStringContainsString(self::TEXTE, $html(\App\Support\DocumentPdf::devisData($d)));
         $this->assertStringNotContainsString('Assurance professionnelle', $html(\App\Support\DocumentPdf::bonLivraisonData($bl)));
+    }
+
+    public function test_label_is_added_only_when_missing(): void
+    {
+        $s = new Societe();
+        $s->assurance_pro = 'Assurance décennale : Assureur Exemple';
+        $this->assertSame('Assurance décennale : Assureur Exemple', $s->mentionAssurance());
+        $s->assurance_pro = '  Assureur Exemple, contrat 12 ';
+        $this->assertSame('Assurance professionnelle : Assureur Exemple, contrat 12', $s->mentionAssurance());
+        $s->assurance_pro = '';
+        $this->assertNull($s->mentionAssurance());
     }
 }

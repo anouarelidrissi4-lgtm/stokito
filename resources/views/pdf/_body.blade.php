@@ -20,7 +20,7 @@
             if ($societe->indemnite_40) { $mentions[] = 'Indemnité forfaitaire pour frais de recouvrement en cas de retard de paiement : 40 € (clients professionnels).'; }
             if ($societe->escompte_neant) { $mentions[] = 'Escompte pour paiement anticipé : néant.'; }
         }
-        if ($societe->assurance_pro && in_array($title, ['Facture', 'Devis'], true)) { $mentions[] = 'Assurance professionnelle : '.$societe->assurance_pro; }
+        if (in_array($title, ['Facture', 'Devis'], true) && ($assurance = $societe->mentionAssurance())) { $mentions[] = $assurance; }
         $deliveryAddress = ($title === 'Facture' && isset($facture) && $facture->adresse_livraison) ? $facture->adresse_livraison : null;
         $words = null;
         if (! empty($totals['ttc']) && in_array($title, ['Facture', 'Devis'], true) && class_exists(\NumberFormatter::class)) {

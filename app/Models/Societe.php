@@ -11,6 +11,17 @@ class Societe extends Model
 
     protected $table = 'societe';
 
+    /** The insurance line as printed on quotes / invoices: the label is added only when the text doesn't already start with « Assurance ». */
+    public function mentionAssurance(): ?string
+    {
+        $a = trim((string) $this->assurance_pro);
+        if ($a === '') {
+            return null;
+        }
+
+        return mb_stripos($a, 'assurance') === 0 ? $a : 'Assurance professionnelle : '.$a;
+    }
+
     protected $fillable = [
         'name', 'activite', 'rib', 'country', 'country_code', 'city', 'address', 'phone', 'phone2', 'fax', 'email', 'ice',
         'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'pdf_color',
