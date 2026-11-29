@@ -9,6 +9,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
 
@@ -40,7 +41,7 @@ class Index extends Component
             ->latest('date')
             ->paginate(10);
 
-        return view('livewire.commande-fournisseurs.index', ['commandes' => $commandes])
+        return view('livewire.commande-fournisseurs.index', ['details' => $this->detailsFor(\App\Models\CommandeFournisseur::class, ['fournisseur', 'items.product', 'factureAchat']), 'commandes' => $commandes])
             ->layout('layouts.app');
     }
 }

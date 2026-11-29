@@ -12,6 +12,7 @@ use Livewire\WithPagination;
 class Index extends Component
 {
     use RequiresPermission, WithPagination;
+    use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
 
@@ -74,7 +75,7 @@ class Index extends Component
         $ttc = (float) $all->sum('total_ttc');
         $paye = (float) $all->sum('montant_paye');
 
-        return view('livewire.factures-achat.index', [
+        return view('livewire.factures-achat.index', ['details' => $this->detailsFor(\App\Models\FactureAchat::class, ['fournisseur', 'items.product', 'commandes']), 
             'factures' => $this->query()->latest('date')->latest('id')->paginate(15),
             'totals' => ['Factures' => $all->count(), 'Total TTC' => Fmt::money($ttc), 'Payé' => Fmt::money($paye), 'Reste à payer' => Fmt::money(max(0, $ttc - $paye))],
         ])->layout('layouts.app');

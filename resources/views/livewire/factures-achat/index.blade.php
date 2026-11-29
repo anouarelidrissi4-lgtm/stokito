@@ -68,6 +68,7 @@
                             <td class="px-3 py-4 text-sm"><span class="px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$f->status] ?? '' }}">{{ $label[$f->status] ?? $f->status }}</span></td>
                             <td class="px-3 py-4 text-right text-sm whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
+                                    <button type="button" wire:click="toggleDetails({{ $f->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($f->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($f->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
                                     <a href="{{ route('factures-achat.pdf', $f->id) }}" target="_blank" rel="noopener" title="Ouvrir le PDF" class="h-7 px-2 inline-flex items-center gap-1 rounded-md bg-[#d92d20] text-white text-xs font-bold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-3.5 h-3.5" /> PDF</a>
                                     @if ($f->resteAPayer() > 0)
                                         <a href="{{ route('factures-achat.edit', ['factureId' => $f->id, 'payer' => 1]) }}" wire:navigate class="h-7 px-2 inline-flex items-center rounded-md bg-[#16a34a] text-white text-xs font-semibold hover:bg-[#15803d]">Payer</a>
@@ -80,6 +81,9 @@
                                 </div>
                             </td>
                         </tr>
+                    @if (isset($details[$f->id]))
+                        <tr wire:key="fa-d-{{ $f->id }}"><td colspan="8" class="p-0 bg-zinc-50 border-b border-zinc-200"><x-achat-details :doc="$details[$f->id]" edit-route="factures-achat.edit" kind="fa" /></td></tr>
+                    @endif
                     @empty
                         <tr><td colspan="8" class="px-4 py-10 text-center text-sm text-gray-400">Aucune facture d’achat. Créez-la depuis un bon de commande reçu (« Facturer ») ou avec « + Ajouter une facture d’achat ».</td></tr>
                     @endforelse
@@ -104,6 +108,7 @@
                         </div>
                     </div>
                     <div class="mt-2 flex justify-end gap-2">
+                        <button type="button" wire:click="toggleDetails({{ $f->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($f->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($f->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
                         <a href="{{ route('factures-achat.pdf', $f->id) }}" target="_blank" rel="noopener" class="h-8 px-3 inline-flex items-center gap-1 rounded-md bg-[#d92d20] text-white text-xs font-bold"><x-sp-icon name="printer" class="w-3.5 h-3.5" /> PDF</a>
                         @if ($f->resteAPayer() > 0)
                             <a href="{{ route('factures-achat.edit', ['factureId' => $f->id, 'payer' => 1]) }}" wire:navigate class="h-8 px-3 inline-flex items-center rounded-md bg-[#16a34a] text-white text-xs font-semibold">Payer</a>
@@ -114,6 +119,7 @@
                         @endif
                         <button wire:click="delete({{ $f->id }})" wire:confirm="Supprimer la facture d’achat {{ $f->numero }} ?" class="h-8 px-2 rounded-md text-red-600" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                     </div>
+                    @if (isset($details[$f->id]))<div class="mt-3 border-t border-zinc-200 pt-3"><x-achat-details :doc="$details[$f->id]" edit-route="factures-achat.edit" kind="fa" /></div>@endif
                 </div>
             @empty
                 <p class="p-6 text-center text-sm text-gray-400">Aucune facture d’achat.</p>

@@ -38,6 +38,7 @@
                         </td>
                         <td class="px-6 py-4 text-right text-sm whitespace-nowrap">
                             <div class="inline-flex items-center gap-2">
+                            <button type="button" wire:click="toggleDetails({{ $commande->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($commande->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($commande->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
                             <a href="{{ route('commande-fournisseurs.pdf', $commande->id) }}" target="_blank" title="Ouvrir le PDF" class="inline-flex items-center gap-1 border border-zinc-200 bg-[#d92d20] text-white px-2 py-1 text-xs font-bold hover:bg-[#b42318] rounded-lg"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h1.5a1.5 1.5 0 0 1 0 3H8v-3zm0 3v2M13 13v5h1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2h-1z" stroke-width="1.4"/></svg>PDF</a>
                             <x-row-actions>
                                 <a href="{{ route('commande-fournisseurs.edit', $commande->id) }}" wire:navigate>Modifier</a>
@@ -54,6 +55,9 @@
                             </div>
                         </td>
                     </tr>
+                @if (isset($details[$commande->id]))
+                    <tr wire:key="cf-d-{{ $commande->id }}"><td colspan="6" class="p-0 bg-zinc-50 border-b border-zinc-200"><div class="sticky left-0 max-w-[calc(100vw-2.5rem)] md:max-w-none"><x-achat-details :doc="$details[$commande->id]" edit-route="commande-fournisseurs.edit" kind="cf" /></div></td></tr>
+                @endif
                 @empty
                     <tr><td colspan="6" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande.</td></tr>
                 @endforelse
