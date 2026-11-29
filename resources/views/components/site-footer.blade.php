@@ -49,6 +49,8 @@
                 <li><a href="/docs/guide-stokito-ar.pdf" target="_blank" rel="noopener" class="hover:text-white" dir="rtl">الدليل بالعربية (PDF)</a></li>
                 <li><a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="hover:text-white">User guide in English (PDF)</a></li>
                 <li><a href="{{ $wa }}" target="_blank" rel="noopener" class="hover:text-white ind-mono" dir="ltr">WhatsApp +212 676 035 777</a></li>
+                <li><a href="https://www.facebook.com/profile.php?id=61596971340489" target="_blank" rel="noopener me" class="hover:text-white">Facebook</a></li>
+                <li><a href="https://www.instagram.com/sto.kito/" target="_blank" rel="noopener me" class="hover:text-white">Instagram</a></li>
                 <li><a href="https://www.youtube.com/@sto-kito" target="_blank" rel="noopener me" class="hover:text-white">YouTube</a></li>
                 <li><a href="https://www.g2.com/products/stokito/reviews" target="_blank" rel="noopener me" class="hover:text-white">G2</a></li>
                 <li><a href="{{ route('login') }}" class="hover:text-white">{{ __('Se connecter') }}</a></li>

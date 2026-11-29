@@ -30,7 +30,9 @@ class GeoPagesTest extends TestCase
             $html = $this->get($page)->assertOk()->getContent();
             $this->assertStringContainsString('href="https://www.youtube.com/@sto-kito"', $html);
             $this->assertStringContainsString('href="https://www.g2.com/products/stokito/reviews"', $html);
-            $this->assertStringContainsString('"sameAs":["https://www.youtube.com/@sto-kito","https://www.g2.com/products/stokito/reviews"]', str_replace('\/', '/', $html));
+            $this->assertStringContainsString('href="https://www.facebook.com/profile.php?id=61596971340489"', $html);
+            $this->assertStringContainsString('href="https://www.instagram.com/sto.kito/"', $html);
+            $this->assertStringContainsString('"sameAs":["https://www.facebook.com/profile.php?id=61596971340489","https://www.instagram.com/sto.kito/","https://www.youtube.com/@sto-kito","https://www.g2.com/products/stokito/reviews"]', str_replace('\/', '/', $html));
         }
     }
 
