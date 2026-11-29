@@ -84,7 +84,7 @@
     </div>
 
     {{-- totaux --}}
-    <div class="mb-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div class="bg-white shadow rounded-lg px-4 py-3">
             <p class="text-xs font-semibold text-gray-600">
                 Total réglé ({{ $count }} règlement{{ $count > 1 ? 's' : '' }})
@@ -97,7 +97,7 @@
         @if ($parFournisseur->isNotEmpty())
             <div class="bg-white shadow rounded-lg px-4 py-3 lg:col-span-2">
                 <p class="text-xs font-semibold text-gray-600">Par fournisseur</p>
-                <ul class="mt-1 grid sm:grid-cols-2 gap-x-6 gap-y-0.5 text-sm">
+                <ul class="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-0.5 text-sm">
                     @foreach ($choisis as $f)
                         @php $pf = $parFournisseur->get($f->id); @endphp
                         <li class="flex justify-between gap-3"><span class="truncate text-gray-700">{{ $f->name }} <span class="text-gray-400">({{ $pf->nb ?? 0 }})</span></span><span class="tabular-nums font-semibold text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($pf->total ?? 0) }}</span></li>

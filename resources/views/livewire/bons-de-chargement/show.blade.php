@@ -27,7 +27,7 @@
     </div>
 
 
-    <div class="bg-white shadow rounded-lg p-5 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="bg-white shadow rounded-lg p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
             <p class="text-xs font-medium text-gray-500">Bon de livraison</p>
             <p class="mt-1 text-sm font-semibold">@forelse ($bls as $b)<a href="{{ route('bon-livraisons.edit', $b->id) }}" wire:navigate class="hover:underline">{{ $b->numero }}</a>@if (! $loop->last), @endif @empty — @endforelse</p>

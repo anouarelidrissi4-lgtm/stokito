@@ -8,7 +8,7 @@
         </div>
     </div>
 
-    <div class="grid md:grid-cols-2 gap-4 mb-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
         <div class="border border-zinc-200 bg-white p-4 rounded-xl">
             <div class="ind-mono text-[11px] text-zinc-500">NON CLÔTURÉ</div>
             <div class="mt-1 ind-h text-3xl">{{ $money($open->sum(fn ($t) => (float) $t->total_ttc)) }} <span class="text-base text-zinc-500">{{ $currency }}</span></div>
@@ -61,7 +61,7 @@
     </div>
     <div class="mt-3">{{ $clotures->links() }}</div>
 
-    <div class="mt-8 grid md:grid-cols-2 gap-4">
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="border border-zinc-200 bg-white p-4 rounded-xl">
             <div class="ind-mono text-[11px] text-zinc-500">ARCHIVES</div>
             <p class="mt-1 text-sm text-zinc-600">Le bouton <b>Archive</b> d’une clôture télécharge un ZIP signé : tickets, lignes, paiements, clôtures et journal de la période, en CSV, avec l’empreinte de chaque fichier. Gardez les archives mensuelles et annuelles (au moins 6 ans).</p>

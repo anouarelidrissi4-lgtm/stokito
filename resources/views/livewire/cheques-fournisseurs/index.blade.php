@@ -42,7 +42,7 @@
     </div>
 
     {{-- totals --}}
-    <div class="mt-4 grid sm:grid-cols-3 gap-3">
+    <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         @foreach ([
             ['Chèques / effets filtrés', $stats['all'], 'text-gray-900'],
             ['À échéance payés', $stats['paid'], 'text-green-700'],

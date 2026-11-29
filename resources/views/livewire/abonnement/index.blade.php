@@ -25,7 +25,7 @@
     <h1 class="text-2xl font-bold text-zinc-900">Abonnement</h1>
 
     {{-- current plan + usage --}}
-    <div class="mt-5 grid lg:grid-cols-[1.1fr_2fr] gap-4">
+    <div class="mt-5 grid grid-cols-1 lg:grid-cols-[1.1fr_2fr] gap-4">
         <div class="rounded-2xl bg-zinc-900 text-white p-6">
             <p class="text-sm text-zinc-400">Votre plan</p>
             <p class="mt-1 flex items-center gap-3 text-3xl font-extrabold">
@@ -41,7 +41,7 @@
         </div>
         <div class="rounded-2xl border border-zinc-200 bg-white p-6">
             <p class="text-sm font-semibold text-zinc-900">Ce mois-ci</p>
-            <div class="mt-3 grid sm:grid-cols-3 gap-3">
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
                 @foreach ([['Factures', $usage['factures'], $limits['factures'], 'illimitées'], ['Messages Copilot', $usage['copilot'], $limits['copilot'], null], ['Scans de factures', $usage['scans'], $limits['scans'], null]] as [$label, $used, $limit])
                     @php $pct = $limit ? min(100, round($used / $limit * 100)) : 0; @endphp
                     <div class="rounded-xl bg-zinc-50 p-4">
@@ -66,7 +66,7 @@
         </div>
     </div>
 
-    <div class="mt-5 grid md:grid-cols-3 gap-4">
+    <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
         @foreach (['free', 'pro', 'premium'] as $p)
             @php $isCurrent = $p === $plan; $top = $p === 'premium'; @endphp
             <div class="relative flex flex-col rounded-2xl p-6 {{ $top ? 'text-white' : 'border border-zinc-200 bg-white' }}" @if ($top) style="background: radial-gradient(120% 70% at 100% 0%, rgba(212,175,55,.20), transparent 55%), linear-gradient(165deg, #1c1c1e 0%, #0b0b0c 100%); border: 1px solid rgba(212,175,55,.65); box-shadow: 0 0 0 1px rgba(212,175,55,.12) inset, 0 30px 60px -25px rgba(0,0,0,.65);" @endif>

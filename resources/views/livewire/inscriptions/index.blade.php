@@ -133,7 +133,7 @@
                     <button type="button" wire:click="fermer" class="h-9 w-9 shrink-0 rounded-lg border border-gray-300 text-gray-600 hover:border-zinc-900" title="Fermer">✕</button>
                 </div>
 
-                <div class="p-5 grid md:grid-cols-2 gap-5">
+                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
                     {{-- activity --}}
                     <div class="space-y-3">
                         <h3 class="font-semibold text-slate-900">Activité</h3>

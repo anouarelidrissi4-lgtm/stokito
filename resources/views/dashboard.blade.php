@@ -52,7 +52,7 @@
                 <div class="p-5">
                     <p class="text-xs text-zinc-400">{{ __('Démarrage') }} · 3 {{ __('étapes') }}</p>
                     <h2 class="ind-h text-2xl leading-tight mt-1">{{ __('Bienvenue ! Votre espace est prêt.') }}</h2>
-                    <div class="mt-4 grid md:grid-cols-3 gap-3">
+                    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
                         @foreach ([[route('societe.edit'), '01', __('Complétez Ma Société'), __('Logo, adresse, identifiants : ils apparaissent sur vos PDF.')],
                                    [route('products.index'), '02', __('Ajoutez vos produits'), __('Un par un, ou importez votre fichier Excel en une fois.')],
                                    [route('devis.create'), '03', __('Faites votre premier devis'), __('Choisissez un client, ajoutez les lignes, imprimez le PDF.')]] as [$href, $n, $t, $d])
@@ -164,7 +164,7 @@
             </div>
         </div>
 
-        <div class="grid lg:grid-cols-5 gap-4 sm:gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 sm:gap-6">
             {{-- 6-month sales chart --}}
             <div class="{{ $card }} p-5 lg:col-span-3 overflow-hidden">
                 <div class="sp-band flex items-center justify-between -mx-5 -mt-5 px-5 py-4">
@@ -222,7 +222,7 @@
         </div>
 
         {{-- top products / clients, last 90 days (2026-11-24) --}}
-        <div class="grid lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             @foreach ([[__('Top produits'), $topProduits, __('CA HT')], [__('Top clients'), $topClients, __('CA TTC')]] as [$titre, $rows, $unite])
                 @php $topMax = max(1, $rows->max('ca')); @endphp
                 <div class="{{ $card }} overflow-hidden">
@@ -254,7 +254,7 @@
             @if ($lowStock->isEmpty())
                 <div class="px-5 py-10 text-center text-sm text-slate-400">{{ __('Aucun produit en alerte') }}</div>
             @else
-                <div class="grid sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 divide-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y sm:divide-y-0 divide-slate-100">
                     @foreach ($lowStock->take(9) as $product)
                         @php $pct = $product->stock_alert_threshold ? min(100, round(max(0, $product->stock_qty) / $product->stock_alert_threshold * 100)) : 0; @endphp
                         <div class="px-5 py-3">

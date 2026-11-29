@@ -39,7 +39,7 @@
             <div class="{{ $card }} p-4 {{ $estime < 0 ? 'ring-1 ring-red-200' : '' }}"><div class="text-xs font-semibold text-slate-500">{{ $estime < 0 ? 'Il vous doit' : 'Vous lui devez' }}</div><div class="mt-1 text-2xl font-bold tabular-nums {{ $estime < 0 ? 'text-red-700' : 'text-[#16a34a]' }}">{{ $money(abs($estime)) }}</div><div class="text-xs text-slate-500">si vous payez aujourd’hui</div></div>
         </div>
 
-        <div class="grid lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {{-- pays --}}
             <div class="{{ $card }} lg:col-span-2">
                 <div class="sp-band px-4 py-3 border-b border-slate-100 font-semibold text-slate-900">Paies</div>

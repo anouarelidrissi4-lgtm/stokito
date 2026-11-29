@@ -243,7 +243,7 @@
         </div>
 
 
-        <div class="grid sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
                 <textarea wire:model="notes" rows="3" class="w-full rounded-md border-gray-300 text-sm" placeholder="Facultatif"></textarea>

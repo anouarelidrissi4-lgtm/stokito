@@ -84,7 +84,7 @@
         <div class="fixed inset-0 bg-black/40 flex items-start sm:items-center justify-center z-50 overflow-y-auto p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showForm', false); bd = false">
             <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
                 <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ $editId ? 'Modifier l’employé' : 'Nouvel employé' }}</h2>
-                <div class="grid sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="sm:col-span-2"><label class="{{ $label }}">Nom et prénom *</label><input wire:model="nom" type="text" class="{{ $field }}" autofocus>@error('nom')<p class="text-red-600 text-xs mt-1">{{ $message }}</p>@enderror</div>
                     <div><label class="{{ $label }}">Poste</label><input wire:model="poste" type="text" placeholder="Ex. soudeur, chauffeur" class="{{ $field }}"></div>
                     <div><label class="{{ $label }}">Téléphone</label><input wire:model="telephone" type="tel" class="{{ $field }}"></div>
