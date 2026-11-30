@@ -21,7 +21,7 @@
     <x-favicons />
     <meta property="og:title" content="Stokito Maroc : stock, devis, BL et factures en dirhams">
     <meta property="og:description" content="Essayez la démo sans inscription.">
-    <meta property="og:image" content="{{ asset('images/video/stokito-'.$video.'.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/video/stokito-'.$video.'-maroc.jpg') }}">
     @include('partials.analytics')
     <style>
         *{box-sizing:border-box;margin:0;padding:0}
@@ -134,8 +134,8 @@
     <section>
         <div class="w">
             <h2 style="text-align:center">Voyez-le en 30 secondes</h2>
-            <video controls playsinline preload="none" poster="{{ asset('images/video/stokito-'.$video.'.jpg') }}">
-                <source src="{{ asset('videos/stokito-'.$video.'.mp4') }}" type="video/mp4">
+            <video controls playsinline preload="none" poster="{{ asset('images/video/stokito-'.$video.'-maroc.jpg') }}">
+                <source src="{{ asset('videos/stokito-'.$video.'-maroc.mp4') }}" type="video/mp4">
             </video>
         </div>
     </section>

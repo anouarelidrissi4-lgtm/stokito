@@ -22,14 +22,14 @@ class MarocLandingTest extends TestCase
             ->assertSee(Plans::price('premium', 'trimestre', 'MAD'))
             ->assertSee('1 000 DH <span>/ 1 an</span>', false)
             ->assertSee(Plans::FREE_INVOICES_PER_MONTH.' factures par mois')
-            ->assertSee('videos/stokito-facturation.mp4', false);
+            ->assertSee('videos/stokito-facturation-maroc.mp4', false);
     }
 
     public function test_stock_ad_gets_the_stock_headline_and_video(): void
     {
         $this->get('/maroc?utm_content=stock')->assertOk()
             ->assertSee('Votre stock à jour')
-            ->assertSee('videos/stokito-stock.mp4', false);
+            ->assertSee('videos/stokito-stock-maroc.mp4', false);
     }
 
     public function test_robots_lets_the_page_be_fetched(): void
