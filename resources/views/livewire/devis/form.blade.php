@@ -164,7 +164,8 @@
 
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
-{{-- Companies in DH enter prices TTC only: no « Prix U. HT » column (2026-11-30). French quotes keep it. --}}
+{{-- Companies in DH enter prices TTC only: no « Prix U. HT » nor « TVA % » column (2026-11-30); each line keeps the
+     rate of its product. French quotes keep both columns. --}}
 @php $hideHt = \App\Support\Plans::currency() === 'MAD'; @endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -173,7 +174,7 @@
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Quantité</th>
                             @unless ($hideHt)<th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix U. HT</th>@endunless
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix TTC</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>
+                            @unless ($hideHt)<th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>@endunless
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Réduction</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24 whitespace-nowrap">Total HT</th>
                             @if (auth()->user()->hasPermission('marges'))
@@ -290,12 +291,14 @@
                                         @endif
                                     @endif
                                 </td>
+                                @unless ($hideHt)
                                 <td class="px-1 py-2" data-label="TVA %">
                                     @php $rateOpts = collect($this->vatRateOptions())->push($this->lineRate($item))->map(fn ($r) => (float) $r)->unique()->sortDesc(); @endphp
                                     <select wire:model.live="items.{{ $index }}.tva_rate" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm ps-2 pe-7">
                                         @foreach ($rateOpts as $r)<option value="{{ \App\Support\DocTotals::key($r) }}">{{ \App\Support\DocTotals::label($r) }}</option>@endforeach
                                     </select>
                                 </td>
+                                @endunless
                                 <td class="px-2 py-2" data-label="Réduction">
                                     {{-- un seul champ « 0 ou 0% » comme Stokio : 10% = pourcentage, 10 = montant --}}
                                     <input wire:key="rem-{{ $index }}-{{ $item['remise_type'] ?? 'percent' }}-{{ $item['remise_value'] ?? 0 }}" type="text" inputmode="decimal" value="{{ $this->ligneRemiseTexte($item) }}" placeholder="0 ou 0%" @change="$wire.setLineRemise({{ $index }}, $event.target.value)" aria-label="Réduction de la ligne (10% ou montant)" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm text-right">
