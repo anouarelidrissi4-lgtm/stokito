@@ -12,6 +12,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <x-list-toolbar :print-url="$printUrl" placeholder="N° de devis, client, code client…" />
+        <x-today-hint :start="$dateStart" :end="$dateEnd" today="Devis d’aujourd’hui" every="Tous les devis, toutes dates." see-all="Voir tous les devis" />
         {{-- selected quotes -> one PDF, one per page (2026-11-27) --}}
         <div x-show="sel.length" x-cloak class="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#ffcc00]/20 border-b border-amber-300">
             <span class="text-sm font-semibold text-zinc-900" x-text="sel.length + (sel.length > 1 ? ' devis sélectionnés' : ' devis sélectionné')"></span>

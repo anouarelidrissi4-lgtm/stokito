@@ -10,6 +10,7 @@ class Index extends Component
 {
     use WithPagination, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
+    use \App\Livewire\Concerns\OpensOnToday;
 
     public string $search = '';
 
@@ -24,38 +25,11 @@ class Index extends Component
         }
     }
 
-    /** the list opens on today's delivery notes (2026-11-30); « Réinitialiser » comes back to it */
-    private function showToday(): void
-    {
-        $this->dateStart = $this->dateEnd = now()->format('Y-m-d');
-    }
-
     public function resetFilters(): void
     {
         $this->reset(['search']);
         $this->showToday();
         $this->resetPage();
-    }
-
-    public function showAll(): void
-    {
-        $this->reset(['dateStart', 'dateEnd']);
-        $this->resetPage();
-    }
-
-    // a date picked on the other side of the range frees that side instead of giving an empty list
-    public function updatedDateStart(): void
-    {
-        if ($this->dateStart !== '' && $this->dateEnd !== '' && $this->dateStart > $this->dateEnd) {
-            $this->dateEnd = '';
-        }
-    }
-
-    public function updatedDateEnd(): void
-    {
-        if ($this->dateStart !== '' && $this->dateEnd !== '' && $this->dateEnd < $this->dateStart) {
-            $this->dateStart = '';
-        }
     }
 
     protected function filters(): array
@@ -78,7 +52,6 @@ class Index extends Component
     public function mount()
     {
         $this->requirePermission('bl_consulter');
-        $this->showToday();
     }
 
     public function delete($id)

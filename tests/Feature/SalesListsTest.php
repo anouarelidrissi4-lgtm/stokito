@@ -32,7 +32,7 @@ class SalesListsTest extends TestCase
             Devis::create(['client_id' => $c->id, 'numero' => $n, 'date' => $d, 'status' => $st, 'tva_rate' => 20, 'total_ht' => $t / 1.2, 'total_ttc' => $t, 'remise_type' => 'percent', 'remise_value' => 0]);
         }
         Livewire::test(\App\Livewire\Devis\Index::class)
-            ->assertViewHas('totals', fn ($t) => $t['Devis'] === '2')
+            ->call('showAll')->assertViewHas('totals', fn ($t) => $t['Devis'] === '2')
             ->set('dateStart', '2026-11-01')
             ->assertSee('DEV-00002')->assertDontSee('DEV-00001')
             ->assertViewHas('totals', fn ($t) => $t['Devis'] === '1');
@@ -47,7 +47,7 @@ class SalesListsTest extends TestCase
         ReglementClient::create(['client_id' => $f->client_id, 'facture_id' => $f->id, 'montant' => 50, 'date' => '2026-11-04', 'mode' => 'cheque'])->applyEffects();
 
         Livewire::test(\App\Livewire\Factures\Index::class)
-            ->assertViewHas('totals', fn ($t) => $t['Factures'] === '2' && str_contains($t['Reste à encaisser'], '130'))
+            ->call('showAll')->assertViewHas('totals', fn ($t) => $t['Factures'] === '2' && str_contains($t['Reste à encaisser'], '130'))
             ->set('search', 'CL-0001')->assertSee('FAC-00001');
         foreach (['factures', 'bon-livraisons', 'reglements-clients', 'soldes-clients'] as $p) {
             $this->get(route($p.'.print'))->assertOk();
@@ -128,5 +128,22 @@ class SalesListsTest extends TestCase
             ->set('dateStart', $old)->assertSee('BL-OLD')
             ->call('showAll')->assertSee('BL-OLD')->assertSee('BL-TODAY')
             ->call('resetFilters')->assertSet('dateStart', $today)->assertDontSee('BL-OLD');
+    }
+
+    public function test_quote_and_invoice_lists_open_on_today_and_forget_hidden_selections(): void
+    {
+        $this->companyUser('MA');
+        $today = now()->format('Y-m-d');
+
+        Livewire::test(\App\Livewire\Devis\Index::class)
+            ->assertSet('dateStart', $today)->assertSet('dateEnd', $today)->assertSee('Voir tous les devis')
+            ->call('showAll')->assertSet('dateStart', '')->assertSee('Tous les devis, toutes dates.')
+            ->call('resetFilters')->assertSet('dateStart', $today);
+
+        Livewire::test(\App\Livewire\Factures\Index::class)
+            ->assertSet('dateStart', $today)->assertSet('dateEnd', $today)->assertSee('Voir toutes les factures')
+            ->set('selected', ['1', '2'])->call('showAll')->assertSet('selected', [])
+            ->set('selected', ['1'])->set('dateStart', $today)->assertSet('selected', [])
+            ->call('resetFilters')->assertSet('dateStart', $today);
     }
 }

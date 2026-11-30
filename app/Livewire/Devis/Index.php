@@ -11,6 +11,7 @@ class Index extends Component
     use WithPagination, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
+    use \App\Livewire\Concerns\OpensOnToday;
 
     protected function sendModelClass(): string
     {
@@ -34,7 +35,8 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'numeroSearch', 'dateStart', 'dateEnd']);
+        $this->reset(['search', 'numeroSearch']);
+        $this->showToday();
         $this->resetPage();
     }
 

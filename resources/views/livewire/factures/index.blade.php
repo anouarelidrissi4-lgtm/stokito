@@ -17,6 +17,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <x-list-toolbar :print-url="$printUrl" placeholder="N° de facture, BL, client, code client…" />
+        <x-today-hint :start="$dateStart" :end="$dateEnd" today="Factures d’aujourd’hui" every="Toutes les factures, toutes dates." see-all="Voir toutes les factures" />
         <div class="hidden md:block overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">

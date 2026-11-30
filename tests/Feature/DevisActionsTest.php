@@ -52,6 +52,6 @@ class DevisActionsTest extends TestCase
     {
         $this->companyUser('FR');
         $this->devis();
-        Livewire::test(Index::class)->assertSee('Valider en bon de livraison')->assertSee('Dupliquer')->assertSee('Modifier')->assertSee('Imprimer')->assertSee('Supprimer');
+        Livewire::test(Index::class)->call('showAll')->assertSee('Valider en bon de livraison')->assertSee('Dupliquer')->assertSee('Modifier')->assertSee('Imprimer')->assertSee('Supprimer');
     }
 }
