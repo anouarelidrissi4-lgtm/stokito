@@ -40,7 +40,7 @@
     {!! json_encode([
         '@context' => 'https://schema.org',
         '@graph' => [
-            ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/', 'logo' => 'https://stokito.com/images/brand/icon-512.png', 'email' => 'contact@stokito.com', 'sameAs' => ['https://www.facebook.com/profile.php?id=61596971340489', 'https://www.instagram.com/sto.kito/', 'https://www.youtube.com/@sto-kito', 'https://www.g2.com/products/stokito/reviews']],
+            ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/', 'logo' => 'https://stokito.com/images/brand/icon-512.png', 'email' => 'contact@stokito.com', 'sameAs' => ['https://www.facebook.com/stokitoapp', 'https://www.instagram.com/sto.kito/', 'https://www.youtube.com/@sto-kito', 'https://www.g2.com/products/stokito/reviews']],
             ['@type' => 'WebSite', 'name' => 'Stokito', 'url' => 'https://stokito.com/', 'publisher' => ['@id' => 'https://stokito.com/#org']],
             ['@type' => 'SoftwareApplication', 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => 'https://stokito.com', 'inLanguage' => ['fr', 'ar', 'en'],
              'description' => 'Logiciel de gestion de stock et de facturation en ligne pour les PME.', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']],

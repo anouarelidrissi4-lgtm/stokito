@@ -26,7 +26,7 @@
                 ['@type' => 'Offer', 'name' => 'Premium (1 an)', 'price' => (string) $P['premium']['annee']['EUR'], 'priceCurrency' => 'EUR'],
             ],
         ],
-        ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/', 'sameAs' => ['https://www.facebook.com/profile.php?id=61596971340489', 'https://www.instagram.com/sto.kito/', 'https://www.youtube.com/@sto-kito', 'https://www.g2.com/products/stokito/reviews']],
+        ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/', 'sameAs' => ['https://www.facebook.com/stokitoapp', 'https://www.instagram.com/sto.kito/', 'https://www.youtube.com/@sto-kito', 'https://www.g2.com/products/stokito/reviews']],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'À propos', 'item' => $url],
