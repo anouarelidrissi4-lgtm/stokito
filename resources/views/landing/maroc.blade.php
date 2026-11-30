@@ -115,7 +115,20 @@
         </div>
     </section>
 
-    <section style="padding-top:0">
+    <div class="dark">
+        <div class="w">
+            <div class="hero" style="padding-top:30px">
+                <h2>Essayez avant de vous inscrire</h2>
+                <div class="cta">
+                    <a class="btn y" href="{{ route('demo.maroc') }}" data-ev="demo" rel="nofollow">Essayer la démo</a>
+                    <a class="btn o" href="{{ $wa }}" data-ev="whatsapp">WhatsApp</a>
+                    <a class="btn o" href="{{ route('register') }}" data-ev="register">Créer mon compte gratuit</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section>
         <div class="w">
             <h2 style="text-align:center">Une facture comme au Maroc</h2>
             <div class="card inv">
