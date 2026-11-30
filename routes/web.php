@@ -189,6 +189,23 @@ Route::get('demo', function () {
     return redirect()->route('dashboard');
 })->middleware('guest')->name('demo.login');
 
+// Morocco ads (2026-11-30): landing page + a second demo account with Moroccan data in DH
+// (rebuilt by `demo:reset --country=MA`).
+Route::view('maroc', 'landing.maroc')->name('maroc');
+Route::get('demo/maroc', function () {
+    $demo = \App\Models\User::where('email', 'demo-ma@stockpilot.cloud')->where('is_demo', true)->first();
+
+    if (! $demo) {
+        return redirect()->route('maroc');
+    }
+
+    auth()->login($demo);
+    request()->session()->regenerate();
+    session()->flash('gtm_event', ['event' => 'demo_start']);
+
+    return redirect()->route('dashboard');
+})->middleware('guest')->name('demo.maroc');
+
 Route::get('dashboard', function () {
     // Only a "pure" superadmin with no project of their own lands on Projets;
     // a superadmin who is also a project admin keeps their normal dashboard.

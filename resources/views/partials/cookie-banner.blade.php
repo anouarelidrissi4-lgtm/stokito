@@ -10,6 +10,15 @@
     ][$loc] ?? null;
     $t ??= ['Nous aimerions mesurer l’audience du site (Google Analytics) et l’efficacité de nos publicités (Meta : Facebook, Instagram). Rien n’est déposé sans votre accord.', 'En savoir plus', 'Refuser', 'Accepter'];
 @endphp
+@if (! empty($compact))
+<div id="stk-cookie" hidden role="dialog" aria-live="polite" aria-label="Cookies" style="position:fixed;z-index:60;left:8px;right:8px;bottom:8px;max-width:420px;margin-left:auto;background:#fff;color:#27272a;border:1px solid #e4e4e7;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
+    <p style="font-size:12px;line-height:1.4">Mesure d’audience (Google) et de nos publicités (Meta), seulement avec votre accord. <a href="{{ route('legal.privacy') }}#cookies" style="text-decoration:underline;font-weight:600">En savoir plus</a></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <button type="button" onclick="stkConsent.set('denied')" style="height:36px;border-radius:8px;border:1px solid #a1a1aa;background:#fff;color:#18181b;font-weight:600;font-size:13px">Refuser</button>
+        <button type="button" onclick="stkConsent.set('granted')" style="height:36px;border-radius:8px;border:1px solid #18181b;background:#18181b;color:#fff;font-weight:600;font-size:13px">Accepter</button>
+    </div>
+</div>
+@else
 <div id="stk-cookie" hidden role="dialog" aria-live="polite" aria-label="Cookies" class="fixed z-[60] bottom-3 inset-x-3 sm:inset-x-auto sm:end-4 sm:bottom-4 sm:max-w-sm rounded-xl border border-zinc-200 bg-white p-4 text-zinc-800 shadow-2xl">
     <p class="text-sm leading-relaxed">{{ $t[0] }} <a href="{{ route('legal.privacy') }}#cookies" class="font-semibold text-zinc-900 underline decoration-[#ffcc00] decoration-2 underline-offset-2">{{ $t[1] }}</a></p>
     <div class="mt-3 grid grid-cols-2 gap-2">
@@ -17,6 +26,7 @@
         <button type="button" onclick="stkConsent.set('granted')" class="h-10 rounded-lg border border-zinc-900 bg-zinc-900 text-sm font-semibold text-white hover:bg-zinc-700">{{ $t[3] }}</button>
     </div>
 </div>
+@endif
 <script>
     window.stkConsent = {
         get: function () { try { return localStorage.getItem('stk_consent_v2'); } catch (e) { return null; } },

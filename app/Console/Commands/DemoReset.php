@@ -24,8 +24,8 @@ use Illuminate\Support\Str;
 
 /**
  * Rebuilds the public demo (/demo) from scratch: demo account + realistic data
- * for a building-materials trader. Default: France (EUR, SIRET, French invoice mentions);
- * --country=MA rebuilds the original Moroccan dataset (MAD, ICE). Every company, phone
+ * for a building-materials trader. Default: France (EUR, SIRET, French invoice mentions) on /demo;
+ * --country=MA rebuilds the separate Moroccan demo (MAD, ICE) served on /demo/maroc. Every company, phone
  * number (ARCEP fictional ranges for France) and identifier is invented. Only touches rows with is_demo = 1
  * of the "Demo" project. Scheduled every night (routes/console.php).
  */
@@ -60,12 +60,15 @@ class DemoReset extends Command
 
     public function handle(): int
     {
-        $project = Project::firstOrCreate(['name' => 'Demo'], ['is_active' => true]);
+        $ma = strtoupper((string) $this->option('country')) === 'MA';
+        $email = $ma ? 'demo-ma@stockpilot.cloud' : 'demo@stockpilot.cloud';
 
-        $user = User::where('email', 'demo@stockpilot.cloud')->first() ?? new User();
+        $project = Project::firstOrCreate(['name' => $ma ? 'Demo Maroc' : 'Demo'], ['is_active' => true]);
+
+        $user = User::where('email', $email)->first() ?? new User();
         $user->fill([
-            'name' => 'Compte Démo', 'first_name' => null, 'last_name' => null, 'login' => 'demo',
-            'email' => 'demo@stockpilot.cloud', 'role' => 'admin', 'status' => 'active',
+            'name' => 'Compte Démo', 'first_name' => null, 'last_name' => null, 'login' => $ma ? 'demo-ma' : 'demo',
+            'email' => $email, 'role' => 'admin', 'status' => 'active',
         ]);
         if (! $user->exists) {
             $user->password = Hash::make(Str::random(40)); // nobody logs in with it: /demo logs in directly
@@ -150,9 +153,9 @@ class DemoReset extends Command
 
         $cats = collect(['Fer et acier', 'Tôlerie', 'Quincaillerie', 'Peinture', 'Plomberie'])
             ->mapWithKeys(fn ($n) => [$n => Category::create(['name' => $n])]);
-        // product rows name the Moroccan brands; in France they map to neutral ranges (no real brand names)
+        // the keys used by the product rows map to neutral ranges (no real brand names in a public demo)
         $brandNames = $fr ? ['Sonasid' => 'Gamme Pro', 'Maghreb Steel' => 'Gamme Bâtiment', 'Colorado' => 'Gamme Déco', 'Générique' => 'Générique']
-            : ['Sonasid' => 'Sonasid', 'Maghreb Steel' => 'Maghreb Steel', 'Colorado' => 'Colorado', 'Générique' => 'Générique'];
+            : ['Sonasid' => 'Gamme Pro', 'Maghreb Steel' => 'Gamme Bâtiment', 'Colorado' => 'Gamme Déco', 'Générique' => 'Générique'];
         $brandRows = collect(array_unique(array_values($brandNames)))->mapWithKeys(fn ($n) => [$n => Brand::create(['name' => $n])]);
         $brands = collect($brandNames)->map(fn ($n) => $brandRows[$n]);
         $fours = collect($fr ? [
