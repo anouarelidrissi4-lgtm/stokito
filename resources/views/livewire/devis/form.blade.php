@@ -106,7 +106,8 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">N&deg; Devis</label>
-                    <input type="text" value="{{ $devis->numero ?? 'Auto' }}" disabled class="w-full rounded-md border-gray-200 bg-gray-50 text-sm text-gray-500">
+                    <input wire:model="numero" type="text" maxlength="30" aria-label="N° de devis" placeholder="{{ $devis ? $devis->numero : 'Auto : '.$prochainNumero }}" class="w-full rounded-md border-gray-300 text-sm">
+                    @error('numero') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>

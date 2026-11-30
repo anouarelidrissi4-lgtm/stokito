@@ -2,7 +2,7 @@
 @props(['start' => '', 'end' => '', 'today', 'every', 'seeAll'])
 <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-zinc-200 text-sm text-zinc-600">
     @if ($start === now()->format('Y-m-d') && $end === $start)
-        <span>{{ $today }} ({{ now()->format('d/m/Y') }}). Pour un autre jour, changez « Du » et « Au ».</span>
+        <span>{{ $today }} ({{ now()->format('d/m/Y') }}). Un autre jour : choisissez la date dans « Du » (« Au » pour une période).</span>
         <button type="button" wire:click="showAll" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">{{ $seeAll }}</button>
     @else
         <span>{{ $start === '' && $end === '' ? $every : 'Période choisie.' }}</span>

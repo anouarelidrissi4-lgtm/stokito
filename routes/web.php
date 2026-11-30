@@ -169,7 +169,7 @@ Route::get('d/{type}/{id}', function (string $type, int $id) {
     $doc = $cls::findOrFail($id);
     $pdf = $type === 'devis' ? \App\Support\DocumentPdf::devis($doc) : \App\Support\DocumentPdf::facture($doc);
 
-    $response = $type === 'devis' ? $pdf->stream($doc->numero.'.pdf') : \App\Support\FacturX::response($doc, $pdf, 'inline');
+    $response = $type === 'devis' ? $pdf->stream(str_replace(['/', '\\'], '-', $doc->numero).'.pdf') : \App\Support\FacturX::response($doc, $pdf, 'inline');
     \Illuminate\Support\Facades\Auth::forgetUser(); // never leave the owner attached to the visitor's request
 
     return $response;
@@ -483,7 +483,9 @@ Route::middleware(['auth'])->group(function () {
         $devis = \App\Models\Devis::with(['client', 'items.product'])->findOrFail($devisId);
         $pdf = \App\Support\DocumentPdf::devis($devis);
 
-        return request()->boolean('voir') ? $pdf->stream($devis->numero.'.pdf') : $pdf->download($devis->numero.'.pdf');
+        $nom = str_replace(['/', '\\'], '-', $devis->numero).'.pdf';
+
+        return request()->boolean('voir') ? $pdf->stream($nom) : $pdf->download($nom);
     })->name('devis.pdf');
     // quotes ticked in the list -> one PDF, one per page (2026-11-27)
     Route::get('devis/pdf-selection', function (\Illuminate\Http\Request $request) {

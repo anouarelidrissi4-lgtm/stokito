@@ -81,7 +81,7 @@ class DocumentSender
             $pdf = $doc instanceof Devis ? DocumentPdf::devis($doc)->output() : FacturX::output($doc, DocumentPdf::facture($doc));
         }
         try {
-            Mail::to($to)->send(new DocumentMail($sujet, $message, $s->name ?: 'Stokito', $s->email ?: $user->email, $pdf, $withPdf ? $doc->numero.'.pdf' : null));
+            Mail::to($to)->send(new DocumentMail($sujet, $message, $s->name ?: 'Stokito', $s->email ?: $user->email, $pdf, $withPdf ? str_replace(['/', '\\'], '-', $doc->numero).'.pdf' : null));
         } catch (\Throwable $e) {
             report($e);
 

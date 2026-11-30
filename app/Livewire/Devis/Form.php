@@ -43,6 +43,11 @@ class Form extends Component
 
     public bool $justSaved = false;
 
+    /** quote number typed by the user (2026-11-30); empty = next DEV- number */
+    public string $numero = '';
+
+    public string $prochainNumero = '';
+
     public bool $tarif_gros = false;
 
     // --- Recherche d'un devis existant par numero ---
@@ -100,6 +105,7 @@ class Form extends Component
         if ($devisId) {
             $this->devis = Devis::with('items')->findOrFail($devisId);
             $this->client_id = $this->devis->client_id;
+            $this->numero = (string) $this->devis->numero;
             $this->date = $this->devis->date->format('Y-m-d');
             $this->valid_until = optional($this->devis->valid_until)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->devis->tva_rate;
@@ -118,6 +124,7 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = $this->defaultVatRate();
+            $this->prochainNumero = \App\Support\Tenant::nextNumero(Devis::class, 'DEV-');
             // « Autre réduction » starts on the amount for companies in DH, on % otherwise (2026-11-30)
             $this->remise_type = \App\Support\Plans::currency() === 'MAD' ? 'fixed' : 'percent';
             $this->valid_until = now()->addDays((int) (\App\Models\Societe::current()->devis_validite_jours ?: 30))->format('Y-m-d');
@@ -476,7 +483,13 @@ class Form extends Component
             'valid_until' => 'nullable|date|after_or_equal:date',
             'remise_type' => 'required|in:percent,fixed',
             'remise_value' => 'nullable|numeric|min:0',
-        ]);
+            // letters, digits, spaces and - _ . / # ; unique among the company's quotes
+            'numero' => ['nullable', 'string', 'max:30', 'regex:~^[\pL\pN _.\-/#]*$~u', function ($attribute, $value, $fail) {
+                if (Devis::where('numero', trim((string) $value))->when($this->devis, fn ($q) => $q->whereKeyNot($this->devis->id))->exists()) {
+                    $fail('Ce numéro est déjà utilisé par un autre devis.');
+                }
+            }],
+        ], ['numero.regex' => 'Le numéro accepte les lettres, les chiffres, les espaces et - _ . / #'], ['numero' => 'numéro de devis']);
 
         if (empty($this->items)) {
             $this->addError('items', 'Ajoutez au moins une ligne.');
@@ -503,11 +516,16 @@ class Form extends Component
             'remise_value' => $this->remise_value ?: 0,
         ];
 
+        $numero = trim($this->numero);
+        if ($numero !== '') {
+            $data['numero'] = $numero;
+        }
+
         if ($this->devis) {
             $this->devis->update($data);
             $this->devis->items()->delete();
         } else {
-            $data['numero'] = \App\Support\Tenant::nextNumero(Devis::class, 'DEV-');
+            $data['numero'] ??= \App\Support\Tenant::nextNumero(Devis::class, 'DEV-');
             $this->devis = Devis::create($data);
         }
 
@@ -525,8 +543,10 @@ class Form extends Component
 
         $this->devis->recalculateTotals();
 
-        $this->justSaved = true;
-        session()->flash('success', 'Devis enregistré.');
+        session()->flash('success', 'Devis '.$this->devis->numero.' enregistré.');
+        session()->flash('list_day', \Illuminate\Support\Carbon::parse($this->date)->format('Y-m-d'));   // the list opens on that day
+
+        return $this->redirect(route('devis.index'), navigate: true);
     }
 
     public function goToIndex()

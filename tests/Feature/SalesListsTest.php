@@ -33,7 +33,7 @@ class SalesListsTest extends TestCase
         }
         Livewire::test(\App\Livewire\Devis\Index::class)
             ->call('showAll')->assertViewHas('totals', fn ($t) => $t['Devis'] === '2')
-            ->set('dateStart', '2026-11-01')
+            ->set('dateStart', '2026-11-01')->set('dateEnd', now()->format('Y-m-d'))
             ->assertSee('DEV-00002')->assertDontSee('DEV-00001')
             ->assertViewHas('totals', fn ($t) => $t['Devis'] === '1');
         $this->get(route('devis.print', ['dateStart' => '2026-11-01']))->assertOk()->assertSee('DEV-00002')->assertDontSee('DEV-00001');
@@ -145,5 +145,41 @@ class SalesListsTest extends TestCase
             ->set('selected', ['1', '2'])->call('showAll')->assertSet('selected', [])
             ->set('selected', ['1'])->set('dateStart', $today)->assertSet('selected', [])
             ->call('resetFilters')->assertSet('dateStart', $today);
+    }
+
+    public function test_picking_a_date_shows_that_day_only(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Martin');
+        foreach (['DEV-A' => '2026-10-05', 'DEV-B' => '2026-10-06'] as $n => $d) {
+            Devis::create(['client_id' => $c->id, 'numero' => $n, 'date' => $d, 'status' => 'sent', 'tva_rate' => 20, 'total_ht' => 10, 'total_ttc' => 12, 'remise_type' => 'percent', 'remise_value' => 0]);
+        }
+        Livewire::test(\App\Livewire\Devis\Index::class)
+            ->set('dateStart', '2026-10-05')->assertSet('dateEnd', '2026-10-05')->assertSee('DEV-A')->assertDontSee('DEV-B')
+            ->set('dateEnd', '2026-10-06')->assertSee('DEV-A')->assertSee('DEV-B');
+    }
+
+    public function test_quote_number_can_be_typed_and_saving_returns_to_the_list(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Martin');
+        $p = $this->product('Fer');
+        $form = fn () => Livewire::test(\App\Livewire\Devis\Form::class)->set('client_id', $c->id)->set('items.0.product_id', $p->id);
+
+        $form()->set('numero', '001/2026')->set('date', '2026-10-05')->call('save')->assertHasNoErrors()->assertRedirect(route('devis.index'));
+        $first = Devis::where('numero', '001/2026')->sole();
+        $this->assertSame('2026-10-05', session('list_day'));
+
+        $form()->set('numero', '001/2026')->call('save')->assertHasErrors('numero');
+        $form()->set('numero', '50%')->call('save')->assertHasErrors('numero');
+        $form()->call('save')->assertHasNoErrors();                              // empty = automatic
+        $this->assertSame(1, Devis::where('numero', 'DEV-00001')->count());
+
+        // editing keeps the number, or changes it
+        Livewire::test(\App\Livewire\Devis\Form::class, ['devisId' => $first->id])->assertSet('numero', '001/2026')
+            ->set('numero', '002/2026')->call('save')->assertHasNoErrors();
+        $this->assertSame('002/2026', $first->fresh()->numero);
+
+        $this->get(route('devis.pdf', $first->id))->assertOk();                  // « / » must not break the file name
     }
 }
