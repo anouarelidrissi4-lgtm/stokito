@@ -58,4 +58,13 @@ class DevisTarifTest extends TestCase
         $this->companyUser('FR');
         Livewire::test(\App\Livewire\Devis\Form::class)->assertSee('Prix U. HT')->assertSee('data-label="TVA %"', false);
     }
+
+    public function test_global_discount_of_a_new_quote_starts_on_dirham_for_dirham_companies(): void
+    {
+        $this->companyUser('MA');
+        Livewire::test(\App\Livewire\Devis\Form::class)->assertSet('remise_type', 'fixed');
+
+        $this->companyUser('FR');
+        Livewire::test(\App\Livewire\Devis\Form::class)->assertSet('remise_type', 'percent');
+    }
 }

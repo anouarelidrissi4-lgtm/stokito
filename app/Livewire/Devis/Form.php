@@ -118,6 +118,8 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = $this->defaultVatRate();
+            // « Autre réduction » starts on the amount for companies in DH, on % otherwise (2026-11-30)
+            $this->remise_type = \App\Support\Plans::currency() === 'MAD' ? 'fixed' : 'percent';
             $this->valid_until = now()->addDays((int) (\App\Models\Societe::current()->devis_validite_jours ?: 30))->format('Y-m-d');
             $this->addItem();
         }
