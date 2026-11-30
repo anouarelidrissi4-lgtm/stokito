@@ -12,6 +12,16 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <x-list-toolbar :print-url="$printUrl" placeholder="N° de BL, client, code client…" />
+        @php $isToday = $dateStart === now()->format('Y-m-d') && $dateEnd === $dateStart; @endphp
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-zinc-200 text-sm text-zinc-600">
+            @if ($isToday)
+                <span>Bons d’aujourd’hui ({{ now()->format('d/m/Y') }}). Pour un autre jour, changez « Du » et « Au ».</span>
+                <button type="button" wire:click="showAll" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">Voir tous les bons</button>
+            @else
+                <span>{{ $dateStart === '' && $dateEnd === '' ? 'Tous les bons, toutes dates.' : 'Bons de la période choisie.' }}</span>
+                <button type="button" wire:click="resetFilters" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">Revenir à aujourd’hui</button>
+            @endif
+        </div>
         {{-- selected delivery notes -> one PDF, one per page (2026-11-27) --}}
         <div x-show="sel.length" x-cloak class="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#ffcc00]/20 border-b border-amber-300">
             <span class="text-sm font-semibold text-zinc-900" x-text="sel.length + (sel.length > 1 ? ' bons de livraison sélectionnés' : ' bon de livraison sélectionné')"></span>

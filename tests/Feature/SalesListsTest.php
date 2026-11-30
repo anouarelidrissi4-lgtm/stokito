@@ -110,4 +110,23 @@ class SalesListsTest extends TestCase
         Livewire::withQueryParams(['copilot' => $q['copilot']])->test(\App\Livewire\BonLivraisons\Form::class)
             ->assertSet('client_id', $c->id)->assertSet('items.0.product_id', $p->id)->assertSet('items.0.quantity', 10.0);
     }
+
+    public function test_delivery_note_list_opens_on_today(): void
+    {
+        $this->companyUser('MA');
+        $c = \App\Models\Client::create(['name' => 'Client BL']);
+        foreach (['BL-TODAY' => now(), 'BL-OLD' => now()->subMonths(2)] as $num => $date) {
+            \App\Models\BonLivraison::create(['numero' => $num, 'client_id' => $c->id, 'date' => $date->format('Y-m-d'), 'status' => 'draft', 'total' => 10]);
+        }
+        $today = now()->format('Y-m-d');
+        $old = now()->subMonths(2)->format('Y-m-d');
+
+        Livewire::test(\App\Livewire\BonLivraisons\Index::class)
+            ->assertSet('dateStart', $today)->assertSet('dateEnd', $today)
+            ->assertSee('BL-TODAY')->assertDontSee('BL-OLD')
+            ->set('dateEnd', $old)->assertSet('dateStart', '')->assertSee('BL-OLD')->assertDontSee('BL-TODAY')
+            ->set('dateStart', $old)->assertSee('BL-OLD')
+            ->call('showAll')->assertSee('BL-OLD')->assertSee('BL-TODAY')
+            ->call('resetFilters')->assertSet('dateStart', $today)->assertDontSee('BL-OLD');
+    }
 }
