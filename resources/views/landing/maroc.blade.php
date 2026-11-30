@@ -55,7 +55,7 @@
         .btn,.ic{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
         .btn:active,.icons a:active .ic{transform:scale(.95)}
         .btn.y{position:relative;overflow:hidden}
-        .btn.y::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+        .btn.y::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
         @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
         .ic.y{animation:pulse 2s ease-out infinite}
         @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,204,0,.65)}70%,100%{box-shadow:0 0 0 14px rgba(255,204,0,0)}}
