@@ -52,4 +52,23 @@ class MarocLandingTest extends TestCase
         $this->get('/demo/maroc')->assertRedirect(route('maroc'));
         $this->assertGuest();
     }
+
+    public function test_counter_records_known_events_only_and_ignores_robots(): void
+    {
+        $log = tempnam(sys_get_temp_dir(), 'lp');
+        config(['app.landing_log' => $log]);
+        $this->get('/maroc')->assertSee('maroc\/e', false);
+
+        $send = fn (array $data, string $ua = 'Mozilla/5.0 (Linux; Android 14) FB_IAB') => $this->withHeaders(['User-Agent' => $ua])->post('/maroc/e', $data)->assertNoContent();
+        $send(['e' => 'clic_whatsapp', 'id' => 'abc123', 'c' => 'test2-maroc', 'a' => 'stock']);
+        $send(['e' => 'nimporte', 'id' => 'abc123']);
+        $send(['e' => 'vue', 'id' => 'x'], 'facebookexternalhit/1.1');
+        $send(['e' => 'vue', 'id' => "a,b\n<x>", 'c' => '', 'a' => '']);
+
+        $lines = file($log, FILE_IGNORE_NEW_LINES);
+        $this->assertCount(2, $lines);
+        $this->assertStringEndsWith(',abc123,clic_whatsapp,test2-maroc,stock', $lines[0]);
+        $this->assertStringEndsWith(',abx,vue,-,-', $lines[1]);
+        unlink($log);
+    }
 }

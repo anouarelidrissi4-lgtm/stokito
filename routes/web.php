@@ -192,6 +192,23 @@ Route::get('demo', function () {
 // Morocco ads (2026-11-30): landing page + a second demo account with Moroccan data in DH
 // (rebuilt by `demo:reset --country=MA`).
 Route::view('maroc', 'landing.maroc')->name('maroc');
+// Anonymous counter of the ad landing (2026-11-30): one line per event in storage/logs/landing-maroc.csv.
+// No IP, no user agent, no cookie of its own; robots and Meta's checkers are not counted.
+Route::post('maroc/e', function (\Illuminate\Http\Request $request) {
+    $events = ['vue', 'reste_10s', 'video_play', 'video_moitie', 'video_fin', 'scroll_25', 'scroll_50', 'scroll_fin',
+        'clic_demo', 'clic_whatsapp', 'clic_inscription'];
+    $event = (string) $request->input('e');
+    $robot = preg_match('/bot|crawler|spider|facebookexternalhit|meta-external|HeadlessChrome/i', (string) $request->userAgent())
+        || \Illuminate\Support\Str::startsWith((string) $request->ip(), ['173.252.', '69.171.', '69.63.', '57.141.', '57.143.', '57.144.', '31.13.', '66.220.', '2a03:2880']);
+
+    if (! $robot && in_array($event, $events, true)) {
+        $clean = fn (string $key) => substr(preg_replace('/[^a-z0-9_-]/', '', strtolower((string) $request->input($key))), 0, 40) ?: '-';
+        file_put_contents(config('app.landing_log') ?: storage_path('logs/landing-maroc.csv'),
+            implode(',', [now()->format('Y-m-d H:i:s'), $clean('id'), $event, $clean('c'), $clean('a')])."\n", FILE_APPEND | LOCK_EX);
+    }
+
+    return response()->noContent();
+})->middleware('throttle:240,1')->name('maroc.event');
 Route::get('demo/maroc', function () {
     $demo = \App\Models\User::where('email', 'demo-ma@stockpilot.cloud')->where('is_demo', true)->first();
 

@@ -56,6 +56,10 @@
         .ic.wa{background:#25d366;color:#fff}
         .btn.wa{background:#25d366;color:#06240f;gap:8px}
         .btn.wa svg{width:22px;height:22px;flex:none}
+        .bulle{position:fixed;right:16px;bottom:16px;z-index:55;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.3);opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+        .bulle.on{opacity:1;visibility:visible;transform:none}
+        .bulle:active{transform:scale(.92)}
+        .bulle svg{width:32px;height:32px}
         /* button effects: press on touch, lift on mouse, shine and pulse on the demo (yellow) buttons */
         .btn,.ic{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
         .btn:active,.icons a:active .ic{transform:scale(.95)}
@@ -249,14 +253,59 @@
         </div>
     </div>
 
+    {{-- floating WhatsApp bubble: appears once the visitor scrolls down, sits above the cookie banner while it is open --}}
+    <a id="wa-bulle" class="bulle" href="{{ $wa }}" data-ev="whatsapp" aria-label="Écrire sur WhatsApp">{!! $waIcon !!}</a>
+
     <script>
+        // Anonymous counter (2026-11-30): what visitors do on this page. No cookie, nothing stored on the device,
+        // no IP kept; the id only links the events of one page view. Each event is sent once.
+        var stkCount = (function () {
+            var url = @json(route('maroc.event', [], false)), token = @json(csrf_token()),
+                q = new URLSearchParams(location.search), id = Math.random().toString(36).slice(2, 10), done = {};
+            function send(e) {
+                if (done[e]) return;
+                done[e] = 1;
+                var f = new FormData();
+                f.append('_token', token); f.append('e', e); f.append('id', id);
+                f.append('c', q.get('utm_campaign') || ''); f.append('a', q.get('utm_content') || '');
+                if (navigator.sendBeacon) navigator.sendBeacon(url, f);
+                else fetch(url, { method: 'POST', body: f, keepalive: true });
+            }
+            send('vue');
+            setTimeout(function () { if (!document.hidden) send('reste_10s'); }, 10000);
+            var v = document.querySelector('video');
+            v.addEventListener('play', function () { send('video_play'); });
+            v.addEventListener('timeupdate', function () { if (v.duration && v.currentTime >= v.duration / 2) send('video_moitie'); });
+            v.addEventListener('ended', function () { send('video_fin'); });
+            window.addEventListener('scroll', function () {
+                var seen = (window.scrollY + window.innerHeight) / document.documentElement.scrollHeight;
+                if (seen >= 0.25) send('scroll_25');
+                if (seen >= 0.5) send('scroll_50');
+                if (seen >= 0.95) send('scroll_fin');
+            }, { passive: true });
+            return send;
+        })();
+
+        (function () {
+            var b = document.getElementById('wa-bulle');
+            function place() {
+                var c = document.getElementById('stk-cookie');
+                b.style.bottom = (c && !c.hidden ? c.offsetHeight + 18 : 16) + 'px';
+                b.classList.toggle('on', window.scrollY > 300);
+            }
+            window.addEventListener('scroll', place, { passive: true });
+            document.addEventListener('click', function () { setTimeout(place, 50); });
+            window.addEventListener('load', place);
+        })();
+
         // iOS only applies :active (the press effect) when a touch listener exists
         document.addEventListener('touchstart', function () {}, { passive: true });
         // Meta events: fbq only exists after « Accepter », so nothing is sent without consent.
         document.querySelectorAll('[data-ev]').forEach(function (a) {
             a.addEventListener('click', function () {
-                if (!window.fbq) return;
                 var e = a.getAttribute('data-ev');
+                stkCount(e === 'register' ? 'clic_inscription' : 'clic_' + e);
+                if (!window.fbq) return;
                 if (e === 'whatsapp') { fbq('track', 'Contact'); return; }
                 fbq('trackCustom', e === 'demo' ? 'DemoClick' : 'RegisterClick');
             });
