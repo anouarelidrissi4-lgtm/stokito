@@ -1,6 +1,8 @@
 {{-- Administration › Abonnement (2026-11-27): current plan, usage this month, the 3 plans and how to pay (WhatsApp / transfer now, PayPal later) --}}
 @php
     $L = \App\Support\Plans::LABELS;
+    $ma = $currency === 'MAD';                                       // Morocco: bank transfer only (2026-11-30)
+    $bank = $ma && filled(config('services.bank.rib')) ? config('services.bank') : null;
     $online = \App\Support\Checkout::availableFor(auth()->user());   // PayPal checkout (2026-11-29)
     $ends = $project?->plan_ends_at;
     $daysLeft = $ends && $plan !== 'free' ? max(0, (int) now()->startOfDay()->diffInDays($ends->copy()->startOfDay(), false)) : null;
@@ -108,10 +110,12 @@
                            class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 font-bold shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
                             <x-sp-icon name="whatsapp" class="w-4 h-4" /> {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
                         </a>
+                        @if (! $ma)
                         <a :href="period === 'annee' ? @js($paypal($p, 'annee')) : @js($paypal($p, 'trimestre'))" target="_blank" rel="noopener"
                            class="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold {{ $top ? 'border-[#d4af37]/60 bg-transparent text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900' }}">
                             Payer avec PayPal · <span x-text="period === 'annee' ? @js(\App\Support\Plans::PRICES[$p]['annee']['EUR'].' €') : @js(\App\Support\Plans::PRICES[$p]['trimestre']['EUR'].' €')"></span>
                         </a>
+                        @endif
                         @endif
                     @endif
                 </div>
@@ -120,9 +124,20 @@
     </div>
 
     <div class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600 leading-relaxed">
+        @if ($bank)
+        <p><strong class="text-zinc-900">Comment payer ?</strong> Faites un virement ou un versement sur le compte ci-dessous, puis cliquez sur « Choisir » et envoyez-nous le reçu sur WhatsApp : votre plan est activé dès réception du paiement.</p>
+        <dl class="mt-3 rounded-xl border border-zinc-200 bg-white p-4 grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+            @if (filled($bank['name']))<dt class="text-zinc-500">Banque</dt><dd class="font-semibold text-zinc-900">{{ $bank['name'] }}</dd>@endif
+            @if (filled($bank['holder']))<dt class="text-zinc-500">Titulaire</dt><dd class="font-semibold text-zinc-900">{{ $bank['holder'] }}</dd>@endif
+            <dt class="text-zinc-500">RIB</dt><dd class="font-mono font-semibold text-zinc-900 break-all select-all">{{ $bank['rib'] }}</dd>
+        </dl>
+        @else
         <p><strong class="text-zinc-900">Comment payer ?</strong> Cliquez sur « Choisir » : votre demande part sur WhatsApp. Nous vous envoyons les coordonnées pour payer par virement ou versement bancaire, et votre plan est activé dès réception du paiement.</p>
+        @endif
         @if ($online)<p class="mt-2"><strong class="text-zinc-900">En ligne.</strong> « Payer en ligne » ouvre le paiement PayPal (montant en euros) : le plan est activé dès que PayPal confirme.</p>@endif
+        @if (! $ma)
         <p class="mt-2 {{ $online ? 'hidden' : '' }}"><strong class="text-zinc-900">PayPal ?</strong> Cliquez sur « Payer avec PayPal » (montant en euros) et choisissez « Biens et services ». Envoyez ensuite la confirmation sur WhatsApp : votre plan est activé dans la journée.</p>
+        @endif
         <p class="mt-2"><strong class="text-zinc-900">Sans engagement.</strong> Pas de renouvellement automatique : à la fin de la période, votre compte repasse au plan Free et vos données restent là. Premier paiement remboursé sur simple demande dans les 14 jours. Voir les <a href="{{ route('legal.terms') }}" target="_blank" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">conditions générales de vente</a>.</p>
     </div>
 </div>

@@ -2,6 +2,9 @@
 
 return [
 
+    // account that receives the transfers of Moroccan companies; shown on Abonnement once BANK_RIB is set
+    'bank' => ['name' => env('BANK_NAME'), 'holder' => env('BANK_HOLDER'), 'rib' => env('BANK_RIB')],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

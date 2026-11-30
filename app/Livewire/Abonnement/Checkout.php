@@ -24,6 +24,9 @@ class Checkout extends Component
 
     public function mount()
     {
+        if (auth()->user()->project_id && Plans::currency() === 'MAD') {
+            return redirect()->route('abonnement');                  // bank transfer, details shown there
+        }
         abort_unless(CheckoutRules::availableFor(auth()->user()), 404);
         $plan = (string) request()->query('plan', 'pro');
         $period = (string) request()->query('period', 'annee');

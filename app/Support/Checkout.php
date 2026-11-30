@@ -23,7 +23,8 @@ class Checkout
      */
     public static function availableFor(?User $u): bool
     {
-        if (! $u || $u->isDemo() || ! $u->project_id || ! PayPal::configured()) {
+        // Moroccan companies (prices in DH) pay by bank transfer only: PayPal charges in euros (2026-11-30)
+        if (! $u || $u->isDemo() || ! $u->project_id || ! PayPal::configured() || Plans::currency() === 'MAD') {
             return false;
         }
         if (! ($u->isAdmin() || $u->hasPermission('gestion_societe'))) {

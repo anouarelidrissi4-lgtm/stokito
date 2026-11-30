@@ -59,6 +59,20 @@ class CheckoutTest extends TestCase
         $this->get('/abonnement')->assertOk()->assertSee('paypal.me', false)->assertDontSee('payer?plan', false);
     }
 
+    public function test_moroccan_companies_pay_by_transfer_only(): void
+    {
+        $this->keys();
+        $this->companyUser('MA');
+        config(['services.bank' => ['name' => 'Banque Test', 'holder' => 'Titulaire Test', 'rib' => '000 000 0000000000000000 00']]);
+
+        $this->get('/abonnement')->assertOk()->assertDontSee('paypal.me', false)->assertDontSee('payer?plan', false)
+            ->assertDontSee('PayPal')->assertSee('000 000 0000000000000000 00')->assertSee('Titulaire Test');
+        $this->get('/abonnement/payer')->assertRedirect(route('abonnement'));
+
+        config(['services.bank.rib' => null]);
+        $this->get('/abonnement')->assertDontSee('Titulaire Test')->assertSee('Nous vous envoyons les coordonnées');
+    }
+
     public function test_test_mode_is_hidden_from_customers(): void
     {
         $this->keys('sandbox');

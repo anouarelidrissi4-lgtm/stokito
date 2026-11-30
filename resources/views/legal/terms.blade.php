@@ -31,10 +31,10 @@
 <h2>5. Paiement et activation</h2>
 <ul>
     @if (\App\Support\PayPal::configured() && \App\Support\PayPal::live())
-        <li>Paiement en ligne : depuis la page Abonnement, vous payez avec PayPal (montant en euros). Le plan est activé automatiquement dès que PayPal confirme le paiement.</li>
+        <li>Paiement en ligne (sociétés établies hors du Maroc) : depuis la page Abonnement, vous payez avec PayPal (montant en euros). Le plan est activé automatiquement dès que PayPal confirme le paiement.</li>
     @endif
     <li>Choisissez votre plan dans Administration › Abonnement. Votre demande nous parvient sur WhatsApp et nous vous envoyons les coordonnées pour payer par virement ou versement bancaire.</li>
-    <li>Vous pouvez aussi payer avec PayPal (montant en euros), en choisissant « Biens et services », puis nous envoyer la confirmation sur WhatsApp.</li>
+    <li>Les sociétés établies hors du Maroc peuvent aussi payer avec PayPal (montant en euros), en choisissant « Biens et services », puis nous envoyer la confirmation sur WhatsApp.</li>
     <li>Le plan est activé dès réception du paiement, en général dans la journée. Sa durée (3 mois ou 1 an) court à partir de l’activation ; si vous renouvelez le même plan avant sa fin, la nouvelle période s’ajoute à la fin de la période en cours.</li>
     <li>Un reçu de paiement vous est envoyé sur demande.</li>
 </ul>
