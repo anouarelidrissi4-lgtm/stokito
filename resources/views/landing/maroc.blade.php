@@ -46,7 +46,8 @@
         section{padding:34px 0}
         h2{font-size:23px;line-height:1.25;font-weight:800;margin-bottom:16px}
         video{display:block;width:100%;max-width:340px;margin:0 auto;aspect-ratio:9/16;border-radius:16px;background:#000}
-        .icons{display:flex;justify-content:center;gap:22px;margin-top:16px}
+        .icons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:20px auto 0}
+        .icons a{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;font-size:13px;font-weight:600;line-height:1.3}
         .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#18181b;color:#fff}
         .ic.y{background:#ffcc00;color:#18181b}
         .ic svg{width:26px;height:26px}
@@ -116,17 +117,6 @@
             <video controls playsinline preload="none" poster="{{ asset('images/video/stokito-'.$video.'.jpg') }}">
                 <source src="{{ asset('videos/stokito-'.$video.'.mp4') }}" type="video/mp4">
             </video>
-            <div class="icons">
-                <a class="ic y" href="{{ route('demo.maroc') }}" data-ev="demo" rel="nofollow" aria-label="Essayer la démo" title="Essayer la démo">
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                </a>
-                <a class="ic" href="{{ $wa }}" data-ev="whatsapp" aria-label="WhatsApp" title="WhatsApp">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.8.4-1 1.4-.7 2.4.9 2.9 3 5 5.9 5.9 1 .3 2-.1 2.3-.9l.1-.8-2.2-1.1-.9 1c-1.5-.6-2.7-1.8-3.3-3.3l1-.9-1.1-2.4z"/></svg>
-                </a>
-                <a class="ic" href="{{ route('register') }}" data-ev="register" aria-label="Créer mon compte gratuit" title="Créer mon compte gratuit">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6"/></svg>
-                </a>
-            </div>
         </div>
     </section>
 
@@ -154,6 +144,20 @@
                 <p class="words">Arrêtée la présente facture à la somme de : vingt mille deux cent douze dirhams et quatre-vingts centimes TTC.</p>
             </div>
             <p class="note">Exemple fictif.</p>
+            <div class="icons">
+                <a href="{{ route('demo.maroc') }}" data-ev="demo" rel="nofollow">
+                    <span class="ic y"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+                    Essayer la démo
+                </a>
+                <a href="{{ $wa }}" data-ev="whatsapp">
+                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.8.4-1 1.4-.7 2.4.9 2.9 3 5 5.9 5.9 1 .3 2-.1 2.3-.9l.1-.8-2.2-1.1-.9 1c-1.5-.6-2.7-1.8-3.3-3.3l1-.9-1.1-2.4z"/></svg></span>
+                    WhatsApp
+                </a>
+                <a href="{{ route('register') }}" data-ev="register">
+                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6"/></svg></span>
+                    Créer un compte
+                </a>
+            </div>
         </div>
     </section>
 
