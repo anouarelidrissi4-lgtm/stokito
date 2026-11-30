@@ -51,6 +51,26 @@
         .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#18181b;color:#fff}
         .ic.y{background:#ffcc00;color:#18181b}
         .ic svg{width:26px;height:26px}
+        /* button effects: press on touch, lift on mouse, shine and pulse on the demo (yellow) buttons */
+        .btn,.ic{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+        .btn:active,.icons a:active .ic{transform:scale(.95)}
+        .btn.y{position:relative;overflow:hidden}
+        .btn.y::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+        @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+        .ic.y{animation:pulse 2s ease-out infinite}
+        @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,204,0,.65)}70%,100%{box-shadow:0 0 0 14px rgba(255,204,0,0)}}
+        @media (hover:hover){
+            .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+            .btn.y:hover{box-shadow:0 10px 24px rgba(255,204,0,.4)}
+            .btn.o:hover{border-color:#ffcc00;background:rgba(255,204,0,.08)}
+            .icons a:hover .ic{transform:translateY(-4px) scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.22)}
+            .btn:active,.icons a:active .ic{transform:scale(.95)}
+        }
+        @media (prefers-reduced-motion:reduce){
+            .btn,.ic{transition:none}
+            .btn.y::after{display:none}
+            .ic.y{animation:none}
+        }
         .card{background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:18px}
         .grid{display:grid;gap:12px}
         .card h3{font-size:17px;margin-bottom:4px}
@@ -224,6 +244,8 @@
     </div>
 
     <script>
+        // iOS only applies :active (the press effect) when a touch listener exists
+        document.addEventListener('touchstart', function () {}, { passive: true });
         // Meta events: fbq only exists after « Accepter », so nothing is sent without consent.
         document.querySelectorAll('[data-ev]').forEach(function (a) {
             a.addEventListener('click', function () {
