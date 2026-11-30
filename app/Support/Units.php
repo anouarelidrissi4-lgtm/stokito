@@ -6,49 +6,49 @@ use App\Models\Product;
 use Illuminate\Support\Str;
 
 /**
- * Units offered in the product forms (2026-11-28): a list to pick from instead of free text.
- * The company's own units keep their spelling (an existing « piece » is not doubled by « pièce », nor « M3 » by « m³ »),
- * standard units come first in this order, the company's other units after them.
+ * Units offered in the product forms: a list to pick from instead of free text (2026-11-28), reduced to seven full
+ * names (2026-11-30). Units a company already uses stay in the list; another spelling of a standard unit
+ * (« piece », « kg », « M3 »…) is not listed a second time, and is kept on the product that has it.
  */
 class Units
 {
-    public const STANDARD = ['pièce', 'unité', 'kg', 'g', 'tonne', 'm', 'ml', 'm²', 'm³', 'litre', 'barre', 'feuille', 'rouleau',
-        'boîte', 'carton', 'paquet', 'sac', 'bidon', 'pot', 'lot', 'palette', 'heure', 'jour', 'forfait'];
+    public const STANDARD = ['Unité', 'Kilogramme', 'Litre', 'Mètre Carré', 'Mètre Cube', 'Mètre Linéaire', 'Rouleau'];
 
+    public const DEFAULT = 'Unité';
+
+    private const ALIASES = [
+        'piece' => 'unite', 'pieces' => 'unite', 'pc' => 'unite', 'pcs' => 'unite', 'u' => 'unite', 'unites' => 'unite',
+        'kg' => 'kilogramme', 'kilo' => 'kilogramme', 'l' => 'litre', 'litres' => 'litre',
+        'm2' => 'metre carre', 'm3' => 'metre cube', 'm' => 'metre lineaire', 'ml' => 'metre lineaire', 'metre' => 'metre lineaire',
+        'rouleaux' => 'rouleau',
+    ];
+
+    /** same key = same unit */
     public static function key(?string $u): string
     {
-        return Str::lower(Str::ascii(trim((string) $u)));
-    }
+        $k = Str::lower(Str::ascii(trim((string) $u)));
 
-    /** The company's spelling of a unit (« pièce » → « piece » if that is what its products use), for the default value of a new product. */
-    public static function normalize(string $unit): string
-    {
-        foreach (self::options() as $o) {
-            if (self::key($o) === self::key($unit)) {
-                return $o;
-            }
-        }
-
-        return $unit;
+        return self::ALIASES[$k] ?? $k;
     }
 
     public static function options(?string $current = null): array
     {
-        $used = Product::query()->whereNotNull('unit')->where('unit', '!=', '')
-            ->distinct()->orderBy('unit')->limit(100)->pluck('unit')->all();
-        $spelling = [];
-        foreach (array_merge($used, [$current]) as $u) {
-            $u = trim((string) $u);
-            if ($u !== '' && ! isset($spelling[self::key($u)])) {
-                $spelling[self::key($u)] = $u;
-            }
-        }
         $out = [];
         foreach (self::STANDARD as $u) {
-            $out[self::key($u)] = $spelling[self::key($u)] ?? $u;
+            $out[self::key($u)] = $u;
         }
-        foreach ($spelling as $k => $u) {
-            $out[$k] ??= $u;
+        // the product being edited keeps its own spelling, in place of the standard name
+        $current = trim((string) $current);
+        if ($current !== '') {
+            $out[self::key($current)] = $current;
+        }
+        $used = Product::query()->whereNotNull('unit')->where('unit', '!=', '')
+            ->distinct()->orderBy('unit')->limit(100)->pluck('unit')->all();
+        foreach ($used as $u) {
+            $u = trim((string) $u);
+            if ($u !== '') {
+                $out[self::key($u)] ??= $u;
+            }
         }
 
         return array_values($out);

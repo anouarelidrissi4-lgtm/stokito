@@ -48,22 +48,24 @@ class ProductQuickAddTest extends TestCase
         $this->assertSame(0, Category::count());
     }
 
-    public function test_unit_options_keep_the_company_spelling_without_duplicates(): void
+    public function test_unit_list_is_the_seven_names_plus_the_company_own_units(): void
     {
         $this->companyUser('MA');
         $this->product('A');                                                  // unit « pièce » (test helper)
         Product::create(['reference' => 'B', 'name' => 'B', 'unit' => 'M3', 'purchase_price' => 1, 'sale_price' => 2, 'stock_qty' => 1]);
         Product::create(['reference' => 'C', 'name' => 'C', 'unit' => 'botte', 'purchase_price' => 1, 'sale_price' => 2, 'stock_qty' => 1]);
-        $o = Units::options('piece');
-        $this->assertSame('pièce', $o[0]);                                    // « piece » is not added next to « pièce »
-        $this->assertContains('M3', $o);
-        $this->assertNotContains('m³', $o);
-        $this->assertContains('botte', $o);
-        $this->assertSame(count($o), count(array_unique(array_map([Units::class, 'key'], $o))));
 
-        $this->assertSame('pièce', Units::normalize('piece'));
-        $this->assertSame('M3', Units::normalize('m³'));
-        Livewire::test(Index::class)->call('create')->assertSet('unit', 'pièce');
+        // new product: the seven names, « pièce » and « M3 » are not listed twice, own units come after
+        $this->assertSame([...Units::STANDARD, 'botte'], Units::options('Unité'));
+        // editing a product keeps its spelling, in place of the standard name
+        $o = Units::options('M3');
+        $this->assertSame('M3', $o[4]);
+        $this->assertNotContains('Mètre Cube', $o);
+
+        Livewire::test(Index::class)->call('create')->assertSet('unit', 'Unité')->assertSee('Mètre Linéaire');
+        $this->assertSame('MTK', \App\Support\FacturX::unitCode('Mètre Carré'));
+        $this->assertSame('MTR', \App\Support\FacturX::unitCode('Mètre Linéaire'));
+        $this->assertSame('KGM', \App\Support\FacturX::unitCode('Kilogramme'));
         $this->get(route('products.index'))->assertOk();
     }
 }

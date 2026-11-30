@@ -93,7 +93,7 @@ class Form extends Component
 
     public ?int $new_product_fournisseur_id = null;
 
-    public $new_product_unit = 'piece';
+    public $new_product_unit = 'Unité';
 
     public $new_product_stock_alert_threshold = null;
 
@@ -244,7 +244,7 @@ class Form extends Component
             'new_product_fournisseur_id', 'new_product_unit', 'new_product_stock_alert_threshold', 'new_product_purchase_price',
             'new_product_sale_price', 'new_product_wholesale_price', 'new_product_stock_qty',
         ]);
-        $this->new_product_unit = \App\Support\Units::normalize('pièce');
+        $this->new_product_unit = \App\Support\Units::DEFAULT;
         $this->new_product_fournisseur_id = $this->fournisseur_id ? (int) $this->fournisseur_id : null;
         $this->resetValidation();
         $this->showProductModal = true;

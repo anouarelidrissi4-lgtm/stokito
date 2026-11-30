@@ -60,7 +60,7 @@ class Index extends Component
     public ?int $fournisseur_id = null;
 
     #[Validate('required|string|max:50')]
-    public string $unit = 'piece';
+    public string $unit = 'Unité';
 
     #[Validate('required|numeric|min:0')]
     public $purchase_price = 0;
@@ -277,7 +277,7 @@ class Index extends Component
         $this->category_id = null;
         $this->brand_id = null;
         $this->fournisseur_id = null;
-        $this->unit = \App\Support\Units::normalize('pièce');
+        $this->unit = \App\Support\Units::DEFAULT;
         $this->purchase_price = 0;
         $this->sale_price = 0;
         $this->wholesale_price = null;
@@ -396,7 +396,7 @@ class Index extends Component
                     $updated++;
                 } else {
                     Product::create($data + ['reference' => $ref, 'name' => $name !== '' ? mb_substr($name, 0, 255) : $ref,
-                        'unit' => $data['unit'] ?? 'piece', 'purchase_price' => $data['purchase_price'] ?? 0, 'sale_price' => $data['sale_price'] ?? 0,
+                        'unit' => $data['unit'] ?? \App\Support\Units::DEFAULT, 'purchase_price' => $data['purchase_price'] ?? 0, 'sale_price' => $data['sale_price'] ?? 0,
                         'stock_qty' => $data['stock_qty'] ?? 0]);
                     $created++;
                 }

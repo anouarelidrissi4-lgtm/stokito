@@ -13,7 +13,7 @@
     </select>
     <div x-show="autre" x-cloak class="flex gap-2">
         <input x-ref="autre" wire:model="{{ $model }}" type="text" maxlength="50" placeholder="Ex. : botte, bobine…" class="w-full rounded-md border-gray-300 text-sm">
-        <button type="button" x-on:click="autre = false; $wire.set('{{ $model }}', @js($opts[0] ?? 'pièce'), false)" title="Revenir à la liste"
+        <button type="button" x-on:click="autre = false; $wire.set('{{ $model }}', @js($opts[0] ?? 'Unité'), false)" title="Revenir à la liste"
             class="shrink-0 rounded-md border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-700 hover:border-zinc-900">✕</button>
     </div>
 </div>
