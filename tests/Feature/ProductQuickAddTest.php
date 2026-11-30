@@ -68,4 +68,14 @@ class ProductQuickAddTest extends TestCase
         $this->assertSame('KGM', \App\Support\FacturX::unitCode('Kilogramme'));
         $this->get(route('products.index'))->assertOk();
     }
+
+    public function test_category_is_picked_by_typing(): void
+    {
+        $this->companyUser('MA');
+        \App\Models\Category::create(['name' => 'Visserie']);
+        Livewire::test(Index::class)->call('create')
+            ->assertSee('Aucune (écrire pour chercher)', false)->assertSee('Chercher une catégorie…', false)
+            ->assertSee('Visserie')
+            ->assertDontSee('wire:model="category_id"', false)->assertDontSee('wire:model.live="categoryFilter"', false);
+    }
 }

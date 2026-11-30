@@ -164,12 +164,14 @@
 
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
+{{-- Companies in DH enter prices TTC only: no « Prix U. HT » column (2026-11-30). French quotes keep it. --}}
+@php $hideHt = \App\Support\Plans::currency() === 'MAD'; @endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Quantité</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix U. HT</th>
+                            @unless ($hideHt)<th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix U. HT</th>@endunless
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix TTC</th>
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Réduction</th>
@@ -270,8 +272,15 @@
                                         <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap {{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
+                                @unless ($hideHt)
                                 <td class="px-2 py-2" data-label="Prix U. HT">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
+                                </td>
+                                @endunless
+                                <td class="px-2 py-2" data-label="Prix TTC">
+                                    {{-- Prix TTC saisissable (2026-11-27) : converti en HT avec le taux de la ligne --}}
+                                    @php $ttcLine = round((float) ($item['unit_price'] ?? 0) * (1 + $this->lineRate($item) / 100), 2); @endphp
+                                    <input wire:key="ttc-{{ $index }}-{{ $item['unit_price'] ?? 0 }}-{{ $this->lineRate($item) }}" type="number" step="0.01" min="0" value="{{ number_format($ttcLine, 2, '.', '') }}" @change="$wire.setLinePriceTtc({{ $index }}, $event.target.value)" aria-label="Prix TTC de la ligne" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
                                     {{-- shows the OTHER tariff: Normal -> « Prix gros », En Gros -> « Prix détail » (2026-11-28) --}}
                                     @if (! empty($lp) && $lp->wholesale_price !== null)
                                         @if ($tarif_gros)
@@ -280,11 +289,6 @@
                                             <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->wholesale_price) }}</b> <span class="text-gray-400">TTC</span></button>
                                         @endif
                                     @endif
-                                </td>
-                                <td class="px-2 py-2" data-label="Prix TTC">
-                                    {{-- Prix TTC saisissable (2026-11-27) : converti en HT avec le taux de la ligne --}}
-                                    @php $ttcLine = round((float) ($item['unit_price'] ?? 0) * (1 + $this->lineRate($item) / 100), 2); @endphp
-                                    <input wire:key="ttc-{{ $index }}-{{ $item['unit_price'] ?? 0 }}-{{ $this->lineRate($item) }}" type="number" step="0.01" min="0" value="{{ number_format($ttcLine, 2, '.', '') }}" @change="$wire.setLinePriceTtc({{ $index }}, $event.target.value)" aria-label="Prix TTC de la ligne" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
                                 </td>
                                 <td class="px-1 py-2" data-label="TVA %">
                                     @php $rateOpts = collect($this->vatRateOptions())->push($this->lineRate($item))->map(fn ($r) => (float) $r)->unique()->sortDesc(); @endphp

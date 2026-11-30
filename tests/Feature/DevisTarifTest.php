@@ -44,4 +44,18 @@ class DevisTarifTest extends TestCase
             ->set('items.0.product_id', $q->id)
             ->assertDontSee('Prix d’achat')->assertDontSee('7,25');
     }
+
+    public function test_companies_in_dirham_have_no_ht_unit_price_column(): void
+    {
+        $this->companyUser('MA');
+        $p = $this->product('Cornière 40x40');
+        $p->update(['sale_price' => 12.00, 'wholesale_price' => 11.00]);
+        Livewire::test(\App\Livewire\Devis\Form::class)
+            ->set('items.0.product_id', $p->id)
+            ->assertDontSee('Prix U. HT')->assertSee('Prix TTC de la ligne', false)->assertSee('Prix gros')
+            ->call('setLinePriceTtc', 0, '18')->assertSet('items.0.unit_price', 15.0);
+
+        $this->companyUser('FR');
+        Livewire::test(\App\Livewire\Devis\Form::class)->assertSee('Prix U. HT');
+    }
 }

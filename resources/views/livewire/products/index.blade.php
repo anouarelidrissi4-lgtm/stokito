@@ -42,12 +42,9 @@
                     <x-search-input type="search" placeholder="Référence, désignation ou code-barres" class="flex-1 min-w-0 w-full sm:w-72 rounded-md border-gray-300 text-sm" />
                     <x-barcode-scanner on-scan="onBarcodeSearch" label="Scanner" compact />
                 </div>
-                <select wire:model.live="categoryFilter" class="w-full sm:w-auto rounded-md border-gray-300 text-sm">
-                    <option value="">Toutes les catégories</option>
-                    @foreach ($categories as $cat)
-                        <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                    @endforeach
-                </select>
+                <div class="w-full sm:w-64" wire:key="cat-filter-{{ $categories->count() }}">
+                    <x-search-select model="categoryFilter" :options="$categories->map(fn ($c) => ['id' => $c->id, 'label' => $c->name])" placeholder="Chercher une catégorie…" empty="Aucune catégorie trouvée." :live="true" />
+                </div>
             </div>
         </div>
 
@@ -167,12 +164,9 @@
                     <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
                         <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
-                            <select wire:model="category_id" class="w-full rounded-md border-gray-300 text-sm">
-                                <option value="">-- Aucune --</option>
-                                @foreach ($categories as $cat)
-                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
-                                @endforeach
-                            </select>
+                            <div class="flex-1 min-w-0" wire:key="cat-form-{{ $categories->count() }}">
+                                <x-search-select model="category_id" :options="$categories->map(fn ($c) => ['id' => $c->id, 'label' => $c->name])" placeholder="Aucune (écrire pour chercher)" empty="Aucune catégorie trouvée." />
+                            </div>
                             <button type="button" x-on:click="adding = true; $nextTick(() => $refs.nouveau.focus())" title="Ajouter une catégorie"
                                 class="shrink-0 rounded-md border border-green-600 bg-transparent px-2.5 sm:px-3 text-sm font-semibold text-green-700 whitespace-nowrap hover:bg-green-50"><span class="sm:hidden" aria-hidden="true">+</span><span class="hidden sm:inline">+ Nouvelle</span></button>
                         </div>
