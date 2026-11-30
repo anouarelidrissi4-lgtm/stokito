@@ -9,6 +9,7 @@
     $trial = Plans::TRIAL_MONTHS;
     $price = fn (string $plan, string $period) => Plans::price($plan, $period, 'MAD');
     $wa = 'https://wa.me/212676035777?text='.rawurlencode('Bonjour, j’ai vu la publicité Stokito. J’ai une question : ');
+    $waIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.8.4-1 1.4-.7 2.4.9 2.9 3 5 5.9 5.9 1 .3 2-.1 2.3-.9l.1-.8-2.2-1.1-.9 1c-1.5-.6-2.7-1.8-3.3-3.3l1-.9-1.1-2.4z"/></svg>';
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -51,6 +52,10 @@
         .ic{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#18181b;color:#fff}
         .ic.y{background:#ffcc00;color:#18181b}
         .ic svg{width:26px;height:26px}
+        /* WhatsApp in its green (2026-11-30) */
+        .ic.wa{background:#25d366;color:#fff}
+        .btn.wa{background:#25d366;color:#06240f;gap:8px}
+        .btn.wa svg{width:22px;height:22px;flex:none}
         /* button effects: press on touch, lift on mouse, shine and pulse on the demo (yellow) buttons */
         .btn,.ic{transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
         .btn:active,.icons a:active .ic{transform:scale(.95)}
@@ -62,6 +67,7 @@
         @media (hover:hover){
             .btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.35)}
             .btn.y:hover{box-shadow:0 10px 24px rgba(255,204,0,.4)}
+            .btn.wa:hover{box-shadow:0 10px 24px rgba(37,211,102,.4)}
             .btn.o:hover{border-color:#ffcc00;background:rgba(255,204,0,.08)}
             .icons a:hover .ic{transform:translateY(-4px) scale(1.08);box-shadow:0 10px 20px rgba(0,0,0,.22)}
             .btn:active,.icons a:active .ic{transform:scale(.95)}
@@ -123,7 +129,7 @@
                 @endif
                 <div class="cta">
                     <a class="btn y" href="{{ route('demo.maroc') }}" data-ev="demo" rel="nofollow">Essayer la démo, sans inscription</a>
-                    <a class="btn o" href="{{ $wa }}" data-ev="whatsapp">Une question ? WhatsApp</a>
+                    <a class="btn wa" href="{{ $wa }}" data-ev="whatsapp">{!! $waIcon !!} Une question ? WhatsApp</a>
                     <a class="btn o" href="{{ route('register') }}" data-ev="register">Créer mon compte gratuit</a>
                 </div>
                 <p class="small">Gratuit jusqu’à {{ $free }} factures par mois, sans carte bancaire. {{ $trial }} mois Premium offerts à l’inscription.</p>
@@ -170,7 +176,7 @@
                     Essayer la démo
                 </a>
                 <a href="{{ $wa }}" data-ev="whatsapp">
-                    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.8.4-1 1.4-.7 2.4.9 2.9 3 5 5.9 5.9 1 .3 2-.1 2.3-.9l.1-.8-2.2-1.1-.9 1c-1.5-.6-2.7-1.8-3.3-3.3l1-.9-1.1-2.4z"/></svg></span>
+                    <span class="ic wa">{!! $waIcon !!}</span>
                     WhatsApp
                 </a>
                 <a href="{{ route('register') }}" data-ev="register">
@@ -230,7 +236,7 @@
                 <h2>Essayez avant de vous inscrire</h2>
                 <div class="cta">
                     <a class="btn y" href="{{ route('demo.maroc') }}" data-ev="demo" rel="nofollow">Essayer la démo</a>
-                    <a class="btn o" href="{{ $wa }}" data-ev="whatsapp">WhatsApp</a>
+                    <a class="btn wa" href="{{ $wa }}" data-ev="whatsapp">{!! $waIcon !!} WhatsApp</a>
                     <a class="btn o" href="{{ route('register') }}" data-ev="register">Créer mon compte gratuit</a>
                 </div>
             </div>
