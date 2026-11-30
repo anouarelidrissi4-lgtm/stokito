@@ -13,7 +13,7 @@
         ['Plusieurs employés peuvent-ils travailler en même temps ?', 'Oui. Chaque employé a son compte et vous choisissez ce qu’il peut voir : par exemple cacher les prix d’achat et les marges aux vendeurs.'],
         ['Puis-je importer mes produits depuis Excel ?', 'Oui. Exportez la liste pour obtenir le modèle, remplissez-le dans Excel puis importez-le : les catégories manquantes sont créées automatiquement.'],
         ['Mes données sont-elles sauvegardées ?', 'Oui. Une sauvegarde automatique est faite chaque nuit et chaque société ne voit que ses propres données.'],
-        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées, le Copilot (150 messages par mois) et le scanner (30 factures par mois) : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium rend tout illimité : 45 € les 3 mois ou 149 € par an (449 DH ou 1 499 DH).'],
+        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées, le Copilot (150 messages par mois) et le scanner (30 factures par mois) : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium rend tout illimité : 45 € les 3 mois ou 149 € par an (449 DH ou 1 000 DH).'],
         ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt, sans carte bancaire. Chaque nouveau compte profite de 3 mois du plan Premium offerts. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
     ];
     $screens = [

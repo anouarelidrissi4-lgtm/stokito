@@ -182,11 +182,11 @@
                     <ul><li>Stock, devis, bons de livraison</li><li>{{ $free }} factures par mois</li><li>Sans scanner IA, Copilot ni module Personnel</li></ul>
                 </div>
                 <div class="card hl">
-                    <h3>Pro</h3><p class="price">{{ $price('pro', 'trimestre') }} <span>/ 3 mois</span></p><p>ou {{ $price('pro', 'annee') }} par an</p>
+                    <h3>Pro</h3><p class="price">{{ $price('pro', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('pro', 'trimestre') }} pour 3 mois</p>
                     <ul><li>Factures illimitées</li><li>{{ Plans::limits('pro')['scans'] }} factures fournisseurs scannées par mois</li><li>{{ Plans::limits('pro')['copilot'] }} messages au Copilot IA par mois</li></ul>
                 </div>
                 <div class="card">
-                    <h3>Premium</h3><p class="price">{{ $price('premium', 'trimestre') }} <span>/ 3 mois</span></p><p>ou {{ $price('premium', 'annee') }} par an</p>
+                    <h3>Premium</h3><p class="price">{{ $price('premium', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('premium', 'trimestre') }} pour 3 mois</p>
                     <ul><li>Tout illimité</li><li>Scanner IA et Copilot sans quota</li></ul>
                 </div>
             </div>
