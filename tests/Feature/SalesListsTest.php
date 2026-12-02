@@ -147,7 +147,7 @@ class SalesListsTest extends TestCase
             ->call('resetFilters')->assertSet('dateStart', $today);
     }
 
-    public function test_picking_a_date_shows_that_day_only(): void
+    public function test_picking_the_start_date_leaves_the_end_date_on_today(): void
     {
         $this->companyUser('MA');
         $c = $this->client('Martin');
@@ -155,8 +155,16 @@ class SalesListsTest extends TestCase
             Devis::create(['client_id' => $c->id, 'numero' => $n, 'date' => $d, 'status' => 'sent', 'tva_rate' => 20, 'total_ht' => 10, 'total_ttc' => 12, 'remise_type' => 'percent', 'remise_value' => 0]);
         }
         Livewire::test(\App\Livewire\Devis\Index::class)
-            ->set('dateStart', '2026-10-05')->assertSet('dateEnd', '2026-10-05')->assertSee('DEV-A')->assertDontSee('DEV-B')
-            ->set('dateEnd', '2026-10-06')->assertSee('DEV-A')->assertSee('DEV-B');
+            ->set('dateStart', '2026-10-05')->assertSet('dateEnd', now()->format('Y-m-d'))->assertSee('DEV-A')->assertSee('DEV-B')
+            ->set('dateEnd', '2026-10-05')->assertSet('dateStart', '2026-10-05')->assertSee('DEV-A')->assertDontSee('DEV-B')
+            ->set('dateStart', '2026-10-01')->assertSet('dateEnd', '2026-10-05')          // a chosen « Au » is kept
+            ->call('showAll')->set('dateStart', '2026-10-06')->assertSet('dateEnd', now()->format('Y-m-d'))
+            ->assertSee('DEV-B')->assertDontSee('DEV-A');
+
+        // back from saving a document dated another day: the period starts there and still ends today
+        session()->flash('list_day', '2026-10-05');
+        Livewire::test(\App\Livewire\Devis\Index::class)
+            ->assertSet('dateStart', '2026-10-05')->assertSet('dateEnd', now()->format('Y-m-d'))->assertSee('DEV-A');
     }
 
     public function test_typing_the_end_date_keeps_the_start_date(): void

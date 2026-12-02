@@ -11,9 +11,10 @@ trait OpensOnToday
     public function mountOpensOnToday(): void
     {
         $this->showToday();
-        // coming back from saving a document dated another day: open on that day so that it is visible
+        // coming back from saving a document dated another day: start the period there so that it is visible
         if ($day = session('list_day')) {
-            $this->dateStart = $this->dateEnd = $day;
+            $this->dateStart = $day;
+            $this->dateEnd = max($day, $this->dateEnd);
         }
     }
 
@@ -34,12 +35,12 @@ trait OpensOnToday
     {
     }
 
-    // « Du » picks one day (2026-11-30); « Au » then stretches it into a period
+    // « Au » stays on today until the user changes it (2026-12-02): picking « Du » never moves it
     public function updatedDateStart(): void
     {
         $this->forgetSelection();
-        if ($this->dateStart !== '') {
-            $this->dateEnd = $this->dateStart;
+        if ($this->dateStart !== '' && $this->dateEnd === '') {   // after « Voir tout »
+            $this->dateEnd = now()->format('Y-m-d');
         }
     }
 
