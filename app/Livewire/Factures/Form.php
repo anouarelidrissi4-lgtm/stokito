@@ -215,7 +215,7 @@ class Form extends Component
             ? (float) $product->wholesale_price
             : (float) $product->sale_price;
 
-        return round($ttc / (1 + $this->appliedRate($product) / 100), 2);
+        return round($ttc / (1 + $this->productRate($product) / 100), 2);
     }
 
     public function updatedItems($value, $key)

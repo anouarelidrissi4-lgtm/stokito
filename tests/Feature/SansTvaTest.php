@@ -22,7 +22,7 @@ class SansTvaTest extends TestCase
         return view('pdf.document', ['societe' => Societe::current()] + $data)->render();
     }
 
-    public function test_unchecking_tva_keeps_the_price_and_follows_the_document(): void
+    public function test_unchecking_tva_removes_it_from_the_amount_and_follows_the_document(): void
     {
         $this->companyUser('MA');
         $c = $this->client('Martin');
@@ -30,18 +30,18 @@ class SansTvaTest extends TestCase
 
         $form = Livewire::test(\App\Livewire\Devis\Form::class)->assertSet('avecTva', true)->assertSee('Total TTC')
             ->set('client_id', $c->id)->set('items.0.product_id', $p->id)->assertSet('items.0.unit_price', 100.0)
-            ->set('avecTva', false)->assertSet('items.0.unit_price', 120.0)->assertSee('Document sans TVA')->assertDontSee('Total TTC')
+            ->set('avecTva', false)->assertSet('items.0.unit_price', 100.0)->assertSee('Document sans TVA')->assertDontSee('Total TTC')
             ->set('avecTva', true)->assertSet('items.0.unit_price', 100.0)
-            ->set('remise_type', 'fixed')->set('remise_value', 10)       // 10 HT = 12 for the customer
-            ->set('avecTva', false)->assertSet('remise_value', 12.0)
-            ->set('avecTva', true)->assertSet('remise_value', 10.0)
+            ->set('remise_type', 'fixed')->set('remise_value', 10)       // the discount stays the same amount
+            ->set('avecTva', false)->assertSet('remise_value', 10)
+            ->set('avecTva', true)->assertSet('remise_value', 10)
             ->set('remise_value', 0)->set('avecTva', false)
             ->call('save')->assertHasNoErrors();
 
         $devis = Devis::with('items')->sole();
         $this->assertTrue($devis->sans_tva);
-        $this->assertEquals(120, $devis->total_ttc);
-        $this->assertEquals(120, $devis->total_ht);
+        $this->assertEquals(100, $devis->total_ttc);
+        $this->assertEquals(100, $devis->total_ht);
         $this->assertEquals(0, $devis->items[0]->tva_rate);
 
         $html = $this->html(DocumentPdf::devisData($devis));
@@ -52,20 +52,20 @@ class SansTvaTest extends TestCase
 
         // reopening: still without VAT, and checking the box brings the product's rate back
         Livewire::test(\App\Livewire\Devis\Form::class, ['devisId' => $devis->id])
-            ->assertSet('avecTva', false)->assertSet('items.0.unit_price', 120.0)
+            ->assertSet('avecTva', false)->assertSet('items.0.unit_price', 100.0)
             ->set('avecTva', true)->assertSet('items.0.unit_price', 100.0)->assertSet('items.0.tva_rate', 20.0);
 
         // delivery note, then invoice, then copies keep the choice
         $bl = $devis->fresh()->toBonLivraison();
         $this->assertTrue($bl->sans_tva);
-        $this->assertEquals(120, $bl->total);
+        $this->assertEquals(100, $bl->total);
         $this->assertStringNotContainsString('TVA', $this->html(DocumentPdf::bonLivraisonData($bl)));
 
         Livewire::test(\App\Livewire\Factures\Form::class, ['blId' => $bl->id])->assertSet('avecTva', false)
             ->assertDontSee('Total TTC')->call('save')->assertHasNoErrors();
         $f = Facture::sole();
         $this->assertTrue($f->sans_tva);
-        $this->assertEquals(120, $f->total_ttc);
+        $this->assertEquals(100, $f->total_ttc);
         $this->assertStringNotContainsString('TVA', $this->html(DocumentPdf::factureData($f)));
 
         Livewire::withQueryParams(['devis' => $devis->id])->test(\App\Livewire\Factures\Form::class)->assertSet('avecTva', false);
@@ -73,7 +73,22 @@ class SansTvaTest extends TestCase
         $url = Livewire::test(\App\Livewire\BonLivraisons\Index::class)->call('duplicate', $bl->id)->effects['redirect'];
         parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
         Livewire::withQueryParams(['copilot' => $q['copilot']])->test(\App\Livewire\BonLivraisons\Form::class)
-            ->assertSet('avecTva', false)->assertSet('items.0.unit_price', 120.0);
+            ->assertSet('avecTva', false)->assertSet('items.0.unit_price', 100.0);
+    }
+
+    public function test_prices_picked_without_tva_are_the_ones_without_it(): void
+    {
+        $this->companyUser('MA');
+        $p = $this->product('Fer', 100, 50, 120);
+        $p->update(['wholesale_price' => 96]);
+
+        foreach ([\App\Livewire\Devis\Form::class, \App\Livewire\Factures\Form::class, \App\Livewire\BonLivraisons\Form::class] as $form) {
+            $t = Livewire::test($form)->set('avecTva', false)->set('items.0.product_id', $p->id)
+                ->assertSet('items.0.unit_price', 100.0)->assertSee('Prix gros');
+            $this->assertEquals(80, $t->instance()->prixCatalogue($p, 96.0), $form);
+            $t->call('applyPrice', 0, 'gros')->assertSet('items.0.unit_price', 80.0)
+                ->set('avecTva', true)->assertSet('items.0.unit_price', 80.0);
+        }
     }
 
     public function test_purchase_order_without_tva_adds_nothing(): void

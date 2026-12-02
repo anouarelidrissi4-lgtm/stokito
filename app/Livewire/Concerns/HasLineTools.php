@@ -66,7 +66,7 @@ trait HasLineTools
             return;
         }
         $ttc = $which === 'gros' && $product->wholesale_price !== null ? (float) $product->wholesale_price : (float) $product->sale_price;
-        $this->items[$index]['unit_price'] = round($ttc / (1 + $this->appliedRate($product) / 100), 2);
+        $this->items[$index]['unit_price'] = round($ttc / (1 + $this->productRate($product) / 100), 2);
     }
 
     /** A percent discount above 100 % is refused before saving. */

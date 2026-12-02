@@ -240,9 +240,9 @@
                                     {{-- shows the OTHER tariff: Normal -> « Prix gros », En Gros -> « Prix détail » (2026-11-28) --}}
                                     @if (! empty($lp) && $lp->wholesale_price !== null)
                                         @if ($tarif_gros)
-                                            <button type="button" wire:click="applyPrice({{ $index }}, 'detail')" title="Mettre le prix de détail sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix détail : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->sale_price) }}</b> <span class="text-gray-400">TTC</span></button>
+                                            <button type="button" wire:click="applyPrice({{ $index }}, 'detail')" title="Mettre le prix de détail sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix détail : <b class="tabular-nums">{{ \App\Support\Fmt::money($this->prixCatalogue($lp, (float) $lp->sale_price)) }}</b> @if ($avecTva)<span class="text-gray-400">TTC</span>@endif</button>
                                         @else
-                                            <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->wholesale_price) }}</b> <span class="text-gray-400">TTC</span></button>
+                                            <button type="button" wire:click="applyPrice({{ $index }}, 'gros')" title="Mettre le prix de gros sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix gros : <b class="tabular-nums">{{ \App\Support\Fmt::money($this->prixCatalogue($lp, (float) $lp->wholesale_price)) }}</b> @if ($avecTva)<span class="text-gray-400">TTC</span>@endif</button>
                                         @endif
                                     @endif
                                 </td>
