@@ -24,7 +24,7 @@ class FactureDevisLineToolsTest extends TestCase
         $c = Livewire::test(FactureForm::class)
             ->set('client_id', $client->id)
             ->set('items.0.product_id', $a->id)
-            ->assertSee('Stock actuel')->assertSee('Prix gros')->assertSee('Prix TTC')->assertSee('0 ou 0%')
+            ->assertSee('Stock actuel')->assertSee('Prix gros')->assertSee('Prix TTC')->assertDontSee('0 ou 0%')
             ->set('items.0.quantity', 4)
             ->call('setLinePriceTtc', 0, '60')->assertSet('items.0.unit_price', 50.0)      // 200 HT
             ->call('setLineRemise', 0, '5%')                                               // - 10 → 190
@@ -60,7 +60,7 @@ class FactureDevisLineToolsTest extends TestCase
         $c = Livewire::test(DevisForm::class)
             ->set('client_id', $client->id)
             ->set('items.0.product_id', $p->id)
-            ->assertSee('Prix TTC')->assertSee('0 ou 0%')->assertSee('Stock actuel')
+            ->assertSee('Prix TTC')->assertDontSee('0 ou 0%')->assertSee('Stock actuel')
             ->set('items.0.quantity', 3)
             ->call('setLineRemise', 0, '5')->assertSet('items.0.remise_type', 'fixed')->assertSet('items.0.remise_value', 5.0);
         $this->assertEquals(55.0, $c->instance()->ligneTotal($c->get('items')[0]));

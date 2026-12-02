@@ -86,15 +86,19 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-between">
-            @if ($bon_livraison_id)
-                <div class="text-xs text-gray-400">Generee a partir du bon de livraison #{{ $bon_livraison_id }}</div>
-            @else
-                <div></div>
-            @endif
+        @php $mad = \App\Support\Plans::currency() === 'MAD'; @endphp
+        <div class="flex flex-wrap items-end justify-between gap-2">
+            <div class="space-y-2">
+                @if ($mad)
+                    @include('livewire.partials.remise-compact')
+                @endif
+                @if ($bon_livraison_id)
+                    <div class="text-xs text-gray-400">Generee a partir du bon de livraison #{{ $bon_livraison_id }}</div>
+                @endif
+            </div>
             <div>
                 <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <span class="text-sm text-gray-600">Tarif Normal</span>
+                    <span class="text-sm text-gray-600"><span class="hidden sm:inline">Tarif </span>Normal</span>
                     <span class="relative inline-block w-10 h-5">
                         <input wire:model.live="tarif_gros" type="checkbox" class="peer sr-only">
                         <span class="absolute inset-0 rounded-full bg-zinc-300 peer-checked:bg-[#ffcc00] transition-colors"></span>
@@ -114,6 +118,11 @@
 
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
+@php
+    $mad = \App\Support\Plans::currency() === 'MAD';
+    // Morocco: no per-line discount column, unless a line already carries one (never hide a discount that counts)
+    $showLineRemise = ! $mad || collect($items)->contains(fn ($i) => (float) ($i['remise_value'] ?? 0) > 0);
+@endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
@@ -126,7 +135,9 @@
                             @if ($avecTva)
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>
                             @endif
+                            @if ($showLineRemise)
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Réduction</th>
+                            @endif
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24 whitespace-nowrap">{{ $avecTva ? 'Total HT' : 'Total' }}</th>
                             @if (auth()->user()->hasPermission('marges'))
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">Marge</th>
@@ -250,11 +261,13 @@
                                     </select>
                                 </td>
                                 @endif
+                                @if ($showLineRemise)
                                 <td class="px-2 py-2" data-label="Réduction">
                                     {{-- un seul champ « 0 ou 0% » comme Stokio : 10% = pourcentage, 10 = montant --}}
                                     <input wire:key="rem-{{ $index }}-{{ $item['remise_type'] ?? 'percent' }}-{{ $item['remise_value'] ?? 0 }}" type="text" inputmode="decimal" value="{{ $this->ligneRemiseTexte($item) }}" placeholder="0 ou 0%" @change="$wire.setLineRemise({{ $index }}, $event.target.value)" aria-label="Réduction de la ligne (10% ou montant)" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm text-right">
                                     @error("items.{$index}.remise_value") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                 </td>
+                                @endif
                                 <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap pt-[1.05rem]" data-label="{{ $avecTva ? 'Total HT' : 'Total' }}">
                                     {{ \App\Support\Fmt::money($this->ligneTotal($item)) }}
                                     @if ($this->ligneRemiseMontant($item) > 0)
@@ -283,6 +296,7 @@
 
         <div class="flex flex-col sm:flex-row justify-between gap-6">
             <div class="w-full sm:w-72">
+                @unless ($mad)
                 <label class="block text-sm font-medium text-gray-700 mb-1">Remise</label>
                 <div class="flex gap-2">
                     <select wire:model.live="remise_type" class="rounded-md border-gray-300 text-sm">
@@ -292,6 +306,7 @@
                     <input wire:model.live="remise_value" type="number" step="0.01" min="0" class="w-full rounded-md border-gray-300 text-sm">
                 </div>
                 @error('remise_value') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                @endunless
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-4">Objet <span class="text-gray-400 font-normal">(facultatif, imprimé sous le titre)</span></label>
                 <input wire:model="objet" type="text" maxlength="255" placeholder="Ex. Fourniture d’une échelle métallique" class="w-full rounded-md border-gray-300 text-sm">

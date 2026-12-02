@@ -88,7 +88,7 @@ class BlLineDiscountTest extends TestCase
         $p = $this->product('COR-25', 58.1, 30, 54);
         $p->update(['tva_rate' => 20]);
         $c = Livewire::test(BlForm::class)->set('items.0.product_id', $p->id)
-            ->assertSee('Prix TTC')->assertSee('0 ou 0%')
+            ->assertSee('Prix TTC')->assertDontSee('0 ou 0%')
             ->call('setLinePriceTtc', 0, '42,00')->assertSet('items.0.unit_price', 35.0)
             ->call('setLineRemise', 0, '10%')->assertSet('items.0.remise_type', 'percent')->assertSet('items.0.remise_value', 10.0)
             ->call('setLineRemise', 0, '2,5')->assertSet('items.0.remise_type', 'fixed')->assertSet('items.0.remise_value', 2.5)

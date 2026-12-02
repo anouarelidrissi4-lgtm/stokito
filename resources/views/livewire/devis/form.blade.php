@@ -168,6 +168,11 @@
 {{-- Companies in DH enter prices TTC only: no « Prix U. HT » nor « TVA % » column (2026-11-30); each line keeps the
      rate of its product. French quotes keep both columns. --}}
 @php $hideHt = \App\Support\Plans::currency() === 'MAD'; @endphp
+@php
+    $mad = \App\Support\Plans::currency() === 'MAD';
+    // Morocco: no per-line discount column, unless a line already carries one (never hide a discount that counts)
+    $showLineRemise = ! $mad || collect($items)->contains(fn ($i) => (float) ($i['remise_value'] ?? 0) > 0);
+@endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
@@ -176,7 +181,9 @@
                             @unless ($hideHt)<th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix U. HT</th>@endunless
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">{{ $avecTva ? 'Prix TTC' : 'Prix' }}</th>
                             @unless ($hideHt)<th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>@endunless
+                            @if ($showLineRemise)
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Réduction</th>
+                            @endif
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24 whitespace-nowrap">{{ $avecTva ? 'Total HT' : 'Total' }}</th>
                             @if (auth()->user()->hasPermission('marges'))
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">Marge</th>
@@ -300,11 +307,13 @@
                                     </select>
                                 </td>
                                 @endunless
+                                @if ($showLineRemise)
                                 <td class="px-2 py-2" data-label="Réduction">
                                     {{-- un seul champ « 0 ou 0% » comme Stokio : 10% = pourcentage, 10 = montant --}}
                                     <input wire:key="rem-{{ $index }}-{{ $item['remise_type'] ?? 'percent' }}-{{ $item['remise_value'] ?? 0 }}" type="text" inputmode="decimal" value="{{ $this->ligneRemiseTexte($item) }}" placeholder="0 ou 0%" @change="$wire.setLineRemise({{ $index }}, $event.target.value)" aria-label="Réduction de la ligne (10% ou montant)" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm text-right">
                                     @error("items.{$index}.remise_value") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                 </td>
+                                @endif
                                 <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap pt-[1.05rem]" data-label="{{ $avecTva ? 'Total HT' : 'Total' }}">
                                     {{ \App\Support\Fmt::money($this->ligneTotal($item)) }}
                                     @if ($this->ligneRemiseMontant($item) > 0)
