@@ -37,8 +37,15 @@ class SalesLists
 
     protected static function dates(Builder $q, array $f): Builder
     {
-        return $q->when($f['dateStart'] ?? null, fn ($q, $d) => $q->whereDate('date', '>=', $d))
-            ->when($f['dateEnd'] ?? null, fn ($q, $d) => $q->whereDate('date', '<=', $d));
+        $start = $f['dateStart'] ?? null;
+        $end = $f['dateEnd'] ?? null;
+        // an « Au » earlier than « Du » lists everything up to « Au » instead of nothing
+        if ($start && $end && $end < $start) {
+            $start = null;
+        }
+
+        return $q->when($start, fn ($q, $d) => $q->whereDate('date', '>=', $d))
+            ->when($end, fn ($q, $d) => $q->whereDate('date', '<=', $d));
     }
 
     public static function devis(array $f): Builder

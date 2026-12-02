@@ -124,7 +124,7 @@ class SalesListsTest extends TestCase
         Livewire::test(\App\Livewire\BonLivraisons\Index::class)
             ->assertSet('dateStart', $today)->assertSet('dateEnd', $today)
             ->assertSee('BL-TODAY')->assertDontSee('BL-OLD')
-            ->set('dateEnd', $old)->assertSet('dateStart', '')->assertSee('BL-OLD')->assertDontSee('BL-TODAY')
+            ->set('dateEnd', $old)->assertSet('dateStart', $today)->assertSee('BL-OLD')->assertDontSee('BL-TODAY')
             ->set('dateStart', $old)->assertSee('BL-OLD')
             ->call('showAll')->assertSee('BL-OLD')->assertSee('BL-TODAY')
             ->call('resetFilters')->assertSet('dateStart', $today)->assertDontSee('BL-OLD');
@@ -157,6 +157,21 @@ class SalesListsTest extends TestCase
         Livewire::test(\App\Livewire\Devis\Index::class)
             ->set('dateStart', '2026-10-05')->assertSet('dateEnd', '2026-10-05')->assertSee('DEV-A')->assertDontSee('DEV-B')
             ->set('dateEnd', '2026-10-06')->assertSee('DEV-A')->assertSee('DEV-B');
+    }
+
+    public function test_typing_the_end_date_keeps_the_start_date(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Martin');
+        foreach (['DEV-BEFORE' => '2026-11-01', 'DEV-IN' => '2026-11-15', 'DEV-AFTER' => '2026-11-25'] as $n => $d) {
+            Devis::create(['client_id' => $c->id, 'numero' => $n, 'date' => $d, 'status' => 'sent', 'tva_rate' => 20, 'total_ht' => 10, 'total_ttc' => 12, 'remise_type' => 'percent', 'remise_value' => 0]);
+        }
+        // typing « 20 » in « Au » sends the 2nd first, then the 20th
+        Livewire::test(\App\Livewire\Devis\Index::class)
+            ->set('dateStart', '2026-11-10')
+            ->set('dateEnd', '2026-11-02')->assertSet('dateStart', '2026-11-10')
+            ->set('dateEnd', '2026-11-20')->assertSet('dateStart', '2026-11-10')
+            ->assertSee('DEV-IN')->assertDontSee('DEV-BEFORE')->assertDontSee('DEV-AFTER');
     }
 
     public function test_quote_number_can_be_typed_and_saving_returns_to_the_list(): void

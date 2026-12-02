@@ -43,13 +43,11 @@ trait OpensOnToday
         }
     }
 
-    // an « Au » earlier than « Du » frees « Du » instead of giving an empty list
-
+    // never touch « Du » here (2026-12-02): a date typed on the keyboard arrives digit by digit
+    // (« 20 » is first the 2nd), so an « Au » that looks earlier than « Du » may be unfinished.
+    // SalesLists::dates() ignores « Du » while that is the case.
     public function updatedDateEnd(): void
     {
         $this->forgetSelection();
-        if ($this->dateStart !== '' && $this->dateEnd !== '' && $this->dateEnd < $this->dateStart) {
-            $this->dateStart = '';
-        }
     }
 }

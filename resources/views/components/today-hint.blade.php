@@ -5,7 +5,11 @@
         <span>{{ $today }} ({{ now()->format('d/m/Y') }}). Un autre jour : choisissez la date dans « Du » (« Au » pour une période).</span>
         <button type="button" wire:click="showAll" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">{{ $seeAll }}</button>
     @else
-        <span>{{ $start === '' && $end === '' ? $every : 'Période choisie.' }}</span>
+        @if ($start !== '' && $end !== '' && $end < $start)
+            <span>« Au » est avant « Du » : tout est affiché jusqu’au {{ \Illuminate\Support\Carbon::parse($end)->format('d/m/Y') }}.</span>
+        @else
+            <span>{{ $start === '' && $end === '' ? $every : 'Période choisie.' }}</span>
+        @endif
         <button type="button" wire:click="resetFilters" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">Revenir à aujourd’hui</button>
     @endif
 </div>
