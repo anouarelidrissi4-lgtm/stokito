@@ -17,6 +17,7 @@ Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
 Allow: /a-propos
+Allow: /logiciel-devis-bon-de-livraison-stock-gratuit
 Allow: /llms.txt
 Allow: /BingSiteAuth.xml
 Allow: /6e81f7cf424e640a11c81b5831d3b3f8.txt
