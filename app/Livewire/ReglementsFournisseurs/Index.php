@@ -54,6 +54,7 @@ class Index extends Component
         $this->requirePermission('gestion_reglements_fournisseurs');
 
         $this->date = now()->format('Y-m-d');
+        $this->to = $this->date;   // « Au » = today until the user changes it
 
         if ($commandeId) {
             $commande = CommandeFournisseur::findOrFail($commandeId);
@@ -113,7 +114,7 @@ class Index extends Component
             'trimestre' => [$n->copy()->startOfQuarter(), $n->copy()->endOfQuarter()],
             'annee' => [$n->copy()->startOfYear(), $n->copy()->endOfYear()],
             'annee_precedente' => [$n->copy()->subYear()->startOfYear(), $n->copy()->subYear()->endOfYear()],
-            default => [null, null],
+            default => [null, $n],
         };
         if ($this->periode !== 'perso') {
             $this->from = $from ? $from->toDateString() : '';
@@ -153,7 +154,8 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'periode', 'from', 'to', 'fournisseurIds']);
+        $this->reset(['search', 'periode', 'from', 'fournisseurIds']);
+        $this->to = now()->format('Y-m-d');
         $this->resetPage();
     }
 

@@ -42,7 +42,7 @@
         <label class="inline-flex items-center gap-2 h-10 text-sm text-gray-700">
             <input wire:model.live="hidePaid" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900"> Masquer les BL / factures payés
         </label>
-        @if ($from || $to || $hidePaid)
+        @if ($from || $to !== now()->format('Y-m-d') || $hidePaid)
             <button type="button" wire:click="resetFilters" class="h-10 px-3 text-sm text-gray-600 underline">Réinitialiser</button>
         @endif
     </div>

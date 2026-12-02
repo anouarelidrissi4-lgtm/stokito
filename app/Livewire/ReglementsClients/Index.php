@@ -31,7 +31,8 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'dateStart', 'dateEnd']);
+        $this->reset(['search', 'dateStart']);
+        $this->dateEnd = now()->format('Y-m-d');
         $this->resetPage();
     }
 
@@ -94,6 +95,7 @@ class Index extends Component
         $this->requirePermission('gestion_reglements_clients');
 
         $this->date = now()->format('Y-m-d');
+        $this->dateEnd = $this->date;   // « Au » = today until the user changes it
 
         if ($factureId) {
             $facture = Facture::findOrFail($factureId);

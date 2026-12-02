@@ -27,12 +27,15 @@ class Show extends Component
     {
         $this->requirePermission('dossier_client');
         $this->client = Client::findOrFail($clientId);
+        if ($this->to === '') {   // « Au » = today unless the address already carries one
+            $this->to = now()->format('Y-m-d');
+        }
     }
 
     public function resetFilters(): void
     {
         $this->from = '';
-        $this->to = '';
+        $this->to = now()->format('Y-m-d');
         $this->hidePaid = false;
     }
 

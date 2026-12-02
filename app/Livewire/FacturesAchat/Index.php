@@ -27,6 +27,7 @@ class Index extends Component
     public function mount(): void
     {
         $this->requirePermission('gestion_commandes_fournisseurs');
+        $this->dateEnd = now()->format('Y-m-d');   // « Au » = today until the user changes it
     }
 
     public function updating($name): void
@@ -38,7 +39,8 @@ class Index extends Component
 
     public function resetFilters(): void
     {
-        $this->reset(['search', 'dateStart', 'dateEnd', 'statut']);
+        $this->reset(['search', 'dateStart', 'statut']);
+        $this->dateEnd = now()->format('Y-m-d');
         $this->resetPage();
     }
 

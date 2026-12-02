@@ -10,7 +10,7 @@
         $field = 'rounded-md border-gray-300 text-sm';
         $choisis = $fournisseurs->whereIn('id', $fournisseurIds);
         $periodes = \App\Livewire\ReglementsFournisseurs\Index::PERIODES;
-        $filtre = $search || $from || $to || $fournisseurIds;
+        $filtre = $search || $from || $to !== now()->format('Y-m-d') || $fournisseurIds;
     @endphp
     <div class="sp-band-card bg-white shadow rounded-lg p-4 mb-4">
         <div class="flex flex-wrap items-end gap-3">
