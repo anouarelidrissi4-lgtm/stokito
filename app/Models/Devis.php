@@ -14,12 +14,14 @@ class Devis extends Model
     protected $table = 'devis';
 
     protected $fillable = [
+        'sans_tva',
         'client_id', 'numero', 'date', 'valid_until', 'status', 'sent_at',
         'total_ht', 'tva_rate', 'total_ttc', 'notes', 'objet',
         'remise_type', 'remise_value',
     ];
 
     protected $casts = [
+        'sans_tva' => 'boolean',
         'date' => 'date',
         'valid_until' => 'date',
         'sent_at' => 'datetime',
@@ -168,6 +170,7 @@ class Devis extends Model
             'show_prices' => true,
             'status' => 'draft',
             'tva_rate' => $this->tva_rate,
+            'sans_tva' => (bool) $this->sans_tva,
             'remise_type' => $this->remise_type ?? 'percent',
             'remise_value' => $this->remise_value ?? 0,
             'total' => $this->total_ttc,

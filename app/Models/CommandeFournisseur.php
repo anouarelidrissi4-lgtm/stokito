@@ -11,11 +11,13 @@ class CommandeFournisseur extends Model
     use ScopedToDemoMode;
 
     protected $fillable = [
+        'sans_tva',
         'fournisseur_id', 'facture_achat_id', 'numero', 'reference_fournisseur', 'date', 'status', 'total',
         'total_ht', 'tva_rate', 'remise_type', 'remise_value',
     ];
 
     protected $casts = [
+        'sans_tva' => 'boolean',
         'date' => 'date',
     ];
 

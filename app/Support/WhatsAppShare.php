@@ -30,7 +30,7 @@ class WhatsAppShare
     {
         $s = Societe::current();
         $cur = $s->currency ?: 'EUR';
-        $ttc = Fmt::money($doc->total_ttc).' '.$cur.' TTC';
+        $ttc = Fmt::money($doc->total_ttc).' '.$cur.($doc->sans_tva ? '' : ' TTC');
         $hello = 'Bonjour'.($doc->client->name ?? '' ? ' '.$doc->client->name : '').",\n\n";
         $link = self::pdfLink($doc);
         if ($doc instanceof Devis) {

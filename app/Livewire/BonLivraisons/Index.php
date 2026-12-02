@@ -43,7 +43,7 @@ class Index extends Component
         $this->requirePermission('bl_creer');
         $bl = BonLivraison::with('items')->findOrFail($id);
         $url = \App\Support\SalesLists::prefillUrl(\App\Livewire\BonLivraisons\Form::class, 'bon-livraisons.create', $bl,
-            ['show_prices' => (bool) $bl->show_prices, 'tva_rate' => $bl->tva_rate, 'remise_type' => $bl->remise_type ?? 'percent', 'remise_value' => $bl->remise_value ?? 0],
+            ['avecTva' => ! $bl->sans_tva, 'show_prices' => (bool) $bl->show_prices, 'tva_rate' => $bl->tva_rate, 'remise_type' => $bl->remise_type ?? 'percent', 'remise_value' => $bl->remise_value ?? 0],
             'Copie de '.$bl->numero.' : vérifiez puis enregistrez (nouveau numéro).');
 
         return $this->redirect($url, navigate: true);

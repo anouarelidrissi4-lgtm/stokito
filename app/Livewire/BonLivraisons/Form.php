@@ -113,6 +113,7 @@ class Form extends Component
             $this->show_prices = $this->bonLivraison->show_prices;
             $this->status = $this->bonLivraison->status;
             $this->tva_rate = $this->bonLivraison->tva_rate ?? 20;
+            $this->avecTva = ! $this->bonLivraison->sans_tva;
             $this->remise_type = $this->bonLivraison->remise_type ?? 'percent';
             $this->remise_value = $this->bonLivraison->remise_value ?? 0;
             $this->items = $this->bonLivraison->items->map(fn ($i) => [
@@ -128,6 +129,7 @@ class Form extends Component
             $this->addItem();
         }
         $this->applyCopilotPrefill();
+        $this->restoreLineRates();
     }
 
     public function addItem()
@@ -154,7 +156,7 @@ class Form extends Component
             ? (float) $product->wholesale_price
             : (float) $product->sale_price;
 
-        return round($ttc / (1 + $this->productRate($product) / 100), 2);
+        return round($ttc / (1 + $this->appliedRate($product) / 100), 2);
     }
 
     public function updatedItems($value, $key)
@@ -612,7 +614,8 @@ class Form extends Component
             'date' => $this->date,
             'show_prices' => $this->show_prices,
             'status' => $this->status,
-            'tva_rate' => $this->tva_rate,
+            'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
+            'sans_tva' => ! $this->avecTva,
             'remise_type' => $this->remise_type,
             'remise_value' => $this->remise_value ?: 0,
         ];

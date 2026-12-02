@@ -49,7 +49,7 @@ class Relance
         $late = $f->due_date && $f->due_date->isPast();
         $msg = 'Bonjour '.($f->client->name ?? '').",\n\n"
             .'Nous vous rappelons que la facture '.$f->numero.' du '.$f->date->format('d/m/Y')
-            .' ('.Fmt::money($f->total_ttc).' '.$cur.' TTC) présente un reste à payer de '.Fmt::money($reste).' '.$cur
+            .' ('.Fmt::money($f->total_ttc).' '.$cur.($f->sans_tva ? '' : ' TTC').') présente un reste à payer de '.Fmt::money($reste).' '.$cur
             .($f->due_date ? ($late ? ', échue depuis le '.$f->due_date->format('d/m/Y') : ', échéance le '.$f->due_date->format('d/m/Y')) : '')
             .".\n\nLa facture : ".WhatsAppShare::pdfLink($f)."\n\nMerci de nous indiquer la date de règlement prévue.\n\n"
             .'Cordialement,'."\n".$s->name;

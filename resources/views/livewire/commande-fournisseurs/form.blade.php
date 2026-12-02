@@ -116,7 +116,7 @@
 
         <div>
             <div class="flex flex-wrap gap-2 items-center justify-between mb-2">
-                <label class="block text-sm font-medium text-gray-700">Lignes</label>
+                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle')</div>
                 <div class="flex flex-wrap gap-2 items-center gap-3">
                     <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border-2 border-[#16a34a] bg-transparent text-sm font-semibold !text-[#16a34a] hover:bg-[#16a34a] hover:!text-white transition whitespace-nowrap">+ Ajouter une ligne</button>
                     <x-barcode-scanner on-scan="onBarcodeScanned" label="Scanner un produit" />
@@ -269,7 +269,7 @@
             <div class="w-full sm:w-64 space-y-2">
                 @if ($this->montantRemise > 0)
                     <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-500">Total brut HT</span>
+                        <span class="text-gray-500">{{ $avecTva ? 'Total brut HT' : 'Total brut' }}</span>
                         <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($this->brutHt) }}</span>
                     </div>
                     <div class="flex items-center justify-between text-sm">
@@ -277,6 +277,7 @@
                         <span class="font-medium text-red-600">- {{ \App\Support\Fmt::money($this->montantRemise) }}</span>
                     </div>
                 @endif
+                @if ($avecTva)
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-gray-500">Total HT</span>
                     <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($this->totalHt) }}</span>
@@ -285,8 +286,9 @@
                     <span class="text-gray-500">TVA ({{ rtrim(rtrim(number_format($tva_rate, 2), '0'), '.') }}%)</span>
                     <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($this->totalTtc - $this->totalHt) }}</span>
                 </div>
+                @endif
                 <div class="flex items-center justify-between text-base font-bold border-t pt-2">
-                    <span>Total TTC</span>
+                    <span>{{ $avecTva ? 'Total TTC' : 'Total' }}</span>
                     <span>{{ \App\Support\Fmt::money($this->totalTtc) }}</span>
                 </div>
             </div>

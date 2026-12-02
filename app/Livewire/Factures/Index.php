@@ -99,7 +99,7 @@ class Index extends Component
     {
         $f = Facture::with('items')->findOrFail($id);
         $url = \App\Support\SalesLists::prefillUrl(\App\Livewire\Factures\Form::class, 'factures.create', $f,
-            ['tva_rate' => $f->tva_rate, 'remise_type' => $f->remise_type ?? 'percent', 'remise_value' => $f->remise_value ?? 0,
+            ['avecTva' => ! $f->sans_tva, 'tva_rate' => $f->tva_rate, 'remise_type' => $f->remise_type ?? 'percent', 'remise_value' => $f->remise_value ?? 0,
              'adresse_livraison' => (string) $f->adresse_livraison, 'nature_operation' => (string) $f->nature_operation],
             'Copie de '.$f->numero.' : vérifiez puis enregistrez (nouveau numéro).');
 

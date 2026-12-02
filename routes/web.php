@@ -587,6 +587,7 @@ Route::middleware(['auth'])->group(function () {
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', [
             'societe' => $societe,
             'title' => 'Bon de commande',
+            'sansTva' => (bool) $commande->sans_tva,
             'numero' => $commande->numero,
             'date' => $commande->date->format('d/m/Y'),
             'dueDate' => null,

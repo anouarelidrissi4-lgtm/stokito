@@ -2,6 +2,7 @@
     @php
         // "sans entête": the paper already carries the letterhead -> no logo / company block / legal footer
         $withHeader = $showHeader ?? true;
+        $sansTva = $sansTva ?? false;   // « TVA » box unchecked: one « Total », no HT / VAT / TTC wording
         $cty = \App\Support\Countries::for($societe);
         $legalParts = \App\Support\Countries::legalParts($societe);
         $isFr = ($societe->country_code ?? '') === 'FR';
@@ -30,14 +31,14 @@
             $cts = (int) round(($ttc - $dh) * 100);
             [$one, $many, $sub] = \App\Support\Countries::words($societe->currency ?: 'MAD');
             $subs = strtoupper((string) $societe->currency) === 'TND' ? (int) round(($ttc - $dh) * 1000) : $cts;
-            $words = ucfirst($nf->format($dh)).' '.($dh > 1 ? $many : $one).($sub && $subs ? ' et '.$nf->format($subs).' '.$sub : '').' TTC';
+            $words = ucfirst($nf->format($dh)).' '.($dh > 1 ? $many : $one).($sub && $subs ? ' et '.$nf->format($subs).' '.$sub : '').($sansTva ? '' : ' TTC');
         }
         $partyName = trim(($party->full_name ?? null) ?: ($party->name ?? ''));
         $phones = implode(' / ', array_filter([$societe->phone, $societe->phone2]));
         // city printed separately only when the address does not already contain it
         $cityExtra = ($societe->city && ! str_contains(mb_strtolower((string) $societe->address), mb_strtolower($societe->city))) ? $societe->city : null;
         $cur = $societe->currency;
-        $hasHt = isset($totals['ht']);
+        $hasHt = isset($totals['ht']) && ! $sansTva;
         $cols = 4 + ($showPrices ? 2 + ($multiVat ? 1 : 0) : 0);   // N°, désignation, unité, quantité [, PU, TVA, total]
         $money = fn ($v) => \App\Support\Fmt::money($v);
     @endphp
@@ -131,6 +132,10 @@
                     @endif
                     <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total TTC ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @else
+                    @if ($sansTva && ! empty($totals['remise']))
+                        <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
+                        <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
+                    @endif
                     <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @endif
             @endif

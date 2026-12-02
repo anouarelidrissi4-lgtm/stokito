@@ -113,6 +113,7 @@ class Form extends Component
             $this->date = $this->facture->date->format('Y-m-d');
             $this->due_date = optional($this->facture->due_date)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->facture->tva_rate;
+            $this->avecTva = ! $this->facture->sans_tva;
             $this->status = $this->facture->status;
             $this->notes = $this->facture->notes ?? '';
             $this->objet = $this->facture->objet ?? '';
@@ -132,6 +133,7 @@ class Form extends Component
             $bl = BonLivraison::with('items')->findOrFail($blId);
             $this->client_id = $bl->client_id;
             $this->bon_livraison_id = $bl->id;
+            $this->avecTva = ! $bl->sans_tva;
             // keep the delivery note's VAT and discount, so the invoice matches what was agreed
             $this->tva_rate = $bl->tva_rate !== null ? (float) $bl->tva_rate : $this->defaultVatRate();
             $this->remise_type = $bl->remise_type ?? 'percent';
@@ -169,6 +171,7 @@ class Form extends Component
             // invoice straight from an accepted quote (no delivery note): same lines, VAT and discount
             $devis = \App\Models\Devis::findOrFail($devisId);
             $this->devis_id = $devis->id;
+            $this->avecTva = ! $devis->sans_tva;
             $this->devis_numero = $devis->numero;
             $this->objet = (string) ($devis->objet ?? '');
             $this->client_id = $devis->client_id;
@@ -181,6 +184,7 @@ class Form extends Component
             $this->addItem();
         }
         $this->applyCopilotPrefill();
+        $this->restoreLineRates();
     }
 
     public function addItem()
@@ -207,7 +211,7 @@ class Form extends Component
             ? (float) $product->wholesale_price
             : (float) $product->sale_price;
 
-        return round($ttc / (1 + $this->productRate($product) / 100), 2);
+        return round($ttc / (1 + $this->appliedRate($product) / 100), 2);
     }
 
     public function updatedItems($value, $key)
@@ -473,7 +477,8 @@ class Form extends Component
             'caisse_ticket_id' => $this->caisse_ticket_id,
             'date' => $this->date,
             'due_date' => $this->due_date ?: null,
-            'tva_rate' => $this->tva_rate,
+            'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
+            'sans_tva' => ! $this->avecTva,
             'status' => $this->status,
             'notes' => $this->notes,
             'objet' => mb_substr(trim((string) $this->objet), 0, 255) ?: null,

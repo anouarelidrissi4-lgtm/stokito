@@ -20,12 +20,14 @@ class BonLivraison extends Model
     }
 
     protected $fillable = [
+        'sans_tva',
         'client_id', 'devis_id', 'numero', 'date',
         'show_prices', 'status', 'total',
         'total_ht', 'tva_rate', 'remise_type', 'remise_value',
     ];
 
     protected $casts = [
+        'sans_tva' => 'boolean',
         'date' => 'date',
         'show_prices' => 'boolean',
     ];

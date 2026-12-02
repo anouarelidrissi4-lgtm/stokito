@@ -18,12 +18,14 @@ class Facture extends Model
     }
 
     protected $fillable = [
+        'sans_tva',
         'client_id', 'bon_livraison_id', 'devis_id', 'caisse_ticket_id', 'numero', 'date', 'due_date',
         'total_ht', 'tva_rate', 'total_ttc', 'montant_paye', 'status', 'sent_at', 'relance_niveau', 'relance_at', 'notes', 'objet', 'adresse_livraison', 'nature_operation',
         'remise_type', 'remise_value',
     ];
 
     protected $casts = [
+        'sans_tva' => 'boolean',
         'date' => 'date',
         'due_date' => 'date',
         'sent_at' => 'datetime',

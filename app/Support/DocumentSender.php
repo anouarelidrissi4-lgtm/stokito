@@ -16,17 +16,17 @@ class DocumentSender
     {
         $s = Societe::current();
         $cur = $s->currency ?: 'EUR';
-        $ttc = Fmt::money($doc->total_ttc).' '.$cur;
+        $ttc = Fmt::money($doc->total_ttc).' '.$cur.($doc->sans_tva ? '' : ' TTC');
         if ($doc instanceof Devis) {
             $sujet = 'Devis '.$doc->numero.' – '.$s->name;
-            $corps = "Bonjour,\n\nVeuillez trouver ci-joint notre devis {$doc->numero} d’un montant de {$ttc} TTC"
+            $corps = "Bonjour,\n\nVeuillez trouver ci-joint notre devis {$doc->numero} d’un montant de {$ttc}"
                 .($doc->valid_until ? ', valable jusqu’au '.$doc->valid_until->format('d/m/Y') : '').".\n\n"
                 ."Pour l’accepter, il suffit de nous le renvoyer signé avec la mention « Bon pour accord ».\n\nCordialement,\n{$s->name}";
         } elseif (($r = self::relance($doc, 1)) !== null) {
             return ['to' => (string) ($doc->client->email ?? '')] + $r; // overdue: the default text is a reminder
         } else {
             $sujet = 'Facture '.$doc->numero.' – '.$s->name;
-            $corps = "Bonjour,\n\nVeuillez trouver ci-joint notre facture {$doc->numero} d’un montant de {$ttc} TTC"
+            $corps = "Bonjour,\n\nVeuillez trouver ci-joint notre facture {$doc->numero} d’un montant de {$ttc}"
                 .($doc->due_date ? ', à régler avant le '.$doc->due_date->format('d/m/Y') : '').".\n\nCordialement,\n{$s->name}";
         }
 
@@ -42,7 +42,7 @@ class DocumentSender
         }
         $s = Societe::current();
         $cur = $s->currency ?: 'EUR';
-        $base = "la facture {$f->numero} du ".$f->date->format('d/m/Y').' ('.Fmt::money($f->total_ttc).' '.$cur.' TTC), échue le '.$f->due_date->format('d/m/Y')
+        $base = "la facture {$f->numero} du ".$f->date->format('d/m/Y').' ('.Fmt::money($f->total_ttc).' '.$cur.($f->sans_tva ? '' : ' TTC').'), échue le '.$f->due_date->format('d/m/Y')
             .', présente un reste à payer de '.Fmt::money($reste).' '.$cur;
         if ($niveau <= 1) {
             $sujet = 'Rappel : facture '.$f->numero.' – '.$s->name;

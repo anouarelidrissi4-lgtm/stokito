@@ -5,6 +5,7 @@
     $ttc = (float) ($isFa ? $doc->total_ttc : $doc->total);
     $ht = $doc->total_ht !== null ? (float) $doc->total_ht : null;
     $tva = $ht !== null ? round($ttc - $ht, 2) : null;
+    $sansTva = (bool) ($doc->sans_tva ?? false);
     $f = $doc->fournisseur;
     $statut = $isFa ? (\App\Models\FactureAchat::STATUTS[$doc->status] ?? $doc->status) : \App\Support\Fmt::status($doc->status);
     $ref = $isFa ? $doc->numero_fournisseur : $doc->reference_fournisseur;
@@ -36,8 +37,8 @@
                 <tr class="text-xs text-zinc-500 text-left">
                     <th class="px-3 py-2 font-medium">Produit</th>
                     <th class="px-3 py-2 font-medium text-right whitespace-nowrap">Qté</th>
-                    <th class="hidden sm:table-cell px-3 py-2 font-medium text-right whitespace-nowrap">Prix d’achat HT</th>
-                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap">Total HT</th>
+                    <th class="hidden sm:table-cell px-3 py-2 font-medium text-right whitespace-nowrap">{{ $sansTva ? 'Prix d’achat' : 'Prix d’achat HT' }}</th>
+                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap">{{ $sansTva ? 'Total' : 'Total HT' }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
@@ -64,10 +65,12 @@
         </div>
         <dl class="text-sm space-y-0.5 min-w-[14rem]">
             @if ($ht !== null)
+                @unless ($sansTva)
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">Total HT</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ht) }}</dd></div>
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">TVA</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($tva) }}</dd></div>
+                @endunless
             @endif
-            <div class="flex justify-between gap-6 font-bold text-zinc-900"><dt>Total TTC</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ttc) }}</dd></div>
+            <div class="flex justify-between gap-6 font-bold text-zinc-900"><dt>{{ $sansTva ? 'Total' : 'Total TTC' }}</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ttc) }}</dd></div>
             @if ($isFa)
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">Déjà payé</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($doc->montant_paye) }}</dd></div>
                 <div class="flex justify-between gap-6 font-semibold {{ $doc->resteAPayer() > 0 ? 'text-red-600' : 'text-zinc-500' }}"><dt>Reste à payer</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($doc->resteAPayer()) }}</dd></div>

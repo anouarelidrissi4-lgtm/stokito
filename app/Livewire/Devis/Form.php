@@ -109,6 +109,7 @@ class Form extends Component
             $this->date = $this->devis->date->format('Y-m-d');
             $this->valid_until = optional($this->devis->valid_until)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->devis->tva_rate;
+            $this->avecTva = ! $this->devis->sans_tva;
             $this->status = $this->devis->status;
             $this->notes = $this->devis->notes ?? '';
             $this->objet = $this->devis->objet ?? '';
@@ -131,6 +132,7 @@ class Form extends Component
             $this->addItem();
         }
         $this->applyCopilotPrefill();
+        $this->restoreLineRates();
     }
 
     public function addItem()
@@ -160,7 +162,7 @@ class Form extends Component
             ? (float) $product->wholesale_price
             : (float) $product->sale_price;
 
-        return round($ttc / (1 + $this->productRate($product) / 100), 2);
+        return round($ttc / (1 + $this->appliedRate($product) / 100), 2);
     }
 
     public function updatedItems($value, $key)
@@ -508,7 +510,8 @@ class Form extends Component
             'client_id' => $this->client_id,
             'date' => $this->date,
             'valid_until' => $this->valid_until ?: null,
-            'tva_rate' => $this->tva_rate,
+            'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
+            'sans_tva' => ! $this->avecTva,
             'status' => $this->status,
             'notes' => $this->notes,
             'objet' => mb_substr(trim((string) $this->objet), 0, 255) ?: null,

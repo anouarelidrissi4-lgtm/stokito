@@ -5,6 +5,7 @@
     $ht = $doc->total_ht ?? null;
     $tva = $ht !== null ? round((float) $ttc - (float) $ht, 2) : null;
     $client = $doc->client;
+    $sansTva = (bool) ($doc->sans_tva ?? false);
     $extra = array_filter([
         'Date' => $doc->date?->format('d/m/Y'),
         'Échéance' => isset($doc->due_date) ? $doc->due_date?->format('d/m/Y') : null,
@@ -34,10 +35,10 @@
                 <tr class="text-xs text-zinc-500 text-left">
                     <th class="px-3 py-2 font-medium">Désignation</th>
                     <th class="px-3 py-2 font-medium text-right">Qté</th>
-                    <th class="px-3 py-2 font-medium text-right">PU HT</th>
+                    <th class="px-3 py-2 font-medium text-right">{{ $sansTva ? 'PU' : 'PU HT' }}</th>
                     <th class="px-3 py-2 font-medium text-right">Remise</th>
-                    <th class="px-3 py-2 font-medium text-right">TVA</th>
-                    <th class="px-3 py-2 font-medium text-right">Total HT</th>
+                    @unless ($sansTva)<th class="px-3 py-2 font-medium text-right">TVA</th>@endunless
+                    <th class="px-3 py-2 font-medium text-right">{{ $sansTva ? 'Total' : 'Total HT' }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
@@ -50,7 +51,7 @@
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ rtrim(rtrim(number_format((float) $it->quantity, 3, ',', ' '), '0'), ',') }} {{ $it->product?->unit }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($it->unit_price) }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ method_exists($it, 'remiseLabel') ? (str_replace('remise ', '', (string) $it->remiseLabel()) ?: '—') : '—' }}</td>
-                        <td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ \App\Support\DocTotals::label($it->tva_rate ?? $doc->tva_rate ?? 0) }} %</td>
+                        @unless ($sansTva)<td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ \App\Support\DocTotals::label($it->tva_rate ?? $doc->tva_rate ?? 0) }} %</td>@endunless
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-medium">{{ \App\Support\Fmt::money($it->total) }}</td>
                     </tr>
                 @empty
@@ -65,11 +66,11 @@
             <a href="{{ route($editRoute, $doc->id) }}" wire:navigate class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</a>
         </div>
         <dl class="text-sm space-y-0.5 min-w-[14rem]">
-            @if ($ht !== null)
+            @if ($ht !== null && ! $sansTva)
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">Total HT</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ht) }}</dd></div>
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">TVA</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($tva) }}</dd></div>
             @endif
-            <div class="flex justify-between gap-6 font-bold text-zinc-900"><dt>Total TTC</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ttc) }}</dd></div>
+            <div class="flex justify-between gap-6 font-bold text-zinc-900"><dt>{{ $sansTva ? 'Total' : 'Total TTC' }}</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($ttc) }}</dd></div>
             @if (isset($doc->montant_paye))
                 <div class="flex justify-between gap-6"><dt class="text-zinc-500">Déjà payé</dt><dd class="tabular-nums">{{ \App\Support\Fmt::money($doc->montant_paye) }}</dd></div>
             @endif

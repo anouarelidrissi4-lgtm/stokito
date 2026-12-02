@@ -118,7 +118,7 @@
 
         <div>
             <div class="flex flex-wrap gap-2 items-center justify-between mb-2">
-                <label class="block text-sm font-medium text-gray-700">Lignes</label>
+                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle')</div>
                 <div class="flex flex-wrap gap-2 items-center gap-3">
                     <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border-2 border-[#16a34a] bg-transparent text-sm font-semibold !text-[#16a34a] hover:bg-[#16a34a] hover:!text-white transition whitespace-nowrap">+ Ajouter une ligne</button>
                     <x-barcode-scanner on-scan="onBarcodeScanned" label="Scanner un produit" />
@@ -133,11 +133,15 @@
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Quantité</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix U. HT</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix TTC</th>
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">{{ $avecTva ? 'Prix U. HT' : 'Prix U.' }}</th>
+                            @if ($avecTva)
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">{{ $avecTva ? 'Prix TTC' : 'Prix' }}</th>
+                            @endif
+                            @if ($avecTva)
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">TVA %</th>
+                            @endif
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Réduction</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24 whitespace-nowrap">Total HT</th>
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24 whitespace-nowrap">{{ $avecTva ? 'Total HT' : 'Total' }}</th>
                             @if (auth()->user()->hasPermission('marges'))
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">Marge</th>
                             @endif
@@ -234,7 +238,7 @@
                                         <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap {{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
-                                <td class="px-2 py-2" data-label="Prix U. HT">
+                                <td class="px-2 py-2" data-label="{{ $avecTva ? 'Prix U. HT' : 'Prix U.' }}">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
                                     {{-- shows the OTHER tariff: Normal -> « Prix gros », En Gros -> « Prix détail » (2026-11-28) --}}
                                     @if (! empty($lp) && $lp->wholesale_price !== null)
@@ -245,23 +249,27 @@
                                         @endif
                                     @endif
                                 </td>
-                                <td class="px-2 py-2" data-label="Prix TTC">
+                                @if ($avecTva)
+                                <td class="px-2 py-2" data-label="{{ $avecTva ? 'Prix TTC' : 'Prix' }}">
                                     {{-- Prix TTC saisissable (2026-11-27) : converti en HT avec le taux de la ligne --}}
                                     @php $ttcLine = round((float) ($item['unit_price'] ?? 0) * (1 + $this->lineRate($item) / 100), 2); @endphp
                                     <input wire:key="ttc-{{ $index }}-{{ $item['unit_price'] ?? 0 }}-{{ $this->lineRate($item) }}" type="number" step="0.01" min="0" value="{{ number_format($ttcLine, 2, '.', '') }}" @change="$wire.setLinePriceTtc({{ $index }}, $event.target.value)" aria-label="Prix TTC de la ligne" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
                                 </td>
+                                @endif
+                                @if ($avecTva)
                                 <td class="px-1 py-2" data-label="TVA %">
                                     @php $rateOpts = collect($this->vatRateOptions())->push($this->lineRate($item))->map(fn ($r) => (float) $r)->unique()->sortDesc(); @endphp
                                     <select wire:model.live="items.{{ $index }}.tva_rate" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm ps-2 pe-7">
                                         @foreach ($rateOpts as $r)<option value="{{ \App\Support\DocTotals::key($r) }}">{{ \App\Support\DocTotals::label($r) }}</option>@endforeach
                                     </select>
                                 </td>
+                                @endif
                                 <td class="px-2 py-2" data-label="Réduction">
                                     {{-- un seul champ « 0 ou 0% » comme Stokio : 10% = pourcentage, 10 = montant --}}
                                     <input wire:key="rem-{{ $index }}-{{ $item['remise_type'] ?? 'percent' }}-{{ $item['remise_value'] ?? 0 }}" type="text" inputmode="decimal" value="{{ $this->ligneRemiseTexte($item) }}" placeholder="0 ou 0%" @change="$wire.setLineRemise({{ $index }}, $event.target.value)" aria-label="Réduction de la ligne (10% ou montant)" class="w-full min-w-[4.75rem] rounded-md border-gray-300 text-sm text-right">
                                     @error("items.{$index}.remise_value") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                 </td>
-                                <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap pt-[1.05rem]" data-label="Total HT">
+                                <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap pt-[1.05rem]" data-label="{{ $avecTva ? 'Total HT' : 'Total' }}">
                                     {{ \App\Support\Fmt::money($this->ligneTotal($item)) }}
                                     @if ($this->ligneRemiseMontant($item) > 0)
                                         <span class="block text-xs text-red-600">- {{ \App\Support\Fmt::money($this->ligneRemiseMontant($item)) }}</span>
@@ -303,7 +311,7 @@
             <div class="w-full sm:w-64 space-y-2">
                 @if ($this->montantRemise > 0 || $this->montantRemiseLignes > 0)
                     <div class="flex items-center justify-between text-sm">
-                        <span class="text-gray-500">Total brut HT</span>
+                        <span class="text-gray-500">{{ $avecTva ? 'Total brut HT' : 'Total brut' }}</span>
                         <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($this->brutHt) }}</span>
                     </div>
                     @if ($this->montantRemiseLignes > 0)
@@ -319,6 +327,7 @@
                     </div>
                     @endif
                 @endif
+                @if ($avecTva)
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-gray-500">Total HT</span>
                     <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($this->totalHt) }}</span>
@@ -329,8 +338,9 @@
                     <span class="font-medium text-gray-900">{{ \App\Support\Fmt::money($g['tva']) }}</span>
                 </div>
                 @endforeach
+                @endif
                 <div class="flex items-center justify-between text-base font-bold border-t pt-2">
-                    <span>Total TTC</span>
+                    <span>{{ $avecTva ? 'Total TTC' : 'Total' }}</span>
                     <span>{{ \App\Support\Fmt::money($this->totalTtc) }}</span>
                 </div>
                 @if (auth()->user()->hasPermission('marges'))

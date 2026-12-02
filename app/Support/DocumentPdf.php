@@ -15,6 +15,7 @@ class DocumentPdf
 
         return [
             'title' => 'Devis',
+            'sansTva' => (bool) $devis->sans_tva,
             'numero' => $devis->numero,
             'date' => $devis->date->format('d/m/Y'),
             'dueDate' => null,
@@ -57,6 +58,7 @@ class DocumentPdf
 
         return [
             'title' => 'Facture',
+            'sansTva' => (bool) $facture->sans_tva,
             'numero' => $facture->numero,
             'date' => $facture->date->format('d/m/Y'),
             'dueDate' => optional($facture->due_date)->format('d/m/Y'),
@@ -114,6 +116,7 @@ class DocumentPdf
 
         return [
             'title' => 'Bon de Livraison',
+            'sansTva' => (bool) $bl->sans_tva,
             'numero' => $bl->numero,
             'date' => $bl->date->format('d/m/Y'),
             'dueDate' => null,

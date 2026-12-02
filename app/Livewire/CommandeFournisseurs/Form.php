@@ -27,6 +27,9 @@ class Form extends Component
 
     public $tva_rate = 20;
 
+    /** the « TVA » box (Morocco, 2026-12-02): unchecked, no VAT is added to the purchase prices */
+    public bool $avecTva = true;
+
     #[Validate('required|in:percent,fixed')]
     public $remise_type = 'percent';
 
@@ -126,6 +129,10 @@ class Form extends Component
             $this->status = $this->commande->status;
             $this->reference_fournisseur = $this->commande->reference_fournisseur ?? '';
             $this->tva_rate = $this->commande->tva_rate ?? 20;
+            $this->avecTva = ! $this->commande->sans_tva;
+            if (! $this->avecTva) {
+                $this->tva_rate = \App\Models\Societe::current()->tva_rate_default;   // in case the box is checked again
+            }
             $this->remise_type = $this->commande->remise_type ?? 'percent';
             $this->remise_value = $this->commande->remise_value ?? 0;
             $this->items = $this->commande->items->map(fn ($i) => [
@@ -453,7 +460,7 @@ class Form extends Component
 
     public function getTotalTtcProperty()
     {
-        return $this->totalHt * (1 + ((float) $this->tva_rate) / 100);
+        return $this->totalHt * (1 + ($this->avecTva ? (float) $this->tva_rate : 0) / 100);
     }
 
     private function canPay(): bool
@@ -670,7 +677,8 @@ class Form extends Component
             'fournisseur_id' => $this->fournisseur_id,
             'date' => $this->date,
             'status' => $this->status,
-            'tva_rate' => $this->tva_rate,
+            'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
+            'sans_tva' => ! $this->avecTva,
             'remise_type' => $this->remise_type,
             'remise_value' => $this->remise_value ?: 0,
             'reference_fournisseur' => trim((string) $this->reference_fournisseur) ?: null,
