@@ -93,12 +93,29 @@ class SansTvaTest extends TestCase
         $this->get(route('commande-fournisseurs.pdf', $cf->id))->assertOk();
     }
 
-    public function test_documents_keep_tva_by_default_and_french_companies_have_no_box(): void
+    public function test_every_company_has_the_box_and_documents_keep_tva_by_default(): void
     {
         $this->companyUser('FR');
-        Livewire::test(\App\Livewire\Devis\Form::class)->assertDontSee('avecTva', false);
-        Livewire::test(\App\Livewire\Factures\Form::class)->assertDontSee('avecTva', false)->assertSee('Total TTC');
-        Livewire::test(\App\Livewire\BonLivraisons\Form::class)->assertDontSee('avecTva', false);
-        Livewire::test(\App\Livewire\CommandeFournisseurs\Form::class)->assertDontSee('avecTva', false);
+        $c = $this->client('Martin');
+        $p = $this->product('Fer', 100, 5, 12);
+
+        foreach ([\App\Livewire\Devis\Form::class, \App\Livewire\Factures\Form::class, \App\Livewire\BonLivraisons\Form::class, \App\Livewire\CommandeFournisseurs\Form::class] as $form) {
+            Livewire::test($form)->assertSee('avecTva', false)->assertSet('avecTva', true)->assertSee('Total TTC');
+        }
+
+        Livewire::test(\App\Livewire\Devis\Form::class)->assertSee('Prix U. HT')->assertSee('TVA %')
+            ->set('client_id', $c->id)->set('items.0.product_id', $p->id)->set('avecTva', false)
+            ->assertSet('items.0.unit_price', 12.0)->assertDontSee('Prix U. HT')->assertDontSee('TVA %')->assertDontSee('Total TTC')
+            ->call('save')->assertHasNoErrors();
+        $devis = Devis::sole();
+        $this->assertTrue($devis->sans_tva);
+        $this->assertEquals(12, $devis->total_ttc);
+
+        // a French invoice without VAT still produces its PDF (with the electronic invoice inside)
+        Livewire::withQueryParams(['devis' => $devis->id])->test(\App\Livewire\Factures\Form::class)
+            ->assertSet('avecTva', false)->call('save')->assertHasNoErrors();
+        $f = Facture::sole();
+        $this->assertEquals(12, $f->total_ttc);
+        $this->get(route('factures.pdf', $f->id))->assertOk();
     }
 }

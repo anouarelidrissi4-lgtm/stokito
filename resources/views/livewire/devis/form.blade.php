@@ -167,7 +167,7 @@
                 <div class="overflow-x-auto">
 {{-- Companies in DH enter prices TTC only: no « Prix U. HT » nor « TVA % » column (2026-11-30); each line keeps the
      rate of its product. French quotes keep both columns. --}}
-@php $hideHt = \App\Support\Plans::currency() === 'MAD'; @endphp
+@php $hideHt = \App\Support\Plans::currency() === 'MAD' || ! $avecTva; @endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
