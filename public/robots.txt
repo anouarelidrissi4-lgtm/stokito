@@ -17,6 +17,11 @@ Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
 Allow: /a-propos
+Allow: /generateur-facture-pdf
+Allow: /generateur-facture-maroc
+Allow: /js/facture-pdf.js
+Allow: /js/jspdf-4.2.1.min.js
+Allow: /js/jspdf-autotable-5.0.9.min.js
 Allow: /logiciel-devis-bon-de-livraison-stock-gratuit
 Allow: /llms.txt
 Allow: /BingSiteAuth.xml
