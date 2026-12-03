@@ -92,7 +92,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mb-5">Détails dans notre article <a href="{{ route('blog.show', 'difference-devis-facture') }}" class="{{ $a }}">différence entre devis et facture</a>.</p>
+        <p class="mb-5">Pour corriger une facture déjà émise, voyez la <a href="{{ route('seo.facture-avoir') }}" class="{{ $a }}">facture d’avoir</a>. Détails dans notre article <a href="{{ route('blog.show', 'difference-devis-facture') }}" class="{{ $a }}">différence entre devis et facture</a>.</p>
 
         <h2 id="creer" class="{{ $h2 }}">Créer une facture pro forma gratuitement</h2>
         <ol class="mb-6 list-decimal ps-6 space-y-2">
