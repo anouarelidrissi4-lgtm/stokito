@@ -96,6 +96,7 @@
         </ul>
         <p>S’il est relié au stock, il fait une chose de plus : les quantités livrées sortent du stock automatiquement. C’est utile dès que vous vendez de la marchandise, pas seulement des heures de travail.</p>
 
+        <p>Pour une seule facture, sans compte, le <a href="{{ route('seo.generateur-facture') }}">générateur de facture PDF</a> suffit. Pour comparer plusieurs outils, voyez notre comparatif <a href="{{ route('seo.devis-bl-stock') }}">devis, bon de livraison et stock</a>.</p>
         <h2 id="difference">Devis ou facture : la différence en 30 secondes</h2>
         <p>Le <strong>devis</strong> vient avant la vente : c’est une proposition de prix. La <strong>facture</strong> vient après : elle constate la vente et demande le paiement.</p>
         <div class="my-8 overflow-x-auto border border-zinc-200 bg-white rounded-lg">
@@ -208,7 +209,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
-        <p>À lire aussi : <a href="{{ route('seo.facturation-btp') }}">Facturation BTP</a> · <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ $diff }}">Différence entre devis et facture</a> · <a href="{{ route('blog.show', 'transformer-devis-en-facture') }}">Transformer un devis en facture</a> · <a href="{{ route('blog.show', 'facture-electronique-obligatoire-2026-2027') }}">Facture électronique 2026-2027</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('blog.index') }}">tous les guides du blog</a>.</p>
+        <p>À lire aussi : <a href="{{ route('seo.bon-de-livraison') }}">Modèle de bon de livraison</a> · <a href="{{ route('seo.facturation-btp') }}">Facturation BTP</a> · <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ $diff }}">Différence entre devis et facture</a> · <a href="{{ route('blog.show', 'transformer-devis-en-facture') }}">Transformer un devis en facture</a> · <a href="{{ route('blog.show', 'facture-electronique-obligatoire-2026-2027') }}">Facture électronique 2026-2027</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('seo.bon-de-commande') }}">Modèle de bon de commande</a> · <a href="{{ route('blog.index') }}">tous les guides du blog</a>.</p>
         <p class="text-sm text-zinc-500">Sources : Service-Public Entreprendre, fiches <a href="{{ $sp }}F23208" target="_blank" rel="noopener">« Tout savoir sur la facturation »</a>, <a href="{{ $sp }}F31808" target="_blank" rel="noopener">« Mentions obligatoires d’une facture »</a> et <a href="{{ $sp }}F31144" target="_blank" rel="noopener">« Devis obligatoire »</a>, consultées en novembre 2026. Ce guide ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>

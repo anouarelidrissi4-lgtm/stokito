@@ -24,6 +24,7 @@
                 <li><a href="{{ route('seo.scanner-facture') }}" class="hover:text-white">{{ __('Scanner de factures fournisseurs') }}</a></li>
                 <li><a href="{{ route('seo.caisse') }}" class="hover:text-white">{{ __('Logiciel de caisse gratuit') }}</a></li>
                 <li><a href="{{ route('seo.bon-de-commande') }}" class="hover:text-white">{{ __('Modèle de bon de commande') }}</a></li>
+                <li><a href="{{ route('seo.bon-de-livraison') }}" class="hover:text-white">{{ __('Modèle de bon de livraison') }}</a></li>
                 <li><a href="{{ route('seo.code-barre') }}" class="hover:text-white">{{ __('Générateur de code barre gratuit') }}</a></li>
                 <li><a href="{{ route('seo.code-barre-pays') }}" class="hover:text-white">{{ __('Code barre pays') }}</a></li>
                 <li><a href="{{ route('seo.scanner-code-barre') }}" class="hover:text-white">{{ __('Scanner code barre en ligne') }}</a></li>

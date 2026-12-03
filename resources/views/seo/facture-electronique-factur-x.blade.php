@@ -229,7 +229,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
-        <p>À lire aussi : <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ $blog }}">Facture électronique obligatoire 2026-2027</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ route('seo.scanner-facture') }}">Scanner de factures fournisseurs</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a>.</p>
+        <p>À lire aussi : <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ $blog }}">Facture électronique obligatoire 2026-2027</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ route('seo.scanner-facture') }}">Scanner de factures fournisseurs</a> · <a href="{{ route('seo.facturation-btp') }}">Facturation BTP</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a>.</p>
         <p class="text-sm text-zinc-500">Sources : <a href="{{ $dgfip }}" target="_blank" rel="noopener">impots.gouv.fr, « Je découvre la facturation électronique »</a>, consulté en novembre 2026 ; norme EN 16931 et spécification Factur-X (profil EN 16931). Ce guide ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>

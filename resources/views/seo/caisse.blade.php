@@ -131,6 +131,7 @@
             <li>une <strong>douchette code-barres USB</strong> (facultative) : elle tape le code comme un clavier ; sinon, la caméra du téléphone scanne.</li>
         </ul>
 
+        <p>Sans douchette, essayez le <a href="{{ route('seo.scanner-code-barre') }}">scanner de code barre en ligne</a>. Pour des articles sans code, le <a href="{{ route('seo.etiquette-code-barre') }}">créateur d’étiquettes code barre</a> imprime vos propres étiquettes.</p>
         <h2 id="limites">Ce que la caisse Stokito ne fait pas</h2>
         <ul>
             <li>Elle n’est <strong>pas certifiée NF525</strong>, et l’éditeur ne délivre <strong>pas encore d’attestation individuelle</strong>. Si votre entreprise est assujettie à la TVA et encaisse des particuliers en France, utilisez pour ces encaissements un logiciel certifié ou attesté. Sans attestation, la caisse Stokito convient aux entreprises en <strong>franchise en base de TVA</strong> et à celles qui vendent <strong>uniquement à des professionnels</strong>, qui ne sont pas concernées par l’obligation.</li>
@@ -138,7 +139,7 @@
             <li>Elle n’est pas reliée au terminal de paiement : le paiement par carte se saisit sur l’écran de caisse.</li>
             <li>Elle ne commande pas l’ouverture d’un tiroir-caisse.</li>
         </ul>
-        <p>Pour le reste de la gestion (devis, bons de livraison, factures, stock, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a> et le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, chapitre « La caisse ».</p>
+        <p>Pour le reste de la gestion (devis, bons de livraison, factures, stock, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a>, la page <a href="{{ route('seo.logiciel-devis-facture') }}">logiciel devis facture</a> et le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, chapitre « La caisse ».</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

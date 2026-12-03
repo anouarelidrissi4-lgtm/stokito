@@ -72,6 +72,8 @@
             <a href="https://wa.me/212676035777" target="_blank" rel="noopener" class="ind-btn bg-zinc-900 !text-white !no-underline">Nous écrire sur WhatsApp</a>
         </div>
 
+        <p>Pour comprendre les identifiants à indiquer, lisez notre guide <a href="{{ route('blog.show', 'ice-if-rc-facturation-electronique-dgi-2026-maroc') }}">ICE, IF, RC et facturation électronique DGI</a>.</p>
+
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])
             <h3>{{ $q }}</h3>

@@ -138,7 +138,7 @@
                 <tbody class="divide-y divide-zinc-100">
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Devis</td><td class="px-4 py-3">Le vendeur</td><td class="px-4 py-3">Proposer un prix avant la vente</td></tr>
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Bon de commande</td><td class="px-4 py-3">L’acheteur</td><td class="px-4 py-3">Confirmer ce qui est commandé, à quel prix</td></tr>
-                    <tr><td class="px-4 py-3 font-semibold text-zinc-900">Bon de livraison</td><td class="px-4 py-3">Le vendeur</td><td class="px-4 py-3">Accompagner la marchandise, prouver la livraison</td></tr>
+                    <tr><td class="px-4 py-3 font-semibold text-zinc-900"><a href="{{ route('seo.bon-de-livraison') }}" class="{{ $a }}">Bon de livraison</a></td><td class="px-4 py-3">Le vendeur</td><td class="px-4 py-3">Accompagner la marchandise, prouver la livraison</td></tr>
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Facture</td><td class="px-4 py-3">Le vendeur</td><td class="px-4 py-3">Demander le paiement (mentions obligatoires)</td></tr>
                 </tbody>
             </table>

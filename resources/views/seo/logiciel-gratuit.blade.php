@@ -137,7 +137,7 @@
                 </div>
             @endforeach
         </div>
-        <p>Un dernier point : la <strong>facturation électronique</strong>. En France comme au Maroc, elle devient obligatoire par étapes, avec des plateformes et des formats imposés. Demandez à l’éditeur où il en est. Pour le Maroc, voir notre article sur <a href="{{ $ice }}">l’ICE, l’IF, le RC et la facturation électronique DGI</a>.</p>
+        <p>Un dernier point : la <strong>facturation électronique</strong>. En France comme au Maroc, elle devient obligatoire par étapes, avec des plateformes et des formats imposés. Demandez à l’éditeur où il en est. Pour le Maroc, voir notre article sur <a href="{{ $ice }}">l’ICE, l’IF, le RC et la facturation électronique DGI</a>, et pour une facture isolée le <a href="{{ route('seo.generateur-facture-maroc') }}">générateur de facture Maroc</a>.</p>
 
         <h2 id="stokito">Stokito : ce qui est inclus gratuitement</h2>
         <p>Stokito est un logiciel de gestion de stock en ligne pensé pour les commerces, grossistes et sociétés de négoce. Le plan Free est <strong>gratuit</strong>, sans carte bancaire : stock, devis, bons de livraison, caisse et <strong>{{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</strong>. Les offres payantes ajoutent les factures illimitées (Pro : {{ \App\Support\Plans::PRICES['pro']['annee']['EUR'] }} € par an) et les fonctions IA. Chaque nouveau compte profite de 3 mois de Premium offerts (voir nos <a href="{{ route('legal.terms') }}">conditions</a>).</p>
@@ -158,6 +158,7 @@
             @endforeach
         </div>
         <p>Ce que Stokito ne fait pas encore : ce n’est pas une plateforme de facturation électronique agréée, et la gestion de plusieurs dépôts n’est pas disponible. Les factures sont produites en PDF (au format Factur-X pour les entreprises établies en France).</p>
+        <p>Pour aller plus loin : le <a href="{{ route('seo.caisse') }}">logiciel de caisse relié au stock</a>, le <a href="{{ route('seo.scanner-facture') }}">scanner de factures fournisseurs</a>, le <a href="{{ route('seo.etiquette-code-barre') }}">créateur d’étiquettes code barre</a>, le <a href="{{ route('seo.scanner-code-barre') }}">scanner de code barre en ligne</a> et le <a href="{{ route('seo.bon-de-commande') }}">modèle de bon de commande</a>. Côté ventes, voyez le <a href="{{ route('seo.logiciel-devis-facture') }}">logiciel devis facture</a> et le comparatif <a href="{{ route('seo.devis-bl-stock') }}">devis, bon de livraison et stock</a>.</p>
         <figure class="my-8 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
             <img src="/images/screens/screen-inventaire.webp?v=20261125m" width="1400" height="871" loading="lazy" alt="Écran d’inventaire du logiciel de gestion de stock Stokito : stock système, quantité comptée et écart par produit" class="w-full">
             <figcaption class="px-4 py-2 border-t border-zinc-200 text-sm text-zinc-600">L’inventaire dans Stokito : l’écart apparaît avant de corriger le stock (démo, données fictives).</figcaption>
@@ -180,7 +181,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
-        <p>À lire aussi : <a href="{{ $gs }}">Gestion de stock : méthodes et calculs</a> · <a href="{{ route('blog.index') }}">tous les guides du blog</a>.</p>
+        <p>À lire aussi : <a href="{{ route('seo.bon-de-livraison') }}">Modèle de bon de livraison</a> · <a href="{{ $gs }}">Gestion de stock : méthodes et calculs</a> · <a href="{{ route('blog.index') }}">tous les guides du blog</a>.</p>
     </article>
 </div>
 @endcomponent

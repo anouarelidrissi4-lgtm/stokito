@@ -20,6 +20,7 @@ Route::view('logiciel-devis-facture-gratuit', 'seo.logiciel-devis-facture')->nam
 Route::view('scanner-facture-fournisseur', 'seo.scanner-facture')->name('seo.scanner-facture');
 Route::view('logiciel-de-caisse-gratuit', 'seo.caisse')->name('seo.caisse');
 Route::view('modele-bon-de-commande', 'seo.bon-de-commande')->name('seo.bon-de-commande');
+Route::view('modele-bon-de-livraison', 'seo.bon-de-livraison')->name('seo.bon-de-livraison');
 Route::view('generateur-code-barre', 'seo.code-barre')->name('seo.code-barre');
 Route::view('code-barre-pays', 'seo.code-barre-pays')->name('seo.code-barre-pays');
 Route::view('scanner-code-barre-en-ligne', 'seo.scanner-code-barre')->name('seo.scanner-code-barre');
@@ -60,6 +61,7 @@ Route::get('llms.txt', function () {
         '- [نموذج فاتورة المغرب]('.route('seo.generateur-facture-maroc-ar').')',
         '- [Gestion de stock]('.route('seo.logiciel-gratuit').')',
         '- [Devis et factures]('.route('seo.logiciel-devis-facture').')',
+        '- [Modèle de bon de livraison]('.route('seo.bon-de-livraison').')',
         '- [Factur-X]('.route('seo.factur-x').')',
         '- [Facturation auto-entrepreneur]('.route('seo.facturation-auto-entrepreneur').')',
         '- [Facturation BTP]('.route('seo.facturation-btp').')',
@@ -77,18 +79,19 @@ Route::get('docs/guide-stockpilot-{lang}.pdf', fn (string $lang) => redirect('/d
 $sitemapXml = function () {
     $urls = collect([
         ['loc' => url('/'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'weekly', 'priority' => '1.0'],
-        ['loc' => route('seo.logiciel-gratuit'), 'lastmod' => '2026-11-23', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.logiciel-devis-facture'), 'lastmod' => '2026-11-28', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.logiciel-gratuit'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.logiciel-devis-facture'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.scanner-facture'), 'lastmod' => '2026-11-24', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.caisse'), 'lastmod' => '2026-11-25', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.caisse'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-commande'), 'lastmod' => '2026-11-25', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.bon-de-livraison'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.code-barre-pays'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.scanner-code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.etiquette-code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.stock-excel'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.factur-x'), 'lastmod' => '2026-11-28', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.stock-excel'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.factur-x'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.generateur-facture'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],

@@ -140,6 +140,8 @@
         </div>
         <p>Pour aller plus loin sur les devis et les factures, voir notre page <a href="{{ route('seo.logiciel-devis-facture') }}">logiciel devis facture gratuit</a>.</p>
 
+        <p>Une seule facture à faire aujourd’hui ? Le <a href="{{ route('seo.generateur-facture') }}">générateur de facture PDF</a> la crée sans compte.</p>
+
         <h2 id="etapes">Votre première facture en 4 étapes</h2>
         <ul>
             <li><strong>1. Créez votre compte</strong> gratuit, sans carte bancaire (le plan Free comprend {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois).</li>

@@ -137,7 +137,7 @@
                 <li><a href="{{ $href }}" target="_blank" rel="nofollow noopener">{{ $name }}</a></li>
             @endforeach
         </ul>
-        <p>À lire aussi : <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ route('seo.factur-x') }}">Facture électronique Factur-X</a></p>
+        <p>À lire aussi : <a href="{{ route('seo.bon-de-livraison') }}">Modèle de bon de livraison</a> · <a href="{{ route('seo.logiciel-gratuit') }}">Logiciel de gestion de stock gratuit</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture gratuit</a> · <a href="{{ route('seo.factur-x') }}">Facture électronique Factur-X</a></p>
     </article>
 </div>
 @endcomponent
