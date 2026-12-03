@@ -31,6 +31,11 @@ Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('s
 Route::view('a-propos', 'seo.a-propos')->name('seo.a-propos');
 Route::view('generateur-facture-pdf', 'seo.generateur-facture')->name('seo.generateur-facture');
 Route::view('generateur-facture-maroc', 'seo.generateur-facture-maroc')->name('seo.generateur-facture-maroc');
+Route::get('نموذج-فاتورة-المغرب', function () {
+    app()->setLocale('ar');
+
+    return view('seo.generateur-facture-maroc-ar');
+})->name('seo.generateur-facture-maroc-ar');
 Route::view('logiciel-devis-bon-de-livraison-stock-gratuit', 'seo.devis-bl-stock')->name('seo.devis-bl-stock');
 
 // /llms.txt (2026-11-29): a short plain-text summary for AI assistants. Google says it ignores it; harmless elsewhere.
@@ -52,6 +57,7 @@ Route::get('llms.txt', function () {
         '- [Comparatif : devis, bon de livraison et stock gratuits]('.route('seo.devis-bl-stock').')',
         '- [Créer une facture PDF (France)]('.route('seo.generateur-facture').')',
         '- [Créer une facture PDF (Maroc)]('.route('seo.generateur-facture-maroc').')',
+        '- [نموذج فاتورة المغرب]('.route('seo.generateur-facture-maroc-ar').')',
         '- [Gestion de stock]('.route('seo.logiciel-gratuit').')',
         '- [Devis et factures]('.route('seo.logiciel-devis-facture').')',
         '- [Factur-X]('.route('seo.factur-x').')',
@@ -87,6 +93,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.generateur-facture'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.generateur-facture-maroc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.generateur-facture-maroc-ar'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.devis-bl-stock'), 'lastmod' => '2026-12-02', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('blog.index'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'daily', 'priority' => '0.8'],
     ]);

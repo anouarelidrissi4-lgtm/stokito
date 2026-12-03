@@ -543,5 +543,9 @@
     "Scanner code barre en ligne": "ماسح الباركود عبر الإنترنت",
     "Étiquette code barre": "ملصقات الباركود",
     "Gestion de stock Excel": "إدارة المخزون بإكسل",
-    "Payer maintenant": "ادفع الآن"
+    "Payer maintenant": "ادفع الآن",
+    "Créer une facture PDF": "إنشاء فاتورة PDF (فرنسا)",
+    "Facture Maroc PDF": "فاتورة المغرب بالفرنسية",
+    "Comparatif devis, BL et stock": "مقارنة برامج عرض الأثمان والمخزون",
+    "Facturation BTP": "فوترة البناء والأشغال"
 }

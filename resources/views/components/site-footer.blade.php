@@ -19,6 +19,7 @@
                 <li><a href="{{ route('seo.facturation-btp') }}" class="hover:text-white">{{ __('Facturation BTP') }}</a></li>
                 <li><a href="{{ route('seo.generateur-facture') }}" class="hover:text-white">{{ __('Créer une facture PDF') }}</a></li>
                 <li><a href="{{ route('seo.generateur-facture-maroc') }}" class="hover:text-white">{{ __('Facture Maroc PDF') }}</a></li>
+                <li><a href="{{ route('seo.generateur-facture-maroc-ar') }}" class="hover:text-white" lang="ar" dir="rtl">نموذج فاتورة المغرب</a></li>
                 <li><a href="{{ route('seo.devis-bl-stock') }}" class="hover:text-white">{{ __('Comparatif devis, BL et stock') }}</a></li>
                 <li><a href="{{ route('seo.scanner-facture') }}" class="hover:text-white">{{ __('Scanner de factures fournisseurs') }}</a></li>
                 <li><a href="{{ route('seo.caisse') }}" class="hover:text-white">{{ __('Logiciel de caisse gratuit') }}</a></li>

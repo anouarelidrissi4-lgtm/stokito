@@ -127,11 +127,14 @@
     if (!app) return;
     var cfg = window.STK_FACTURE || { unlocked: false, company: null };
     var MA = cfg.country === 'MA';
-    var KEY = MA ? 'stk_facture_pdf_ma_v1' : 'stk_facture_pdf_v1';
+    var AR = cfg.lang === 'ar' ? window.StkFactureAr : null;
+    function L(key, french) { return AR ? AR.T[key] : french; }
+    var KEY = AR ? 'stk_facture_pdf_ma_ar_v1' : (MA ? 'stk_facture_pdf_ma_v1' : 'stk_facture_pdf_v1');
     var PAGE = 'https://stokito.com/' + (MA ? 'generateur-facture-maroc' : 'generateur-facture-pdf');
     var $ = function (id) { return document.getElementById(id); };
     var rowsBox = $('fp-rows');
     var logo = null; // {data, w, h}
+    var logoImage = null; // loaded <img>, for the Arabic canvas drawing
 
     var FIELDS = ['type', 'number', 'date', 'due', 'service', 'currency', 'object', 'seller_name', 'seller_address', 'seller_id', 'seller_vat', 'seller_email', 'seller_phone',
         'seller_if', 'seller_rc', 'seller_tp', 'seller_cnss', 'client_name', 'client_address', 'client_id', 'client_vat', 'delivery', 'nature', 'paid', 'payment_mode', 'terms', 'penalty', 'iban', 'insurance', 'notes'];
@@ -156,13 +159,13 @@
         var div = document.createElement('div');
         div.className = ROW_CLASS;
         div.innerHTML =
-            input('label', 'Désignation', 'col-span-6 sm:col-span-1', l.label, 'maxlength="300" placeholder="Produit ou prestation"') +
-            input('qty', 'Qté', 'col-span-2 sm:col-span-1', l.qty == null ? '1' : l.qty, 'inputmode="decimal"') +
-            input('unit', 'Unité', 'col-span-2 sm:col-span-1', l.unit, 'maxlength="12" placeholder="u, h, m²"') +
-            input('price', 'Prix unit. HT', 'col-span-2 sm:col-span-1', l.price, 'inputmode="decimal" placeholder="0,00"') +
-            input('discount', 'Remise %', 'col-span-2 sm:col-span-1', l.discount, 'inputmode="decimal" placeholder="0"') +
-            input('vat', 'TVA %', 'col-span-2 sm:col-span-1 fp-vat', l.vat == null ? '20' : l.vat, 'inputmode="decimal"') +
-            '<div class="col-span-2 sm:col-span-1 flex justify-end items-end"><button type="button" class="fp-del w-9 h-10 rounded-md text-zinc-400 hover:text-red-600 hover:bg-zinc-100 text-xl leading-none" aria-label="Supprimer la ligne">×</button></div>';
+            input('label', L('label', 'Désignation'), 'col-span-6 sm:col-span-1', l.label, 'maxlength="300" dir="auto" placeholder="' + L('labelPh', 'Produit ou prestation') + '"') +
+            input('qty', L('qty', 'Qté'), 'col-span-2 sm:col-span-1', l.qty == null ? '1' : l.qty, 'inputmode="decimal"') +
+            input('unit', L('unit', 'Unité'), 'col-span-2 sm:col-span-1', l.unit, 'maxlength="12" dir="auto" placeholder="' + L('unitPh', 'u, h, m²') + '"') +
+            input('price', L('price', 'Prix unit. HT'), 'col-span-2 sm:col-span-1', l.price, 'inputmode="decimal" placeholder="0,00"') +
+            input('discount', L('discount', 'Remise %'), 'col-span-2 sm:col-span-1', l.discount, 'inputmode="decimal" placeholder="0"') +
+            input('vat', L('vat', 'TVA %'), 'col-span-2 sm:col-span-1 fp-vat', l.vat == null ? '20' : l.vat, 'inputmode="decimal"') +
+            '<div class="col-span-2 sm:col-span-1 flex justify-end items-end"><button type="button" class="fp-del w-9 h-10 rounded-md text-zinc-400 hover:text-red-600 hover:bg-zinc-100 text-xl leading-none" aria-label="' + L('remove', 'Supprimer la ligne') + '">×</button></div>';
         rowsBox.appendChild(div);
     }
 
@@ -197,14 +200,15 @@
 
     function refresh() {
         var t = compute(), c = val('currency');
+        var show = function (v) { return AR ? '\u2066' + fmt(v, c) + '\u2069 ' + (c === 'EUR' ? '€' : 'درهم') : money(v, c); };
         app.setAttribute('data-franchise', on('franchise') ? '1' : '0');
         app.setAttribute('data-type', val('type'));
-        $('fp-t-ht').textContent = money(t.ht, c);
-        $('fp-t-tva').textContent = money(t.tva, c);
-        $('fp-t-ttc').textContent = money(t.ttc, c);
-        $('fp-t-due').textContent = money(t.due, c);
-        $('fp-due-label').textContent = val('type') === 'devis' ? 'Valable jusqu’au' : 'Échéance';
-        $('fp-t-words').textContent = on('words') && t.ttc > 0 ? amountInWords(t.ttc, c) : '';
+        $('fp-t-ht').textContent = show(t.ht);
+        $('fp-t-tva').textContent = show(t.tva);
+        $('fp-t-ttc').textContent = show(t.ttc);
+        $('fp-t-due').textContent = show(t.due);
+        $('fp-due-label').textContent = val('type') === 'devis' ? L('validity', 'Valable jusqu’au') : L('due', 'Échéance');
+        $('fp-t-words').textContent = on('words') && t.ttc > 0 ? (AR ? AR.amountInWords : amountInWords)(t.ttc, c) : '';
     }
 
     function setLogo(data) {
@@ -216,12 +220,13 @@
             cv.height = Math.max(1, Math.round(img.height * scale));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
             logo = { data: cv.toDataURL('image/png'), w: cv.width, h: cv.height };
+            logoImage = cv;
             $('fp-logo-preview').src = logo.data;
             $('fp-logo-preview').classList.remove('hidden');
             $('fp-logo-remove').classList.remove('hidden');
             save();
         };
-        img.onerror = function () { message('Image illisible : choisissez un fichier PNG, JPG ou WebP.', 'error'); };
+        img.onerror = function () { message(L('badImage', 'Image illisible : choisissez un fichier PNG, JPG ou WebP.'), 'error'); };
         img.src = data;
     }
 
@@ -434,30 +439,41 @@
 
     function missing() {
         var m = [];
-        if (!val('seller_name')) m.push(['seller_name', 'votre nom ou raison sociale']);
-        if (!val('client_name')) m.push(['client_name', 'le nom du client']);
-        if (!val('number')) m.push(['number', 'le numéro']);
-        if (!val('date')) m.push(['date', 'la date']);
-        if (!used(readRows()).length) m.push([null, 'au moins une ligne']);
+        if (!val('seller_name')) m.push(['seller_name', L('seller_name', 'votre nom ou raison sociale')]);
+        if (!val('client_name')) m.push(['client_name', L('client_name', 'le nom du client')]);
+        if (!val('number')) m.push(['number', L('number', 'le numéro')]);
+        if (!val('date')) m.push(['date', L('date', 'la date')]);
+        if (!used(readRows()).length) m.push([null, L('lines', 'au moins une ligne')]);
         return m;
     }
 
     function download() {
         var m = missing();
         if (m.length) {
-            message('Il manque : ' + m.map(function (a) { return a[1]; }).join(', ') + '.', 'error');
+            message(L('missing', 'Il manque : ') + m.map(function (a) { return a[1]; }).join(L('sep', ', ')) + '.', 'error');
             if (m[0][0]) $('fp-' + m[0][0]).focus();
             return;
         }
-        if (!window.jspdf || !window.jspdf.jsPDF.API.autoTable) { message('Le module PDF n’a pas fini de charger : réessayez dans une seconde.', 'error'); return; }
-        try {
-            var r = build();
-            r.doc.save(r.file);
-            message(r.lost ? 'PDF téléchargé. Attention : certains caractères (arabe, emoji…) ne sont pas pris en charge et ont été remplacés par « ? ».' : 'PDF téléchargé : ' + r.file, r.lost ? 'error' : 'ok');
-            if (window.dataLayer) window.dataLayer.push({ event: 'facture_pdf_download' });
-        } catch (e) {
-            if (window.console) console.error(e);
-            message('Le PDF n’a pas pu être créé. Rechargez la page et réessayez.', 'error');
+        if (!window.jspdf || (!AR && !window.jspdf.jsPDF.API.autoTable)) { message(L('loading', 'Le module PDF n’a pas fini de charger : réessayez dans une seconde.'), 'error'); return; }
+        var finish = function () {
+            try {
+                var r = AR
+                    ? AR.build(state(), { core: CORE, rows: used(readRows()), unlocked: cfg.unlocked, logoImage: logoImage })
+                    : build();
+                r.doc.save(r.file);
+                if (AR) message(AR.T.done + '\u2066' + r.file + '\u2069', 'ok');
+                else message(r.lost ? 'PDF téléchargé. Attention : certains caractères (arabe, emoji…) ne sont pas pris en charge et ont été remplacés par « ? ».' : 'PDF téléchargé : ' + r.file, r.lost ? 'error' : 'ok');
+                if (window.dataLayer) window.dataLayer.push({ event: 'facture_pdf_download' });
+            } catch (e) {
+                if (window.console) console.error(e);
+                message(L('failed', 'Le PDF n’a pas pu être créé. Rechargez la page et réessayez.'), 'error');
+            }
+        };
+        // the Arabic drawing needs its font before painting on the canvas
+        if (AR && document.fonts && document.fonts.load) {
+            Promise.all([document.fonts.load("400 12px Tajawal", 'فاتورة'), document.fonts.load("700 12px Tajawal", 'فاتورة')]).then(finish, finish);
+        } else {
+            finish();
         }
     }
 
@@ -514,7 +530,7 @@
         });
     }
     $('fp-reset').addEventListener('click', function () {
-        if (!window.confirm('Effacer tout le formulaire ?')) return;
+        if (!window.confirm(L('confirmReset', 'Effacer tout le formulaire ?'))) return;
         try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
         window.location.reload();
     });

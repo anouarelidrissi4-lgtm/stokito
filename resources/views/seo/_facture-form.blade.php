@@ -216,7 +216,8 @@
         <p id="fp-msg" role="status" class="text-sm data-[level=error]:text-red-600 data-[level=ok]:text-zinc-600"></p>
     </div>
 </div>
-<script>window.STK_FACTURE = @json(['country' => $country, 'unlocked' => $unlocked, 'company' => (object) $company]);</script>
+<?php $stkConfig = ['country' => $country, 'unlocked' => $unlocked, 'company' => (object) $company]; ?>
+<script>window.STK_FACTURE = @json($stkConfig);</script>
 <script src="/js/jspdf-4.2.1.min.js" defer></script>
 <script src="/js/jspdf-autotable-5.0.9.min.js" defer></script>
-<script src="/js/facture-pdf.js?v=20261203" defer></script>
+<script src="/js/facture-pdf.js?v=20261203b" defer></script>

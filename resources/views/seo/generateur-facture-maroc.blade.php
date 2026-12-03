@@ -29,13 +29,14 @@
     'title' => 'Facture Maroc PDF : créer une facture gratuite avec ICE | Stokito',
     'description' => 'Créez une facture au Maroc en PDF, gratuitement : ICE, IF, taxe professionnelle, TVA 20 % ou 10 %, mode de paiement et montant en lettres en dirhams. Sans inscription.',
     'canonical' => $url,
+    'alternates' => ['fr-MA' => $url, 'ar-MA' => route('seo.generateur-facture-maroc-ar')],
     'jsonLd' => $jsonLd,
 ])
 <div>
     <section class="bg-zinc-900 text-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-14">
             <nav aria-label="Fil d’Ariane" class="text-xs text-zinc-400"><a href="{{ url('/') }}" class="hover:text-white">Accueil</a> <span aria-hidden="true">/</span> <span class="text-zinc-300">Facture Maroc PDF</span></nav>
-            <p class="mt-8 text-sm font-semibold text-amber-300">Maroc · en dirhams · gratuit · sans inscription</p>
+            <p class="mt-8 text-sm font-semibold text-amber-300">Maroc · en dirhams · gratuit · sans inscription · <a href="{{ route('seo.generateur-facture-maroc-ar') }}" hreflang="ar" lang="ar" class="underline">النسخة العربية</a></p>
             <h1 class="mt-3 text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.05]">Créer une facture au <span class="text-amber-300">Maroc</span> en PDF</h1>
             <p class="mt-5 mb-8 max-w-3xl text-lg text-zinc-300 leading-relaxed">ICE, identifiant fiscal, taxe professionnelle, TVA, mode de paiement et montant arrêté en toutes lettres en dirhams : remplissez et téléchargez votre facture. Fonctionne aussi pour un devis ou une pro forma.</p>
             @include('seo._facture-form', ['country' => 'MA'])

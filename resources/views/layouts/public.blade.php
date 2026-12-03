@@ -14,6 +14,9 @@
 
         <title>{{ $title ?? 'Stokito - Logiciel de gestion de stock' }}</title>
         <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
+        @foreach ($alternates ?? [] as $hreflang => $href)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
+        @endforeach
 
         <meta property="og:site_name" content="Stokito">
         <meta property="og:image" content="{{ $ogImage ?? 'https://stokito.com/images/screens/screen-dashboard.webp?v=20261125m' }}">
