@@ -249,6 +249,16 @@
                         <input wire:model.live.debounce.400ms="poids" type="number" step="0.001" min="0" placeholder="Poids par unité ou par mètre" class="w-full rounded-md border-gray-300 text-sm">
                         @error('poids') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Longueur (m)</label>
+                        <input wire:model="longueur" type="number" step="0.001" min="0" placeholder="Produit en m² ou mètre linéaire" class="w-full rounded-md border-gray-300 text-sm">
+                        @error('longueur') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Largeur (m)</label>
+                        <input wire:model="largeur" type="number" step="0.001" min="0" placeholder="Produit en m²" class="w-full rounded-md border-gray-300 text-sm">
+                        @error('largeur') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
                     @if (auth()->user()->hasPermission('produits_prix_achat'))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix d'achat au KG</label>

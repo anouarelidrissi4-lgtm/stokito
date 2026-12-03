@@ -24,7 +24,7 @@ class DocumentPdf
             'partyLabel' => 'Client',
             'party' => $devis->client,
             'items' => $devis->items->map(fn ($i) => [
-                'name' => $i->product->name ?? '-',
+                'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => $i->product->unit ?? '',
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
@@ -67,7 +67,7 @@ class DocumentPdf
             'partyLabel' => 'Client',
             'party' => $facture->client,
             'items' => $facture->items->map(fn ($i) => [
-                'name' => ($i->product->name ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : ''),
+                'name' => (($i->product->name ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => $i->product->unit ?? '',
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
@@ -124,7 +124,7 @@ class DocumentPdf
             'partyLabel' => 'Client',
             'party' => $bl->client,
             'items' => $bl->items->map(fn ($i) => [
-                'name' => ($i->product->name ?? '-').($societe->show_ref_bl && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($prices && $i->remiseLabel() ? ' · '.$i->remiseLabel() : ''),
+                'name' => (($i->product->name ?? '-').($societe->show_ref_bl && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($prices && $i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => $i->product->unit ?? '',
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,

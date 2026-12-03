@@ -14,6 +14,7 @@ class Form extends Component
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use \App\Livewire\Concerns\HasLineVat;
+    use \App\Livewire\Concerns\HasLineDimensions;
     use \App\Livewire\Concerns\HasLineTools;
 
     public ?Facture $facture = null;
@@ -123,6 +124,7 @@ class Form extends Component
             $this->remise_value = $this->facture->remise_value ?? 0;
             $this->items = $this->facture->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
+                ...$this->dimensionsOf($i),
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) $i->unit_price,
                 'remise_type' => $i->remise_type ?? 'percent',
@@ -140,6 +142,7 @@ class Form extends Component
             $this->remise_value = (float) ($bl->remise_value ?? 0);
             $this->items = $bl->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
+                ...$this->dimensionsOf($i),
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) ($i->unit_price ?? 0),
                 'remise_type' => $i->remise_type ?? 'percent',      // the BL's line discount is kept on the invoice line
@@ -221,11 +224,13 @@ class Form extends Component
     public function updatedItems($value, $key)
     {
         [$index, $field] = explode('.', $key);
+        $this->updatedDimension($index, $field);
         if ($field === 'product_id' && $value) {
             $product = Product::find($value);
             if ($product) {
                 $this->items[$index]['unit_price'] = $this->priceForProduct($product);
                 $this->items[$index]['tva_rate'] = $this->productRate($product);
+                $this->fillDimensions($index);
             }
         }
     }
@@ -346,6 +351,7 @@ class Form extends Component
             $this->items[$this->productModalItemIndex]['product_id'] = $product->id;
             $this->items[$this->productModalItemIndex]['unit_price'] = $this->priceForProduct($product);
             $this->items[$this->productModalItemIndex]['tva_rate'] = $this->productRate($product);
+            $this->fillDimensions($this->productModalItemIndex);
         } else {
             $this->items[] = [
                 'product_id' => $product->id,
@@ -353,6 +359,7 @@ class Form extends Component
                 'unit_price' => $this->priceForProduct($product),
                 'tva_rate' => $this->productRate($product),
             ];
+            $this->fillDimensions(array_key_last($this->items));
         }
 
         $this->showProductModal = false;
@@ -504,6 +511,7 @@ class Form extends Component
             $total = $this->ligneTotal($item);      // after the line's own discount
             $this->facture->items()->create([
                 'product_id' => $item['product_id'],
+                ...$this->dimensionsForSave($item),
                 'quantity' => $item['quantity'],
                 'unit_price' => $item['unit_price'],
                 'remise_type' => ($item['remise_type'] ?? 'percent') === 'fixed' ? 'fixed' : 'percent',

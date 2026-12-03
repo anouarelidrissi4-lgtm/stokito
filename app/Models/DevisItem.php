@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DevisItem extends Model
 {
-    protected $fillable = [
+    protected $fillable = ['nombre', 'longueur', 'largeur', 
         'devis_id', 'product_id', 'quantity', 'unit_price', 'tva_rate',
         'remise_type', 'remise_value', 'total',
     ];

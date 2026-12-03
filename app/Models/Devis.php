@@ -61,6 +61,9 @@ class Devis extends Model
             return [
                 'product_id' => $item->product_id,
                 'quantity' => $qty,
+                'nombre' => $item->nombre,
+                'longueur' => $item->longueur,
+                'largeur' => $item->largeur,
                 'unit_price' => $price,
                 'tva_rate' => (float) ($item->tva_rate ?? $this->tva_rate),
             ];

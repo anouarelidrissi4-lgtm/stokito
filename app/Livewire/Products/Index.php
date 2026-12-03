@@ -84,6 +84,10 @@ class Index extends Component
 
     public $poids = null;
 
+    public $longueur = null;
+
+    public $largeur = null;
+
     public $prix_achat_kg = null;
 
     public $importFile = null;
@@ -124,6 +128,8 @@ class Index extends Component
         $this->type = $p->type ?? '';
         $this->conditionnement = $p->conditionnement ?? '';
         $this->poids = $p->poids;
+        $this->longueur = $p->longueur !== null ? (float) $p->longueur : null;
+        $this->largeur = $p->largeur !== null ? (float) $p->largeur : null;
         $this->prix_achat_kg = auth()->user()->hasPermission('produits_prix_achat') ? $p->prix_achat_kg : null;
         $this->reset(['image', 'removeImage', 'newCategory', 'newBrand']);
         $this->imagePath = $p->image_path;
@@ -196,6 +202,8 @@ class Index extends Component
             'type' => 'nullable|string|max:100',
             'conditionnement' => 'nullable|string|max:100',
             'poids' => 'nullable|numeric|min:0',
+            'longueur' => 'nullable|numeric|min:0|max:100000',
+            'largeur' => 'nullable|numeric|min:0|max:100000',
             'prix_achat_kg' => 'nullable|numeric|min:0',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
         ], ['reference.unique' => 'Cette référence existe déjà.', 'name.unique' => 'Un produit porte déjà ce nom.', 'barcode.unique' => 'Ce code-barres est déjà utilisé par un autre produit.']);
@@ -229,6 +237,8 @@ class Index extends Component
             'type' => trim($this->type) ?: null,
             'conditionnement' => trim($this->conditionnement) ?: null,
             'poids' => $this->poids === '' || $this->poids === null ? null : $this->poids,
+            'longueur' => is_numeric($this->longueur) && $this->longueur > 0 ? $this->longueur : null,
+            'largeur' => is_numeric($this->largeur) && $this->largeur > 0 ? $this->largeur : null,
             'prix_achat_kg' => auth()->user()->hasPermission('produits_prix_achat')
                 ? ($this->prix_achat_kg === '' || $this->prix_achat_kg === null ? null : $this->prix_achat_kg)
                 : ($this->editingId ? Product::find($this->editingId)?->prix_achat_kg : null),
@@ -286,6 +296,8 @@ class Index extends Component
         $this->type = '';
         $this->conditionnement = '';
         $this->poids = null;
+        $this->longueur = null;
+        $this->largeur = null;
         $this->prix_achat_kg = null;
         $this->resetValidation();
     }

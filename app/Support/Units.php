@@ -23,6 +23,27 @@ class Units
         'rouleaux' => 'rouleau',
     ];
 
+    /** Measures a line needs for this unit: 1 = length (linear metre), 2 = length and width (square metre). */
+    public static function dimensions(?string $unit): int
+    {
+        return match (self::key($unit)) {
+            'metre lineaire' => 1,
+            'metre carre' => 2,
+            default => 0,
+        };
+    }
+
+    /** « 10 × 6 m » or « 4 × 3 m × 1,25 m » for a document line, null when it was typed as a plain quantity. */
+    public static function detail(object $line): ?string
+    {
+        if (! $line->nombre || ! $line->longueur) {
+            return null;
+        }
+        $n = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
+
+        return $n($line->nombre).' × '.$n($line->longueur).' m'.($line->largeur ? ' × '.$n($line->largeur).' m' : '');
+    }
+
     /** same key = same unit */
     public static function key(?string $u): string
     {

@@ -8,7 +8,7 @@ class BonLivraisonItem extends Model
 {
     use \App\Models\Concerns\HasLineDiscount;
 
-    protected $fillable = ['bon_livraison_id', 'product_id', 'quantity', 'unit_price', 'remise_type', 'remise_value', 'total', 'tva_rate'];
+    protected $fillable = ['nombre', 'longueur', 'largeur', 'bon_livraison_id', 'product_id', 'quantity', 'unit_price', 'remise_type', 'remise_value', 'total', 'tva_rate'];
 
     public function bonLivraison(): BelongsTo
     {

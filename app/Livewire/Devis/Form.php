@@ -13,6 +13,7 @@ class Form extends Component
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use \App\Livewire\Concerns\HasLineVat;
+    use \App\Livewire\Concerns\HasLineDimensions;
     use \App\Livewire\Concerns\HasLineTools;   // Prix TTC, « 0 ou 0% », prix détail / gros (2026-11-27)
 
     public ?Devis $devis = null;
@@ -117,6 +118,7 @@ class Form extends Component
             $this->remise_value = $this->devis->remise_value ?? 0;
             $this->items = $this->devis->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
+                ...$this->dimensionsOf($i),
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) $i->unit_price,
                 'tva_rate' => $i->tva_rate !== null ? (float) $i->tva_rate : (float) $this->tva_rate,
@@ -172,11 +174,13 @@ class Form extends Component
     public function updatedItems($value, $key)
     {
         [$index, $field] = explode('.', $key);
+        $this->updatedDimension($index, $field);
         if ($field === 'product_id' && $value) {
             $product = Product::find($value);
             if ($product) {
                 $this->items[$index]['unit_price'] = $this->priceForProduct($product);
                 $this->items[$index]['tva_rate'] = $this->productRate($product);
+                $this->fillDimensions($index);
             }
         }
     }
@@ -218,7 +222,7 @@ class Form extends Component
 
         foreach ($this->items as $index => $item) {
             if ((int) ($item['product_id'] ?? 0) === $product->id) {
-                $this->items[$index]['quantity'] = (float) $this->items[$index]['quantity'] + 1;
+                $this->oneMorePiece($index);
 
                 return;
             }
@@ -229,6 +233,7 @@ class Form extends Component
                 $this->items[$index]['product_id'] = $product->id;
                 $this->items[$index]['unit_price'] = $this->priceForProduct($product);
                 $this->items[$index]['tva_rate'] = $this->productRate($product);
+                $this->fillDimensions($index);
 
                 return;
             }
@@ -242,6 +247,7 @@ class Form extends Component
             'remise_type' => 'percent',
             'remise_value' => 0,
         ];
+        $this->fillDimensions(array_key_last($this->items));
     }
 
     // --- Recherche d'un devis existant par numero ---
@@ -371,6 +377,7 @@ class Form extends Component
             $this->items[$this->productModalItemIndex]['product_id'] = $product->id;
             $this->items[$this->productModalItemIndex]['unit_price'] = $this->priceForProduct($product);
             $this->items[$this->productModalItemIndex]['tva_rate'] = $this->productRate($product);
+            $this->fillDimensions($this->productModalItemIndex);
         } else {
             $this->items[] = [
                 'product_id' => $product->id,
@@ -380,6 +387,7 @@ class Form extends Component
                 'remise_type' => 'percent',
                 'remise_value' => 0,
             ];
+            $this->fillDimensions(array_key_last($this->items));
         }
 
         $this->showProductModal = false;
@@ -539,6 +547,7 @@ class Form extends Component
         foreach ($this->items as $item) {
             $this->devis->items()->create([
                 'product_id' => $item['product_id'],
+                ...$this->dimensionsForSave($item),
                 'quantity' => $item['quantity'],
                 'unit_price' => $item['unit_price'],
                 'tva_rate' => $this->lineRate($item),

@@ -271,6 +271,7 @@
                                     </div>
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                     @php $lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null; @endphp
+                                    @include('livewire.partials.line-dimensions')
                                     @if (! empty($lp) && auth()->user()->hasPermission('produits_prix_achat'))
                                         <p class="mt-1 text-xs text-gray-500">Prix d’achat : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price ?? 0) }}</b> <span class="text-gray-400">HT</span></p>
                                     @endif
