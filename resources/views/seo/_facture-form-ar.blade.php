@@ -35,6 +35,14 @@
 
     <div class="{{ $block }}">
         <p class="{{ $step }}">1. الوثيقة</p>
+        <div class="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 border border-amber-200 p-3">
+            <label class="font-semibold text-zinc-900" for="fp-invlang">لغة الفاتورة</label>
+            <select id="fp-invlang" class="h-11 rounded-lg border-zinc-300 text-[15px] focus:border-zinc-900 focus:ring-zinc-900">
+                <option value="fr" selected>الفرنسية (Français)</option>
+                <option value="ar">العربية</option>
+            </select>
+            <p class="text-sm text-zinc-600">في الفاتورة بالفرنسية اكتب الأسماء والعناوين والسلع بالحروف اللاتينية.</p>
+        </div>
         <div class="mt-3 grid grid-cols-2 lg:grid-cols-6 gap-3">
             <div>
                 <label class="{{ $label }}" for="fp-type">النوع</label>
@@ -118,7 +126,7 @@
                 </select>
             </div>
             <div><label class="{{ $label }}" for="fp-iban">الحساب البنكي RIB (اختياري)</label><input id="fp-iban" maxlength="60" dir="ltr" class="{{ $input }}"></div>
-            <div class="sm:col-span-2"><label class="{{ $label }}" for="fp-terms">شروط الأداء</label><input id="fp-terms" maxlength="200" dir="auto" value="الأداء خلال 30 يوما." class="{{ $input }}"></div>
+            <div class="sm:col-span-2"><label class="{{ $label }}" for="fp-terms">شروط الأداء</label><input id="fp-terms" maxlength="200" dir="auto" value="Paiement à 30 jours." class="{{ $input }}"></div>
             <div class="sm:col-span-2"><label class="{{ $label }}" for="fp-notes">ملاحظات (اختياري)</label><textarea id="fp-notes" rows="2" maxlength="600" dir="auto" class="{{ $area }}"></textarea></div>
         </div>
         <label class="mt-4 flex items-center gap-2 text-sm text-zinc-700 cursor-pointer"><input id="fp-words" type="checkbox" checked class="{{ $check }}"> كتابة المبلغ بالحروف</label>
@@ -172,5 +180,6 @@
 <?php $stkConfig = ['country' => 'MA', 'lang' => 'ar', 'unlocked' => $unlocked, 'company' => (object) $company]; ?>
 <script>window.STK_FACTURE = @json($stkConfig);</script>
 <script src="/js/jspdf-4.2.1.min.js" defer></script>
-<script src="/js/facture-pdf-ar.js?v=20261203" defer></script>
-<script src="/js/facture-pdf.js?v=20261203b" defer></script>
+<script src="/js/jspdf-autotable-5.0.9.min.js" defer></script>
+<script src="/js/facture-pdf-ar.js?v=20261203c" defer></script>
+<script src="/js/facture-pdf.js?v=20261203c" defer></script>

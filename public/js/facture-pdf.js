@@ -130,18 +130,38 @@
     var AR = cfg.lang === 'ar' ? window.StkFactureAr : null;
     function L(key, french) { return AR ? AR.T[key] : french; }
     var KEY = AR ? 'stk_facture_pdf_ma_ar_v1' : (MA ? 'stk_facture_pdf_ma_v1' : 'stk_facture_pdf_v1');
-    var PAGE = 'https://stokito.com/' + (MA ? 'generateur-facture-maroc' : 'generateur-facture-pdf');
+    var PAGE = AR ? 'https://stokito.com/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8' : 'https://stokito.com/' + (MA ? 'generateur-facture-maroc' : 'generateur-facture-pdf');
     var $ = function (id) { return document.getElementById(id); };
     var rowsBox = $('fp-rows');
     var logo = null; // {data, w, h}
     var logoImage = null; // loaded <img>, for the Arabic canvas drawing
 
     var FIELDS = ['type', 'number', 'date', 'due', 'service', 'currency', 'object', 'seller_name', 'seller_address', 'seller_id', 'seller_vat', 'seller_email', 'seller_phone',
-        'seller_if', 'seller_rc', 'seller_tp', 'seller_cnss', 'client_name', 'client_address', 'client_id', 'client_vat', 'delivery', 'nature', 'paid', 'payment_mode', 'terms', 'penalty', 'iban', 'insurance', 'notes'];
+        'invlang', 'seller_if', 'seller_rc', 'seller_tp', 'seller_cnss', 'client_name', 'client_address', 'client_id', 'client_vat', 'delivery', 'nature', 'paid', 'payment_mode', 'terms', 'penalty', 'iban', 'insurance', 'notes'];
     var CHECKS = ['franchise', 'indemnity', 'noescompte', 'debits', 'words'];
 
     function val(name) { var el = $('fp-' + name); return el ? el.value.trim() : ''; }
     function on(name) { var el = $('fp-' + name); return !!(el && el.checked); }
+
+    function arabicInvoice() { return !!AR && val('invlang') === 'ar'; }
+
+    var TERMS = { fr: 'Paiement à 30 jours.', ar: 'الأداء خلال 30 يوما.' };
+    /* the default payment terms follow the invoice language, unless the user wrote their own */
+    function syncTerms() {
+        if (!AR) return;
+        var el = $('fp-terms'), want = arabicInvoice() ? 'ar' : 'fr';
+        if (el.value === TERMS.fr || el.value === TERMS.ar) el.value = TERMS[want];
+    }
+
+    /* a French invoice cannot print Arabic letters : first field that has some, or null */
+    function arabicField() {
+        var re = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+        var names = ['number', 'object', 'seller_name', 'seller_address', 'seller_rc', 'client_name', 'client_address', 'terms', 'iban', 'notes'];
+        for (var i = 0; i < names.length; i++) if (re.test(val(names[i]))) return $('fp-' + names[i]);
+        var inputs = rowsBox.querySelectorAll('[data-k=label], [data-k=unit]');
+        for (var j = 0; j < inputs.length; j++) if (re.test(inputs[j].value)) return inputs[j];
+        return null;
+    }
 
     function iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
     function frDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; }
@@ -208,7 +228,8 @@
         $('fp-t-ttc').textContent = show(t.ttc);
         $('fp-t-due').textContent = show(t.due);
         $('fp-due-label').textContent = val('type') === 'devis' ? L('validity', 'Valable jusqu’au') : L('due', 'Échéance');
-        $('fp-t-words').textContent = on('words') && t.ttc > 0 ? (AR ? AR.amountInWords : amountInWords)(t.ttc, c) : '';
+        $('fp-t-words').textContent = on('words') && t.ttc > 0 ? (AR && arabicInvoice() ? AR.amountInWords : amountInWords)(t.ttc, c) : '';
+        if (AR) $('fp-t-words').setAttribute('dir', arabicInvoice() ? 'rtl' : 'ltr');
     }
 
     function setLogo(data) {
@@ -454,10 +475,15 @@
             if (m[0][0]) $('fp-' + m[0][0]).focus();
             return;
         }
-        if (!window.jspdf || (!AR && !window.jspdf.jsPDF.API.autoTable)) { message(L('loading', 'Le module PDF n’a pas fini de charger : réessayez dans une seconde.'), 'error'); return; }
+        var drawArabic = arabicInvoice();
+        if (!window.jspdf || (!drawArabic && !window.jspdf.jsPDF.API.autoTable)) { message(L('loading', 'Le module PDF n’a pas fini de charger : réessayez dans une seconde.'), 'error'); return; }
+        if (AR && !drawArabic) {
+            var wrong = arabicField();
+            if (wrong) { message(AR.T.arabicInFrench, 'error'); wrong.focus(); return; }
+        }
         var finish = function () {
             try {
-                var r = AR
+                var r = drawArabic
                     ? AR.build(state(), { core: CORE, rows: used(readRows()), unlocked: cfg.unlocked, logoImage: logoImage })
                     : build();
                 r.doc.save(r.file);
@@ -470,7 +496,7 @@
             }
         };
         // the Arabic drawing needs its font before painting on the canvas
-        if (AR && document.fonts && document.fonts.load) {
+        if (drawArabic && document.fonts && document.fonts.load) {
             Promise.all([document.fonts.load("400 12px Tajawal", 'فاتورة'), document.fonts.load("700 12px Tajawal", 'فاتورة')]).then(finish, finish);
         } else {
             finish();
@@ -499,6 +525,7 @@
         else if (company.logo) setLogo(company.logo);
     }
 
+    syncTerms();
     app.addEventListener('input', function () { refresh(); save(); });
     app.addEventListener('change', function (e) {
         if (e.target.id === 'fp-logo' && cfg.unlocked && e.target.files[0]) {
@@ -506,6 +533,7 @@
             reader.onload = function () { setLogo(reader.result); };
             reader.readAsDataURL(e.target.files[0]);
         }
+        if (e.target.id === 'fp-invlang') syncTerms();
         refresh();
         save();
     });

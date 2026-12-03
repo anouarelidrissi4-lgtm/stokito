@@ -220,4 +220,4 @@
 <script>window.STK_FACTURE = @json($stkConfig);</script>
 <script src="/js/jspdf-4.2.1.min.js" defer></script>
 <script src="/js/jspdf-autotable-5.0.9.min.js" defer></script>
-<script src="/js/facture-pdf.js?v=20261203b" defer></script>
+<script src="/js/facture-pdf.js?v=20261203c" defer></script>

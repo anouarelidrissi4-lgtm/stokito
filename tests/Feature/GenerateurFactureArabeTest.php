@@ -25,6 +25,15 @@ class GenerateurFactureArabeTest extends TestCase
         $this->get('/sitemap.xml')->assertSee($url, false);
     }
 
+    public function test_invoice_is_french_by_default_with_an_arabic_choice(): void
+    {
+        $html = html_entity_decode($this->get(route('seo.generateur-facture-maroc-ar'))->assertOk()->getContent(), ENT_QUOTES);
+        $this->assertStringContainsString('<option value="fr" selected>', $html);
+        $this->assertStringContainsString('<option value="ar">', $html);
+        $this->assertStringContainsString('value="Paiement à 30 jours."', $html);
+        $this->assertStringContainsString('/js/jspdf-autotable-5.0.9.min.js', $html);
+    }
+
     public function test_french_pages_keep_french(): void
     {
         $this->get('/generateur-facture-maroc')->assertOk()->assertDontSee('/js/facture-pdf-ar.js', false);
