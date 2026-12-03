@@ -76,12 +76,18 @@ class Index extends Component
             ]);
             $bc->bonLivraisons()->sync($bls->pluck('id')->all());
             $lines = [];
+            $details = [];
             foreach ($bls as $bl) {
                 foreach ($bl->items as $item) {
                     $k = $item->product_id ?: 'x'.$item->id;
                     $lines[$k] ??= ['product_id' => $item->product_id, 'designation' => $item->product->name ?? '-', 'unite' => $item->product->unit ?? null, 'quantite_commandee' => 0];
                     $lines[$k]['quantite_commandee'] += (float) $item->quantity;
+                    $details[$k][] = \App\Support\Units::detail($item);
                 }
+            }
+            // the pieces to load, only when every quantity of that product comes with them
+            foreach ($details as $k => $d) {
+                $lines[$k]['detail'] = in_array(null, $d, true) ? null : mb_substr(implode(' + ', $d), 0, 255);
             }
             foreach (array_values($lines) as $i => $l) {
                 $bc->lignes()->create($l + ['position' => $i]);

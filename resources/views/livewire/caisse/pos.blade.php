@@ -79,6 +79,13 @@
                             <div class="min-w-0"><div class="font-semibold text-sm leading-snug">{{ $l['designation'] }}</div><div class="ind-mono text-[10px] text-zinc-400">{{ $l['reference'] }} · TVA {{ rtrim(rtrim(number_format($l['tva_rate'], 2, ',', ''), '0'), ',') }} %</div></div>
                             <button type="button" wire:click="remove({{ $i }})" class="shrink-0 w-7 h-7 border border-zinc-200 text-[#b42318] font-bold leading-none rounded-lg" aria-label="Retirer">×</button>
                         </div>
+                        @if (! empty($l['dims']))
+                            <div class="mt-2 grid grid-cols-3 gap-1 items-end">
+                                @foreach (array_slice(['nombre' => 'Nombre', 'longueur' => 'Long. (m)', 'largeur' => 'Larg. (m)'], 0, 1 + $l['dims'], true) as $field => $label)
+                                    <label class="block min-w-0 text-[10px] text-zinc-500">{{ $label }}<input type="number" step="any" min="0" inputmode="decimal" wire:model.live.debounce.500ms="cart.{{ $i }}.{{ $field }}" class="{{ $input }} !py-1 ind-mono text-right"></label>
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="mt-2 grid grid-cols-[auto_1fr_1fr] gap-2 items-end">
                             <div class="flex items-stretch">
                                 <button type="button" wire:click="dec({{ $i }})" class="w-8 border border-zinc-200 bg-white font-bold rounded-lg">−</button>

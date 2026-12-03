@@ -30,7 +30,9 @@ class FacturesAchat
         $out = [];
         foreach ($commandes as $c) {
             foreach ($c->items as $i) {
-                $out[] = ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price];
+                $out[] = ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price]
+                    + ($i->nombre !== null ? ['nombre' => (float) $i->nombre, 'longueur' => (float) $i->longueur,
+                        'largeur' => $i->largeur !== null ? (float) $i->largeur : ''] : []);
             }
         }
 

@@ -44,6 +44,18 @@ class Units
         return $n($line->nombre).' × '.$n($line->longueur).' m'.($line->largeur ? ' × '.$n($line->largeur).' m' : '');
     }
 
+    /** Reads back the detail written at the end of a till line (« Tôle · 4 × 3 m × 1,25 m »), [] when there is none. */
+    public static function parseDetail(string $designation): array
+    {
+        $num = '(\d[\d ]*(?:,\d+)?)';
+        if (! preg_match('/ · '.$num.' × '.$num.' m(?: × '.$num.' m)?$/u', $designation, $m)) {
+            return [];
+        }
+        $f = fn ($v) => (float) str_replace([' ', ','], ['', '.'], $v);
+
+        return ['nombre' => $f($m[1]), 'longueur' => $f($m[2]), 'largeur' => isset($m[3]) ? $f($m[3]) : ''];
+    }
+
     /** same key = same unit */
     public static function key(?string $u): string
     {

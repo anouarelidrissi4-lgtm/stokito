@@ -225,6 +225,7 @@
                                         @endif
                                     @endif
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                                    @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
                                 <td class="px-4 py-2" data-label="Quantité">
                                     <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">

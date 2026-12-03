@@ -388,7 +388,7 @@ class Index extends Component
             if (($v = $str($r['fournisseur'] ?? null)) !== '') {
                 $data['fournisseur_id'] = $fourns[mb_strtolower($v)] ??= Fournisseur::firstOrCreate(['name' => $v])->id;
             }
-            foreach (array_merge(['sale_price', 'wholesale_price', 'stock_qty', 'stock_alert_threshold', 'poids'], $canBuy ? ['purchase_price', 'prix_achat_kg'] : []) as $f) {
+            foreach (array_merge(['sale_price', 'wholesale_price', 'stock_qty', 'stock_alert_threshold', 'poids', 'longueur', 'largeur'], $canBuy ? ['purchase_price', 'prix_achat_kg'] : []) as $f) {
                 if (array_key_exists($f, $r) && ($n = ProductSheet::num($r[$f])) !== null) {
                     $data[$f] = $f === 'stock_qty' || $f === 'stock_alert_threshold' ? (int) round($n) : max(0, $n);
                 }

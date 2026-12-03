@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CommandeFournisseurItem extends Model
 {
-    protected $fillable = ['commande_fournisseur_id', 'product_id', 'quantity', 'unit_price', 'total'];
+    protected $fillable = ['nombre', 'longueur', 'largeur', 'commande_fournisseur_id', 'product_id', 'quantity', 'unit_price', 'total'];
 
     public function commandeFournisseur(): BelongsTo
     {

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FactureAchatItem extends Model
 {
-    protected $fillable = ['facture_achat_id', 'product_id', 'quantity', 'unit_price', 'total'];
+    protected $fillable = ['nombre', 'longueur', 'largeur', 'facture_achat_id', 'product_id', 'quantity', 'unit_price', 'total'];
 
     public function factureAchat(): BelongsTo
     {

@@ -21,6 +21,7 @@ use Livewire\WithFileUploads;
 class Form extends Component
 {
     use RequiresPermission, WithFileUploads;
+    use \App\Livewire\Concerns\HasLineDimensions;
 
     public ?FactureAchat $facture = null;
 
@@ -121,7 +122,7 @@ class Form extends Component
             $this->remise_type = $f->remise_type ?: 'percent';
             $this->remise_value = (float) $f->remise_value;
             $this->notes = (string) $f->notes;
-            $this->items = $f->items->map(fn ($i) => ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price])->toArray();
+            $this->items = $f->items->map(fn ($i) => [...$this->dimensionsOf($i), 'product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price])->toArray();
             $this->commandeIds = $f->commandes->pluck('id')->all();
             $this->documentPath = $f->document_path;
             if (request()->boolean('payer') && $this->canPay()) {
@@ -204,8 +205,10 @@ class Form extends Component
             return;
         }
         [$index, $field] = explode('.', $key);
+        $this->updatedDimension($index, $field);
         if ($field === 'product_id' && $value && ($p = Product::find($value))) {
             $this->items[$index]['unit_price'] = (float) $p->purchase_price;
+            $this->fillDimensions($index);
         }
     }
 
@@ -219,7 +222,7 @@ class Form extends Component
         }
         foreach ($this->items as $index => $item) {
             if ((int) ($item['product_id'] ?? 0) === $product->id) {
-                $this->items[$index]['quantity'] = (float) $this->items[$index]['quantity'] + 1;
+                $this->oneMorePiece($index);
 
                 return;
             }
@@ -228,11 +231,13 @@ class Form extends Component
             if (empty($item['product_id'])) {
                 $this->items[$index]['product_id'] = $product->id;
                 $this->items[$index]['unit_price'] = (float) $product->purchase_price;
+                $this->fillDimensions($index);
 
                 return;
             }
         }
         $this->items[] = ['product_id' => $product->id, 'quantity' => 1, 'unit_price' => (float) $product->purchase_price];
+        $this->fillDimensions(array_key_last($this->items));
     }
 
     /* ---------------- quick product ---------------- */
@@ -281,8 +286,10 @@ class Form extends Component
         if (! is_null($this->productModalItemIndex) && isset($this->items[$this->productModalItemIndex])) {
             $this->items[$this->productModalItemIndex]['product_id'] = $product->id;
             $this->items[$this->productModalItemIndex]['unit_price'] = (float) $product->purchase_price;
+            $this->fillDimensions($this->productModalItemIndex);
         } else {
             $this->items[] = $line;
+            $this->fillDimensions(array_key_last($this->items));
         }
         $this->showProductModal = false;
         session()->flash('success', 'Produit "'.$product->name.'" créé et ajouté.');
@@ -517,7 +524,7 @@ class Form extends Component
                 $this->facture->items()->delete();
             }
             foreach ($this->items as $i) {
-                $this->facture->items()->create(['product_id' => $i['product_id'], 'quantity' => $i['quantity'], 'unit_price' => $i['unit_price'],
+                $this->facture->items()->create([...$this->dimensionsForSave($i), 'product_id' => $i['product_id'], 'quantity' => $i['quantity'], 'unit_price' => $i['unit_price'],
                     'total' => round((float) $i['quantity'] * (float) $i['unit_price'], 2)]);
             }
             $this->facture->recalculateTotals();

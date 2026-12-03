@@ -579,7 +579,7 @@ Route::middleware(['auth'])->group(function () {
             'status' => $f->status,
             'partyLabel' => 'Fournisseur',
             'party' => $f->fournisseur,
-            'items' => $f->items->map(fn ($i) => ['name' => $i->product->name ?? '-', 'unit' => $i->product->unit ?? '', 'quantity' => $i->quantity,
+            'items' => $f->items->map(fn ($i) => ['name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''), 'unit' => $i->product->unit ?? '', 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price, 'total' => $i->total]),
             'showPrices' => true,
             'totals' => ['brut' => $f->montantBrutHt(), 'remise' => $f->montantRemise(), 'ht' => $f->total_ht, 'tva_rate' => $f->tva_rate, 'ttc' => $f->total_ttc],
@@ -604,7 +604,7 @@ Route::middleware(['auth'])->group(function () {
             'partyLabel' => 'Fournisseur',
             'party' => $commande->fournisseur,
             'items' => $commande->items->map(fn ($i) => [
-                'name' => $i->product->name ?? '-',
+                'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => $i->product->unit ?? '',
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,

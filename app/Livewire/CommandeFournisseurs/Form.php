@@ -14,6 +14,7 @@ class Form extends Component
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use WithFileUploads;
+    use \App\Livewire\Concerns\HasLineDimensions;
 
     public ?CommandeFournisseur $commande = null;
 
@@ -137,6 +138,7 @@ class Form extends Component
             $this->remise_value = $this->commande->remise_value ?? 0;
             $this->items = $this->commande->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
+                ...$this->dimensionsOf($i),
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) $i->unit_price,
             ])->toArray();
@@ -164,10 +166,14 @@ class Form extends Component
             return; // whole array replaced, nothing to sync
         }
         [$index, $field] = explode('.', $key);
+        $this->updatedDimension($index, $field);
         if ($field === 'product_id' && $value) {
             $product = Product::find($value);
             if ($product) {
                 $this->items[$index]['unit_price'] = (float) $product->purchase_price;
+                if (! isset($this->items[$index]['scan'])) {
+                    $this->fillDimensions($index);
+                }
             }
             if (isset($this->items[$index]['scan'])) {
                 $this->items[$index]['scan']['status'] = 'ok';
@@ -302,7 +308,7 @@ class Form extends Component
 
         foreach ($this->items as $index => $item) {
             if ((int) ($item['product_id'] ?? 0) === $product->id) {
-                $this->items[$index]['quantity'] = (float) $this->items[$index]['quantity'] + 1;
+                $this->oneMorePiece($index);
 
                 return;
             }
@@ -312,6 +318,7 @@ class Form extends Component
             if (empty($item['product_id'])) {
                 $this->items[$index]['product_id'] = $product->id;
                 $this->items[$index]['unit_price'] = (float) $product->purchase_price;
+                $this->fillDimensions($index);
 
                 return;
             }
@@ -322,6 +329,7 @@ class Form extends Component
             'quantity' => 1,
             'unit_price' => (float) $product->purchase_price,
         ];
+        $this->fillDimensions(array_key_last($this->items));
     }
 
     // --- Recherche d'une commande existante par numero ---
@@ -422,6 +430,7 @@ class Form extends Component
         if (! is_null($this->productModalItemIndex) && isset($this->items[$this->productModalItemIndex])) {
             $this->items[$this->productModalItemIndex]['product_id'] = $product->id;
             $this->items[$this->productModalItemIndex]['unit_price'] = (float) $product->purchase_price;
+            $this->fillDimensions($this->productModalItemIndex);
             if (isset($this->items[$this->productModalItemIndex]['scan'])) {
                 $this->items[$this->productModalItemIndex]['scan']['status'] = 'ok';
             }
@@ -431,6 +440,7 @@ class Form extends Component
                 'quantity' => 1,
                 'unit_price' => (float) $product->purchase_price,
             ];
+            $this->fillDimensions(array_key_last($this->items));
         }
 
         $this->showProductModal = false;
@@ -703,6 +713,7 @@ class Form extends Component
             $total = (float) $item['quantity'] * (float) $item['unit_price'];
             $this->commande->items()->create([
                 'product_id' => $item['product_id'],
+                ...$this->dimensionsForSave($item),
                 'quantity' => $item['quantity'],
                 'unit_price' => $item['unit_price'],
                 'total' => $total,
@@ -755,6 +766,7 @@ class Form extends Component
         $product = $item && ! empty($item['product_id']) ? Product::find($item['product_id']) : null;
         if ($product) {
             $this->items[$index]['unit_price'] = (float) $product->purchase_price;
+            $this->fillDimensions($index);
         }
     }
 }

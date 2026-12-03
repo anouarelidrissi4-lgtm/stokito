@@ -36,7 +36,7 @@
                 @forelse ($bc->lignes as $l)
                     @php $st = $l->statut(); @endphp
                     <tr>
-                        <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}<span class="mt-1 block"><span class="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></span></td>
+                        <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-zinc-500">{{ $l->detail }}</span>@endif<span class="mt-1 block"><span class="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></span></td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums"><b>{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</b> / {{ \App\Support\Fmt::qty($l->quantite_commandee) }} <span class="text-xs text-zinc-400">{{ $l->unite }}</span></td>
                     </tr>
                 @empty

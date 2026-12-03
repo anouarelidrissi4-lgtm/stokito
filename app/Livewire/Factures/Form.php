@@ -169,7 +169,7 @@ class Form extends Component
                 'quantity' => (float) $l->quantity,
                 'unit_price' => (float) $l->quantity != 0.0 ? round((float) $l->total_ht / (float) $l->quantity, 2) : 0,
                 'tva_rate' => (float) $l->tva_rate,
-            ])->values()->all();
+            ] + \App\Support\Units::parseDetail((string) $l->designation))->values()->all();
         } elseif ($devisId = (int) request()->query('devis')) {
             // invoice straight from an accepted quote (no delivery note): same lines, VAT and discount
             $devis = \App\Models\Devis::findOrFail($devisId);

@@ -73,7 +73,7 @@
                             $st = ($v === '' || (float) $v <= 0) ? 'a_charger' : ((float) $v + 0.0001 < (float) $l->quantite_commandee ? 'partiel' : 'charge');
                         @endphp
                         <tr wire:key="l-{{ $l->id }}">
-                            <td class="px-4 py-3 font-medium text-gray-900">{{ $l->designation }}</td>
+                            <td class="px-4 py-3 font-medium text-gray-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-gray-500">{{ $l->detail }}</span>@endif</td>
                             <td class="px-4 py-3 text-end tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_commandee) }}</td>
                             <td class="px-4 py-3 text-gray-500">{{ $l->unite ?: '—' }}</td>
                             <td class="px-4 py-3">

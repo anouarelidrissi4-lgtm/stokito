@@ -38,6 +38,7 @@ class Chargement
                 'product_id' => $item->product_id,
                 'designation' => $item->product->name ?? '-',
                 'unite' => $item->product->unit ?? null,
+                'detail' => Units::detail($item),
                 'quantite_commandee' => (float) $item->quantity,
                 'quantite_chargee' => ! empty($loaded[$item->product_id]) ? array_shift($loaded[$item->product_id]) : null,
                 'position' => $i,

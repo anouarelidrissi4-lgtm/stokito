@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Societe;
 use App\Support\Caisse;
 use App\Support\CaisseException;
+use App\Support\Units;
 use Livewire\Component;
 
 /** Point of sale screen (2026-11-25): search or scan, cart, payment, ticket. */
@@ -45,16 +46,77 @@ class Pos extends Component
         if (! $p) {
             return;
         }
+        $line = Caisse::lineFor($p);
+        // linear / square metre products (2026-12-03): pieces x length (x width) = quantity
+        if ($dims = Units::dimensions($p->unit)) {
+            $line += ['dims' => $dims, 'nombre' => 1, 'longueur' => (float) $p->longueur > 0 ? (float) $p->longueur : '',
+                'largeur' => $dims === 2 && (float) $p->largeur > 0 ? (float) $p->largeur : ''];
+            $line = $this->withQuantity($line);
+        }
         foreach ($this->cart as $i => $l) {
-            if ((int) ($l['product_id'] ?? 0) === $p->id && (float) $l['remise_pct'] == 0.0) {
+            if ((int) ($l['product_id'] ?? 0) !== $p->id || (float) $l['remise_pct'] != 0.0) {
+                continue;
+            }
+            if (! $dims) {
                 $this->cart[$i]['quantity'] = (float) $l['quantity'] + 1;
                 $this->lastTicketId = null;
 
                 return;
             }
+            // same piece again; another length or width stays on its own line
+            if ($this->hasPieces($l) && $l['longueur'] == $line['longueur'] && $l['largeur'] == $line['largeur']) {
+                $this->inc($i);
+                $this->lastTicketId = null;
+
+                return;
+            }
         }
-        $this->cart[] = Caisse::lineFor($p);
+        $this->cart[] = $line;
         $this->lastTicketId = null;
+    }
+
+    private function hasPieces(array $l): bool
+    {
+        return ! empty($l['dims']) && (float) ($l['nombre'] ?? 0) > 0 && (float) ($l['longueur'] ?? 0) > 0;
+    }
+
+    private function withQuantity(array $l): array
+    {
+        if ($this->hasPieces($l) && ($l['dims'] === 1 || (float) ($l['largeur'] ?? 0) > 0)) {
+            $l['quantity'] = round((float) $l['nombre'] * (float) $l['longueur'] * ($l['dims'] === 2 ? (float) $l['largeur'] : 1), 2);
+        }
+
+        return $l;
+    }
+
+    public function updatedCart($value, $key): void
+    {
+        [$i, $field] = array_pad(explode('.', (string) $key), 2, '');
+        if (empty($this->cart[$i]['dims'])) {
+            return;
+        }
+        if (in_array($field, ['nombre', 'longueur', 'largeur'], true)) {
+            $this->cart[$i] = $this->withQuantity($this->cart[$i]);
+        } elseif ($field === 'quantity') {
+            $this->cart[$i]['nombre'] = '';
+        }
+    }
+
+    /** The cart as recorded: the pieces follow the product name when they really give the quantity. */
+    private function cartForTicket(): array
+    {
+        return array_map(function (array $l) {
+            if (! $this->hasPieces($l)) {
+                return $l;
+            }
+            $large = $l['dims'] === 2 ? (float) $l['largeur'] : 0;
+            if (abs(round((float) $l['nombre'] * (float) $l['longueur'] * ($large > 0 ? $large : 1), 2) - (float) $l['quantity']) < 0.005) {
+                $detail = ' · '.Units::detail((object) ['nombre' => $l['nombre'], 'longueur' => $l['longueur'], 'largeur' => $large ?: null]);
+                $l['designation'] = mb_substr((string) $l['designation'], 0, 255 - mb_strlen($detail)).$detail;
+            }
+
+            return $l;
+        }, $this->cart);
     }
 
     /** Enter in the search box or a barcode scan: exact barcode / reference adds the product. */
@@ -78,14 +140,25 @@ class Pos extends Component
 
     public function inc(int $i): void
     {
-        if (isset($this->cart[$i])) {
+        if (isset($this->cart[$i]) && $this->hasPieces($this->cart[$i])) {
+            $this->cart[$i]['nombre'] = (float) $this->cart[$i]['nombre'] + 1;
+            $this->cart[$i] = $this->withQuantity($this->cart[$i]);
+        } elseif (isset($this->cart[$i])) {
             $this->cart[$i]['quantity'] = (float) $this->cart[$i]['quantity'] + 1;
         }
     }
 
     public function dec(int $i): void
     {
-        if (isset($this->cart[$i])) {
+        if (isset($this->cart[$i]) && $this->hasPieces($this->cart[$i])) {
+            $n = (float) $this->cart[$i]['nombre'] - 1;
+            if ($n <= 0) {
+                $this->remove($i);
+            } else {
+                $this->cart[$i]['nombre'] = $n;
+                $this->cart[$i] = $this->withQuantity($this->cart[$i]);
+            }
+        } elseif (isset($this->cart[$i])) {
             $q = (float) $this->cart[$i]['quantity'] - 1;
             if ($q <= 0) {
                 $this->remove($i);
@@ -138,7 +211,7 @@ class Pos extends Component
         $this->resetErrorBag();
         try {
             $client = $this->client_id ? Client::find($this->client_id) : null;
-            $t = Caisse::encaisser($this->cart, $this->pay, $client);
+            $t = Caisse::encaisser($this->cartForTicket(), $this->pay, $client);
         } catch (CaisseException $e) {
             $this->addError('pay', $e->getMessage());
 

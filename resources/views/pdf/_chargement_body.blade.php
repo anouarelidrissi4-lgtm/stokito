@@ -52,7 +52,7 @@
         @foreach ($bc->lignes as $l)
             <tr>
                 <td class="c">{{ $loop->iteration }}</td>
-                <td>{{ $l->designation }}</td>
+                <td>{{ $l->designation }}@if ($l->detail)<br><small>{{ $l->detail }}</small>@endif</td>
                 <td class="c">{{ $l->unite ?: '-' }}</td>
                 <td class="c">{{ $qty($l->quantite_commandee) }}</td>
                 <td class="c">{{ $qty($l->quantite_chargee) }}</td>

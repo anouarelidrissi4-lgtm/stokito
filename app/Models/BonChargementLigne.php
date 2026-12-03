@@ -10,7 +10,7 @@ class BonChargementLigne extends Model
 {
     protected $table = 'bon_chargement_lignes';
 
-    protected $fillable = ['product_id', 'designation', 'unite', 'quantite_commandee', 'quantite_chargee', 'position'];
+    protected $fillable = ['product_id', 'designation', 'unite', 'quantite_commandee', 'quantite_chargee', 'position', 'detail'];
 
     protected $casts = ['quantite_commandee' => 'float', 'quantite_chargee' => 'float'];
 
