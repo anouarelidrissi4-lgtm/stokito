@@ -28,7 +28,7 @@
             'operatingSystem' => 'Web',
             'inLanguage' => 'fr',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',

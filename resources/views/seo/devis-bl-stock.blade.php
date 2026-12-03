@@ -37,7 +37,7 @@
         ['Ces logiciels sont-ils conformes à la facture électronique ?', 'Créer un fichier Factur-X ne suffit pas : la transmission obligatoire passe par une plateforme agréée. Stokito crée des factures Factur-X mais n’est pas une plateforme agréée. Pour les autres outils, vérifiez la situation actuelle auprès de l’éditeur.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
-        ['@type' => 'Article', 'headline' => 'Devis, bon de livraison et stock : quel logiciel gratuit ?', 'url' => $url, 'inLanguage' => 'fr', 'datePublished' => '2026-12-02', 'dateModified' => '2026-12-02', 'author' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')], 'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')]],
+        ['@type' => 'Article', 'headline' => 'Devis, bon de livraison et stock : quel logiciel gratuit ?', 'url' => $url, 'inLanguage' => 'fr', 'datePublished' => '2026-12-02', 'dateModified' => '2026-12-02', 'author' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')], 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Devis, bon de livraison et stock', 'item' => $url],

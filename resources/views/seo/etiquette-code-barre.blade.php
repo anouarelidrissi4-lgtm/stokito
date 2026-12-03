@@ -36,7 +36,7 @@
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'featureList' => 'Étiquettes code barre avec désignation et prix, planches A4 (14 à 65 étiquettes), rouleaux d’imprimante d’étiquettes thermique, EAN-13, EAN-8, UPC-A, Code 128, import depuis Excel',
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',

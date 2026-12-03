@@ -34,7 +34,7 @@
             'encodingFormat' => 'application/pdf',
             'inLanguage' => 'fr',
             'isAccessibleForFree' => true,
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',

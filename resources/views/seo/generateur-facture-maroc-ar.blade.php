@@ -19,7 +19,7 @@
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'WebApplication', 'name' => 'نموذج فاتورة المغرب', 'url' => $url, 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Tous (navigateur web)', 'inLanguage' => 'ar-MA', 'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD'], 'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')]],
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD'], 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'الرئيسية', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'نموذج فاتورة المغرب', 'item' => $url],

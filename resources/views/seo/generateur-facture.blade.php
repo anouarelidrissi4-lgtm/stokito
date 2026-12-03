@@ -18,7 +18,7 @@
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'WebApplication', 'name' => 'Générateur de facture PDF', 'url' => $url, 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Tous (navigateur web)', 'inLanguage' => 'fr-FR', 'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'featureList' => 'Facture, devis et pro forma en PDF, TVA par ligne, remises, franchise en base 293 B, montant en toutes lettres, sans inscription', 'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')]],
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'featureList' => 'Facture, devis et pro forma en PDF, TVA par ligne, remises, franchise en base 293 B, montant en toutes lettres, sans inscription', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Générateur de facture PDF', 'item' => $url],

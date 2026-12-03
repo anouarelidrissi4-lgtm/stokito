@@ -17,7 +17,7 @@
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'AboutPage', 'url' => $url, 'name' => 'À propos de Stokito', 'inLanguage' => 'fr', 'dateModified' => '2026-11-29'],
         [
-            '@type' => 'SoftwareApplication', 'name' => 'Stokito', 'url' => url('/'), 'applicationCategory' => 'BusinessApplication',
+            '@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'url' => url('/'), 'applicationCategory' => 'BusinessApplication',
             'operatingSystem' => 'Web, Windows, macOS, Linux, Android, iOS (navigateur)', 'inLanguage' => ['fr', 'ar', 'en'],
             'description' => 'Logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse pour commerces, grossistes, artisans et petites entreprises.',
             'offers' => [

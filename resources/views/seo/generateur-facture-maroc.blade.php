@@ -17,7 +17,7 @@
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'WebApplication', 'name' => 'Générateur de facture Maroc (PDF)', 'url' => $url, 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Tous (navigateur web)', 'inLanguage' => 'fr-MA', 'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD'], 'featureList' => 'Facture, devis et pro forma en PDF, dirhams, ICE, IF, RC, taxe professionnelle, TVA 20 % et 10 %, montant en toutes lettres', 'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')]],
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD'], 'featureList' => 'Facture, devis et pro forma en PDF, dirhams, ICE, IF, RC, taxe professionnelle, TVA 20 % et 10 %, montant en toutes lettres', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Facture Maroc PDF', 'item' => $url],

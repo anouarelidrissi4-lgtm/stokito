@@ -16,7 +16,7 @@
         ['La caisse fonctionne-t-elle sans Internet ?', 'Non. Stokito est un logiciel en ligne : la caisse a besoin d’une connexion pour enregistrer les ventes.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
-        ['@type' => 'SoftwareApplication', 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
+        ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
          'url' => url('/'), 'description' => 'Logiciel de caisse en ligne gratuit relié au stock : tickets signés, clôtures Z, archives, gestion de stock et facturation.',
          'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [

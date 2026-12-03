@@ -31,7 +31,7 @@
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'featureList' => 'EAN-13, EAN-8, UPC-A, Code 128, téléchargement PNG et SVG, planche d’étiquettes A4, vérification de la clé de contrôle, préfixe pays GS1',
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',

@@ -36,7 +36,7 @@
             'isAccessibleForFree' => true,
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'featureList' => 'Scan à la caméra du téléphone ou de la webcam, lecture depuis une photo, test de douchette, EAN-13, EAN-8, UPC, Code 128, Code 39, ITF, QR code, Data Matrix, vérification de la clé de contrôle, pays du préfixe GS1, export CSV',
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',

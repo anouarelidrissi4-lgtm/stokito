@@ -14,12 +14,12 @@
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         [
-            '@type' => 'SoftwareApplication',
+            '@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'],
             'name' => 'Stokito',
             'applicationCategory' => 'BusinessApplication',
             'operatingSystem' => 'Web, macOS, Windows, Android, iOS',
             'url' => url('/'),
-            'description' => 'Logiciel de devis et factures en ligne, relié au stock : devis, bons de livraison, factures et avoirs en PDF.',
+            'description' => 'Logiciel de devis et factures en ligne, relié au stock : devis, bons de livraison et factures en PDF, suivi des avoirs.',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         ],
         [

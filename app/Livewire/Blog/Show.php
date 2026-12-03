@@ -35,8 +35,8 @@ class Show extends Component
             'description' => $this->post->description,
             'datePublished' => optional($this->post->published_at)->toAtomString(),
             'dateModified' => $this->post->updated_at->toAtomString(),
-            'author' => ['@type' => 'Organization', 'name' => $this->post->author ?: 'Stokito', 'url' => url('/')],
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'author' => array_merge(['@type' => 'Organization', 'name' => $this->post->author ?: 'Stokito', 'url' => url('/')], in_array($this->post->author, [null, '', 'Stokito'], true) ? ['@id' => 'https://stokito.com/#org'] : []),
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
             'mainEntityOfPage' => url()->current(),
             'inLanguage' => 'fr',
         ], [

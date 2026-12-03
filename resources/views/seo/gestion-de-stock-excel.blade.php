@@ -31,7 +31,7 @@
             'inLanguage' => 'fr',
             'isAccessibleForFree' => true,
             'image' => url('/images/excel/gestion-stock-excel-produits.webp'),
-            'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => url('/')],
+            'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')],
         ],
         [
             '@type' => 'FAQPage',
