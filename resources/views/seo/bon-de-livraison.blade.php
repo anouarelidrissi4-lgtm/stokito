@@ -155,7 +155,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mb-5">Voir aussi le <a href="{{ route('seo.bon-de-commande') }}" class="{{ $a }}">modèle de bon de commande</a> et <a href="{{ route('blog.show', 'difference-devis-facture') }}" class="{{ $a }}">la différence entre un devis et une facture</a>.</p>
+        <p class="mb-5">Voir aussi la <a href="{{ route('seo.pro-forma') }}" class="{{ $a }}">facture pro forma</a>, le <a href="{{ route('seo.bon-de-commande') }}" class="{{ $a }}">modèle de bon de commande</a> et <a href="{{ route('blog.show', 'difference-devis-facture') }}" class="{{ $a }}">la différence entre un devis et une facture</a>.</p>
 
         <h2 id="anglais" class="{{ $h2 }}">Bon de livraison en anglais</h2>
         <p class="mb-5">Bon de livraison se dit <strong class="text-zinc-900">delivery note</strong>. Pour vos échanges avec un fournisseur ou un client étranger :</p>

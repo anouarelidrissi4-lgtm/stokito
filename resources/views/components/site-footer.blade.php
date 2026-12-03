@@ -28,6 +28,7 @@
                 <li><a href="{{ route('seo.stock-securite') }}" class="hover:text-white">{{ __('Calcul du stock de sécurité') }}</a></li>
                 <li><a href="{{ route('seo.calcul-marge') }}" class="hover:text-white">{{ __('Calcul de marge') }}</a></li>
                 <li><a href="{{ route('seo.calcul-ht-ttc') }}" class="hover:text-white">{{ __('Calcul HT TTC') }}</a></li>
+                <li><a href="{{ route('seo.pro-forma') }}" class="hover:text-white">{{ __('Facture pro forma') }}</a></li>
                 <li><a href="{{ route('seo.code-barre') }}" class="hover:text-white">{{ __('Générateur de code barre gratuit') }}</a></li>
                 <li><a href="{{ route('seo.code-barre-pays') }}" class="hover:text-white">{{ __('Code barre pays') }}</a></li>
                 <li><a href="{{ route('seo.scanner-code-barre') }}" class="hover:text-white">{{ __('Scanner code barre en ligne') }}</a></li>

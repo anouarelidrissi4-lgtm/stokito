@@ -17,6 +17,7 @@ Allow: /gestion-de-stock-excel
 Allow: /calcul-stock-de-securite
 Allow: /calcul-de-marge
 Allow: /calcul-ht-ttc
+Allow: /facture-pro-forma
 Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
