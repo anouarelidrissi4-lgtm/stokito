@@ -14,6 +14,7 @@ Allow: /code-barre-pays
 Allow: /scanner-code-barre-en-ligne
 Allow: /etiquette-code-barre
 Allow: /gestion-de-stock-excel
+Allow: /calcul-stock-de-securite
 Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp

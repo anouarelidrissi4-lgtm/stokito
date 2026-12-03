@@ -91,7 +91,7 @@
             <li>vous <strong>alerter</strong> quand un produit passe sous son seuil ;</li>
             <li>permettre un <strong>inventaire</strong> pour corriger les écarts entre le stock compté et le stock théorique.</li>
         </ul>
-        <p>Pour les calculs (stock de sécurité, point de commande, rotation, CMUP), lisez notre <a href="{{ $gs }}">guide de la gestion de stock</a>.</p>
+        <p>Pour les calculs (stock de sécurité, point de commande, rotation, CMUP), lisez notre <a href="{{ $gs }}">guide de la gestion de stock</a> ou utilisez la <a href="{{ route('seo.stock-securite') }}">calculatrice de stock de sécurité</a>.</p>
 
         <h2 id="gratuit-payant">Logiciel de gestion de stock gratuit ou payant : ce qui change</h2>
         <p>« Gratuit » ne veut pas dire la même chose partout. Avant d’importer vos produits, vérifiez dans quelle catégorie se trouve l’outil :</p>
