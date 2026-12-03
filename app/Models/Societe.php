@@ -22,6 +22,9 @@ class Societe extends Model
         return mb_stripos($a, 'assurance') === 0 ? $a : 'Assurance professionnelle : '.$a;
     }
 
+    /** a new company prints its letterhead: the seller's identity must be on the documents (2026-12-03) */
+    protected $attributes = ['facture_type' => 'avec_entete'];
+
     protected $fillable = [
         'name', 'activite', 'rib', 'country', 'country_code', 'city', 'address', 'phone', 'phone2', 'fax', 'email', 'ice',
         'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'pdf_color',
@@ -76,7 +79,7 @@ class Societe extends Model
             'tva_rate_default' => 20,
             'qty_decimals' => 2,
             'price_decimals' => 2,
-            'facture_type' => 'sans_entete',
+            'facture_type' => 'avec_entete',
             'show_ref_facture' => true,
             'show_ref_bl' => true,
             'bons_chargement_enabled' => true,

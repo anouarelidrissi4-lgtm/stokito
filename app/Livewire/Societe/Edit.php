@@ -60,7 +60,7 @@ class Edit extends Component
 
     public $stock_threshold_default = 0;
 
-    public $facture_type = 'sans_entete';
+    public $facture_type = 'avec_entete';
 
     public $pdf_color = '#ffcc00';
 
@@ -122,7 +122,7 @@ class Edit extends Component
         $this->qty_decimals = $this->societe->qty_decimals ?? 2;
         $this->price_decimals = $this->societe->price_decimals ?? 2;
         $this->stock_threshold_default = $this->societe->stock_threshold_default ?? 0;
-        $this->facture_type = $this->societe->facture_type ?? 'sans_entete';
+        $this->facture_type = $this->societe->facture_type ?? 'avec_entete';
         $this->pdf_color = $this->societe->pdf_color ?: '#ffcc00';
         $this->stock_verification = (bool) $this->societe->stock_verification;
         $this->show_ref_facture = $this->societe->show_ref_facture === null ? true : (bool) $this->societe->show_ref_facture;
