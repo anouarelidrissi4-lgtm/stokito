@@ -95,6 +95,45 @@ class DocumentPdf
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', ['societe' => \App\Models\Societe::current()] + self::factureData($facture));
     }
 
+    /** view data of one customer credit note; $lines = AvoirDocument::lines() (2026-12-03) */
+    public static function avoirData(\App\Models\AvoirClient $avoir, array $lines): array
+    {
+        $facture = $avoir->facture;
+        $societe = \App\Models\Societe::current();
+        $full = AvoirDocument::isFull($facture, (float) $avoir->montant);
+        $label = trim((string) $avoir->motif) ?: ($full ? 'Annulation de la facture '.$facture->numero : 'Avoir sur la facture '.$facture->numero);
+        $ht = round(array_sum(array_column($lines, 'base')), 2);
+
+        return [
+            'title' => 'Avoir',
+            'sansTva' => (bool) $facture->sans_tva,
+            'numero' => $avoir->numero,
+            'date' => $avoir->date->format('d/m/Y'),
+            'dueDate' => null,
+            'status' => null,
+            'showHeader' => $societe->facture_type !== 'sans_entete',
+            'partyLabel' => 'Client',
+            'party' => $avoir->client,
+            'items' => array_map(fn ($l) => [
+                'name' => $label,
+                'unit' => '',
+                'quantity' => 1,
+                'unit_price' => $l['base'],
+                'tva_rate' => $l['rate'],
+                'total' => $l['base'],
+            ], $lines),
+            'showPrices' => true,
+            'totals' => ['brut' => $ht, 'remise' => 0, 'ht' => $ht, 'tva_rate' => $lines[0]['rate'], 'groups' => $lines, 'ttc' => (float) $avoir->montant],
+            'notes' => $avoir->notes,
+            'objet' => 'Avoir sur la facture '.$facture->numero.' du '.$facture->date->format('d/m/Y'),
+        ];
+    }
+
+    public static function avoir(\App\Models\AvoirClient $avoir, array $lines): \Barryvdh\DomPDF\PDF
+    {
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', ['societe' => \App\Models\Societe::current()] + self::avoirData($avoir, $lines));
+    }
+
     /** several quotes / invoices in one PDF, one per page (2026-11-27) */
     public static function many(string $type, $docs): \Barryvdh\DomPDF\PDF
     {

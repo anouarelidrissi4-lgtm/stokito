@@ -12,7 +12,7 @@ class AvoirClient extends Model
     protected $table = 'avoirs_clients';
 
     protected $fillable = [
-        'client_id', 'facture_id', 'numero', 'date', 'montant', 'motif', 'notes',
+        'client_id', 'facture_id', 'numero', 'date', 'montant', 'tva_rate', 'motif', 'notes',
     ];
 
     protected $casts = [

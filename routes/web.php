@@ -683,6 +683,14 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('avoirs-clients', \App\Livewire\AvoirsClients\Index::class)->name('avoirs-clients.index');
     Route::get('avoirs-clients/ajouter', \App\Livewire\AvoirsClients\Index::class)->name('avoirs-clients.create');
+    Route::get('avoirs-clients/{avoir}/pdf', function (int $avoir) {
+        abort_unless(auth()->user()->hasPermission('gestion_avoirs_clients'), 403);
+        $a = \App\Models\AvoirClient::with(['client', 'facture'])->findOrFail($avoir);
+        $lines = \App\Support\AvoirDocument::lines($a);
+        abort_if($lines === null, 404, 'Liez cet avoir à une facture (et choisissez le taux de TVA) pour obtenir le document.');
+
+        return \App\Support\DocumentPdf::avoir($a, $lines)->stream(preg_replace('/[^A-Za-z0-9._-]/', '-', (string) $a->numero).'.pdf');
+    })->whereNumber('avoir')->name('avoirs-clients.pdf');
 
     Route::get('reglements-fournisseurs', \App\Livewire\ReglementsFournisseurs\Index::class)->name('reglements-fournisseurs.index');
     Route::get('reglements-fournisseurs/create/{commandeId?}', \App\Livewire\ReglementsFournisseurs\Index::class)->name('reglements-fournisseurs.create');

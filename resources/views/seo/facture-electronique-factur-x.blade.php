@@ -209,7 +209,7 @@
         </ul>
         <h3>Ce que Stokito ne fait pas encore</h3>
         <ul>
-            <li>Les <strong>avoirs</strong> sont enregistrés pour suivre le solde du client, mais Stokito ne produit pas encore le document d’avoir (ni PDF, ni XML).</li>
+            <li>Les <strong>avoirs</strong> sortent pour l’instant en PDF classique (sans XML).</li>
             <li>L’<strong>autoliquidation</strong> (ventes à une entreprise d’un autre pays de l’UE sans TVA française) n’est pas gérée automatiquement.</li>
         </ul>
 

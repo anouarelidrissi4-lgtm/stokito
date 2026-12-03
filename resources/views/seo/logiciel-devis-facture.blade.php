@@ -19,7 +19,7 @@
             'applicationCategory' => 'BusinessApplication',
             'operatingSystem' => 'Web, macOS, Windows, Android, iOS',
             'url' => url('/'),
-            'description' => 'Logiciel de devis et factures en ligne, relié au stock : devis, bons de livraison et factures en PDF, suivi des avoirs.',
+            'description' => 'Logiciel de devis et factures en ligne, relié au stock : devis, bons de livraison, factures et avoirs en PDF.',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         ],
         [

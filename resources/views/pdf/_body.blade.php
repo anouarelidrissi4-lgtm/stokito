@@ -8,7 +8,7 @@
         $isFr = ($societe->country_code ?? '') === 'FR';
         $groups = $totals['groups'] ?? null;
         $multiVat = $showPrices && is_array($groups) && count($groups) > 1;
-        $franchise = $isFr && $societe->tva_franchise && in_array($title, ['Facture', 'Devis'], true);
+        $franchise = $isFr && $societe->tva_franchise && in_array($title, ['Facture', 'Devis', 'Avoir'], true);
         // French invoice mentions (2026-11-24), printed only on invoices of French companies
         $mentions = [];
         if ($franchise) { $mentions[] = 'TVA non applicable, art. 293 B du CGI.'; }
@@ -24,7 +24,7 @@
         if (in_array($title, ['Facture', 'Devis'], true) && ($assurance = $societe->mentionAssurance())) { $mentions[] = $assurance; }
         $deliveryAddress = ($title === 'Facture' && isset($facture) && $facture->adresse_livraison) ? $facture->adresse_livraison : null;
         $words = null;
-        if (! empty($totals['ttc']) && in_array($title, ['Facture', 'Devis'], true) && class_exists(\NumberFormatter::class)) {
+        if (! empty($totals['ttc']) && in_array($title, ['Facture', 'Devis', 'Avoir'], true) && class_exists(\NumberFormatter::class)) {
             $nf = new \NumberFormatter('fr', \NumberFormatter::SPELLOUT);
             $ttc = round((float) $totals['ttc'], 2);
             $dh = (int) floor($ttc);
@@ -143,7 +143,7 @@
     </table>
 
     @if ($words)
-        <div class="words"><b>Arrêté{{ $title === 'Facture' ? 'e la présente facture' : ' le présent devis' }} à la somme de :</b> {{ $words }}.</div>
+        <div class="words"><b>Arrêté{{ $title === 'Facture' ? 'e la présente facture' : ($title === 'Avoir' ? ' le présent avoir' : ' le présent devis') }} à la somme de :</b> {{ $words }}.</div>
     @endif
     @if ($title === 'Facture' && $societe->conditions_paiement)
         <div class="small"><strong>Conditions de paiement :</strong> {{ $societe->conditions_paiement }}</div>

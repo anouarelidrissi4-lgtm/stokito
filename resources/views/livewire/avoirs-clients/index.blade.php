@@ -27,9 +27,12 @@
                         <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $avoir->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $avoir->client->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}@if ($avoir->facture)<span class="block text-xs text-gray-400">Facture {{ $avoir->facture->numero }}</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold text-red-600 whitespace-nowrap">-{{ \App\Support\Fmt::money($avoir->montant) }}</td>
                         <td class="px-6 py-4 text-right text-sm space-x-2">
+                            @if ($avoir->facture_id)
+                                <a href="{{ route('avoirs-clients.pdf', $avoir->id) }}" target="_blank" rel="noopener" class="inline-flex items-center h-8 px-3 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 align-middle">PDF</a>
+                            @endif
                             <button wire:click="edit({{ $avoir->id }})" class="inline-flex items-center gap-1 h-8 px-3 me-2 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
                             <button wire:click="delete({{ $avoir->id }})" wire:confirm="Supprimer cet avoir ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                         </td>
@@ -50,12 +53,36 @@
 
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
                 @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
-<x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
+<x-search-select model="client_id" :live="true" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
                 @error('client_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
-                <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Montant</label>
-                <input wire:model="montant" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm mb-1">
+                <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Facture concernée</label>
+                <select wire:model.live="facture_id" class="w-full rounded-md border-gray-300 text-sm mb-1" @disabled(! $client_id)>
+                    <option value="">Aucune (pas de document PDF)</option>
+                    @foreach ($factures as $f)
+                        <option value="{{ $f->id }}">{{ $f->numero }} · {{ $f->date->format('d/m/Y') }} · {{ \App\Support\Fmt::money($f->total_ttc) }}</option>
+                    @endforeach
+                </select>
+                @error('facture_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
+                @if ($creditable !== null)
+                    <p class="text-xs text-gray-500">Reste à créditer : {{ \App\Support\Fmt::money($creditable) }} ·
+                        <button type="button" wire:click="reprendreFacture" class="font-semibold underline">reprendre ce montant</button></p>
+                @endif
+
+                <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Montant{{ $facture_id ? ' TTC' : '' }}</label>
+                <input wire:model.live.blur="montant" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm mb-1">
                 @error('montant') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
+
+                @if (count($taux))
+                    <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">TVA de la partie créditée</label>
+                    <select wire:model="tva_rate" class="w-full rounded-md border-gray-300 text-sm mb-1">
+                        <option value="">Choisir le taux…</option>
+                        @foreach ($taux as $r)
+                            <option value="{{ \App\Support\DocTotals::key($r) }}">{{ \App\Support\DocTotals::label($r) }} %</option>
+                        @endforeach
+                    </select>
+                @endif
+                @error('tva_rate') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Date</label>
                 <input wire:model="date" type="date" class="w-full rounded-md border-gray-300 text-sm mb-1">
