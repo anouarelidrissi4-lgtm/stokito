@@ -27,6 +27,7 @@ Route::view('scanner-code-barre-en-ligne', 'seo.scanner-code-barre')->name('seo.
 Route::view('etiquette-code-barre', 'seo.etiquette-code-barre')->name('seo.etiquette-code-barre');
 Route::view('gestion-de-stock-excel', 'seo.gestion-de-stock-excel')->name('seo.stock-excel');
 Route::view('calcul-stock-de-securite', 'seo.calcul-stock-securite')->name('seo.stock-securite');
+Route::view('calcul-de-marge', 'seo.calcul-marge')->name('seo.calcul-marge');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
@@ -62,6 +63,7 @@ Route::get('llms.txt', function () {
         '- [نموذج فاتورة المغرب]('.route('seo.generateur-facture-maroc-ar').')',
         '- [Gestion de stock]('.route('seo.logiciel-gratuit').')',
         '- [Calcul du stock de sécurité]('.route('seo.stock-securite').')',
+        '- [Calcul de marge]('.route('seo.calcul-marge').')',
         '- [Devis et factures]('.route('seo.logiciel-devis-facture').')',
         '- [Modèle de bon de livraison]('.route('seo.bon-de-livraison').')',
         '- [Factur-X]('.route('seo.factur-x').')',
@@ -93,6 +95,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.etiquette-code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.stock-excel'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.stock-securite'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.factur-x'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
