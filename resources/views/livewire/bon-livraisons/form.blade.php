@@ -108,10 +108,11 @@
                         <span class="text-sm text-gray-600">Gros</span>
                     </label>
                 </div>
+            </div>
+            {{-- « Remise » on the left, under the client (owner, 2026-12-03) --}}
                 @if (\App\Support\Plans::currency() === 'MAD')
                     @include('livewire.partials.remise-compact')
                 @endif
-            </div>
         </div>
 
         <label class="inline-flex items-center gap-2 text-sm text-gray-700">
