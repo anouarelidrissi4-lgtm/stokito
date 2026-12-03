@@ -183,7 +183,7 @@
 
         <h2 id="logiciel" class="{{ $h2 }}">Suivre sa marge avec Stokito</h2>
         <p class="mb-5">Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, chaque produit garde son <strong class="text-zinc-900">prix d’achat et son prix de vente</strong>, et le tableau de bord suit la marge de vos ventes. Vous pouvez cacher les prix d’achat et les marges aux vendeurs.</p>
-        <p class="mb-5">Pour aller plus loin : <a href="{{ route('seo.stock-securite') }}" class="{{ $a }}">calcul du stock de sécurité</a> et <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>.</p>
+        <p class="mb-5">Pour aller plus loin : <a href="{{ route('seo.calcul-ht-ttc') }}" class="{{ $a }}">calcul HT TTC</a>, <a href="{{ route('seo.stock-securite') }}" class="{{ $a }}">calcul du stock de sécurité</a> et <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Connaissez votre marge sans tableur</p>
             <p class="mt-2 text-zinc-300">Stokito a un plan gratuit, sans carte bancaire : stock, devis, bons de livraison et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois.</p>
