@@ -48,6 +48,21 @@ class WhatsAppShare
         return $hello.$body."\n\nCordialement,\n".$s->name;
     }
 
+    /** The customer's statement: a ready message with the balance and a signed link to the ledger PDF (valid 30 days). */
+    public static function releveUrl(\App\Models\Client $client): string
+    {
+        $s = Societe::current();
+        $solde = round($client->solde(), 2);
+        $cur = $s->currency ?: 'EUR';
+        $link = URL::temporarySignedRoute('releves.public', now()->addDays(30), ['id' => $client->id]);
+        $etat = $solde > 0.009 ? 'Reste à payer : '.Fmt::money($solde).' '.$cur
+            : ($solde < -0.009 ? 'Avance en votre faveur : '.Fmt::money(-$solde).' '.$cur : 'Votre compte est à jour.');
+        $message = 'Bonjour '.$client->full_name.",\n\nVoici le relevé de votre compte au ".now()->format('d/m/Y').".\n".$etat
+            ."\nVous pouvez le consulter et le télécharger ici :\n".$link."\n\nCordialement,\n".$s->name;
+
+        return 'https://wa.me/'.(Relance::phone($client->phone) ?? '').'?text='.rawurlencode($message);
+    }
+
     /** wa.me link; without a usable phone number WhatsApp lets the user pick the contact. */
     public static function url(Devis|Facture $doc): string
     {

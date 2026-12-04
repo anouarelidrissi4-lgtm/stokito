@@ -13,9 +13,14 @@
             <h1 class="text-2xl font-bold text-gray-900">Grand livre client</h1>
             <p class="text-sm text-gray-500">État comptable de {{ \App\Support\SalesLists::clientLabel($client) }}</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+        <a href="{{ \App\Support\WhatsAppShare::releveUrl($client) }}" target="_blank" rel="noopener" data-sp="releve-whatsapp" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#25d366] text-white text-sm font-semibold hover:bg-[#1ebe5a]">
+            <x-sp-icon name="send" class="w-4 h-4" /> Envoyer sur WhatsApp
+        </a>
         <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]">
             <x-sp-icon name="printer" class="w-4 h-4" /> Imprimer (PDF)
         </a>
+        </div>
     </div>
 
     {{-- shortcuts for this customer (2026-12-04) --}}

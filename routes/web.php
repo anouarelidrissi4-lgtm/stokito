@@ -192,6 +192,21 @@ Route::get('payer/{plan}/{period}', function (string $plan, string $period) {
 // The demo account only ever sees/creates data flagged is_demo = true
 // (see App\Models\Concerns\ScopedToDemoMode), so nothing here can touch
 // or expose the real company's data.
+// Signed public PDF of a customer's statement (WhatsApp link, 2026-12-04), rendered as that customer's company.
+Route::get('r/{id}', function (int $id) {
+    $raw = \App\Models\Client::withoutGlobalScopes()->findOrFail($id);
+    $owner = \App\Models\User::where('project_id', $raw->project_id)->where('is_demo', (bool) $raw->is_demo)
+        ->orderByRaw("role = 'admin' desc")->orderBy('id')->firstOrFail();
+    \Illuminate\Support\Facades\Auth::setUser($owner); // this request only, no session login
+    $client = \App\Models\Client::findOrFail($id);
+    $response = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.grand-livre', ['societe' => \App\Models\Societe::current(), 'client' => $client,
+        'ledger' => \App\Support\GrandLivre::client($client), 'from' => null, 'to' => null, 'hidePaid' => false])
+        ->stream('releve-'.\Illuminate\Support\Str::slug($client->name).'.pdf');
+    \Illuminate\Support\Facades\Auth::forgetUser(); // never leave the owner attached to the visitor's request
+
+    return $response;
+})->whereNumber('id')->middleware(['signed', 'throttle:30,1'])->name('releves.public');
+
 // Signed public PDF of a quote / invoice for the customer (WhatsApp link, 2026-11-24). The signature makes the
 // id impossible to change; the document is rendered in the context of its own company.
 Route::get('d/{type}/{id}', function (string $type, int $id) {
