@@ -38,7 +38,7 @@ class DemoReset extends Command
     /** Tables holding tenant data, children first. */
     protected array $tables = [
         'employe_avances', 'employe_credits', 'employe_paies', 'employe_presences', 'employes',
-        'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
+        'caisse_attentes', 'bons_retour', 'commandes_clients', 'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
         'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
         'cheques_effets_fournisseurs', 'mouvements_bancaires', 'bons_de_chargement',
         'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'stock_movements',
@@ -56,6 +56,8 @@ class DemoReset extends Command
         'facture_achat_items' => ['facture_achat_id', 'factures_achat'],
         'bon_chargement_items' => ['bon_de_chargement_id', 'bons_de_chargement'],
         'inventaire_items' => ['inventaire_id', 'inventaires'],
+        'commande_client_items' => ['commande_client_id', 'commandes_clients'],
+        'bon_retour_items' => ['bon_retour_id', 'bons_retour'],
     ];
 
     public function handle(): int

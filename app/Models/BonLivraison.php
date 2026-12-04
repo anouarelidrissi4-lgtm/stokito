@@ -52,6 +52,17 @@ class BonLivraison extends Model
         return $this->hasOne(Facture::class);
     }
 
+    /** goods brought back (2026-12-04) */
+    public function retours(): HasMany
+    {
+        return $this->hasMany(BonRetour::class);
+    }
+
+    public function montantRetour(): float
+    {
+        return (float) ($this->relationLoaded('retours') ? $this->retours->sum('total') : $this->retours()->sum('total'));
+    }
+
     /** payments received on this delivery note (2026-11-26) */
     public function reglements(): HasMany
     {
@@ -65,7 +76,21 @@ class BonLivraison extends Model
 
     public function resteAPayer(): float
     {
-        return max(0.0, round((float) $this->total - $this->montantRegle(), 2));
+        return max(0.0, round((float) $this->total - $this->montantRetour() - $this->montantRegle(), 2));
+    }
+
+    /** Paid and still due as the customer sees it: through the invoice once there is one (2026-12-04). */
+    public function situationPaiement(): array
+    {
+        if ($f = $this->facture) {
+            return ['paye' => round((float) $f->montant_paye, 2), 'reste' => max(0.0, round($f->resteAPayer(), 2))];
+        }
+        $paye = $this->relationLoaded('reglements') ? (float) $this->reglements->sum('montant') : $this->montantRegle();
+
+        $retour = $this->montantRetour();
+
+        return ['paye' => round($paye, 2), 'reste' => max(0.0, round((float) $this->total - $retour - $paye, 2))]
+            + ($retour > 0.009 ? ['retour' => round($retour, 2)] : []);
     }
 
     /** its automatic loading slip */

@@ -8,7 +8,9 @@ class Client extends Model
 {
     use ScopedToDemoMode;
 
-    protected $fillable = ['code', 'name', 'prenom', 'ice', 'phone', 'email', 'address', 'credit_limit'];
+    protected $fillable = ['code', 'name', 'prenom', 'ice', 'phone', 'email', 'address', 'credit_limit', 'solde_ouverture', 'solde_ouverture_date'];
+
+    protected $casts = ['solde_ouverture_date' => 'date'];
 
     // client code CL-0001, CL-0002… per company, given automatically when left empty (2026-11-25)
     protected static function booted(): void
@@ -68,7 +70,11 @@ class Client extends Model
         $totalRegle = $this->reglements()->sum('montant');
         $totalAvoirs = $this->avoirs()->sum('montant');
 
-        return (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs;
+        // plus what was already owed before using the app (2026-12-04)
+        // goods brought back on delivery notes still to invoice (once invoiced, the invoice is already net)
+        $totalRetours = BonRetour::where('client_id', $this->id)->whereHas('bonLivraison', fn ($q) => $q->whereDoesntHave('facture'))->sum('total');
+
+        return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours;
     }
 
     public function isOverCreditLimit(): bool

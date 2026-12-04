@@ -29,6 +29,35 @@
         </div>
     @endif
 
+    @if ($lastBl)
+        <div class="mb-4 border border-zinc-200 bg-[#dff3e6] p-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl">
+            <div class="flex-1">
+                <div class="ind-h text-xl">Vente à crédit enregistrée : {{ $lastBl->numero }}</div>
+                <div class="text-sm">Total {{ $money($lastBl->total) }} {{ $currency }} · <b>Reste à payer : {{ $money($lastBl->resteAPayer()) }} {{ $currency }}</b></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('bon-livraisons.ticket', $lastBl->id) }}" target="_blank" class="ind-h bg-zinc-900 text-white px-4 py-2 rounded-lg">Ticket 80 mm</a>
+                <a href="{{ route('bon-livraisons.pdf', [$lastBl->id, 'voir' => 1]) }}" target="_blank" class="ind-h border border-zinc-200 bg-white px-4 py-2 rounded-lg">Bon A4</a>
+                <button type="button" wire:click="$set('lastBlId', null)" class="ind-h border border-zinc-200 bg-white px-4 py-2 rounded-lg">Nouvelle vente</button>
+            </div>
+        </div>
+    @endif
+
+    @if ($attentes->isNotEmpty())
+        <div class="mb-4 border border-amber-300 bg-[#fffbeb] rounded-xl p-3" data-sp="attentes">
+            <p class="text-sm font-semibold mb-2">Ventes en attente ({{ $attentes->count() }})</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach ($attentes as $a)
+                    <span class="inline-flex items-stretch border border-zinc-200 bg-white rounded-lg overflow-hidden" wire:key="att-{{ $a->id }}">
+                        <button type="button" wire:click="reprendre({{ $a->id }})" class="px-3 py-1.5 text-sm text-start hover:bg-[#fff3c4]"><b>{{ $a->label }}</b> · {{ $money($a->total) }} <span class="text-zinc-400">{{ $a->created_at->format('d/m H:i') }}</span></button>
+                        <button type="button" wire:click="supprimerAttente({{ $a->id }})" wire:confirm="Supprimer cette vente en attente ?" class="px-2.5 border-s border-zinc-200 text-[#b42318] font-bold" aria-label="Supprimer">×</button>
+                    </span>
+                @endforeach
+            </div>
+            @error('attente') <p class="mt-2 text-sm font-semibold text-[#b42318]">{{ $message }}</p> @enderror
+        </div>
+    @endif
+
     <div class="grid lg:grid-cols-[1fr_420px] gap-4 items-start">
         {{-- products --}}
         <div>
@@ -110,6 +139,12 @@
                     <span class="ind-h text-4xl leading-none">{{ $money($t['total_ttc']) }} <span class="text-base text-zinc-500">{{ $currency }}</span></span>
                 </div>
             </div>
+            <div class="grid {{ auth()->user()->hasPermission('bl_creer') ? 'grid-cols-2' : 'grid-cols-1' }} gap-2 px-3 pb-2">
+                <button type="button" wire:click="suspendre" class="ind-h border border-zinc-200 bg-white px-3 py-2.5 rounded-lg disabled:opacity-40" @disabled(! $cart)>Suspendre</button>
+                @if (auth()->user()->hasPermission('bl_creer'))
+                    <button type="button" wire:click="openCredit" class="ind-h border border-zinc-900 bg-zinc-900 text-white px-3 py-2.5 rounded-lg disabled:opacity-40" @disabled(! $cart)>Vente à crédit</button>
+                @endif
+            </div>
             <div class="grid grid-cols-[auto_1fr] gap-2 p-3 pt-0">
                 <button type="button" wire:click="clear" wire:confirm="Vider le ticket en cours ?" class="ind-h border border-zinc-200 bg-white px-4 py-3 rounded-lg" @disabled(! $cart)>Vider</button>
                 <button type="button" wire:click="openPay" class="ind-h text-xl border border-zinc-200 bg-[#ffcc00] px-4 py-3 shadow-sm disabled:opacity-40 rounded-lg" @disabled(! $cart)>Encaisser</button>
@@ -118,13 +153,60 @@
     </div>
 
     {{-- phone: total + pay always at hand (the ticket sits below the product list) --}}
-    @if ($cart && ! $payOpen)
+    @if ($cart && ! $payOpen && ! $creditOpen)
         <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-900 px-3 py-2.5 flex items-center gap-3">
             <a href="#ticket" class="flex-1 min-w-0 text-white">
                 <span class="block ind-mono text-[11px] text-[#bbb]">{{ count($cart) }} ligne(s) · voir le ticket</span>
                 <span class="block ind-h text-2xl leading-none">{{ $money($t['total_ttc']) }} <span class="text-sm text-[#bbb]">{{ $currency }}</span></span>
             </a>
             <button type="button" wire:click="openPay" class="ind-h text-lg border border-amber-300 bg-[#ffcc00] px-5 py-2.5 rounded-lg">Encaisser</button>
+        </div>
+    @endif
+
+    {{-- sale on credit: becomes a delivered delivery note the customer owes (2026-12-04) --}}
+    @if ($creditOpen)
+        <div class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('creditOpen', false); bd = false">
+            <div class="w-full sm:max-w-md bg-white border border-zinc-200 shadow-xl max-h-[95vh] overflow-y-auto rounded-xl">
+                <div class="bg-zinc-900 text-white px-4 py-3 flex justify-between items-end">
+                    <span class="ind-h text-lg text-white">Vente à crédit</span>
+                    <span class="ind-h text-3xl leading-none">{{ $money($creditTotal) }} <span class="text-sm text-[#bbb]">{{ $currency }}</span></span>
+                </div>
+                <div class="p-4 space-y-3">
+                    @if ($creditClient)
+                        @php $solde = $creditClient->solde(); $over = $creditClient->credit_limit > 0 && $solde + $creditTotal - (float) $acompte > (float) $creditClient->credit_limit; @endphp
+                        <div class="border border-zinc-200 rounded-lg p-3 text-sm">
+                            <p class="font-semibold">{{ $creditClient->full_name }}</p>
+                            <p>Doit déjà : <b>{{ $money($solde) }}</b> {{ $currency }}</p>
+                            @if ($over)<p class="mt-1 font-semibold text-[#b42318]">Attention : ce client dépasse son plafond de {{ $money($creditClient->credit_limit) }}.</p>@endif
+                        </div>
+                    @else
+                        <p class="text-sm font-semibold text-[#b42318]">Choisissez d’abord le client dans le ticket.</p>
+                    @endif
+                    <div>
+                        <label class="text-sm font-semibold" for="credit-acompte">Payé tout de suite <span class="font-normal text-zinc-400">(facultatif)</span></label>
+                        <input id="credit-acompte" type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.300ms="acompte" class="{{ $input }} mt-1 !text-lg text-right" placeholder="0,00">
+                    </div>
+                    @if ((float) $acompte > 0)
+                        <div class="grid grid-cols-2 gap-2">
+                            <select wire:model.live="acompteMode" class="{{ $input }}">
+                                @foreach (['especes', 'cheque', 'effet', 'virement', 'versement', 'transfert'] as $m)<option value="{{ $m }}">{{ \App\Support\SalesLists::MODES[$m] }}</option>@endforeach
+                            </select>
+                            @if (in_array($acompteMode, \App\Support\SalesLists::MODES_PAPIER, true))
+                                <input type="date" wire:model="acompteEcheance" class="{{ $input }}" aria-label="Date d’échéance">
+                            @endif
+                        </div>
+                    @endif
+                    <div class="border border-zinc-200 p-3 flex justify-between items-center bg-[#fff3c4] rounded-lg">
+                        <span class="font-semibold">Restera à payer</span>
+                        <span class="ind-h text-2xl">{{ $money(max(0, $creditTotal - (float) $acompte)) }}</span>
+                    </div>
+                    @error('credit') <p class="text-sm font-semibold text-[#b42318]">{{ $message }}</p> @enderror
+                </div>
+                <div class="grid grid-cols-[auto_1fr] gap-2 p-4 pt-0">
+                    <button type="button" wire:click="$set('creditOpen', false)" class="ind-h border border-zinc-200 bg-white px-4 py-3 rounded-lg">Retour</button>
+                    <button type="button" wire:click="vendreACredit" wire:loading.attr="disabled" class="ind-h text-xl border border-zinc-200 bg-[#ffcc00] px-4 py-3 shadow-sm disabled:opacity-40 rounded-lg" @disabled(! $creditClient)>Enregistrer le crédit</button>
+                </div>
+            </div>
         </div>
     @endif
 

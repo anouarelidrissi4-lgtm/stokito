@@ -40,6 +40,7 @@
                             <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ $client->phone ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $client->email ?? '-' }}</td>
                             <td class="px-4 py-3 text-right text-sm space-x-2 whitespace-nowrap">
+                                @if (auth()->user()->hasPermission('dossier_client'))<a href="{{ route('dossier-clients.show', $client->id) }}" wire:navigate class="inline-flex items-center h-8 px-3 rounded-md border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:border-zinc-900">Dossier</a>@endif
                                 <button wire:click="edit({{ $client->id }})" class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
                                 <button wire:click="delete({{ $client->id }})" wire:confirm="Supprimer ce client ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                             </td>
@@ -117,6 +118,16 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Limite crédit</label>
                         <input wire:model="credit_limit" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Solde d’ouverture</label>
+                        <input wire:model="solde_ouverture" type="number" step="0.01" inputmode="decimal" placeholder="0" class="w-full rounded-md border-gray-300 text-sm">
+                        <p class="mt-1 text-xs text-gray-500">Ce que le client vous devait déjà avant Stokito (carnet, ancien logiciel).</p>
+                        @error('solde_ouverture') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de ce solde</label>
+                        <input wire:model="solde_ouverture_date" type="date" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>

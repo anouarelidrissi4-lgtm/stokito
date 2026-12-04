@@ -18,6 +18,16 @@
         </a>
     </div>
 
+    {{-- shortcuts for this customer (2026-12-04) --}}
+    @php $u = auth()->user(); $btn = 'inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-sm font-semibold'; @endphp
+    <div class="mb-4 flex flex-wrap gap-2" data-sp="client-shortcuts">
+        @if ($u->hasPermission('bl_creer'))<a href="{{ route('bon-livraisons.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} bg-[#16a34a] text-white hover:bg-[#15803d]">+ Bon de livraison</a>@endif
+        @if ($u->hasPermission('devis_creer'))<a href="{{ route('devis.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Devis</a>@endif
+        @if ($u->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Commande</a>@endif
+        @if ($u->hasPermission('factures_consulter'))<a href="{{ route('factures.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Facture</a>@endif
+        @if ($u->hasPermission('gestion_reglements_clients'))<a href="{{ route('reglements-clients.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="coins" class="w-4 h-4" /> Règlement</a>@endif
+    </div>
+
     {{-- client --}}
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="sp-band px-4 py-2.5 border-b border-gray-200 bg-gray-50 text-sm font-semibold text-gray-900">Client</div>

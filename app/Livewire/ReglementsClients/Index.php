@@ -103,6 +103,11 @@ class Index extends Component
             $this->facture_id = $facture->id;
             $this->montant = $facture->resteAPayer();
             $this->showModal = true;
+        } elseif (($cid = (int) request()->query('client')) && ($c = Client::find($cid))) {
+            // from the customer's file: a payment on the whole account (2026-12-04)
+            $this->client_id = $c->id;
+            $this->montant = max(0, round($c->solde(), 2));
+            $this->showModal = true;
         }
     }
 

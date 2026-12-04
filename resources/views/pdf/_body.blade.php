@@ -139,6 +139,11 @@
                     <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @endif
             @endif
+            @if ($showPrices && $totals && isset($totals['paye']))
+                @if (isset($totals['retour']))<tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Retours</td><td class="r">- {{ $money($totals['retour']) }}</td></tr>@endif
+                <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Déjà réglé</td><td class="r">{{ $money($totals['paye']) }}</td></tr>
+                <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Reste à payer</td><td class="r">{{ $money($totals['reste']) }}</td></tr>
+            @endif
         </tbody>
     </table>
 

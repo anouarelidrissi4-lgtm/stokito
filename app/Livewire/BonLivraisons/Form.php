@@ -63,6 +63,8 @@ class Form extends Component
 
     public array $items = [];
 
+    public ?int $commande_id = null;      // delivering a customer order (2026-12-04)
+
     public bool $tarif_gros = false;
 
     // --- Recherche d'un BL existant par numero ---
@@ -130,11 +132,26 @@ class Form extends Component
             $this->tva_rate = $this->defaultVatRate();
             $this->addItem();
         }
+        if (! $bonLivraisonId && ($c = (int) request()->query('commande')) && ($cmd = \App\Models\CommandeClient::with('items')->find($c)) && $cmd->status === 'attente') {
+            $this->commande_id = $cmd->id;
+            $this->client_id = $cmd->client_id;
+            $this->avecTva = true;
+            $this->items = $cmd->items->map(fn ($i) => ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity,
+                'unit_price' => (float) $i->unit_price, 'remise_type' => 'percent', 'remise_value' => 0, 'tva_rate' => (float) $i->tva_rate])->all();
+        }
+        // « + document » from the customer's file (2026-12-04)
+        if (! $bonLivraisonId && ($cid = (int) request()->query('client')) && \App\Models\Client::find($cid)) {
+            $this->client_id = $cid;
+        }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
         // « Remise » is an amount in DH unless the document already carries a percentage (2026-12-02)
         if (\App\Support\Plans::currency() === 'MAD' && (float) $this->remise_value == 0) {
             $this->remise_type = 'fixed';
+        }
+        // « Régler » from the list opens the payment panel straight away (2026-12-04)
+        if ($this->bonLivraison && request()->query('regler') && $this->resteAPayer() > 0.009) {
+            $this->openPayment('especes');
         }
     }
 
@@ -509,7 +526,7 @@ class Form extends Component
     {
         $paid = $this->bonLivraison ? $this->bonLivraison->montantRegle() : array_sum(array_column($this->pendingPayments, 'montant'));
 
-        return round((float) $this->totalTtc - $paid, 2);
+        return round((float) $this->totalTtc - ($this->bonLivraison?->montantRetour() ?? 0) - $paid, 2);
     }
 
     public function addPayment(): void
@@ -617,6 +634,13 @@ class Form extends Component
             return;
         }
 
+        // the lines are rebuilt on save: a return recorded on them has to be removed first (2026-12-04)
+        if ($this->bonLivraison && $this->bonLivraison->retours()->exists()) {
+            $this->addError('items', 'Ce bon a un retour de marchandise : supprimez le bon de retour avant de le modifier.');
+
+            return;
+        }
+
         if (! $this->checkStockAvailability()) {
             return;
         }
@@ -662,6 +686,9 @@ class Form extends Component
             $this->createPayment($this->bonLivraison->fresh(), $p);
         }
         $this->pendingPayments = [];
+        if ($this->commande_id && ($cmd = \App\Models\CommandeClient::where('status', 'attente')->find($this->commande_id))) {
+            $cmd->update(['status' => 'livree', 'bon_livraison_id' => $this->bonLivraison->id]);
+        }
         // payments follow the delivery note's customer if it was changed
         \App\Models\ReglementClient::where('bon_livraison_id', $this->bonLivraison->id)->where('client_id', '!=', $this->bonLivraison->client_id)
             ->update(['client_id' => $this->bonLivraison->client_id]);

@@ -562,6 +562,30 @@ Route::middleware(['auth'])->group(function () {
 
         return request()->boolean('voir') ? $pdfBl->stream($nomBl) : $pdfBl->download($nomBl);
     })->name('bon-livraisons.pdf');
+    // customer orders and goods returns (2026-12-04)
+    Route::get('commandes-clients', \App\Livewire\CommandesClients\Index::class)->name('commandes-clients.index');
+    Route::get('commandes-clients/ajouter', \App\Livewire\CommandesClients\Form::class)->name('commandes-clients.create');
+    Route::get('commandes-clients/{commandeId}/modifier', \App\Livewire\CommandesClients\Form::class)->whereNumber('commandeId')->name('commandes-clients.edit');
+    Route::get('commandes-clients/{id}/pdf', function (int $id) {
+        abort_unless(auth()->user()->hasPermission('bl_consulter'), 403);
+        $doc = \App\Models\CommandeClient::findOrFail($id);
+
+        return \App\Support\OrderPdf::pdf($doc)->stream($doc->numero.'.pdf');
+    })->whereNumber('id')->name('commandes-clients.pdf');
+    Route::get('retours-clients', \App\Livewire\Retours\Index::class)->name('retours-clients.index');
+    Route::get('retours-clients/{id}/pdf', function (int $id) {
+        abort_unless(auth()->user()->hasPermission('bl_consulter'), 403);
+        $doc = \App\Models\BonRetour::findOrFail($id);
+
+        return \App\Support\OrderPdf::pdf($doc)->stream($doc->numero.'.pdf');
+    })->whereNumber('id')->name('retours-clients.pdf');
+    // delivery note on an 80 mm till printer (2026-12-04)
+    Route::get('bon-livraisons/{bonLivraisonId}/ticket', function ($bonLivraisonId) {
+        abort_unless(auth()->user()->hasPermission('bl_consulter'), 403);
+        $bl = \App\Models\BonLivraison::with(['client', 'items.product', 'facture', 'reglements'])->findOrFail($bonLivraisonId);
+
+        return view('bon-livraisons.ticket-print', ['bl' => $bl, 's' => \App\Models\Societe::current()]);
+    })->whereNumber('bonLivraisonId')->name('bon-livraisons.ticket');
     // delivery notes ticked in the list -> one PDF, one per page (2026-11-27)
     Route::get('bon-livraisons/pdf-selection', function (\Illuminate\Http\Request $request) {
         abort_unless(auth()->user()->hasPermission('bl_consulter'), 403);
@@ -701,6 +725,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('avoirs-fournisseurs', \App\Livewire\AvoirsFournisseurs\Index::class)->name('avoirs-fournisseurs.index');
     Route::get('avoirs-fournisseurs/ajouter', \App\Livewire\AvoirsFournisseurs\Index::class)->name('avoirs-fournisseurs.create');
 
+    Route::get('cheques-clients', \App\Livewire\ChequesClients\Index::class)->name('cheques-clients.index');
     Route::get('cheques-fournisseurs', \App\Livewire\ChequesFournisseurs\Index::class)->name('cheques-fournisseurs.index');
     // printable list, same filters as the screen (2026-11-27)
     Route::get('cheques-fournisseurs/pdf', function (\Illuminate\Http\Request $request) {

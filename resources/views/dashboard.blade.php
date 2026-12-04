@@ -80,6 +80,8 @@
             <a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg">English (PDF)</a>
         </div>
 
+        @include('dashboard._period')
+
         {{-- KPIs (2026-11-25): big filled cards like the user's reference, only Stokito colours (ink / yellow / white) --}}
         @php
             $kpi = 'relative overflow-hidden rounded-2xl p-4 sm:p-5 min-h-[128px] flex flex-col transition';

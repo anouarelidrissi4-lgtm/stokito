@@ -13,12 +13,13 @@ class ReglementClient extends Model
 
     protected $fillable = [
         'client_id', 'facture_id', 'bon_livraison_id', 'tresorerie_compte_id',
-        'montant', 'date', 'mode', 'numero_cheque', 'banque', 'tireur', 'date_echeance', 'notes',
+        'montant', 'date', 'mode', 'numero_cheque', 'banque', 'tireur', 'date_echeance', 'notes', 'encaisse_le',
     ];
 
     protected $casts = [
         'date' => 'date',
         'date_echeance' => 'date',
+        'encaisse_le' => 'date',
     ];
 
     protected static function booted(): void
@@ -30,6 +31,13 @@ class ReglementClient extends Model
                 $f->refreshStatus();
             }
         });
+    }
+
+    /** customer cheques and bills not cashed yet whose due date is within $days days (overdue included) (2026-12-04) */
+    public static function aEncaisser(int $days = 7)
+    {
+        return static::query()->whereIn('mode', \App\Support\SalesLists::MODES_PAPIER)->whereNull('encaisse_le')
+            ->whereNotNull('date_echeance')->whereDate('date_echeance', '<=', now()->addDays($days)->toDateString());
     }
 
     /** undo applyEffects() before an edit (the invoice status is refreshed again by applyEffects) */

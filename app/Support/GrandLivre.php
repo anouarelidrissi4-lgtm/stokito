@@ -18,6 +18,12 @@ class GrandLivre
         $hiddenFactures = [];
         $hiddenBls = [];
 
+        // what was owed before using the app comes first (2026-12-04)
+        if ((float) $client->solde_ouverture != 0.0) {
+            $o = (float) $client->solde_ouverture;
+            $rows[] = ['date' => $client->solde_ouverture_date ?? $client->created_at?->copy()->startOfDay(), 'element' => 'Solde d’ouverture', 'ref' => '—',
+                'debit' => $o > 0 ? $o : 0.0, 'credit' => $o < 0 ? -$o : 0.0, 'kind' => 'ouverture', 'id' => $client->id, 'sort' => -1];
+        }
         foreach ($client->factures()->whereNull('caisse_ticket_id')->get() as $f) {
             $paid = $f->resteAPayer() <= 0.009;
             if ($hidePaid && $paid) {
@@ -44,6 +50,12 @@ class GrandLivre
             $ref = $r->facture ? $pre('FAC', $r->facture->numero) : ($r->bonLivraison ? $pre('BL', $r->bonLivraison->numero) : '—');
             $rows[] = ['date' => $r->date, 'element' => 'Règlement '.$r->modeLabel(), 'ref' => $ref, 'debit' => 0.0, 'credit' => (float) $r->montant, 'kind' => 'reglement', 'id' => $r->id, 'sort' => 1,
                 'detail' => trim(implode(' · ', array_filter([$r->numero_cheque ? 'n° '.$r->numero_cheque : null, $r->banque]))) ?: null];
+        }
+        foreach (\App\Models\BonRetour::where('client_id', $client->id)->whereHas('bonLivraison', fn ($q) => $q->whereDoesntHave('facture'))->get() as $t) {
+            if ($hidePaid && in_array($t->bon_livraison_id, $hiddenBls, true)) {
+                continue;
+            }
+            $rows[] = ['date' => $t->date, 'element' => 'Bon de retour', 'ref' => $t->numero, 'debit' => 0.0, 'credit' => (float) $t->total, 'kind' => 'retour', 'id' => $t->id, 'sort' => 2];
         }
         foreach ($client->avoirs()->get() as $a) {
             if ($hidePaid && $a->facture_id && in_array($a->facture_id, $hiddenFactures, true)) {

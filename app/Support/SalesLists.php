@@ -61,7 +61,7 @@ class SalesLists
     public static function bonLivraisons(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = BonLivraison::query()->with(['client', 'facture'])
+        $q = BonLivraison::query()->with(['client', 'facture', 'reglements', 'retours'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)));
 
         return self::dates($q, $f)->latest('date')->latest('id');

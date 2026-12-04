@@ -29,6 +29,8 @@ class Index extends Component
     public string $email = '';
     public string $address = '';
     public $credit_limit = null;
+    public $solde_ouverture = null;
+    public $solde_ouverture_date = null;
 
     public function updatingSearch(): void
     {
@@ -56,6 +58,8 @@ class Index extends Component
         $this->email = (string) $c->email;
         $this->address = (string) $c->address;
         $this->credit_limit = $c->credit_limit;
+        $this->solde_ouverture = (float) $c->solde_ouverture != 0.0 ? (float) $c->solde_ouverture : null;
+        $this->solde_ouverture_date = $c->solde_ouverture_date?->format('Y-m-d');
         $this->showModal = true;
     }
 
@@ -71,7 +75,9 @@ class Index extends Component
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
             'credit_limit' => 'nullable|numeric|min:0',
-        ], [], ['code' => 'code client', 'name' => 'nom', 'prenom' => 'prénom']);
+            'solde_ouverture' => 'nullable|numeric|between:-999999999,999999999',
+            'solde_ouverture_date' => 'nullable|date',
+        ], [], ['code' => 'code client', 'name' => 'nom', 'prenom' => 'prénom', 'solde_ouverture' => 'solde d’ouverture', 'solde_ouverture_date' => 'date du solde']);
 
         Client::updateOrCreate(['id' => $this->editingId], [
             'code' => $this->code !== '' ? $this->code : ($this->editingId ? Client::find($this->editingId)?->code : null),
@@ -82,6 +88,8 @@ class Index extends Component
             'email' => $this->email ?: null,
             'address' => $this->address ?: null,
             'credit_limit' => $this->credit_limit ?: null,
+            'solde_ouverture' => round((float) $this->solde_ouverture, 2),
+            'solde_ouverture_date' => (float) $this->solde_ouverture != 0.0 ? ($this->solde_ouverture_date ?: now()->toDateString()) : null,
         ]);
 
         $this->showModal = false;
@@ -107,6 +115,8 @@ class Index extends Component
         $this->email = '';
         $this->address = '';
         $this->credit_limit = null;
+        $this->solde_ouverture = null;
+        $this->solde_ouverture_date = null;
         $this->resetValidation();
     }
 

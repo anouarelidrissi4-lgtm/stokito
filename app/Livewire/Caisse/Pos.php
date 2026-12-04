@@ -15,6 +15,8 @@ use Livewire\Component;
 /** Point of sale screen (2026-11-25): search or scan, cart, payment, ticket. */
 class Pos extends Component
 {
+    use CreditEtAttente;
+
     use RequiresPermission;
 
     public string $search = '';
@@ -176,7 +178,7 @@ class Pos extends Component
 
     public function clear(): void
     {
-        $this->reset(['cart', 'client_id', 'pay', 'payOpen']);
+        $this->reset(['cart', 'client_id', 'pay', 'payOpen', 'creditOpen']);
     }
 
     public function getTotalsProperty(): array
@@ -235,6 +237,10 @@ class Pos extends Component
     {
         return view('livewire.caisse.pos', [
             'products' => $this->results(),
+            'attentes' => \App\Models\CaisseAttente::orderByDesc('id')->get(),
+            'creditClient' => $this->creditOpen && $this->client_id ? Client::find($this->client_id) : null,
+            'creditTotal' => $this->creditOpen ? \App\Support\VenteCredit::total($this->cartForTicket()) : 0,
+            'lastBl' => $this->lastBlId ? \App\Models\BonLivraison::find($this->lastBlId) : null,
             'clients' => Client::orderBy('name')->get(['id', 'name']),
             'last' => $this->lastTicketId ? CaisseTicket::find($this->lastTicketId) : null,
             'currency' => Societe::current()->currency ?: 'EUR',

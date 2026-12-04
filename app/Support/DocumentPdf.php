@@ -178,7 +178,7 @@ class DocumentPdf
                 'tva_rate' => $bl->tva_rate,
                 'groups' => $bl->vatTotals()['groups'],
                 'ttc' => $bl->total,
-            ] : null,
+            ] + (($sit = $bl->situationPaiement())['paye'] > 0.009 || isset($sit['retour']) ? $sit : []) : null,   // paid / still due (2026-12-04)
             'notes' => null,
         ];
     }

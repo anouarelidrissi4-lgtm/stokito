@@ -46,7 +46,7 @@
                         <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $bl->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ \App\Support\SalesLists::clientLabel($bl->client) }}@if ($bl->client?->code)<span class="block text-xs text-gray-400">{{ $bl->client->code }}</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $bl->date->format('d/m/Y') }}</td>
-                        <td class="px-6 py-4 text-sm text-right text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($bl->total) }}</td>
+                        <td class="px-6 py-4 text-sm text-right text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($bl->total) }}@include('livewire.bon-livraisons._reste')</td>
                         <td class="px-6 py-4 text-sm"><span @class([
                                 'px-2 py-1 rounded-full text-xs font-semibold',
                                 'bg-gray-100 text-gray-600' => $bl->status === 'draft',
@@ -70,7 +70,7 @@
                 <div class="p-4" wire:key="bl-m-{{ $bl->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <label class="min-w-0 flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"><span class="font-semibold text-gray-900">{{ $bl->numero }}</span></label>
-                        <div class="text-end shrink-0"><div class="font-bold text-gray-900 tabular-nums">{{ \App\Support\Fmt::money($bl->total) }}</div><div class="mt-1"><span @class([
+                        <div class="text-end shrink-0"><div class="font-bold text-gray-900 tabular-nums">{{ \App\Support\Fmt::money($bl->total) }}</div>@include('livewire.bon-livraisons._reste')<div class="mt-1"><span @class([
                                 'px-2 py-1 rounded-full text-xs font-semibold',
                                 'bg-gray-100 text-gray-600' => $bl->status === 'draft',
                                 'bg-green-100 text-green-700' => $bl->status === 'delivered',

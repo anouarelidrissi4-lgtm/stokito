@@ -133,6 +133,10 @@ class Form extends Component
             $this->valid_until = now()->addDays((int) (\App\Models\Societe::current()->devis_validite_jours ?: 30))->format('Y-m-d');
             $this->addItem();
         }
+        // « + document » from the customer's file (2026-12-04)
+        if (! $devisId && ($cid = (int) request()->query('client')) && \App\Models\Client::find($cid)) {
+            $this->client_id = $cid;
+        }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
         // « Remise » is an amount in DH unless the document already carries a percentage (2026-12-02)

@@ -149,6 +149,27 @@ class Form extends Component
                 'remise_value' => (float) ($i->remise_value ?? 0),
                 'tva_rate' => $i->tva_rate !== null ? (float) $i->tva_rate : (float) $this->tva_rate,
             ])->toArray();
+            // goods brought back are not invoiced (2026-12-04)
+            if ($retours = \App\Support\Retours::dejaRetourne($bl)) {
+                $avant = $bl->montantApresLignes();
+                $this->items = $bl->items->values()->map(function ($i, $n) use ($retours) {
+                    $garde = round((float) $i->quantity - ($retours[$i->id] ?? 0), 2);
+                    $line = $this->items[$n];
+                    if ($garde < (float) $i->quantity && ($line['remise_type'] ?? '') === 'fixed') {
+                        $line['remise_value'] = round($line['remise_value'] * $garde / (float) $i->quantity, 2);
+                    }
+                    if ($garde < (float) $i->quantity) {
+                        unset($line['nombre'], $line['longueur'], $line['largeur']);
+                    }
+                    $line['quantity'] = $garde;
+
+                    return $line;
+                })->filter(fn ($l) => $l['quantity'] > 0.004)->values()->all();
+                if ($this->remise_type === 'fixed' && $this->remise_value > 0 && $avant > 0) {
+                    $apres = collect($this->items)->sum(fn ($l) => $this->ligneTotal($l));
+                    $this->remise_value = round($this->remise_value * $apres / $avant, 2);
+                }
+            }
         } elseif ($ticketId = (int) request()->query('ticket')) {
             // invoice asked by a till customer: same lines and prices; the ticket already paid and took the stock
             $t = \App\Models\CaisseTicket::with('lignes')->findOrFail($ticketId);
@@ -185,6 +206,10 @@ class Form extends Component
         } else {
             $this->tva_rate = $this->defaultVatRate();
             $this->addItem();
+        }
+        // « + document » from the customer's file (2026-12-04)
+        if (! $factureId && ! $blId && ($cid = (int) request()->query('client')) && \App\Models\Client::find($cid)) {
+            $this->client_id = $cid;
         }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();

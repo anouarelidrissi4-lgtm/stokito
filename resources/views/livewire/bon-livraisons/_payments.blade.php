@@ -9,7 +9,8 @@
             'mode' => \App\Support\SalesLists::MODES[$p['mode']] ?? $p['mode'], 'compte' => null,
             'detail' => $detail($p['banque'] ?? null, $p['numero_cheque'] ?? null, ! empty($p['date_echeance']) ? \Illuminate\Support\Carbon::parse($p['date_echeance'])->format('d/m/Y') : null, $p['tireur'] ?? null), 'obs' => $p['notes'] ?? null, 'montant' => (float) $p['montant']]);
     $regle = $rows->sum('montant');
-    $reste = round((float) $this->totalTtc - $regle, 2);
+    $retourne = isset($this->bonLivraison) && $this->bonLivraison ? $this->bonLivraison->montantRetour() : 0;
+    $reste = round((float) $this->totalTtc - $retourne - $regle, 2);
     $field = 'w-full rounded-md border-gray-300 text-sm';
     $modes = $payGroup === 'papier' ? ['cheque' => 'Chèque', 'effet' => 'Effet'] : ['especes' => 'Espèces', 'virement' => 'Virement', 'versement' => 'Versement', 'transfert' => 'Transfert cash'];
     if ($payMode && ! isset($modes[$payMode])) {
@@ -19,7 +20,7 @@
     $choices = ['especes' => 'Espèces', 'virement' => 'Virement', 'versement' => 'Versement', 'transfert' => 'Transfert cash', 'cheque' => 'Chèque', 'effet' => 'Effet'];
     $editing = $payEditKey !== null;
 @endphp
-<div id="reglements" class="rounded-xl border border-gray-200 bg-white" x-data="{ choose: false }">
+<div id="reglements" class="rounded-xl border border-gray-200 bg-white" x-data="{ choose: false }" @if (request()->query('regler')) x-init="setTimeout(() => $el.scrollIntoView({ block: 'start' }), 200)" @endif>
     <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
         <div>
             <h3 class="font-semibold text-gray-900">Règlements</h3>

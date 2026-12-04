@@ -20,12 +20,12 @@
         'clients.index' => 'user', 'bons-de-chargement.index' => 'truck', 'reglements-clients.index' => 'coins', 'soldes-clients.index' => 'wallet', 'plafonds-clients.index' => 'alert',
         'fournisseurs.index' => 'user', 'reglements-fournisseurs.index' => 'coins', 'soldes-fournisseurs.index' => 'wallet',
         'caisse.pos' => 'receipt', 'caisse.tickets' => 'doc', 'caisse.clotures' => 'clock',
-        'depenses.index' => 'wallet', 'depenses.recurrentes' => 'clock', 'personnel.index' => 'user', 'personnel.pointage' => 'clock', 'tresorerie.comptes-bancaires' => 'wallet', 'tresorerie.porte-feuilles' => 'coins', 'cheques-fournisseurs.index' => 'doc', 'tresorerie.mouvements-bancaires' => 'chart',
+        'depenses.index' => 'wallet', 'depenses.recurrentes' => 'clock', 'personnel.index' => 'user', 'personnel.pointage' => 'clock', 'tresorerie.comptes-bancaires' => 'wallet', 'tresorerie.porte-feuilles' => 'coins', 'cheques-clients.index' => 'doc', 'retours-clients.index' => 'truck', 'cheques-fournisseurs.index' => 'doc', 'tresorerie.mouvements-bancaires' => 'chart',
         'statistiques.index' => 'chart', 'documents-externes.index' => 'folder', 'rappels.index' => 'clock', 'utilisateurs.index' => 'user', 'societe.edit' => 'cog',
     ];
     // document sub-groups (2026-11-25): an "Ajouter" row and a "Liste" row folded under the document name
     $docGroups = [
-        'devis' => ['Devis', 'doc'], 'bon-livraisons' => ['Bons de livraison', 'truck'], 'factures' => ['Factures', 'doc'],
+        'devis' => ['Devis', 'doc'], 'commandes-clients' => ['Commandes clients', 'cart'], 'bon-livraisons' => ['Bons de livraison', 'truck'], 'factures' => ['Factures', 'doc'],
         'avoirs-clients' => ['Avoirs', 'coins'], 'commande-fournisseurs' => ['Bons de commande', 'cart'], 'factures-achat' => ['Factures d’achat', 'doc'], 'avoirs-fournisseurs' => ['Avoirs', 'coins'],
     ];
     $groupOf = function ($item) use ($docGroups) {
