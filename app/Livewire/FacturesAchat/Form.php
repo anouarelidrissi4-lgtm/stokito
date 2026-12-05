@@ -35,7 +35,7 @@ class Form extends Component
 
     public $tva_rate = 20;
 
-    public $remise_type = 'percent';
+    public $remise_type = 'fixed';
 
     public $remise_value = 0;
 
@@ -121,6 +121,9 @@ class Form extends Component
             $this->tva_rate = (float) $f->tva_rate;
             $this->remise_type = $f->remise_type ?: 'percent';
             $this->remise_value = (float) $f->remise_value;
+            if ($this->remise_value == 0) {
+                $this->remise_type = 'fixed';
+            }
             $this->notes = (string) $f->notes;
             $this->items = $f->items->map(fn ($i) => [...$this->dimensionsOf($i), 'product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price])->toArray();
             $this->commandeIds = $f->commandes->pluck('id')->all();

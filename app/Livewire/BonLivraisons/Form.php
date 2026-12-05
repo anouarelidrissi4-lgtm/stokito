@@ -31,7 +31,7 @@ class Form extends Component
     public $tva_rate = 20;
 
     #[Validate('required|in:percent,fixed')]
-    public $remise_type = 'percent';
+    public $remise_type = 'fixed';
 
     #[Validate('nullable|numeric|min:0')]
     public $remise_value = 0;
@@ -145,8 +145,8 @@ class Form extends Component
         }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
-        // « Remise » is an amount in DH unless the document already carries a percentage (2026-12-02)
-        if (\App\Support\Plans::currency() === 'MAD' && (float) $this->remise_value == 0) {
+        // « Remise » is an amount in the company currency unless the document already carries a percentage (2026-12-05)
+        if ((float) $this->remise_value == 0) {
             $this->remise_type = 'fixed';
         }
         // « Régler » from the list opens the payment panel straight away (2026-12-04)

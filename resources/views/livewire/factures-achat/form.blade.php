@@ -209,8 +209,8 @@
                 <label class="block text-sm font-medium text-gray-700 mb-1">Remise</label>
                 <div class="flex gap-2">
                     <select wire:model.live="remise_type" class="rounded-md border-gray-300 text-sm">
-                        <option value="percent">%</option>
                         <option value="fixed">{{ \App\Models\Societe::current()->currency }}</option>
+                        <option value="percent">%</option>
                     </select>
                     <input wire:model.live="remise_value" type="number" step="0.01" min="0" class="w-full rounded-md border-gray-300 text-sm">
                 </div>

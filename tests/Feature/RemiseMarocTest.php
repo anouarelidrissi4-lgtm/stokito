@@ -29,7 +29,7 @@ class RemiseMarocTest extends TestCase
         $this->companyUser('FR');
 
         foreach (self::FORMS as $form) {
-            $t = Livewire::test($form)->assertSet('remise_type', 'percent')->assertSee('data-label="Réduction"', false);
+            $t = Livewire::test($form)->assertSet('remise_type', 'fixed')->assertSee('data-label="Réduction"', false);
             $this->assertSame(1, substr_count($t->html(), 'wire:model.live="remise_value"'), $form);
         }
     }

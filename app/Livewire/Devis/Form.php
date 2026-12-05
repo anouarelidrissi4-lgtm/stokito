@@ -35,7 +35,7 @@ class Form extends Component
     public $objet = '';
 
     #[Validate('required|in:percent,fixed')]
-    public $remise_type = 'percent';
+    public $remise_type = 'fixed';
 
     #[Validate('nullable|numeric|min:0')]
     public $remise_value = 0;
@@ -128,8 +128,6 @@ class Form extends Component
         } else {
             $this->tva_rate = $this->defaultVatRate();
             $this->prochainNumero = \App\Support\Tenant::nextNumero(Devis::class, 'DEV-');
-            // « Autre réduction » starts on the amount for companies in DH, on % otherwise (2026-11-30)
-            $this->remise_type = \App\Support\Plans::currency() === 'MAD' ? 'fixed' : 'percent';
             $this->valid_until = now()->addDays((int) (\App\Models\Societe::current()->devis_validite_jours ?: 30))->format('Y-m-d');
             $this->addItem();
         }
@@ -139,8 +137,8 @@ class Form extends Component
         }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
-        // « Remise » is an amount in DH unless the document already carries a percentage (2026-12-02)
-        if (\App\Support\Plans::currency() === 'MAD' && (float) $this->remise_value == 0) {
+        // « Remise » is an amount in the company currency unless the document already carries a percentage (2026-12-05)
+        if ((float) $this->remise_value == 0) {
             $this->remise_type = 'fixed';
         }
     }

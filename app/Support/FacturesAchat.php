@@ -45,7 +45,9 @@ class FacturesAchat
         $first = $commandes->first();
         $tva = (float) ($first->tva_rate ?? 20);
         if ($commandes->count() === 1) {
-            return [$tva, $first->remise_type ?: 'percent', (float) ($first->remise_value ?? 0)];
+            $value = (float) ($first->remise_value ?? 0);
+
+            return [$tva, $value > 0 ? ($first->remise_type ?: 'percent') : 'fixed', $value];
         }
 
         return [$tva, 'fixed', round((float) $commandes->sum(fn ($c) => $c->montantRemise()), 2)];

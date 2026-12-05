@@ -33,7 +33,7 @@ class Form extends Component
     public bool $avecTva = true;
 
     #[Validate('required|in:percent,fixed')]
-    public $remise_type = 'percent';
+    public $remise_type = 'fixed';
 
     #[Validate('nullable|numeric|min:0')]
     public $remise_value = 0;
@@ -149,6 +149,10 @@ class Form extends Component
             $this->addItem();
         }
         $this->applyCopilotPrefill();
+        // « Remise » is an amount in the company currency unless the document already carries a percentage (2026-12-05)
+        if ((float) $this->remise_value == 0) {
+            $this->remise_type = 'fixed';
+        }
     }
 
     public function addItem()
