@@ -223,6 +223,18 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
 /* Product line heads (2026-12-05): the yellow of the logo, black text, light and dark */
 .sp-app thead.sp-lines-head, .sp-app thead.sp-lines-head > tr, .sp-app div.sp-lines-head { background-color: #ffcc00 !important; }
 .sp-app thead.sp-lines-head th, .sp-app div.sp-lines-head { color: #18181b !important; font-weight: 700 !important; }
+/* The whole line section too, rows, figures and all (2026-12-05). Light mode only; fields stay white to be read. */
+html:not(.dark) .sp-app .sp-lines-box, html:not(.dark) .sp-app .sp-lines-box tbody, html:not(.dark) .sp-app .sp-lines-box tbody > tr, html:not(.dark) .sp-app .sp-lines-box tbody > tr > td { background-color: #ffcc00 !important; }
+html:not(.dark) .sp-app .sp-lines-box tbody > tr + tr, html:not(.dark) .sp-app .sp-lines-box > div + div { border-color: rgba(24, 24, 27, .18) !important; }
+html:not(.dark) .sp-app .sp-lines-box input:not([type=checkbox]):not([type=radio]), html:not(.dark) .sp-app .sp-lines-box select, html:not(.dark) .sp-app .sp-lines-box textarea { background-color: #fff !important; border-color: #d4a900 !important; }
+html:not(.dark) .sp-app .sp-lines-box button[title="Ajouter un produit"], html:not(.dark) .sp-app .sp-lines-box button[wire\:click^="removeItem"], html:not(.dark) .sp-app .sp-lines-box button[wire\:click="addItem"] { background-color: #fff; border-color: #d4a900; }
+html:not(.dark) .sp-app .sp-lines-box button[wire\:click="addItem"]:hover { background-color: #f4fbf6; }
+html:not(.dark) .sp-app .sp-lines-box button[wire\:click^="removeItem"] { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; border-radius: .5rem; color: #b91c1c !important; }
+html:not(.dark) .sp-app .sp-lines-box :is(td, td p, td span, label, label span, p, p span, p b, .text-gray-400, .text-gray-500, .text-gray-600, .text-gray-700, .text-gray-900, .text-zinc-500),
+html:not(.dark) .sp-app .sp-lines-box tbody td::before { color: #18181b !important; }
+html:not(.dark) .sp-app .sp-lines-box :is(.text-green-600, .text-green-700) { color: #14532d !important; }
+html:not(.dark) .sp-app .sp-lines-box :is(.text-red-500, .text-red-600, .text-red-700) { color: #991b1b !important; }
+html:not(.dark) .sp-app .sp-lines-box :is(.text-amber-700, .text-amber-800) { color: #451a03 !important; }
 
 
 /* sr-only leak (2026-11-28): Tailwind's .sr-only is position:absolute. Inside a scrolling table wrapper (overflow-x:auto) that is not

@@ -123,7 +123,7 @@
     // Morocco: no per-line discount column, unless a line already carries one (never hide a discount that counts)
     $showLineRemise = ! $mad || collect($items)->contains(fn ($i) => (float) ($i['remise_value'] ?? 0) > 0);
 @endphp
-<table class="sp-lines min-w-full divide-y divide-gray-200">
+<table class="sp-lines-box sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="sp-lines-head">
                         <tr>
                             <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>

@@ -21,7 +21,7 @@
         <div class="sp-lines-head hidden sm:grid grid-cols-6 gap-2 px-4 py-2 text-xs font-semibold">
             <span class="col-span-3">Produit</span><span class="text-right">Quantité</span><span class="text-right">Prix U. HT</span><span></span>
         </div>
-        <div class="sp-band border-t border-gray-200 divide-y divide-gray-100">
+        <div class="sp-lines-box border-t border-gray-200 divide-y divide-gray-100">
             @foreach ($items as $i => $l)
                 <div class="p-4 grid grid-cols-6 gap-2 items-end" wire:key="cl-{{ $l['uid'] }}">
                     <div class="col-span-6 sm:col-span-3">
@@ -35,7 +35,7 @@
                 </div>
             @endforeach
         </div>
-        <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="sp-lines-box p-4 flex flex-wrap items-center justify-between gap-3">
             <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#16a34a] text-[#15803d] text-sm font-semibold">+ Ajouter une ligne</button>
             <p class="text-sm text-gray-600">Total{{ $t['tva'] > 0 ? ' TTC' : '' }} : <span class="text-xl font-bold text-gray-900 tabular-nums">{{ $money($t['ttc']) }}</span></p>
         </div>
