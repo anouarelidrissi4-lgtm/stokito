@@ -99,7 +99,7 @@
                     </ul>
                     <div class="p-3 flex gap-2">
                         <button type="button" @click="open = false" class="px-3 py-2 rounded-lg text-zinc-600 hover:bg-zinc-100">Annuler</button>
-                        <button type="button" @click="save()" :disabled="saving" class="flex-1 py-2 rounded-lg bg-zinc-900 text-white font-semibold hover:bg-zinc-700 disabled:opacity-60" x-text="saving ? 'Enregistrement...' : 'Enregistrer'">Enregistrer</button>
+                        <button type="button" @click="save()" :disabled="saving" class="flex-1 py-2 rounded-lg bg-[#16a34a] text-white font-semibold hover:bg-[#15803d] disabled:opacity-60" x-text="saving ? 'Enregistrement...' : 'Enregistrer'">Enregistrer</button>
                     </div>
                 </div>
             </div>
@@ -304,7 +304,7 @@
                 </div>
                 <div class="flex justify-end gap-2 mt-4">
                     <button wire:click="$set('showModal', false)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>
-                    <button wire:click="save" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700">Enregistrer</button>
+                    <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
                 </div>
             </div>
         </div>

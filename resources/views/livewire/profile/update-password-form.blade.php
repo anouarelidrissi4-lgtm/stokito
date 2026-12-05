@@ -70,7 +70,7 @@ new class extends Component
         </div>
 
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button class="!bg-[#16a34a] !border-[#16a34a] hover:!bg-[#15803d]">{{ __('Save') }}</x-primary-button>
 
             <x-action-message class="me-3" on="password-updated">
                 {{ __('Saved.') }}

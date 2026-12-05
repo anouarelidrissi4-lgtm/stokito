@@ -206,7 +206,7 @@
                 </div>
                 <div class="grid grid-cols-[auto_1fr] gap-2 p-4 pt-0">
                     <button type="button" wire:click="$set('creditOpen', false)" class="ind-h border border-zinc-200 bg-white px-4 py-3 rounded-lg">Retour</button>
-                    <button type="button" wire:click="vendreACredit" wire:loading.attr="disabled" class="ind-h text-xl border border-zinc-200 bg-[#ffcc00] px-4 py-3 shadow-sm disabled:opacity-40 rounded-lg" @disabled(! $creditClient)>Enregistrer le crédit</button>
+                    <button type="button" wire:click="vendreACredit" wire:loading.attr="disabled" class="ind-h text-xl bg-[#16a34a] !text-white hover:bg-[#15803d] px-4 py-3 shadow-sm disabled:opacity-40 rounded-lg" @disabled(! $creditClient)>Enregistrer le crédit</button>
                 </div>
             </div>
         </div>

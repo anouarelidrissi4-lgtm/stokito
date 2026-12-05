@@ -155,6 +155,6 @@
     </div>
 
     <div class="p-6 border-t border-gray-100 flex justify-end">
-        <button type="button" wire:click="save" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-indigo-700">Enregistrer le menu</button>
+        <button type="button" wire:click="save" class="bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer le menu</button>
     </div>
 </div>
