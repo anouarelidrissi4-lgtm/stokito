@@ -232,3 +232,6 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
    positioned, it escapes the clipping and widens the whole page on phones (blank strip on the right in Safari). Fixed = viewport-relative,
    so it can never add scroll width. Only the app shell: public pages keep the default. */
 .sp-app .sr-only { position: fixed; }
+
+/* « Imprimer » on selected rows of a list (2026-12-05) */
+@media print { [data-sp-hide] { display: none !important; } }

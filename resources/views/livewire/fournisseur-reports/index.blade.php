@@ -11,7 +11,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Fournisseur</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Solde du</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Dossier</th>
                 </tr>
@@ -19,7 +19,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($fournisseurs as $fournisseur)
                     <tr wire:key="fr-{{ $fournisseur->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $fournisseur->name }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$fournisseur->id" />{{ $fournisseur->name }}</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold {{ $fournisseur->solde_calcule > 0 ? 'text-red-600' : 'text-gray-900' }} whitespace-nowrap">{{ \App\Support\Fmt::money($fournisseur->solde_calcule) }}</td>
                         <td class="px-6 py-4 text-right text-sm">
                             <a href="{{ route('dossier-fournisseurs.show', $fournisseur->id) }}" wire:navigate title="Voir le dossier" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900 align-middle"><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir le dossier</span></a>

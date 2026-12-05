@@ -13,7 +13,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Nom</th>
                     @if (! $typeFilter)
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                     @endif
@@ -26,7 +26,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($comptes as $compte)
                     <tr wire:key="compte-{{ $compte->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $compte->name }}@if($compte->bank_name) <span class="text-gray-400">({{ $compte->bank_name }})</span>@endif</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$compte->id" />{{ $compte->name }}@if($compte->bank_name) <span class="text-gray-400">({{ $compte->bank_name }})</span>@endif</td>
                         @if (! $typeFilter)
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $compte->type === 'banque' ? 'Banque' : 'Caisse' }}</td>
                         @endif

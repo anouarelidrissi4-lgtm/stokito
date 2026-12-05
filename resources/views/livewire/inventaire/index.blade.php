@@ -15,7 +15,7 @@
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-5 py-3 text-start text-xs font-semibold text-slate-500 uppercase">Numéro</th>
+                        <th class="px-5 py-3 text-start text-xs font-semibold text-slate-500 uppercase"><x-row-check-all />Numéro</th>
                         <th class="px-5 py-3 text-start text-xs font-semibold text-slate-500 uppercase">Date</th>
                         <th class="px-5 py-3 text-start text-xs font-semibold text-slate-500 uppercase">Par</th>
                         <th class="px-5 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Produits comptés</th>
@@ -26,7 +26,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($inventaires as $inv)
                         <tr wire:key="inv-{{ $inv->id }}" class="hover:bg-slate-50">
-                            <td class="px-5 py-3 text-sm font-semibold text-slate-900 whitespace-nowrap">{{ $inv->numero }}</td>
+                            <td class="px-5 py-3 text-sm font-semibold text-slate-900 whitespace-nowrap"><x-row-check :id="$inv->id" />{{ $inv->numero }}</td>
                             <td class="px-5 py-3 text-sm text-slate-600 whitespace-nowrap">{{ $inv->date->format('d/m/Y') }}</td>
                             <td class="px-5 py-3 text-sm text-slate-600">{{ $inv->user->name ?? '-' }}</td>
                             <td class="px-5 py-3 text-sm text-end text-slate-900">{{ $inv->nb_produits }}</td>

@@ -8,6 +8,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
@@ -98,7 +100,16 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        if (\App\Support\Tenant::tryDelete(Client::findOrFail($id))) {
+        $model = Client::findOrFail($id);
+        // the database would erase these together with it (2026-12-05)
+        foreach (['devis', 'bon_livraisons', 'factures', 'avoirs_clients', 'reglements_clients', 'commandes_clients', 'bons_retour'] as $table) {
+            if (\Illuminate\Support\Facades\DB::table($table)->where('client_id', $model->id)->exists()) {
+                session()->flash('error', 'Suppression impossible : ce client a des documents (devis, BL, factures, avoirs, règlements). Ils seraient effacés avec lui.');
+
+                return;
+            }
+        }
+        if (\App\Support\Tenant::tryDelete($model)) {
             session()->flash('success', 'Client supprimé.');
         }
     }

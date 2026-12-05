@@ -13,7 +13,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Numéro</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Numéro</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Motif</th>
@@ -24,7 +24,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($avoirs as $avoir)
                     <tr wire:key="avf-{{ $avoir->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $avoir->numero }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$avoir->id" />{{ $avoir->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $avoir->fournisseur->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}</td>

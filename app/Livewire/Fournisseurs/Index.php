@@ -8,6 +8,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
@@ -69,7 +71,16 @@ class Index extends Component
 
     public function delete(int $id): void
     {
-        if (\App\Support\Tenant::tryDelete(Fournisseur::findOrFail($id))) {
+        $model = Fournisseur::findOrFail($id);
+        // the database would erase these together with it (2026-12-05)
+        foreach (['commande_fournisseurs', 'factures_achat', 'reglements_fournisseurs', 'avoirs_fournisseurs', 'cheques_effets_fournisseurs'] as $table) {
+            if (\Illuminate\Support\Facades\DB::table($table)->where('fournisseur_id', $model->id)->exists()) {
+                session()->flash('error', 'Suppression impossible : ce fournisseur a des documents (bons de commande, factures d’achat, règlements). Ils seraient effacés avec lui.');
+
+                return;
+            }
+        }
+        if (\App\Support\Tenant::tryDelete($model)) {
             session()->flash('success', 'Fournisseur supprimé.');
         }
     }

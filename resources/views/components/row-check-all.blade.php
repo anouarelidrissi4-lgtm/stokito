@@ -1,0 +1,1 @@
+<input type="checkbox" x-data aria-label="Tout sélectionner" title="Tout sélectionner" x-bind:checked="$store.rows.ids.length > 0 && $store.rows.ids.length >= $store.rows.total()" x-on:change="$store.rows.all($event.target.checked)" class="sp-pick-all me-3 h-4 w-4 shrink-0 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900 align-middle print:hidden">

@@ -41,7 +41,7 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">N° facture</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />N° facture</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bon(s) de commande</th>
                         <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
@@ -54,7 +54,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($factures as $f)
                         <tr wire:key="fa-{{ $f->id }}">
-                            <td class="px-3 py-4 text-sm whitespace-nowrap">
+                            <td class="px-3 py-4 text-sm whitespace-nowrap"><x-row-check :id="$f->id" />
                                 <span class="font-medium text-gray-900">{{ $f->numero }}</span>
                                 @if ($f->numero_fournisseur)<span class="block text-xs text-gray-400">Fourn. : {{ $f->numero_fournisseur }}</span>@endif
                             </td>
@@ -96,7 +96,7 @@
             @forelse ($factures as $f)
                 <div class="p-4" wire:key="fam-{{ $f->id }}">
                     <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
+                        <div class="min-w-0"><x-row-check :id="$f->id" />
                             <div class="font-semibold text-gray-900">{{ $f->numero }} <span class="text-xs font-normal text-gray-400">{{ $f->date->format('d/m/Y') }}</span></div>
                             <div class="text-sm text-gray-700 truncate">{{ $f->fournisseur->name ?? '—' }}</div>
                             <div class="text-xs text-gray-400">{{ $f->numero_fournisseur ? 'Fourn. : '.$f->numero_fournisseur.' · ' : '' }}{{ $f->commandes->pluck('numero')->join(', ') ?: 'Directe' }}</div>

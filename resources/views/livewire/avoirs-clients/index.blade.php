@@ -13,7 +13,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Numéro</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Numéro</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Motif</th>
@@ -24,7 +24,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($avoirs as $avoir)
                     <tr wire:key="avc-{{ $avoir->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $avoir->numero }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$avoir->id" />{{ $avoir->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $avoir->client->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}@if ($avoir->facture)<span class="block text-xs text-gray-400">Facture {{ $avoir->facture->numero }}</span>@endif @if (isset($enStock[$avoir->id]))<span class="block text-xs font-semibold text-emerald-700">Marchandise remise en stock</span>@endif</td>

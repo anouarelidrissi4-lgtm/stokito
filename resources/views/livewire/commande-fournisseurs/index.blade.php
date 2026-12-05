@@ -13,7 +13,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Numéro</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Numéro</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
@@ -24,7 +24,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($commandes as $commande)
                     <tr wire:key="cf-{{ $commande->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $commande->numero }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$commande->id" />{{ $commande->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $commande->fournisseur->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $commande->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-right text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($commande->total) }}</td>

@@ -9,6 +9,8 @@ use Livewire\WithFileUploads;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use WithFileUploads, \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public bool $showModal = false;

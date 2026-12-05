@@ -51,7 +51,7 @@
             @else
                 <ul class="divide-y divide-slate-100">
                     @foreach ($employes as $e)
-                        <li wire:key="emp-{{ $e->id }}" class="p-4 flex flex-col lg:flex-row lg:items-center gap-3 {{ $e->actif ? '' : 'opacity-60' }}">
+                        <li wire:key="emp-{{ $e->id }}" class="p-4 flex flex-col lg:flex-row lg:items-center gap-3 {{ $e->actif ? '' : 'opacity-60' }}"><x-row-check :id="$e->id" />
                             <a href="{{ route('personnel.show', $e->id) }}" wire:navigate class="flex items-center gap-3 min-w-0 lg:w-72">
                                 <span class="grid place-items-center w-10 h-10 shrink-0 rounded-full bg-slate-100 text-slate-700 font-bold">{{ mb_strtoupper(mb_substr($e->nom, 0, 1)) }}</span>
                                 <span class="min-w-0">

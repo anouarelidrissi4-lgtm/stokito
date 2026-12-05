@@ -14,7 +14,7 @@
 <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Nom</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ \App\Support\Countries::for(\App\Models\Societe::current())['client'] }}</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Téléphone</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
@@ -24,7 +24,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($fournisseurs as $f)
                         <tr wire:key="four-{{ $f->id }}">
-                            <td class="px-4 py-3 text-sm text-gray-900">{{ $f->name }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900"><x-row-check :id="$f->id" />{{ $f->name }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $f->ice ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $f->phone ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $f->email ?? '-' }}</td>

@@ -14,7 +14,7 @@
 <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Nom</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produits</th>
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                     </tr>
@@ -22,7 +22,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($categories as $category)
                         <tr wire:key="cat-{{ $category->id }}">
-                            <td class="px-6 py-4 text-sm text-gray-900">{{ $category->name }}</td>
+                            <td class="px-6 py-4 text-sm text-gray-900"><x-row-check :id="$category->id" />{{ $category->name }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $category->products_count }}</td>
                             <td class="px-6 py-4 text-right text-sm whitespace-nowrap space-x-1">
                                 <button wire:click="edit({{ $category->id }})" class="h-8 px-3 inline-flex items-center gap-1 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>

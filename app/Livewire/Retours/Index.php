@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public string $search = '';

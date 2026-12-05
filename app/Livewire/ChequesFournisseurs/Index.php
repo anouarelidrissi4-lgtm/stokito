@@ -10,6 +10,8 @@ use Livewire\Component;
 /** Chèques / effets fournisseurs (2026-11-27): filters on the due date, totals, list grouped by supplier, PDF. */
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     #[Url(as: 'q')]
     public string $search = '';
 

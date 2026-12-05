@@ -15,6 +15,8 @@ use Livewire\Component;
 /** Recurring expenses (2026-11-26): rent, Internet, salaries... entered once, created on each due date. */
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use RequiresPermission;
 
     public bool $showModal = false;

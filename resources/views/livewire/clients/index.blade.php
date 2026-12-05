@@ -21,7 +21,7 @@
 <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code client</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Code client</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Prénom</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ $idLabel }}</th>
@@ -33,7 +33,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($clients as $client)
                         <tr wire:key="client-{{ $client->id }}">
-                            <td class="px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $client->code ?? '-' }}</td>
+                            <td class="px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$client->id" />{{ $client->code ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-900">{{ $client->name }}</td>
                             <td class="px-4 py-3 text-sm text-gray-700">{{ $client->prenom ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $client->ice ?? '-' }}</td>
@@ -57,7 +57,7 @@
                 @forelse ($clients as $client)
                     <div class="p-4" wire:key="client-m-{{ $client->id }}">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
+                            <div class="min-w-0"><x-row-check :id="$client->id" />
                                 <p class="font-semibold text-gray-900 break-words">{{ trim($client->name.' '.($client->prenom ?? '')) }}</p>
                                 <p class="text-xs text-gray-400">{{ implode(' · ', array_filter([$client->code, $client->ice])) }}</p>
                             </div>

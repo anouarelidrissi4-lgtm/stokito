@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8" x-data="{
+<div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx x-data="{
         printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
     }">
     @php
@@ -109,6 +109,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
+                    <th class="ps-4 pe-0 py-3 w-8 print:hidden"><x-row-check-all /></th>
                     @foreach ($columns as $c)
                         @continue(! $c['visible'])
                         <th class="px-4 py-3 text-{{ $c['align'] === 'right' ? 'right' : 'left' }} text-xs font-medium text-gray-500 uppercase whitespace-nowrap">{{ $c['label'] }}</th>
@@ -119,6 +120,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($products as $product)
                     <tr wire:key="prod-{{ $product->id }}">
+                        <td class="ps-4 pe-0 py-3 w-8 print:hidden"><x-row-check :id="$product->id" /></td>
                         @foreach ($columns as $c)
                             @continue(! $c['visible'])
                             <td class="px-4 py-3 text-sm {{ $c['align'] === 'right' ? 'text-right whitespace-nowrap text-gray-700' : ($c['key'] === 'ref' ? 'font-medium text-gray-900 whitespace-nowrap' : ($c['key'] === 'name' ? 'text-gray-900 min-w-[200px]' : 'text-gray-500')) }}">@include('livewire.products.cell', ['key' => $c['key'], 'p' => $product])</td>

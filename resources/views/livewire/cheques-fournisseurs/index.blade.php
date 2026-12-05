@@ -60,7 +60,7 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-gray-50 text-xs text-gray-500">
                     <tr>
-                        <th class="px-3 py-2.5 text-start font-semibold">Dépôt</th>
+                        <th class="px-3 py-2.5 text-start font-semibold"><x-row-check-all />Dépôt</th>
                         <th class="px-3 py-2.5 text-start font-semibold">Échéance</th>
                         <th class="px-3 py-2.5 text-start font-semibold">Fournisseur</th>
                         <th class="px-3 py-2.5 text-start font-semibold">Bon de commande</th>
@@ -81,7 +81,7 @@
                         </tr>
                         @foreach ($list as $c)
                             <tr wire:key="ch-{{ $c->id }}">
-                                <td class="px-3 py-2.5 whitespace-nowrap text-gray-700">{{ $c->date_emission?->format('d/m/Y') }}</td>
+                                <td class="px-3 py-2.5 whitespace-nowrap text-gray-700"><x-row-check :id="$c->id" />{{ $c->date_emission?->format('d/m/Y') }}</td>
                                 <td class="px-3 py-2.5 whitespace-nowrap {{ $c->isEnRetard() ? 'text-red-600 font-semibold' : 'text-gray-700' }}">{{ $c->date_echeance?->format('d/m/Y') }}</td>
                                 <td class="px-3 py-2.5 text-gray-900">{{ $c->fournisseur->name ?? '—' }}</td>
                                 <td class="px-3 py-2.5 text-gray-700 whitespace-nowrap">{{ $bonLabel($c) }}</td>
@@ -116,7 +116,7 @@
                 @foreach ($list as $c)
                     <div class="px-4 py-3 border-b border-gray-100" wire:key="chm-{{ $c->id }}">
                         <div class="flex items-start justify-between gap-3">
-                            <div class="min-w-0">
+                            <div class="min-w-0"><x-row-check :id="$c->id" />
                                 <p class="text-sm font-semibold text-gray-900">{{ $c->typeLabel() }} n° {{ $c->numero_cheque }}</p>
                                 <p class="text-xs text-gray-500">Dépôt {{ $c->date_emission?->format('d/m/Y') }} · <span class="{{ $c->isEnRetard() ? 'text-red-600 font-semibold' : '' }}">Échéance {{ $c->date_echeance?->format('d/m/Y') }}</span></p>
                                 <p class="text-xs text-gray-500">{{ implode(' · ', array_filter([$c->compteLabel(), $c->reglementFournisseur?->commandeFournisseur?->numero])) }}</p>

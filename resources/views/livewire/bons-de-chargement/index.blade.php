@@ -30,6 +30,9 @@
             <a :href="url + '?ids=' + sel.join(',')" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-700">
                 <x-sp-icon name="printer" class="w-4 h-4" /> Imprimer la sélection
             </a>
+            <button type="button" @click="if (confirm('Supprimer ' + sel.length + ' bon(s) de chargement ? C’est définitif.')) { $wire.deleteSelection(sel); sel = [] }" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]">
+                <x-sp-icon name="trash" class="w-4 h-4" /> Supprimer la sélection
+            </button>
             <button type="button" @click="sel = []" class="text-sm text-zinc-600 underline">Tout désélectionner</button>
         </div>
 

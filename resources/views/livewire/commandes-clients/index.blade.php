@@ -17,7 +17,7 @@
         </div>
         <div class="divide-y divide-gray-100">
             @forelse ($commandes as $c)
-                <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" wire:key="cmd-{{ $c->id }}">
+                <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" wire:key="cmd-{{ $c->id }}"><x-row-check :id="$c->id" />
                     <div class="flex-1 min-w-[12rem]">
                         <p class="text-sm font-semibold text-gray-900">{{ $c->numero }} · {{ \App\Support\SalesLists::clientLabel($c->client) }}</p>
                         <p class="text-xs text-gray-500">{{ $c->date->format('d/m/Y') }}@if ($c->date_prevue) · à livrer le {{ $c->date_prevue->format('d/m/Y') }}@endif · {{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}@if ($c->bonLivraison) ({{ $c->bonLivraison->numero }})@endif</p>

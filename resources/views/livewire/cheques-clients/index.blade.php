@@ -29,7 +29,7 @@
         <div class="divide-y divide-gray-100">
             @forelse ($cheques as $r)
                 @php $late = ! $r->encaisse_le && $r->date_echeance && $r->date_echeance->lt($today); @endphp
-                <div class="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2" wire:key="chq-{{ $r->id }}">
+                <div class="px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2" wire:key="chq-{{ $r->id }}"><x-row-check :id="$r->id" />
                     <div class="w-28 shrink-0">
                         <p class="text-sm font-bold {{ $late ? 'text-red-600' : 'text-gray-900' }}">{{ $r->date_echeance?->format('d/m/Y') ?? 'Sans date' }}</p>
                         @if ($late)<p class="text-xs text-red-600">En retard</p>@endif

@@ -13,7 +13,7 @@
         <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Date</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Document</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mode</th>
@@ -24,7 +24,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($reglements as $reglement)
                     <tr wire:key="rc-{{ $reglement->id }}">
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->date->format('d/m/Y') }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$reglement->id" />{{ $reglement->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ \App\Support\SalesLists::clientLabel($reglement->client) }}@if ($reglement->client?->code)<span class="block text-xs text-gray-400">{{ $reglement->client->code }}</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->documentNumero() ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $reglement->modeLabel() }}@if ($reglement->banque || $reglement->numero_cheque)<span class="block text-xs text-gray-400">{{ implode(' · ', array_filter([$reglement->banque, $reglement->numero_cheque ? 'N° '.$reglement->numero_cheque : null, $reglement->tireur])) }}</span>@endif@if ($reglement->observation())<span class="block text-xs italic text-gray-400">{{ $reglement->observation() }}</span>@endif</td>
@@ -43,7 +43,7 @@
             @forelse ($reglements as $reglement)
                 <div class="p-4" wire:key="rc-m-{{ $reglement->id }}">
                     <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0"><div class="font-semibold text-gray-900">{{ \App\Support\SalesLists::clientLabel($reglement->client) }}@if ($reglement->client?->code)<span class="block text-xs text-gray-400">{{ $reglement->client->code }}</span>@endif</div></div>
+                        <div class="min-w-0"><x-row-check :id="$reglement->id" /><div class="font-semibold text-gray-900">{{ \App\Support\SalesLists::clientLabel($reglement->client) }}@if ($reglement->client?->code)<span class="block text-xs text-gray-400">{{ $reglement->client->code }}</span>@endif</div></div>
                         <div class="text-end shrink-0"><div class="font-bold text-green-700 tabular-nums">{{ \App\Support\Fmt::money($reglement->montant) }}</div></div>
                     </div>
                     <div class="mt-1 text-sm text-gray-600"><span class="text-xs text-gray-500">{{ $reglement->date->format('d/m/Y') }} · {{ $reglement->modeLabel() }}@if ($reglement->documentNumero()) · {{ $reglement->documentNumero() }}@endif</span></div>

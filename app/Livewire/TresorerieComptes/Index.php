@@ -8,6 +8,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
@@ -90,7 +92,16 @@ class Index extends Component
 
     public function delete($id)
     {
-        if (\App\Support\Tenant::tryDelete(TresorerieCompte::findOrFail($id))) {
+        $model = TresorerieCompte::findOrFail($id);
+        // the database would erase these together with it (2026-12-05)
+        foreach (['mouvements_bancaires'] as $table) {
+            if (\Illuminate\Support\Facades\DB::table($table)->where('tresorerie_compte_id', $model->id)->exists()) {
+                session()->flash('error', 'Suppression impossible : ce compte a des mouvements. Ils seraient effacés avec lui.');
+
+                return;
+            }
+        }
+        if (\App\Support\Tenant::tryDelete($model)) {
             session()->flash('success', 'Compte supprimé.');
         }
     }

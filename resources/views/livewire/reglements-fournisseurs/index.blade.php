@@ -112,7 +112,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Date</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Commande</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mode</th>
@@ -123,7 +123,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($reglements as $reglement)
                     <tr wire:key="rf-{{ $reglement->id }}">
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->date->format('d/m/Y') }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$reglement->id" />{{ $reglement->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ $reglement->fournisseur->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->commandeFournisseur->numero ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ ucfirst($reglement->mode) }}</td>

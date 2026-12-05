@@ -15,6 +15,8 @@ use Livewire\WithFileUploads;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use WithFileUploads, RequiresPermission;
 
     /** one page: this many rows first, as many again each time the bottom is reached (2026-12-05) */
@@ -329,6 +331,17 @@ class Index extends Component
                 ->orWhere('barcode', $this->search)))
             ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
             ->orderBy('name')->orderBy('id');
+    }
+
+    /** the selected products only */
+    public function exportSelection(array $ids)
+    {
+        $path = ProductSheet::export(Product::with(['category', 'brand', 'fournisseur'])->whereIn('id', array_map('intval', $ids))->orderBy('name')->get(),
+            auth()->user()->hasPermission('produits_prix_achat'));
+
+        return response()->download($path, 'produits-selection-'.now()->format('Y-m-d').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
     }
 
     /** Real .xlsx export of the filtered list (2026-11-25, the old comma CSV opened in one column in Excel FR). */

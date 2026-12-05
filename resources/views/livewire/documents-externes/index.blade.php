@@ -10,7 +10,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Titre</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Titre</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ajouté par</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
@@ -19,7 +19,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($documents as $doc)
                     <tr wire:key="doc-{{ $doc->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $doc->title }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$doc->id" />{{ $doc->title }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $doc->uploader->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $doc->created_at->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-right text-sm space-x-2">

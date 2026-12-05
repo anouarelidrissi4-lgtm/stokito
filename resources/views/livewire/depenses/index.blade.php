@@ -56,7 +56,7 @@
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50">
                     <tr>
-                        <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500">Date</th>
+                        <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500"><x-row-check-all />Date</th>
                         <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500">Libellé</th>
                         <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500">Catégorie</th>
                         <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500">Paiement</th>
@@ -68,7 +68,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($depenses as $d)
                         <tr wire:key="dep-{{ $d->id }}" class="hover:bg-slate-50">
-                            <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap">{{ $d->date->format('d/m/Y') }}</td>
+                            <td class="px-4 py-3 text-sm text-slate-600 whitespace-nowrap"><x-row-check :id="$d->id" />{{ $d->date->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-sm">
                                 <div class="font-semibold text-slate-900">{{ $d->libelle }}@if ($d->depense_recurrente_id) <span title="Dépense récurrente" class="ms-1 inline-flex items-center rounded-full bg-amber-50 text-amber-700 px-1.5 text-[11px] font-medium">↻ récurrente</span>@endif</div>
                                 <div class="text-xs text-slate-400">{{ collect([$d->fournisseur?->name, $d->reference])->filter()->implode(' · ') }}</div>

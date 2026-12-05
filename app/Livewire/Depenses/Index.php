@@ -16,6 +16,8 @@ use Livewire\WithFileUploads;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use \App\Livewire\Concerns\ScrollsList, WithFileUploads, RequiresPermission;
 
     /** 'YYYY-MM' or 'tout'. */

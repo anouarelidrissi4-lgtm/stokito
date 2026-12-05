@@ -13,7 +13,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Client</th>
                     @if ($mode === 'plafonds')
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Plafond Crédit</th>
                     @endif
@@ -24,7 +24,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($clients as $client)
                     <tr wire:key="cl-{{ $client->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ \App\Support\SalesLists::clientLabel($client) }}@if ($client->code)<span class="block text-xs font-normal text-gray-400">{{ $client->code }}</span>@endif</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$client->id" />{{ \App\Support\SalesLists::clientLabel($client) }}@if ($client->code)<span class="block text-xs font-normal text-gray-400">{{ $client->code }}</span>@endif</td>
                         @if ($mode === 'plafonds')
                             <td class="px-6 py-4 text-sm text-right text-gray-500 whitespace-nowrap">{{ \App\Support\Fmt::money($client->credit_limit) }}</td>
                         @endif

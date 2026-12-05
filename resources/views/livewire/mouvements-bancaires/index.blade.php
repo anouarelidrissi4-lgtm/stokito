@@ -18,7 +18,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Date</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Compte</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Entrée</th>
@@ -29,7 +29,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($mouvements as $mvt)
                     <tr wire:key="mvt-{{ $mvt->id }}">
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $mvt->date->format('d/m/Y') }}</td>
+                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$mvt->id" />{{ $mvt->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ $mvt->tresorerieCompte->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $mvt->description ?? ucfirst(str_replace('_', ' ', $mvt->reference_type)) }}</td>
                         <td class="px-6 py-4 text-sm text-right text-green-700 font-semibold whitespace-nowrap">{{ $mvt->type === 'entry' ? \App\Support\Fmt::money($mvt->montant) : '' }}</td>

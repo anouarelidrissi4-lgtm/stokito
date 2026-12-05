@@ -16,7 +16,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Titre</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Titre</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Catégorie</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Mise à jour</th>
@@ -26,7 +26,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($posts as $post)
                     <tr wire:key="post-{{ $post->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$post->id" />
                             {{ $post->title }}
                             @if ($post->featured)
                                 <span class="ml-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">A la une</span>

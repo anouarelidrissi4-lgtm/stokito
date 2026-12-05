@@ -11,7 +11,7 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase w-10"></th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Titre</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Titre</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Échéance</th>
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
@@ -22,7 +22,7 @@
                         <td class="px-6 py-4">
                             <input type="checkbox" wire:click="toggleDone({{ $rappel->id }})" @checked($rappel->is_done) class="rounded border-gray-300">
                         </td>
-                        <td class="px-6 py-4 text-sm {{ $rappel->is_done ? 'line-through text-gray-400' : 'text-gray-900' }}">
+                        <td class="px-6 py-4 text-sm {{ $rappel->is_done ? 'line-through text-gray-400' : 'text-gray-900' }}"><x-row-check :id="$rappel->id" />
                             {{ $rappel->title }}
                             @if ($rappel->description)
                                 <div class="text-xs text-gray-400">{{ $rappel->description }}</div>

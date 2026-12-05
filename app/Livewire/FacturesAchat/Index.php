@@ -10,6 +10,8 @@ use Livewire\Component;
 /** Liste des factures d'achat (2026-11-28): search, period, payment status, totals. */
 class Index extends Component
 {
+    use \App\Livewire\Concerns\DeletesSelection;
+
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
     use \App\Livewire\Concerns\TogglesDetails;
 

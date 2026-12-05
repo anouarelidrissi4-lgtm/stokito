@@ -35,7 +35,7 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Libellé</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500"><x-row-check-all />Libellé</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Catégorie</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Fréquence</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">Prochaine</th>
@@ -47,7 +47,7 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($items as $r)
                         <tr wire:key="rec-{{ $r->id }}" class="{{ $r->actif ? '' : 'opacity-60' }}">
-                            <td class="px-4 py-3 text-sm text-gray-900"><div class="font-medium">{{ $r->libelle }}</div>@if ($r->fournisseur)<div class="text-xs text-gray-500">{{ $r->fournisseur->name }}</div>@endif</td>
+                            <td class="px-4 py-3 text-sm text-gray-900"><x-row-check :id="$r->id" /><div class="font-medium">{{ $r->libelle }}</div>@if ($r->fournisseur)<div class="text-xs text-gray-500">{{ $r->fournisseur->name }}</div>@endif</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $r->categorieLabel() }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600">{{ $r->frequenceLabel() }}</td>
                             <td class="px-4 py-3 text-sm text-gray-600 whitespace-nowrap">{{ $r->actif ? $r->prochaine_date->format('d/m/Y') : '—' }}</td>

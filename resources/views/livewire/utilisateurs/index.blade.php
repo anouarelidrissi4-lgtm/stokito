@@ -10,7 +10,7 @@
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Nom</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Login</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
@@ -21,7 +21,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($users as $user)
                     <tr wire:key="user-{{ $user->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $user->name }}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$user->id" />{{ $user->name }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $user->login ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $user->email }}</td>
                         <td class="px-6 py-4 text-sm">
