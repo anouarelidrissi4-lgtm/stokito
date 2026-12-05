@@ -87,7 +87,7 @@
                 <tbody class="divide-y divide-zinc-100">
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Devis</td><td class="px-4 py-3">Offre de prix, engage une fois acceptée</td><td class="px-4 py-3">Non enregistré</td></tr>
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Facture pro forma</td><td class="px-4 py-3">Aperçu de la facture, pour information</td><td class="px-4 py-3">Non enregistrée</td></tr>
-                    <tr><td class="px-4 py-3 font-semibold text-zinc-900">Facture d’acompte</td><td class="px-4 py-3">Constate une somme demandée ou versée avant la fin de la vente</td><td class="px-4 py-3">Enregistrée</td></tr>
+                    <tr><td class="px-4 py-3 font-semibold text-zinc-900"><a href="{{ route('seo.facture-acompte') }}" class="{{ $a }}">Facture d’acompte</a></td><td class="px-4 py-3">Constate une somme demandée ou versée avant la fin de la vente</td><td class="px-4 py-3">Enregistrée</td></tr>
                     <tr><td class="px-4 py-3 font-semibold text-zinc-900">Facture</td><td class="px-4 py-3">Constate la vente et demande le paiement</td><td class="px-4 py-3">Enregistrée</td></tr>
                 </tbody>
             </table>

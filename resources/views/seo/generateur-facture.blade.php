@@ -84,7 +84,7 @@
             <p>{{ $a }}</p>
         @endforeach
         <p>Vous êtes au Maroc ? Utilisez le <a href="{{ route('seo.generateur-facture-maroc') }}">générateur de facture Maroc</a> (DH, ICE, IF).</p>
-        <p>À lire aussi : <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ route('seo.facture-avoir') }}">Facture d’avoir</a> · <a href="{{ route('seo.pro-forma') }}">Facture pro forma</a> · <a href="{{ route('seo.calcul-ht-ttc') }}">Calcul HT TTC</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture</a> · <a href="{{ route('seo.devis-bl-stock') }}">Devis, bon de livraison et stock</a></p>
+        <p>À lire aussi : <a href="{{ route('seo.facturation-auto-entrepreneur') }}">Facturation auto-entrepreneur</a> · <a href="{{ route('seo.facture-acompte') }}">Facture d’acompte</a> · <a href="{{ route('seo.facture-avoir') }}">Facture d’avoir</a> · <a href="{{ route('seo.pro-forma') }}">Facture pro forma</a> · <a href="{{ route('seo.calcul-ht-ttc') }}">Calcul HT TTC</a> · <a href="{{ route('seo.logiciel-devis-facture') }}">Logiciel devis facture</a> · <a href="{{ route('seo.devis-bl-stock') }}">Devis, bon de livraison et stock</a></p>
         <p class="text-sm text-zinc-500">Ce générateur aide à mettre en forme votre document ; vous restez responsable de son contenu. Il ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>

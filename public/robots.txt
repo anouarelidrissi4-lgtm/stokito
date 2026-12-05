@@ -19,6 +19,7 @@ Allow: /calcul-de-marge
 Allow: /calcul-ht-ttc
 Allow: /facture-pro-forma
 Allow: /facture-d-avoir
+Allow: /facture-d-acompte
 Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
