@@ -59,25 +59,42 @@ class Index extends Component
 
     public function delete($id)
     {
-        if (\App\Support\Tenant::tryDelete(Facture::findOrFail($id))) {
+        $this->requirePermission('factures_supprimer');
+        $facture = Facture::findOrFail($id);
+        if ($facture->estEmise()) {
+            session()->flash('error', 'Une facture émise ne se supprime pas : faites un avoir pour la corriger ou l’annuler.');
+
+            return;
+        }
+        if (\App\Support\Tenant::tryDelete($facture)) {
             session()->flash('success', 'Facture supprimée.');
         }
     }
 
     public function deleteSelected(): void
     {
+        $this->requirePermission('factures_supprimer');
         if (empty($this->selected)) {
             return;
         }
 
         // one by one: a delete through the query skips the model events, so the stock was never given back (2026-12-05)
         $supprimees = 0;
+        $emises = 0;
         // newest first: a final invoice goes before the deposit invoice it deducts
         foreach (Facture::whereIn('id', $this->selected)->orderByDesc('id')->get() as $facture) {
+            if ($facture->estEmise()) {
+                $emises++;
+
+                continue;
+            }
             $supprimees += \App\Support\Tenant::tryDelete($facture) ? 1 : 0;
         }
         if ($supprimees) {
             session()->flash('success', $supprimees.' facture(s) supprimée(s).');
+        }
+        if ($emises) {
+            session()->flash('error', $emises.' facture(s) émise(s) conservée(s) : elles se corrigent par un avoir.');
         }
         $this->selected = [];
         $this->selectAll = false;

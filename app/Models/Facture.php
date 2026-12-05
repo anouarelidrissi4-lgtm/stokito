@@ -68,6 +68,16 @@ class Facture extends Model
         return $this->hasMany(AvoirClient::class);
     }
 
+    /**
+     * An issued invoice (left the draft state, sent, paid or credited) is never deleted: it is corrected
+     * by a credit note, and the numbering stays complete (2026-12-05).
+     */
+    public function estEmise(): bool
+    {
+        return $this->status !== 'brouillon' || $this->sent_at !== null
+            || $this->reglements()->exists() || $this->avoirs()->exists();
+    }
+
     public function isAcompte(): bool
     {
         return $this->type === 'acompte';

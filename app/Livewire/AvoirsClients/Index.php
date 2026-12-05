@@ -58,6 +58,10 @@ class Index extends Component
         $this->requirePermission('gestion_avoirs_clients');
         if (request()->routeIs('avoirs-clients.create')) {
             $this->create();
+            if ($facture = Facture::find((int) request()->query('facture'))) {
+                $this->client_id = $facture->client_id;
+                $this->facture_id = $facture->id;
+            }
         }
         $this->date = now()->format('Y-m-d');
     }

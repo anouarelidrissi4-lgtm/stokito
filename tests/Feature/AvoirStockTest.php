@@ -135,10 +135,9 @@ class AvoirStockTest extends TestCase
 
     public function test_deleting_a_selection_of_invoices_gives_the_stock_back(): void
     {
-        $a = $this->facture();
-        $b = $this->facture();
-        $this->form($a, 4)->assertHasNoErrors();
-        $this->assertEquals(84, $this->stock());
+        $a = $this->facture(['status' => 'brouillon']);
+        $b = $this->facture(['status' => 'brouillon']);
+        $this->assertEquals(80, $this->stock());
 
         Livewire::test(\App\Livewire\Factures\Index::class)->set('selected', [(string) $a->id, (string) $b->id])
             ->call('deleteSelected')->assertSet('selected', []);

@@ -11,7 +11,9 @@
         <div class="flex flex-wrap items-center justify-end gap-3 mb-3 px-4 py-3 rounded-lg bg-[#ffcc00]/20 border border-amber-300">
             <span class="me-auto text-sm font-semibold text-zinc-900">{{ count($selected) }} facture{{ count($selected) > 1 ? 's' : '' }} sélectionnée{{ count($selected) > 1 ? 's' : '' }}</span>
             <a href="{{ route('factures.pdf-selection', ['ids' => implode(',', $selected)]) }}" target="_blank" rel="noopener" class="flex items-center gap-1.5 bg-zinc-900 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-700"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer la sélection</a>
+            @if (auth()->user()->hasPermission('factures_supprimer'))
             <button wire:click="deleteSelected" wire:confirm="Supprimer les {{ count($selected) }} facture(s) sélectionnée(s) ?" class="flex items-center gap-1.5 bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-600"><x-sp-icon name="trash" class="w-4 h-4" /> Supprimer la sélection ({{ count($selected) }})</button>
+            @endif
         </div>
     @endif
 

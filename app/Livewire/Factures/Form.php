@@ -107,7 +107,7 @@ class Form extends Component
         if ($factureId) {
             $this->facture = Facture::with('items')->findOrFail($factureId);
             if ($this->facture->isAcompte()) {
-                session()->flash('error', 'Une facture d’acompte ne se modifie pas : supprimez-la ou faites un avoir.');
+                session()->flash('error', 'Une facture d’acompte ne se modifie pas : faites un avoir.');
                 $this->redirect(route('factures.index'), navigate: true);
 
                 return;
@@ -538,6 +538,12 @@ class Form extends Component
         $acomptes = $this->lignesAcompte();   // read before the existing lines are deleted
         if ($acomptes && $this->vat['ttc'] < -0.005) {
             $this->addError('items', 'Les acomptes déjà facturés dépassent le montant de cette facture. Faites un avoir sur l’acompte.');
+
+            return;
+        }
+
+        if ($this->facture && $this->facture->status !== 'brouillon' && $this->status === 'brouillon') {
+            $this->addError('status', 'Une facture émise ne revient pas en brouillon. Pour la corriger ou l’annuler, faites un avoir.');
 
             return;
         }

@@ -83,6 +83,7 @@
                         <option value="payee">Payee</option>
                         <option value="en_retard">En retard</option>
                     </select>
+                    @error('status') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
         </div>

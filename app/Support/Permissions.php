@@ -30,6 +30,7 @@ class Permissions
         'depenses' => 'Dépenses',
         'documents_externes' => 'Documents externes',
         'factures_consulter' => 'Factures : Consulter',
+        'factures_supprimer' => 'Factures : Supprimer (brouillons)',
 
         // --- Colonne 2 ---
         'gestion_societe' => 'Gestion de la societe',
