@@ -5,7 +5,7 @@
     @unless ($facture->isAcompte())
     <button type="button" wire:click="duplicate({{ $facture->id }})"><x-sp-icon name="copy" class="w-4 h-4 shrink-0 text-zinc-500" /> Dupliquer</button>
     @endunless
-    @unless ($facture->isAcompte())
+    @unless ($facture->isAcompte() || $facture->remplacement)
     <a href="{{ route('factures.edit', $facture->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
     @endunless
     <a href="{{ route('factures.pdf', $facture->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>

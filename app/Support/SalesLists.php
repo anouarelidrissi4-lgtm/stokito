@@ -70,7 +70,7 @@ class SalesLists
     public static function factures(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = Facture::query()->with(['client', 'bonLivraison'])
+        $q = Facture::query()->with(['client', 'bonLivraison', 'remplacement'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)
                 ->orWhereHas('bonLivraison', fn ($b) => $b->where('numero', 'like', "%{$s}%"))));
 

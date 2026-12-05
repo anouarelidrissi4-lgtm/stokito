@@ -39,7 +39,7 @@
                 @forelse ($factures as $facture)
                     <tr wire:key="fac-{{ $facture->id }}">
                         <td class="px-4 py-4"><input type="checkbox" wire:model.live="selected" value="{{ $facture->id }}" class="rounded border-gray-300"></td>
-                        <td class="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $facture->numero }}</td>
+                        <td class="px-4 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $facture->numero }}@if ($facture->remplacement)<span class="block text-xs font-normal text-gray-400">Refaite : {{ $facture->remplacement->numero }}</span>@endif</td>
                         <td class="px-4 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $facture->bonLivraison->numero ?? '-' }}</td>
                         <td class="px-4 py-4 text-sm text-gray-700">{{ \App\Support\SalesLists::clientLabel($facture->client) }}@if ($facture->client?->code)<span class="block text-xs text-gray-400">{{ $facture->client->code }}</span>@endif</td>
                         <td class="px-4 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $facture->date->format('d/m/Y') }}</td>

@@ -4,6 +4,9 @@
     @endif
     @if ($bl->facture)
         <a href="{{ route('factures.edit', $bl->facture->id) }}" wire:navigate><x-sp-icon name="doc" class="w-4 h-4 shrink-0 text-zinc-500" /> Voir la facture {{ $bl->facture->numero }}</a>
+        @if (auth()->user()->hasPermission('bl_facturer') && $bl->facture->peutEtreRefacturee())
+            <a href="{{ route('factures.create', ['blId' => $bl->id]) }}" wire:navigate class="!font-semibold" title="La facture est entièrement annulée par un avoir"><x-sp-icon name="doc" class="w-4 h-4 shrink-0 text-zinc-500" /> Refacturer</a>
+        @endif
     @elseif (auth()->user()->hasPermission('bl_facturer'))
         <a href="{{ route('factures.create', ['blId' => $bl->id]) }}" wire:navigate class="!font-semibold"><x-sp-icon name="doc" class="w-4 h-4 shrink-0 text-zinc-500" /> Facturer</a>
     @endif

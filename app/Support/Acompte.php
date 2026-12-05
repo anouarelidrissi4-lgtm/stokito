@@ -139,13 +139,20 @@ class Acompte
     }
 
     /** The negative lines the final invoice of this quote must carry. */
-    public static function deductions(?int $devisId, $clientId): array
+    public static function deductions(?int $devisId, $clientId, ?Facture $remplacee = null): array
     {
         if (! $devisId) {
             return [];
         }
         $lignes = [];
-        foreach (self::enAttente($devisId) as $acompte) {
+        $acomptes = self::enAttente($devisId);
+        if ($remplacee) {
+            // also those of the cancelled invoice this one replaces
+            $reprises = $remplacee->items()->whereNotNull('acompte_facture_id')->pluck('acompte_facture_id')->all();
+            $acomptes = self::duDevis($devisId)->filter(fn ($f) => self::net($f) > 0
+                && ($acomptes->contains('id', $f->id) || in_array($f->id, $reprises)))->values();
+        }
+        foreach ($acomptes as $acompte) {
             if ((int) $acompte->client_id !== (int) $clientId) {
                 continue;
             }

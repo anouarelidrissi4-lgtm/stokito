@@ -27,7 +27,7 @@ class Facture extends Model
         'sans_tva',
         'type', 'client_id', 'bon_livraison_id', 'devis_id', 'caisse_ticket_id', 'numero', 'date', 'due_date',
         'total_ht', 'tva_rate', 'total_ttc', 'montant_paye', 'status', 'sent_at', 'relance_niveau', 'relance_at', 'notes', 'objet', 'adresse_livraison', 'nature_operation',
-        'remise_type', 'remise_value',
+        'remise_type', 'remise_value', 'remplace_facture_id',
     ];
 
     protected $casts = [
@@ -76,6 +76,31 @@ class Facture extends Model
     {
         return $this->status !== 'brouillon' || $this->sent_at !== null
             || $this->reglements()->exists() || $this->avoirs()->exists();
+    }
+
+    /** The invoice made again from the same delivery note, if this one was cancelled and redone. */
+    public function remplacement(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(Facture::class, 'remplace_facture_id');
+    }
+
+    /**
+     * Its delivery note may be invoiced again: fully credited, the goods stayed with the customer
+     * (none was put back into stock) and it was not redone already (2026-12-05).
+     */
+    public function peutEtreRefacturee(): bool
+    {
+        return $this->bon_livraison_id && ! $this->isAcompte() && (float) $this->total_ttc > 0
+            && (float) $this->avoirs()->sum('montant') >= (float) $this->total_ttc - 0.005
+            && ! $this->remplacement()->exists()
+            && ! \App\Support\AvoirStock::existePourFacture($this->id);
+    }
+
+    /** Sales figures count a redone invoice once: the cancelled one is left out. */
+    public function scopeNonRemplacees($q)
+    {
+        return $q->whereNotIn($q->getModel()->getTable().'.id',
+            Facture::query()->whereNotNull('remplace_facture_id')->select('remplace_facture_id'));
     }
 
     public function isAcompte(): bool

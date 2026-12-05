@@ -54,7 +54,7 @@ class BonLivraison extends Model
 
     public function facture(): HasOne
     {
-        return $this->hasOne(Facture::class);
+        return $this->hasOne(Facture::class)->orderByDesc('id');   // the latest one: a cancelled invoice can be redone
     }
 
     /** goods brought back (2026-12-04) */

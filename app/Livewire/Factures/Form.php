@@ -112,6 +112,12 @@ class Form extends Component
 
                 return;
             }
+            if ($suite = $this->facture->remplacement) {
+                session()->flash('error', 'Cette facture a été annulée puis refaite ('.$suite->numero.') : elle ne se modifie plus.');
+                $this->redirect(route('factures.index'), navigate: true);
+
+                return;
+            }
             $this->client_id = $this->facture->client_id;
             $this->bon_livraison_id = $this->facture->bon_livraison_id;
             $this->devis_id = $this->facture->devis_id;
@@ -139,6 +145,14 @@ class Form extends Component
             ])->toArray();
         } elseif ($blId) {
             $bl = BonLivraison::with('items')->findOrFail($blId);
+            if ($ancienne = $bl->facture) {
+                if (! $ancienne->peutEtreRefacturee()) {
+                    $this->redirect(route('factures.edit', $ancienne->id), navigate: true);
+
+                    return;
+                }
+                $this->objet = 'Remplace la facture '.$ancienne->numero.' du '.$ancienne->date->format('d/m/Y');
+            }
             $this->client_id = $bl->client_id;
             $this->bon_livraison_id = $bl->id;
             $this->avecTva = ! $bl->sans_tva;
@@ -239,7 +253,15 @@ class Form extends Component
         }
         $devisId = $this->devis_id ?: ($this->bon_livraison_id ? BonLivraison::find($this->bon_livraison_id)?->devis_id : null);
 
-        return \App\Support\Acompte::deductions($devisId, $this->client_id);
+        return \App\Support\Acompte::deductions($devisId, $this->client_id, $this->factureRemplacee());
+    }
+
+    /** The cancelled invoice that a new invoice of this delivery note takes the place of. */
+    private function factureRemplacee(): ?Facture
+    {
+        return ! $this->facture && $this->bon_livraison_id
+            ? Facture::where('bon_livraison_id', $this->bon_livraison_id)->orderByDesc('id')->first()
+            : null;
     }
 
     /** [net HT, VAT rate] of the deducted deposits, for the totals (never discounted). */
@@ -531,6 +553,18 @@ class Form extends Component
             return;
         }
 
+        $ancienne = $this->factureRemplacee();
+        if ($ancienne && ! $ancienne->peutEtreRefacturee()) {
+            $this->addError('items', 'Ce bon de livraison est déjà facturé ('.$ancienne->numero.').');
+
+            return;
+        }
+        if ($this->facture && $this->facture->remplacement()->exists()) {
+            $this->addError('items', 'Cette facture a été annulée puis refaite : elle ne se modifie plus.');
+
+            return;
+        }
+
         if (! $this->checkStockAvailability()) {
             return;
         }
@@ -571,7 +605,7 @@ class Form extends Component
             $this->facture->items()->delete();
         } else {
             $data['numero'] = \App\Support\Tenant::nextNumero(Facture::class, 'FAC-');
-            $this->facture = Facture::create($data);
+            $this->facture = Facture::create($data + ['remplace_facture_id' => $ancienne?->id]);
         }
 
         foreach ($this->items as $item) {
@@ -596,6 +630,11 @@ class Form extends Component
         if ($this->facture->bon_livraison_id) {
             \App\Models\ReglementClient::where('bon_livraison_id', $this->facture->bon_livraison_id)->whereNull('facture_id')
                 ->update(['facture_id' => $this->facture->id]);
+        }
+        if ($ancienne) {
+            // the customer already paid for these goods: the payments follow them to the new invoice
+            \App\Models\ReglementClient::where('facture_id', $ancienne->id)->update(['facture_id' => $this->facture->id]);
+            $ancienne->refreshStatus();
         }
         $this->facture->refreshStatus();
         \App\Support\StockSync::facture($this->facture->fresh());

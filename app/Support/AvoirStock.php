@@ -138,6 +138,13 @@ class AvoirStock
         }
     }
 
+    /** Has a credit note of this invoice put goods back into stock? */
+    public static function existePourFacture(int $factureId): bool
+    {
+        return StockMovement::where('reference_type', self::TYPE)
+            ->whereIn('reference_id', AvoirClient::where('facture_id', $factureId)->select('id'))->exists();
+    }
+
     /** Has a credit note put goods of this delivery note back into stock? */
     public static function existePourBl(int $blId): bool
     {

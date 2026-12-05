@@ -78,6 +78,9 @@ class Index extends Component
     public function edit($id)
     {
         $avoir = AvoirClient::findOrFail($id);
+        if ($this->fige($avoir)) {
+            return;
+        }
         $this->resetErrorBag();
         $this->editingId = $avoir->id;
         $this->client_id = $avoir->client_id;
@@ -172,8 +175,23 @@ class Index extends Component
             : null;
     }
 
+    private function fige(AvoirClient $avoir): bool
+    {
+        if (! ($suite = $avoir->facture?->remplacement)) {
+            return false;
+        }
+        session()->flash('error', 'La facture '.$avoir->facture->numero.' a été refaite ('.$suite->numero.') : son avoir ne se modifie plus et ne se supprime pas.');
+
+        return true;
+    }
+
     public function save()
     {
+        if ($this->editingId && $this->fige(AvoirClient::findOrFail($this->editingId))) {
+            $this->showModal = false;
+
+            return;
+        }
         $this->validate();
 
         $rate = null;
@@ -252,6 +270,9 @@ class Index extends Component
     public function delete($id)
     {
         $avoir = AvoirClient::findOrFail($id);
+        if ($this->fige($avoir)) {
+            return;
+        }
         $factureId = $avoir->facture_id;
         if (\App\Support\Tenant::tryDelete($avoir)) {
             if ($factureId) {
