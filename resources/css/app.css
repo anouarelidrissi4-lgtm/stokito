@@ -217,8 +217,14 @@ html.dark .sp-sidebar .sp-nav-on {
 /* Cream section headers (2026-11-28): same tone as the demo banner */
 html:not(.dark) .sp-band { background-color: #fffbeb !important; border-bottom: 1px solid #fde68a !important; }
 html:not(.dark) .sp-band-card { background-color: #fffbeb !important; border: 1px solid #fde68a !important; }
+/* Table heads (2026-12-05): the yellow of the logo with black text, on every table of the app. Rows stay as they are. */
 html:not(.dark) .sp-app table:not(.sp-keep) > thead,
-html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr { background-color: #fffbeb; }
+html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr,
+html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr > th,
+html:not(.dark) .sp-app div.sp-lines-head { background-color: #ffcc00 !important; }
+html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr > th,
+html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr > th :is(a, button, span, label),
+html:not(.dark) .sp-app div.sp-lines-head { color: #18181b !important; font-weight: 700 !important; }
 html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 11, 0.12) !important; }
 
 
