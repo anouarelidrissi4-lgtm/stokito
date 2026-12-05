@@ -39,13 +39,10 @@ trait HasLineDimensions
         }
     }
 
-    /** Forms with a « Longueur » column (2026-12-05): « Quantité » counts the pieces once a length is given. */
-    protected function quantityCountsPieces(): bool
-    {
-        return false;
-    }
-
-    /** true when nothing else has to be computed */
+    /**
+     * Every form has a « Longueur » column (2026-12-05): once a length is given, « Quantité » counts the pieces.
+     * Returns true when nothing else has to be computed.
+     */
     private function updatedPieces($index, string $field): bool
     {
         $long = (float) ($this->items[$index]['longueur'] ?? 0);
@@ -71,7 +68,7 @@ trait HasLineDimensions
     /** Called by updatedItems for every field the user changes on a line. */
     protected function updatedDimension($index, string $field): void
     {
-        if ($this->quantityCountsPieces() && $this->updatedPieces($index, $field)) {
+        if ($this->updatedPieces($index, $field)) {
             return;
         }
         if (in_array($field, ['nombre', 'longueur', 'largeur'], true)) {

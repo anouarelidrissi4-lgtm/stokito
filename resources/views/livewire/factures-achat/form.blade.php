@@ -83,11 +83,15 @@
 
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
+@php $useLength = $products->contains(fn ($p) => \App\Support\Units::dimensions($p->unit) > 0); @endphp
 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[13rem] md:min-w-[18rem]">Produit</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[13rem] md:min-w-[15rem]">Produit</th>
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantité</th>
+                            @if ($useLength)
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Longueur (m)</th>
+                            @endif
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
                             <th class="w-8"></th>
@@ -95,7 +99,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($items as $index => $item)
-                            <tr wire:key="item-{{ implode('-', $commandeIds) }}-{{ $index }}">
+                            <tr class="align-top" wire:key="item-{{ implode('-', $commandeIds) }}-{{ $index }}">
                                 <td class="px-4 py-2">
                                     <div class="flex gap-1">
                                         <button type="button" wire:click="openProductModal({{ $index }})" title="Ajouter un produit" class="shrink-0 h-9 w-9 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50">+</button>
@@ -182,18 +186,20 @@
                                         @endif
                                     @endif
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
-                                    @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
                                 <td class="px-4 py-2">
-                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
+                                    @include('livewire.partials.line-qty', ['cls' => 'w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
                                 </td>
+                                @if ($useLength)
+                                    @include('livewire.partials.line-length-cell', ['pad' => 'px-1.5'])
+                                @endif
                                 <td class="px-4 py-2">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
-                                <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap">
+                                <td class="px-2 py-2 pt-[1.05rem] text-right text-sm text-gray-900 whitespace-nowrap">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}
                                 </td>
-                                <td class="px-1 py-2 text-center">
+                                <td class="px-1 py-2 pt-[1.05rem] text-center">
                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500 hover:text-red-700">&times;</button>
                                 </td>
                             </tr>

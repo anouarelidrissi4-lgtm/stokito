@@ -249,32 +249,14 @@
                                         <p class="mt-1 text-xs text-gray-500">Prix d’achat : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price ?? 0) }}</b> <span class="text-gray-400">HT</span></p>
                                     @endif
                                 </td>
-                                @php
-                                    $dims = ! empty($lp) ? \App\Support\Units::dimensions($lp->unit) : 0;
-                                    $pieces = $dims && (float) ($item['longueur'] ?? 0) > 0;     // « Quantité » = number of pieces
-                                @endphp
                                 <td class="px-2 py-2" data-label="Quantité">
-                                    <input wire:key="qte-{{ $index }}-{{ $pieces ? 'n' : 'q' }}" wire:model.live="items.{{ $index }}.{{ $pieces ? 'nombre' : 'quantity' }}" type="number" step="0.01" aria-label="Quantité" class="w-full min-w-[4.5rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
-                                    @if ($pieces)
-                                        <p class="mt-1 text-right text-xs font-semibold text-gray-700 whitespace-nowrap">= {{ rtrim(rtrim(number_format((float) ($item['quantity'] ?? 0), 2, ',', ' '), '0'), ',') }} {{ $dims === 2 ? 'm²' : 'm' }}</p>
-                                        @if ($dims === 2 && (float) ($item['largeur'] ?? 0) <= 0)<p class="text-right text-xs text-red-600">Indiquez la largeur</p>@endif
-                                    @endif
-                                    @error("items.{$index}.quantity") <p class="text-right text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                                    @include('livewire.partials.line-qty', ['cls' => 'w-full min-w-[4.5rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
                                     @if (! empty($lp))
                                         <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span class="{{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
                                 @if ($useLength)
-                                <td class="px-2 py-2 {{ $dims ? '' : 'sp-no-len' }}" data-label="Longueur (m)">
-                                    @if ($dims)
-                                        <input wire:model.live.debounce.500ms="items.{{ $index }}.longueur" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Longueur (m)" class="sp-dim w-full min-w-[4.5rem] rounded-md border-gray-300 text-sm text-right">
-                                        @if ($dims === 2)
-                                            <input wire:model.live.debounce.500ms="items.{{ $index }}.largeur" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Largeur (m)" placeholder="Largeur" class="sp-dim mt-1 w-full min-w-[4.5rem] rounded-md border-gray-300 text-sm text-right">
-                                        @endif
-                                    @else
-                                        <p class="pt-2 text-center text-sm text-gray-300">—</p>
-                                    @endif
-                                </td>
+                                    @include('livewire.partials.line-length-cell')
                                 @endif
                                 <td class="px-2 py-2" data-label="{{ $avecTva ? 'Prix U. HT' : 'Prix U.' }}">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">

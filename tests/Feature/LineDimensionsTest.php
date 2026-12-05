@@ -89,6 +89,19 @@ class LineDimensionsTest extends TestCase
         $c->set('items.0.longueur', '')->assertSet('items.0.quantity', 3.0)->assertSet('items.0.nombre', '');
     }
 
+    public function test_every_document_has_a_length_column_and_no_pieces_field(): void
+    {
+        $this->companyUser('MA');
+        $tube = $this->product('TUBE2', 500);
+        $tube->update(['unit' => 'Mètre Linéaire', 'longueur' => 6]);
+
+        foreach ([...self::FORMS, \App\Livewire\CommandeFournisseurs\Form::class, \App\Livewire\FacturesAchat\Form::class] as $form) {
+            $c = Livewire::test($form)->assertSee('Longueur (m)')->set('items.0.product_id', $tube->id)
+                ->assertSee('items.0.longueur', false)->assertSee('= 6 m')->assertDontSee('>Nombre', false);
+            $c->set('items.0.nombre', 4)->assertSet('items.0.quantity', 24.0)->assertSee('= 24 m');
+        }
+    }
+
     public function test_product_sheet_keeps_length_and_width(): void
     {
         $this->companyUser('MA');

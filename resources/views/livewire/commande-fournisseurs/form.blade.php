@@ -7,6 +7,7 @@
         table.sp-lines td { display: block; padding: 0 !important; min-width: 0; text-align: start !important; }
         table.sp-lines td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; margin-bottom: .25rem; font-size: .7rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #71717a; }
         table.sp-lines td.sp-line-main { grid-column: 1 / -1; }
+        table.sp-lines td.sp-no-len { display: none; }
         table.sp-lines td[data-label=""] { grid-column: 1 / -1; text-align: end !important; }
         table.sp-lines td input, table.sp-lines td select { min-width: 0 !important; width: 100%; }
         table.sp-lines td input[type=checkbox] { width: auto; }
@@ -126,15 +127,19 @@
 
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
+@php $useLength = $products->contains(fn ($p) => \App\Support\Units::dimensions($p->unit) > 0); @endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[18rem]">Produit</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[15rem]">Produit</th>
                             @if ($useWeight)
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Poids KG/ML</th>
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix achat KG</th>
                             @endif
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantité</th>
+                            @if ($useLength)
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Longueur (m)</th>
+                            @endif
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
                             <th class="w-8"></th>
@@ -233,7 +238,6 @@
                                     @if ($last)
                                         <p class="mt-1 text-xs text-gray-500">Fournisseur : {{ $last['fournisseur'] }} | Date : {{ $last['date'] }}</p>
                                     @endif
-                                    @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
                                 @if ($useWeight)
                                 <td class="px-1.5 py-2" data-label="Poids KG/ML">
@@ -244,12 +248,15 @@
                                 </td>
                                 @endif
                                 <td class="px-1.5 py-2" data-label="Quantité">
-                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
+                                    @include('livewire.partials.line-qty', ['cls' => 'w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
                                     @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
                                     @if ($lp)
                                         <p class="mt-1 md:w-20 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span>Stock actuel : <b class="tabular-nums whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
+                                @if ($useLength)
+                                    @include('livewire.partials.line-length-cell', ['pad' => 'px-1.5'])
+                                @endif
                                 <td class="px-1.5 py-2" data-label="Prix Achat U.">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                     @if (! empty($item['product_id']) && ($lastBuys[(int) $item['product_id']] ?? null))

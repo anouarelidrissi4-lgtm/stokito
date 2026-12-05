@@ -97,6 +97,21 @@ class Pos extends Component
         if (empty($this->cart[$i]['dims'])) {
             return;
         }
+        // same rule as the documents: with a length, « Quantité » counts the pieces (2026-12-05)
+        $long = (float) ($this->cart[$i]['longueur'] ?? 0);
+        $n = (float) ($this->cart[$i]['nombre'] ?? 0);
+        if ($field === 'longueur' && $long > 0 && $n <= 0) {
+            $this->cart[$i]['nombre'] = (float) ($this->cart[$i]['quantity'] ?? 0) ?: 1;
+        } elseif ($field === 'longueur' && $long <= 0 && $n > 0) {
+            $this->cart[$i]['quantity'] = $n;
+            $this->cart[$i]['nombre'] = '';
+
+            return;
+        } elseif ($field === 'nombre' && $long > 0 && $n <= 0) {
+            $this->cart[$i]['quantity'] = 0;
+
+            return;
+        }
         if (in_array($field, ['nombre', 'longueur', 'largeur'], true)) {
             $this->cart[$i] = $this->withQuantity($this->cart[$i]);
         } elseif ($field === 'quantity') {

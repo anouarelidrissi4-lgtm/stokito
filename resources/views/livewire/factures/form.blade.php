@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
+<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
 <style>
     @media (max-width: 767px) {
         table.sp-lines, table.sp-lines tbody { display: block; width: 100%; min-width: 0 !important; }
@@ -7,6 +7,7 @@
         table.sp-lines td { display: block; padding: 0 !important; min-width: 0; text-align: start !important; }
         table.sp-lines td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; margin-bottom: .25rem; font-size: .7rem; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: #71717a; }
         table.sp-lines td.sp-line-main { grid-column: 1 / -1; }
+        table.sp-lines td.sp-no-len { display: none; }
         table.sp-lines td[data-label=""] { grid-column: 1 / -1; text-align: end !important; }
         table.sp-lines td input, table.sp-lines td select { min-width: 0 !important; width: 100%; }
         table.sp-lines td input[type=checkbox] { width: auto; }
@@ -122,12 +123,17 @@
     $mad = \App\Support\Plans::currency() === 'MAD';
     // Morocco: no per-line discount column, unless a line already carries one (never hide a discount that counts)
     $showLineRemise = ! $mad || collect($items)->contains(fn ($i) => (float) ($i['remise_value'] ?? 0) > 0);
+    // « Longueur » column only for companies that sell by the metre
+    $useLength = $products->contains(fn ($p) => \App\Support\Units::dimensions($p->unit) > 0);
 @endphp
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[15rem]">Produit</th>
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Quantité</th>
+                            @if ($useLength)
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-24">Longueur (m)</th>
+                            @endif
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">{{ $avecTva ? 'Prix U. HT' : 'Prix U.' }}</th>
                             @if ($avecTva)
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">{{ $avecTva ? 'Prix TTC' : 'Prix' }}</th>
@@ -142,7 +148,7 @@
                             @if (auth()->user()->hasPermission('marges'))
                             <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-20">Marge</th>
                             @endif
-                            <th class="w-10"></th>
+                            <th class="w-8"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -225,19 +231,21 @@
                                     </div>
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                     @php $lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null; @endphp
-                                    @include('livewire.partials.line-dimensions')
                                     @if (! empty($lp) && auth()->user()->hasPermission('produits_prix_achat'))
                                         <p class="mt-1 text-xs text-gray-500">Prix d’achat : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price ?? 0) }}</b> <span class="text-gray-400">HT</span></p>
                                     @endif
                                 </td>
                                 <td class="px-2 py-2" data-label="Quantité">
-                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full min-w-[4.5rem] rounded-md border-gray-300 text-sm text-right">
+                                    @include('livewire.partials.line-qty', ['cls' => 'w-full min-w-[4.5rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
                                     @if (! empty($lp))
-                                        <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap {{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                        <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span class="{{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
+                                @if ($useLength)
+                                    @include('livewire.partials.line-length-cell')
+                                @endif
                                 <td class="px-2 py-2" data-label="{{ $avecTva ? 'Prix U. HT' : 'Prix U.' }}">
-                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] rounded-md border-gray-300 text-sm text-right">
+                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full min-w-[5.25rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                     {{-- shows the OTHER tariff: Normal -> « Prix gros », En Gros -> « Prix détail » (2026-11-28) --}}
                                     @if (! empty($lp) && $lp->wholesale_price !== null)
                                         @if ($tarif_gros)
@@ -284,7 +292,7 @@
                                     {{ \App\Support\Fmt::money($itemMarge) }}
                                 </td>
                                 @endif
-                                <td class="px-4 py-2 text-center pt-[1.05rem]" data-label="">
+                                <td class="px-1 py-2 text-center pt-[1.05rem]" data-label="">
                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500 hover:text-red-700">&times;</button>
                                 </td>
                             </tr>
