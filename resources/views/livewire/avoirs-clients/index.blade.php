@@ -27,14 +27,14 @@
                         <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">{{ $avoir->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $avoir->client->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}@if ($avoir->facture)<span class="block text-xs text-gray-400">Facture {{ $avoir->facture->numero }}</span>@endif</td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}@if ($avoir->facture)<span class="block text-xs text-gray-400">Facture {{ $avoir->facture->numero }}</span>@endif @if (isset($enStock[$avoir->id]))<span class="block text-xs font-semibold text-emerald-700">Marchandise remise en stock</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold text-red-600 whitespace-nowrap">-{{ \App\Support\Fmt::money($avoir->montant) }}</td>
                         <td class="px-6 py-4 text-right text-sm space-x-2">
                             @if ($avoir->facture_id)
                                 <a href="{{ route('avoirs-clients.pdf', $avoir->id) }}" target="_blank" rel="noopener" class="inline-flex items-center h-8 px-3 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 align-middle">PDF</a>
                             @endif
                             <button wire:click="edit({{ $avoir->id }})" class="inline-flex items-center gap-1 h-8 px-3 me-2 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
-                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="Supprimer cet avoir ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
+                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="{{ isset($enStock[$avoir->id]) ? 'Supprimer cet avoir ? La marchandise remise en stock en sera retirée.' : 'Supprimer cet avoir ?' }}" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
                         </td>
                     </tr>
                 @empty
@@ -48,7 +48,7 @@
 
     @if ($showModal)
         <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
-            <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+            <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md max-h-[92vh] overflow-y-auto">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editingId ? 'Modifier' : 'Nouvel' }} avoir client</h2>
 
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
@@ -83,6 +83,28 @@
                     </select>
                 @endif
                 @error('tva_rate') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
+
+                @if (count($lignesRetour))
+                    <label class="flex items-center gap-2 mt-3 text-sm font-medium text-gray-700 cursor-pointer">
+                        <input type="checkbox" wire:model.live="retour_stock" class="rounded border-gray-300">
+                        La marchandise revient : la remettre en stock
+                    </label>
+                    @if ($retour_stock)
+                        <div class="mt-2 border border-gray-200 rounded-md divide-y divide-gray-100 max-h-48 overflow-y-auto">
+                            @foreach ($lignesRetour as $l)
+                                <div class="flex items-center gap-3 px-3 py-2" wire:key="ret-{{ $l['id'] }}">
+                                    <span class="flex-1 min-w-0 text-sm text-gray-800 truncate">{{ $l['nom'] }}
+                                        <span class="block text-xs text-gray-400">{{ \App\Support\Fmt::qty($l['max']) }} au maximum</span></span>
+                                    <input wire:model="retour.{{ $l['id'] }}" type="number" step="0.01" min="0" max="{{ $l['max'] }}" placeholder="0" aria-label="Quantité à remettre en stock : {{ $l['nom'] }}" class="w-24 rounded-md border-gray-300 text-sm text-right">
+                                </div>
+                            @endforeach
+                        </div>
+                        <button type="button" wire:click="toutRemettre" class="mt-1 text-xs font-semibold text-gray-600 underline">tout remettre</button>
+                    @endif
+                @elseif ($choisie)
+                    <p class="mt-3 text-xs text-gray-400">{{ $choisie->caisse_ticket_id ? 'Vente de caisse : pour remettre la marchandise en stock, annulez le ticket.' : 'Aucune marchandise de cette facture à remettre en stock.' }}</p>
+                @endif
+                @error('retour') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Date</label>
                 <input wire:model="date" type="date" class="w-full rounded-md border-gray-300 text-sm mb-1">

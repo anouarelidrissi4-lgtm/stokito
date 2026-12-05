@@ -15,6 +15,12 @@ class Facture extends Model
     {
         // give the stock back before the document disappears (see App\Support\StockSync)
         static::deleting(fn ($doc) => \App\Support\StockSync::facture($doc, true));
+        // an invoice that took the goods out itself: its sale is undone, so are the returns of its credit notes
+        static::deleting(function ($doc) {
+            if (! $doc->bon_livraison_id && ! $doc->caisse_ticket_id) {
+                $doc->avoirs()->get()->each(fn ($a) => \App\Support\AvoirStock::annuler($a));
+            }
+        });
     }
 
     protected $fillable = [

@@ -17,6 +17,11 @@ class BonLivraison extends Model
     {
         // give the stock back before the document disappears (see App\Support\StockSync)
         static::deleting(fn ($doc) => \App\Support\StockSync::bonLivraison($doc, true));
+        // same for the returns made by credit notes on the invoice of this delivery note
+        static::deleting(function ($doc) {
+            \App\Models\AvoirClient::whereIn('facture_id', Facture::where('bon_livraison_id', $doc->id)->select('id'))->get()
+                ->each(fn ($a) => \App\Support\AvoirStock::annuler($a));
+        });
     }
 
     protected $fillable = [

@@ -5,9 +5,13 @@ use App\Livewire\Concerns\RequiresPermission;
 use App\Models\AvoirClient;
 use App\Models\Client;
 use App\Models\Facture;
+use App\Models\Product;
 use App\Support\AvoirDocument;
+use App\Support\AvoirStock;
 use App\Support\DocTotals;
 use App\Support\Fmt;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -39,6 +43,12 @@ class Index extends Component
 
     public $notes = '';
 
+    /** the goods come back: put them into stock (2026-12-05) */
+    public bool $retour_stock = false;
+
+    /** [product id => quantity coming back] */
+    public array $retour = [];
+
     public function mount()
     {
         $this->requirePermission('gestion_avoirs_clients');
@@ -50,7 +60,7 @@ class Index extends Component
 
     public function create()
     {
-        $this->reset(['editingId', 'client_id', 'facture_id', 'tva_rate', 'montant', 'motif', 'notes']);
+        $this->reset(['editingId', 'client_id', 'facture_id', 'tva_rate', 'montant', 'motif', 'notes', 'retour_stock', 'retour']);
         $this->resetErrorBag();
         $this->date = now()->format('Y-m-d');
         $this->montant = 0;
@@ -69,6 +79,8 @@ class Index extends Component
         $this->montant = $avoir->montant;
         $this->motif = $avoir->motif;
         $this->notes = $avoir->notes;
+        $this->retour = AvoirStock::de($avoir);
+        $this->retour_stock = $this->retour !== [];
         $this->showModal = true;
     }
 
@@ -76,11 +88,21 @@ class Index extends Component
     {
         $this->facture_id = null;
         $this->tva_rate = '';
+        $this->reset(['retour_stock', 'retour']);
     }
 
     public function updatedFactureId(): void
     {
         $this->tva_rate = '';
+        $this->reset(['retour_stock', 'retour']);
+    }
+
+    /** every article that can still come back */
+    public function toutRemettre(): void
+    {
+        if ($facture = $this->factureChoisie()) {
+            $this->retour = AvoirStock::retournable($facture, $this->editingId);
+        }
     }
 
     /** fill the amount with everything that can still be credited on the chosen invoice */
@@ -128,6 +150,22 @@ class Index extends Component
             }
         }
 
+        $quantites = [];
+        if ($this->retour_stock) {
+            if (! $facture) {
+                $this->addError('retour', 'Choisissez la facture concernée.');
+
+                return;
+            }
+            try {
+                $quantites = AvoirStock::verifier($facture, $this->retour, $this->editingId);
+            } catch (InvalidArgumentException $e) {
+                $this->addError('retour', $e->getMessage());
+
+                return;
+            }
+        }
+
         $data = [
             'client_id' => $this->client_id,
             'facture_id' => $facture?->id,
@@ -139,21 +177,24 @@ class Index extends Component
         ];
 
         $previous = null;
-        if ($this->editingId) {
-            $avoir = AvoirClient::findOrFail($this->editingId);
-            $previous = $avoir->facture_id;
-            $avoir->update($data);
-        } else {
-            $data['numero'] = \App\Support\Tenant::nextNumero(AvoirClient::class, 'AVC-');
-            AvoirClient::create($data);
-        }
+        DB::transaction(function () use ($data, $quantites, &$previous) {
+            if ($this->editingId) {
+                $avoir = AvoirClient::findOrFail($this->editingId);
+                $previous = $avoir->facture_id;
+                $avoir->update($data);
+            } else {
+                $data['numero'] = \App\Support\Tenant::nextNumero(AvoirClient::class, 'AVC-');
+                $avoir = AvoirClient::create($data);
+            }
+            AvoirStock::appliquer($avoir->fresh(), $quantites);
+        });
 
         foreach (array_unique(array_filter([$previous, $facture?->id])) as $id) {
             Facture::find($id)?->refreshStatus();
         }
 
         $this->showModal = false;
-        session()->flash('success', 'Avoir enregistré.');
+        session()->flash('success', $quantites ? 'Avoir enregistré, marchandise remise en stock.' : 'Avoir enregistré.');
     }
 
     public function delete($id)
@@ -182,8 +223,20 @@ class Index extends Component
             : collect();
         $choisie = $this->showModal ? $this->factureChoisie() : null;
 
+        $retournable = $choisie ? AvoirStock::retournable($choisie, $this->editingId) : [];
+        // a line already ticked stays visible even if it can no longer come back, so that it can be cleared
+        $ids = array_unique(array_merge(array_keys($retournable), $this->retour_stock ? array_keys($this->retour) : []));
+        $lignesRetour = $choisie && $ids
+            ? Product::whereIn('id', $ids)->orderBy('name')->get()->map(fn ($p) => ['id' => $p->id, 'nom' => $p->name, 'max' => $retournable[$p->id] ?? 0])->all()
+            : [];
+        $enStock = \App\Models\StockMovement::where('reference_type', AvoirStock::TYPE)
+            ->whereIn('reference_id', $avoirs->getCollection()->pluck('id'))->pluck('reference_id')->flip()->all();
+
         return view('livewire.avoirs-clients.index', [
             'avoirs' => $avoirs,
+            'lignesRetour' => $lignesRetour,
+            'choisie' => $choisie,
+            'enStock' => $enStock,
             'clients' => Client::orderBy('name')->get(),
             'factures' => $factures,
             'taux' => $choisie && AvoirDocument::needsRate($choisie, (float) $this->montant) ? AvoirDocument::rates($choisie) : [],

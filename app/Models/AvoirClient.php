@@ -11,6 +11,12 @@ class AvoirClient extends Model
 
     protected $table = 'avoirs_clients';
 
+    protected static function booted(): void
+    {
+        // take back out what this credit note had put into stock (see App\Support\AvoirStock)
+        static::deleting(fn ($avoir) => \App\Support\AvoirStock::annuler($avoir));
+    }
+
     protected $fillable = [
         'client_id', 'facture_id', 'numero', 'date', 'montant', 'tva_rate', 'motif', 'notes',
     ];

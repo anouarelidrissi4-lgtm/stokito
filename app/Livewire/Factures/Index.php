@@ -71,8 +71,15 @@ class Index extends Component
             return;
         }
 
-        Facture::whereIn('id', $this->selected)->delete();
-        session()->flash('success', count($this->selected).' facture(s) supprimee(s).');
+        // one by one: a delete through the query skips the model events, so the stock was never given back (2026-12-05)
+        $supprimees = 0;
+        // newest first: a final invoice goes before the deposit invoice it deducts
+        foreach (Facture::whereIn('id', $this->selected)->orderByDesc('id')->get() as $facture) {
+            $supprimees += \App\Support\Tenant::tryDelete($facture) ? 1 : 0;
+        }
+        if ($supprimees) {
+            session()->flash('success', $supprimees.' facture(s) supprimée(s).');
+        }
         $this->selected = [];
         $this->selectAll = false;
     }

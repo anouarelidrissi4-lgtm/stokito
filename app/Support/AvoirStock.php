@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\AvoirClient;
+use App\Models\BonRetour;
+use App\Models\Facture;
+use App\Models\Product;
+use App\Models\StockMovement;
+use InvalidArgumentException;
+
+/**
+ * Goods that come back with a customer credit note (2026-12-05). Only what the invoice (or its delivery note)
+ * really took out of stock can come back, less what already came back.
+ */
+class AvoirStock
+{
+    public const TYPE = 'avoir_client';
+
+    /** @return array<int, float> product id => quantity that can still come back on this invoice */
+    public static function retournable(Facture $f, ?int $exceptId = null): array
+    {
+        if ($f->caisse_ticket_id) {
+            return [];   // a till sale is undone by cancelling its ticket, which already puts the goods back
+        }
+        $sorti = self::quantites($f->bon_livraison_id ? 'bon_livraison' : 'facture', [$f->bon_livraison_id ?: $f->id], 'exit');
+        $facture = $f->items()->whereNotNull('product_id')->get()->groupBy('product_id')->map(fn ($g) => (float) $g->sum('quantity'));
+        $retours = $f->bon_livraison_id
+            ? self::quantites('bon_retour', BonRetour::where('bon_livraison_id', $f->bon_livraison_id)->pluck('id')->all(), 'entry')
+            : [];
+        $avoirs = self::quantites(self::TYPE, $f->avoirs()->when($exceptId, fn ($q) => $q->where('id', '!=', $exceptId))->pluck('id')->all(), 'entry');
+
+        $out = [];
+        foreach ($sorti as $pid => $q) {
+            // the invoice's own lines are already net of returns made on the delivery note before invoicing
+            $reste = round(min($q - ($retours[$pid] ?? 0), (float) ($facture[$pid] ?? 0)) - ($avoirs[$pid] ?? 0), 2);
+            if ($reste > 0) {
+                $out[$pid] = $reste;
+            }
+        }
+
+        return $out;
+    }
+
+    /** @return array<int, float> product id => quantity this credit note put back */
+    public static function de(AvoirClient $avoir): array
+    {
+        return self::quantites(self::TYPE, [$avoir->id], 'entry');
+    }
+
+    /**
+     * Checks the quantities typed in the form.
+     *
+     * @param array $saisie [product id => quantity as typed]
+     * @return array<int, float>
+     */
+    public static function verifier(Facture $f, array $saisie, ?int $exceptId = null): array
+    {
+        $max = self::retournable($f, $exceptId);
+        $out = [];
+        foreach ($saisie as $pid => $valeur) {
+            $q = str_replace(',', '.', trim((string) $valeur));
+            if ($q === '') {
+                continue;
+            }
+            if (! is_numeric($q) || (float) $q < 0) {
+                throw new InvalidArgumentException('Quantité à remettre en stock invalide.');
+            }
+            $q = round((float) $q, 2);
+            if ($q <= 0) {
+                continue;
+            }
+            if ($q - ($max[(int) $pid] ?? 0) > 0.004) {
+                $nom = Product::find($pid)?->name ?? '?';
+                throw new InvalidArgumentException('Quantité trop grande pour « '.$nom.' » : '.Fmt::qty($max[(int) $pid] ?? 0).' au maximum.');
+            }
+            $out[(int) $pid] = $q;
+        }
+        if (! $out) {
+            throw new InvalidArgumentException('Indiquez au moins une quantité à remettre en stock, ou décochez la case.');
+        }
+
+        return $out;
+    }
+
+    /** Replaces what this credit note had put back by $quantites (an empty array only takes it out again). */
+    public static function appliquer(AvoirClient $avoir, array $quantites): void
+    {
+        self::annuler($avoir);
+        foreach ($quantites as $pid => $q) {
+            Product::whereKey($pid)->increment('stock_qty', $q);
+            StockMovement::create([
+                'product_id' => $pid, 'type' => 'entry', 'quantity' => $q,
+                'reference_type' => self::TYPE, 'reference_id' => $avoir->id,
+                'date' => $avoir->date->toDateString(),
+                'notes' => 'Avoir '.$avoir->numero.($avoir->facture ? ' (facture '.$avoir->facture->numero.')' : ''),
+            ]);
+        }
+    }
+
+    public static function annuler(AvoirClient $avoir): void
+    {
+        foreach (StockMovement::where('reference_type', self::TYPE)->where('reference_id', $avoir->id)->get() as $m) {
+            Product::whereKey($m->product_id)->decrement('stock_qty', $m->quantity);
+            $m->delete();
+        }
+    }
+
+    /** Has a credit note put goods of this delivery note back into stock? */
+    public static function existePourBl(int $blId): bool
+    {
+        return StockMovement::where('reference_type', self::TYPE)
+            ->whereIn('reference_id', AvoirClient::whereIn('facture_id', Facture::where('bon_livraison_id', $blId)->select('id'))->select('id'))
+            ->exists();
+    }
+
+    private static function quantites(string $type, array $ids, string $sens): array
+    {
+        if (! $ids) {
+            return [];
+        }
+
+        return StockMovement::where('reference_type', $type)->whereIn('reference_id', $ids)->where('type', $sens)
+            ->get()->groupBy('product_id')->map(fn ($g) => round((float) $g->sum('quantity'), 2))->all();
+    }
+}

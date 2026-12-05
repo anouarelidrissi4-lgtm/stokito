@@ -108,7 +108,7 @@
             <li>Indiquez le motif et enregistrez : le solde du client est mis à jour.</li>
             <li>Téléchargez le <strong class="text-zinc-900">PDF</strong> : la TVA vient de la facture et la référence est indiquée.</li>
         </ol>
-        <p class="mb-5">Stokito empêche de créditer plus que le montant de la facture. L’avoir sort en PDF classique : il n’est pas encore produit au format Factur-X, et il ne remet pas automatiquement les articles retournés en stock. Vérifiez dans « Ma Société » que l’en-tête est activé pour que vos coordonnées apparaissent.</p>
+        <p class="mb-5">Stokito empêche de créditer plus que le montant de la facture. L’avoir sort en PDF classique : il n’est pas encore produit au format Factur-X. Si la marchandise revient, une case à cocher permet de la remettre en stock, article par article. Vérifiez dans « Ma Société » que l’en-tête est activé pour que vos coordonnées apparaissent.</p>
         <p class="mb-5">Voir aussi le <a href="{{ route('seo.logiciel-devis-facture') }}" class="{{ $a }}">logiciel devis facture</a>, la <a href="{{ route('seo.pro-forma') }}" class="{{ $a }}">facture pro forma</a> et <a href="{{ route('blog.show', 'transformer-devis-en-facture') }}" class="{{ $a }}">comment transformer un devis en facture</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Vos factures et vos avoirs au même endroit</p>

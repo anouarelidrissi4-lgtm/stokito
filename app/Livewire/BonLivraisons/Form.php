@@ -641,6 +641,12 @@ class Form extends Component
             return;
         }
 
+        if ($this->bonLivraison && $this->status !== 'delivered' && \App\Support\AvoirStock::existePourBl($this->bonLivraison->id)) {
+            $this->addError('items', 'Un avoir a remis de la marchandise de ce bon en stock : il doit rester « Livré ».');
+
+            return;
+        }
+
         if (! $this->checkStockAvailability()) {
             return;
         }
