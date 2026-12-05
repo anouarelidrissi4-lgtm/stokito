@@ -18,16 +18,19 @@
             <div><label class="block text-sm font-medium text-gray-700 mb-1">Date</label><input type="date" wire:model="date" class="w-full rounded-md border-gray-300 text-sm"></div>
             <div><label class="block text-sm font-medium text-gray-700 mb-1">À livrer le <span class="font-normal text-gray-400">(facultatif)</span></label><input type="date" wire:model="date_prevue" class="w-full rounded-md border-gray-300 text-sm"></div>
         </div>
+        <div class="sp-lines-head hidden sm:grid grid-cols-6 gap-2 px-4 py-2 text-xs font-semibold">
+            <span class="col-span-3">Produit</span><span class="text-right">Quantité</span><span class="text-right">Prix U. HT</span><span></span>
+        </div>
         <div class="sp-band border-t border-gray-200 divide-y divide-gray-100">
             @foreach ($items as $i => $l)
                 <div class="p-4 grid grid-cols-6 gap-2 items-end" wire:key="cl-{{ $l['uid'] }}">
                     <div class="col-span-6 sm:col-span-3">
-                        <label class="block text-xs font-medium text-gray-500 mb-1">Produit</label>
+                        <label class="block sm:hidden text-xs font-medium text-gray-500 mb-1">Produit</label>
                         <x-search-select model="items.{{ $i }}.product_id" :options="$prodOptions" placeholder="Chercher un produit…" empty="Aucun produit trouvé." :live="true" />
                         @error("items.$i.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
-                    <label class="col-span-2 sm:col-span-1 text-xs font-medium text-gray-500">Quantité<input type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.quantity" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right"></label>
-                    <label class="col-span-3 sm:col-span-1 text-xs font-medium text-gray-500">Prix U. HT<input type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.unit_price" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right"></label>
+                    <label class="col-span-2 sm:col-span-1 text-xs font-medium text-gray-500"><span class="sm:hidden">Quantité</span><input aria-label="Quantité" type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.quantity" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right"></label>
+                    <label class="col-span-3 sm:col-span-1 text-xs font-medium text-gray-500"><span class="sm:hidden">Prix U. HT</span><input aria-label="Prix U. HT" type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.unit_price" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right"></label>
                     <div class="col-span-1 flex justify-end"><button type="button" wire:click="removeItem({{ $i }})" class="w-9 h-9 rounded-md border border-red-200 text-red-600 font-bold" aria-label="Retirer">×</button></div>
                 </div>
             @endforeach
