@@ -6,12 +6,11 @@ use App\Livewire\Concerns\RequiresPermission;
 use App\Models\FactureAchat;
 use App\Support\Fmt;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Liste des factures d'achat (2026-11-28): search, period, payment status, totals. */
 class Index extends Component
 {
-    use RequiresPermission, WithPagination;
+    use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
     use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
@@ -78,7 +77,7 @@ class Index extends Component
         $paye = (float) $all->sum('montant_paye');
 
         return view('livewire.factures-achat.index', ['details' => $this->detailsFor(\App\Models\FactureAchat::class, ['fournisseur', 'items.product', 'commandes']), 
-            'factures' => $this->query()->latest('date')->latest('id')->paginate(15),
+            'factures' => $this->query()->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'totals' => ['Factures' => $all->count(), 'Total TTC' => Fmt::money($ttc), 'Payé' => Fmt::money($paye), 'Reste à payer' => Fmt::money(max(0, $ttc - $paye))],
         ])->layout('layouts.app');
     }

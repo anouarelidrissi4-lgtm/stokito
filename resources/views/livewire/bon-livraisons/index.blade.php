@@ -85,6 +85,6 @@
             @endforelse
         </div>
 
-        <div class="p-4">{{ $bonLivraisons->links() }}</div>
+        <x-scroll-more :list="$bonLivraisons" />
     </div>
 </div>

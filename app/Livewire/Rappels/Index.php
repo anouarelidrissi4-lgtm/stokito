@@ -5,11 +5,10 @@ use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Rappel;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public bool $showModal = false;
 
@@ -84,7 +83,7 @@ class Index extends Component
         $rappels = Rappel::query()
             ->orderBy('is_done')
             ->orderBy('due_date')
-            ->paginate(15);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.rappels.index', ['rappels' => $rappels])
             ->layout('layouts.app');

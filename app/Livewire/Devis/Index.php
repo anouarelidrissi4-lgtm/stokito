@@ -4,11 +4,10 @@ namespace App\Livewire\Devis;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Devis;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
     use \App\Livewire\Concerns\OpensOnToday;
@@ -180,7 +179,7 @@ class Index extends Component
 
     public function render()
     {
-        $devisList = \App\Support\SalesLists::devis($this->filters())->paginate(10);
+        $devisList = \App\Support\SalesLists::devis($this->filters())->paginate(...$this->scrollPage());
 
         $acompteDevis = $this->acompteDevisId ? \App\Models\Devis::find($this->acompteDevisId) : null;
 

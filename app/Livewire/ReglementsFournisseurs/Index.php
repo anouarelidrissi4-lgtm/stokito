@@ -8,11 +8,10 @@ use App\Models\ReglementFournisseur;
 use App\Models\TresorerieCompte;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -189,7 +188,7 @@ class Index extends Component
         $reglements = $base()
             ->with(['fournisseur', 'commandeFournisseur'])
             ->latest('date')->latest('id')
-            ->paginate(10);
+            ->paginate(...$this->scrollPage());
         $total = (float) $base()->sum('montant');
         $count = $base()->count();
         // sous-totaux par fournisseur quand plusieurs sont choisis

@@ -31,6 +31,6 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4">{{ $fournisseurs->links() }}</div>
+        <x-scroll-more :list="$fournisseurs" />
     </div>
 </div>

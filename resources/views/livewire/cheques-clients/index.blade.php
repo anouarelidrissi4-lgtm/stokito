@@ -50,6 +50,6 @@
                 <p class="px-4 py-10 text-center text-sm text-gray-400">Aucun chèque ni effet ici.</p>
             @endforelse
         </div>
-        <div class="p-4">{{ $cheques->links() }}</div>
+        <x-scroll-more :list="$cheques" />
     </div>
 </div>

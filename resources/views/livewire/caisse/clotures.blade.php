@@ -59,7 +59,7 @@
             </tbody>
         </table>
     </div>
-    <div class="mt-3">{{ $clotures->links() }}</div>
+    <x-scroll-more :list="$clotures" />
 
     <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="border border-zinc-200 bg-white p-4 rounded-xl">

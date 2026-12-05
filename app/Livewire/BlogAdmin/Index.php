@@ -4,11 +4,10 @@ namespace App\Livewire\BlogAdmin;
 
 use App\Models\BlogPost;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use \App\Livewire\Concerns\ScrollsList;
 
     public string $search = '';
 
@@ -28,7 +27,7 @@ class Index extends Component
         $posts = BlogPost::query()
             ->when($this->search, fn ($q) => $q->where('title', 'like', "%{$this->search}%"))
             ->latest('updated_at')
-            ->paginate(15);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.blog-admin.index', ['posts' => $posts])->layout('layouts.app');
     }

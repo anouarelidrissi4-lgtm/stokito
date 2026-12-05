@@ -39,6 +39,6 @@
                 <p class="px-4 py-10 text-center text-sm text-gray-400">Aucune commande ici.</p>
             @endforelse
         </div>
-        <div class="p-4">{{ $commandes->links() }}</div>
+        <x-scroll-more :list="$commandes" />
     </div>
 </div>

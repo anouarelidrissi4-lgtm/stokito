@@ -29,6 +29,6 @@
                 <div class="px-6 py-8 text-center text-sm text-gray-400">Aucun client.</div>
             @endforelse
         </div>
-        <div class="p-4">{{ $clients->links() }}</div>
+        <x-scroll-more :list="$clients" />
     </div>
 </div>

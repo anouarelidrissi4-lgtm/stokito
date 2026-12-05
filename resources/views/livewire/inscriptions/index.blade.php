@@ -118,7 +118,7 @@
             </tbody>
         </table>
     </div>
-    <div>{{ $rows->links() }}</div>
+    <x-scroll-more :list="$rows" />
 
     {{-- « Gérer » panel (2026-11-28; tabs and full control 2026-12-05) --}}
     @if ($g)

@@ -4,11 +4,10 @@ namespace App\Livewire\ClientReports;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Client;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -30,7 +29,7 @@ class Index extends Component
             ->when($this->search, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->search}%")->orWhere('prenom', 'like', "%{$this->search}%")->orWhere('code', 'like', "%{$this->search}%")))
             ->when($this->mode === 'plafonds', fn ($q) => $q->whereNotNull('credit_limit')->where('credit_limit', '>', 0))
             ->orderBy('name')
-            ->paginate(15);
+            ->paginate(...$this->scrollPage());
 
         $clients->getCollection()->transform(function ($client) {
             $client->solde_calcule = $client->solde();

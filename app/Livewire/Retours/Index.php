@@ -8,11 +8,10 @@ use App\Models\BonRetour;
 use App\Support\Retours;
 use InvalidArgumentException;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use RequiresPermission, WithPagination;
+    use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public string $search = '';
 
@@ -96,7 +95,7 @@ class Index extends Component
         return view('livewire.retours.index', [
             'retours' => BonRetour::with(['client', 'bonLivraison'])
                 ->when($s !== '', fn ($q) => $q->where(fn ($w) => \App\Support\SalesLists::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
-                ->latest('date')->latest('id')->paginate(15),
+                ->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'bl' => $bl,
             'deja' => $bl ? Retours::dejaRetourne($bl) : [],
             'bls' => $bl ? collect() : BonLivraison::with('client')->where('status', 'delivered')->whereDoesntHave('facture')->latest('id')->limit(300)->get(),

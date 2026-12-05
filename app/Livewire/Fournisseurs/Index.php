@@ -5,11 +5,10 @@ namespace App\Livewire\Fournisseurs;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Fournisseur;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
     public string $search = '';
@@ -91,7 +90,7 @@ class Index extends Component
         return view('livewire.fournisseurs.index', [
             'fournisseurs' => Fournisseur::when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
                 ->orderBy('name')
-                ->paginate(10),
+                ->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

@@ -50,7 +50,7 @@
             </tbody>
         </table>
     </div>
-    <div class="mt-3">{{ $tickets->links() }}</div>
+    <x-scroll-more :list="$tickets" />
     <p class="mt-3 text-xs text-zinc-500">Un ticket enregistré ne peut être ni modifié ni supprimé. Pour corriger une erreur, annulez-le : un ticket d’annulation (montants négatifs) est créé, le stock et les paiements sont repris. Chaque réimpression est notée « Duplicata ».</p>
 
     @if ($cancelId)

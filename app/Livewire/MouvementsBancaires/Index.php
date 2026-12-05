@@ -6,11 +6,10 @@ use App\Models\MouvementBancaire;
 use App\Models\TresorerieCompte;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $compteFilter = '';
 
@@ -75,7 +74,7 @@ class Index extends Component
             ->when($this->compteFilter, fn ($q) => $q->where('tresorerie_compte_id', $this->compteFilter))
             ->latest('date')
             ->latest('id')
-            ->paginate(15);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.mouvements-bancaires.index', [
             'mouvements' => $mouvements,

@@ -87,7 +87,7 @@
             @endforelse
         </div>
 
-        <div class="p-4">{{ $factures->links() }}</div>
+        <x-scroll-more :list="$factures" />
     </div>
     @include('livewire.partials.send-document-modal')
 </div>

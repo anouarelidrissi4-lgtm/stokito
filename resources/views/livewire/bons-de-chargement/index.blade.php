@@ -112,7 +112,7 @@
             @endforelse
         </div>
 
-        <div class="p-4">{{ $chargements->links() }}</div>
+        <x-scroll-more :list="$chargements" />
     </div>
 
     {{-- manual loading slip (2026-11-27): several delivery notes in one truck, lines merged by product --}}

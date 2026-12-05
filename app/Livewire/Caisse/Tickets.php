@@ -6,12 +6,11 @@ use App\Models\CaisseTicket;
 use App\Support\Caisse;
 use App\Support\CaisseException;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Ticket history (2026-11-25): reprint as duplicate, cancel with a negative ticket. */
 class Tickets extends Component
 {
-    use WithPagination;
+    use \App\Livewire\Concerns\ScrollsList;
 
     public string $date = '';
 
@@ -65,7 +64,7 @@ class Tickets extends Component
             ->orderByDesc('sequence');
 
         return view('livewire.caisse.tickets', [
-            'tickets' => $q->paginate(30),
+            'tickets' => $q->paginate(...$this->scrollPage()),
             'sum' => (clone $q)->reorder()->sum('total_ttc'),
             'currency' => \App\Models\Societe::current()->currency ?: 'EUR',
         ])->layout('layouts.app');

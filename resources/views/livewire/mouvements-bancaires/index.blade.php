@@ -46,7 +46,7 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4">{{ $mouvements->links() }}</div>
+        <x-scroll-more :list="$mouvements" />
     </div>
 
     @if ($showModal)

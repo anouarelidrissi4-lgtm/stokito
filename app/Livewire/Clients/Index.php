@@ -5,11 +5,10 @@ namespace App\Livewire\Clients;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Client;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
     public string $search = '';
@@ -136,7 +135,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.clients.index', [
-            'clients' => static::searchQuery(trim($this->search))->paginate(10),
+            'clients' => static::searchQuery(trim($this->search))->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

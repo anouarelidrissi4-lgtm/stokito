@@ -138,7 +138,7 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4">{{ $reglements->links() }}</div>
+        <x-scroll-more :list="$reglements" />
     </div>
 
     @if ($showModal)

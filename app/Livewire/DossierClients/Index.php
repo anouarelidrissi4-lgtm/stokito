@@ -5,12 +5,11 @@ namespace App\Livewire\DossierClients;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Client;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Dossier clients (2026-11-27): pick a customer, then open the grand livre. */
 class Index extends Component
 {
-    use RequiresPermission, WithPagination;
+    use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public string $search = '';
 
@@ -30,7 +29,7 @@ class Index extends Component
         $clients = Client::query()
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")
                 ->orWhere('code', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))
-            ->orderBy('name')->paginate(20);
+            ->orderBy('name')->paginate(...$this->scrollPage());
         $clients->getCollection()->transform(function ($c) {
             $c->solde_calcule = $c->solde();
 

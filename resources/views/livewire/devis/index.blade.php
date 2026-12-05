@@ -89,7 +89,7 @@
             @endforelse
         </div>
 
-        <div class="p-4">{{ $devisList->links() }}</div>
+        <x-scroll-more :list="$devisList" />
     </div>
     @include('livewire.partials.send-document-modal')
 

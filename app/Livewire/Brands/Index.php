@@ -5,11 +5,10 @@ use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Brand;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -65,7 +64,7 @@ class Index extends Component
             'brands' => Brand::withCount('products')
                 ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
                 ->orderBy('name')
-                ->paginate(10),
+                ->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

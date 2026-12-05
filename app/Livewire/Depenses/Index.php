@@ -13,11 +13,10 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, WithFileUploads, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, WithFileUploads, RequiresPermission;
 
     /** 'YYYY-MM' or 'tout'. */
     #[Url]
@@ -236,7 +235,7 @@ class Index extends Component
         });
 
         return view('livewire.depenses.index', [
-            'depenses' => (clone $base)->with(['fournisseur', 'tresorerieCompte'])->latest('date')->latest('id')->paginate(20),
+            'depenses' => (clone $base)->with(['fournisseur', 'tresorerieCompte'])->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'totTtc' => $totTtc,
             'totTva' => $totTva,
             'parCategorie' => $parCategorie,

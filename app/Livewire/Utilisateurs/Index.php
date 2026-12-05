@@ -3,11 +3,10 @@ namespace App\Livewire\Utilisateurs;
 
 use App\Models\User;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination;
+    use \App\Livewire\Concerns\ScrollsList;
 
     public function mount()
     {
@@ -48,7 +47,7 @@ class Index extends Component
             'users' => User::where('project_id', auth()->user()->project_id)
                 ->where('is_superadmin', false)
                 ->orderBy('name')
-                ->paginate(15),
+                ->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

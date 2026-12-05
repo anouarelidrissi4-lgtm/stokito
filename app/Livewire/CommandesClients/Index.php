@@ -5,11 +5,10 @@ namespace App\Livewire\CommandesClients;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\CommandeClient;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use RequiresPermission, WithPagination;
+    use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public string $search = '';
 
@@ -49,7 +48,7 @@ class Index extends Component
             'commandes' => CommandeClient::with(['client', 'bonLivraison'])
                 ->when($this->statut !== 'toutes', fn ($q) => $q->where('status', $this->statut))
                 ->when($s !== '', fn ($q) => $q->where(fn ($w) => \App\Support\SalesLists::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
-                ->latest('date')->latest('id')->paginate(15),
+                ->latest('date')->latest('id')->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

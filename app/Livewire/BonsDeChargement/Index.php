@@ -6,11 +6,10 @@ use App\Models\BonDeChargement;
 use App\Models\BonLivraison;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
@@ -125,7 +124,7 @@ class Index extends Component
                 ->orWhereHas('bonLivraison', fn ($b) => $b->where('numero', 'like', "%{$s}%")
                     ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))))
             ->latest('date')->latest('id')
-            ->paginate(20);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.bons-de-chargement.index', [
             'details' => $this->detailsFor(BonDeChargement::class, ['bonLivraison.client', 'bonLivraisons.client', 'lignes']),

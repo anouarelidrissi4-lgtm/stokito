@@ -64,6 +64,6 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4">{{ $commandes->links() }}</div>
+        <x-scroll-more :list="$commandes" />
     </div>
 </div>

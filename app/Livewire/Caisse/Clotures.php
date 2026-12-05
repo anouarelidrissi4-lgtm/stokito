@@ -9,12 +9,11 @@ use App\Support\Caisse;
 use App\Support\CaisseException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 /** Z closures (2026-11-25): close the day, list day/month/year closures, archives, integrity, compliance info. */
 class Clotures extends Component
 {
-    use WithFileUploads, WithPagination;
+    use WithFileUploads, \App\Livewire\Concerns\ScrollsList;
 
     public string $type = 'jour';
 
@@ -69,7 +68,7 @@ class Clotures extends Component
     public function render()
     {
         return view('livewire.caisse.clotures', [
-            'clotures' => CaisseCloture::where('type', $this->type)->orderByDesc('sequence')->paginate(30),
+            'clotures' => CaisseCloture::where('type', $this->type)->orderByDesc('sequence')->paginate(...$this->scrollPage()),
             'open' => Caisse::nonClotures(),
             'currency' => \App\Models\Societe::current()->currency ?: 'EUR',
             'activation' => CaisseJournal::where('code', 'ACTIVATION')->orderBy('sequence')->value('created_at'),

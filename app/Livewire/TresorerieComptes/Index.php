@@ -5,11 +5,10 @@ use App\Livewire\Concerns\RequiresPermission;
 use App\Models\TresorerieCompte;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -102,7 +101,7 @@ class Index extends Component
             ->when($this->typeFilter, fn ($q) => $q->where('type', $this->typeFilter))
             ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
             ->orderBy('name')
-            ->paginate(10);
+            ->paginate(...$this->scrollPage());
 
         $comptes->getCollection()->transform(function ($compte) {
             $compte->solde_actuel = $compte->currentBalance();

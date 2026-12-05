@@ -17,7 +17,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /**
  * Superadmin: every company that signed up, with its activity (2026-11-24). Reads raw tables, demo excluded.
@@ -28,7 +27,7 @@ use Livewire\WithPagination;
  */
 class Index extends Component
 {
-    use WithPagination;
+    use \App\Livewire\Concerns\ScrollsList;
 
     #[Url]
     public string $search = '';
@@ -454,7 +453,7 @@ class Index extends Component
                 $t = '%'.trim($this->search).'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t));
             })
-            ->orderByDesc('created_at')->paginate(25);
+            ->orderByDesc('created_at')->paginate(...$this->scrollPage());
 
         return view('livewire.inscriptions.index', [
             'rows' => $rows, 'stats' => $stats, 'pays' => $pays,

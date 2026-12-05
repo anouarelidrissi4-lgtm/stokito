@@ -8,11 +8,10 @@ use App\Models\ReglementClient;
 use App\Models\TresorerieCompte;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -185,7 +184,7 @@ class Index extends Component
 
     public function render()
     {
-        $reglements = \App\Support\SalesLists::reglements($this->filters())->paginate(10);
+        $reglements = \App\Support\SalesLists::reglements($this->filters())->paginate(...$this->scrollPage());
 
         return view('livewire.reglements-clients.index', [
             'reglements' => $reglements,

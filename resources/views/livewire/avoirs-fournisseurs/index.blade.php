@@ -40,7 +40,7 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4">{{ $avoirs->links() }}</div>
+        <x-scroll-more :list="$avoirs" />
     </div>
 
     @if ($showModal)

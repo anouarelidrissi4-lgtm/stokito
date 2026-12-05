@@ -7,12 +7,11 @@ use App\Models\ReglementClient;
 use App\Support\SalesLists;
 use Livewire\Attributes\Url;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 /** Cheques and bills received from customers: what has to be cashed, and when (2026-12-04). */
 class Index extends Component
 {
-    use RequiresPermission, WithPagination;
+    use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public const FILTRES = ['attente' => 'À encaisser', 'encaisses' => 'Encaissés', 'tous' => 'Tous'];
 
@@ -64,7 +63,7 @@ class Index extends Component
 
         return view('livewire.cheques-clients.index', [
             // without a due date at the end, then the most urgent first
-            'cheques' => $this->query()->orderByRaw('date_echeance IS NULL')->orderBy('date_echeance')->orderBy('id')->paginate(15),
+            'cheques' => $this->query()->orderByRaw('date_echeance IS NULL')->orderBy('date_echeance')->orderBy('id')->paginate(...$this->scrollPage()),
             'total' => (float) $this->query()->sum('montant'),
             'nbRetard' => (clone $retard)->count(),
             'totalRetard' => (float) $retard->sum('montant'),

@@ -9,11 +9,10 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithFileUploads, WithPagination;
+    use WithFileUploads, \App\Livewire\Concerns\ScrollsList;
 
     public bool $showModal = false;
 
@@ -108,7 +107,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.projects.index', [
-            'projects' => Project::withCount('users')->orderBy('name')->paginate(15),
+            'projects' => Project::withCount('users')->orderBy('name')->paginate(...$this->scrollPage()),
         ])->layout('layouts.app');
     }
 }

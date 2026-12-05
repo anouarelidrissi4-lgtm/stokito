@@ -126,6 +126,6 @@
             @endforelse
         </div>
 
-        <div class="p-4">{{ $factures->links() }}</div>
+        <x-scroll-more :list="$factures" />
     </div>
 </div>

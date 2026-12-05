@@ -4,11 +4,10 @@ namespace App\Livewire\BonLivraisons;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\BonLivraison;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\OpensOnToday;
 
@@ -73,7 +72,7 @@ class Index extends Component
 
     public function render()
     {
-        $bonLivraisons = \App\Support\SalesLists::bonLivraisons($this->filters())->paginate(10);
+        $bonLivraisons = \App\Support\SalesLists::bonLivraisons($this->filters())->paginate(...$this->scrollPage());
 
         return view('livewire.bon-livraisons.index', ['details' => $this->detailsFor(\App\Models\BonLivraison::class), 'bonLivraisons' => $bonLivraisons, 'totals' => \App\Support\SalesLists::totals('bl', $this->filters()), 'printUrl' => route('bon-livraisons.print', array_filter($this->filters()))])
             ->layout('layouts.app');

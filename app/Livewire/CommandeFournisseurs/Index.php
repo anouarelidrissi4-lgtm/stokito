@@ -4,11 +4,10 @@ namespace App\Livewire\CommandeFournisseurs;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\CommandeFournisseur;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
@@ -39,7 +38,7 @@ class Index extends Component
             ->when($this->search, fn ($q) => $q->where('numero', 'like', "%{$this->search}%")
                 ->orWhereHas('fournisseur', fn ($q2) => $q2->where('name', 'like', "%{$this->search}%")))
             ->latest('date')
-            ->paginate(10);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.commande-fournisseurs.index', ['details' => $this->detailsFor(\App\Models\CommandeFournisseur::class, ['fournisseur', 'items.product', 'factureAchat']), 'commandes' => $commandes])
             ->layout('layouts.app');

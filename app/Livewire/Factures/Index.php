@@ -4,11 +4,10 @@ namespace App\Livewire\Factures;
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\Facture;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
     use \App\Livewire\Concerns\OpensOnToday;
@@ -115,7 +114,7 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.factures.index', ['details' => $this->detailsFor(\App\Models\Facture::class), 'factures' => $this->filteredQuery()->paginate(10), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
+        return view('livewire.factures.index', ['details' => $this->detailsFor(\App\Models\Facture::class), 'factures' => $this->filteredQuery()->paginate(...$this->scrollPage()), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

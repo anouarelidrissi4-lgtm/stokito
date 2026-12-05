@@ -6,11 +6,10 @@ use App\Models\AvoirFournisseur;
 use App\Models\Fournisseur;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithPagination, RequiresPermission;
+    use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     public string $search = '';
 
@@ -101,7 +100,7 @@ class Index extends Component
             ->when($this->search, fn ($q) => $q->where('numero', 'like', "%{$this->search}%")
                 ->orWhereHas('fournisseur', fn ($q2) => $q2->where('name', 'like', "%{$this->search}%")))
             ->latest('date')
-            ->paginate(10);
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.avoirs-fournisseurs.index', [
             'avoirs' => $avoirs,

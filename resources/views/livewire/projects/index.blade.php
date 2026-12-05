@@ -40,7 +40,7 @@
         @empty
             <div class="bg-white shadow rounded-lg px-4 py-8 text-center text-sm text-gray-400">Aucun projet.</div>
         @endforelse
-        <div>{{ $projects->links() }}</div>
+        <x-scroll-more :list="$projects" />
     </div>
 
     {{-- ordinateur : tableau --}}
@@ -89,7 +89,7 @@
             </tbody>
         </table>
         </div>
-        <div class="p-4">{{ $projects->links() }}</div>
+        <x-scroll-more :list="$projects" name="more2" />
     </div>
 
     @if ($showModal)
