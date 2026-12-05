@@ -15,6 +15,7 @@ class Form extends Component
     use \App\Livewire\Concerns\CopilotPrefill;
     use WithFileUploads;
     use \App\Livewire\Concerns\HasLineDimensions;
+    use \App\Livewire\Concerns\HasLineWeight;
 
     public ?CommandeFournisseur $commande = null;
 
@@ -139,6 +140,7 @@ class Form extends Component
             $this->items = $this->commande->items->map(fn ($i) => [
                 'product_id' => $i->product_id,
                 ...$this->dimensionsOf($i),
+                ...$this->weightOf($i),
                 'quantity' => (float) $i->quantity,
                 'unit_price' => (float) $i->unit_price,
             ])->toArray();
@@ -151,7 +153,7 @@ class Form extends Component
 
     public function addItem()
     {
-        $this->items[] = ['product_id' => '', 'quantity' => 1, 'unit_price' => 0];
+        $this->items[] = ['product_id' => '', 'quantity' => 1, 'unit_price' => 0, 'poids' => '', 'prix_achat_kg' => ''];
     }
 
     public function removeItem($index)
@@ -167,12 +169,17 @@ class Form extends Component
         }
         [$index, $field] = explode('.', $key);
         $this->updatedDimension($index, $field);
+        $this->updatedWeight($index, $field);
         if ($field === 'product_id' && $value) {
             $product = Product::find($value);
             if ($product) {
                 $this->items[$index]['unit_price'] = (float) $product->purchase_price;
                 if (! isset($this->items[$index]['scan'])) {
                     $this->fillDimensions($index);
+                    $this->fillWeight($index);
+                } else {
+                    $this->items[$index]['poids'] = (float) $product->poids > 0 ? (float) $product->poids : '';
+                    $this->items[$index]['prix_achat_kg'] = '';
                 }
             }
             if (isset($this->items[$index]['scan'])) {
@@ -319,6 +326,7 @@ class Form extends Component
                 $this->items[$index]['product_id'] = $product->id;
                 $this->items[$index]['unit_price'] = (float) $product->purchase_price;
                 $this->fillDimensions($index);
+                $this->fillWeight($index);
 
                 return;
             }
@@ -330,6 +338,7 @@ class Form extends Component
             'unit_price' => (float) $product->purchase_price,
         ];
         $this->fillDimensions(array_key_last($this->items));
+        $this->fillWeight(array_key_last($this->items));
     }
 
     // --- Recherche d'une commande existante par numero ---
@@ -431,6 +440,7 @@ class Form extends Component
             $this->items[$this->productModalItemIndex]['product_id'] = $product->id;
             $this->items[$this->productModalItemIndex]['unit_price'] = (float) $product->purchase_price;
             $this->fillDimensions($this->productModalItemIndex);
+            $this->fillWeight($this->productModalItemIndex);
             if (isset($this->items[$this->productModalItemIndex]['scan'])) {
                 $this->items[$this->productModalItemIndex]['scan']['status'] = 'ok';
             }
@@ -441,6 +451,7 @@ class Form extends Component
                 'unit_price' => (float) $product->purchase_price,
             ];
             $this->fillDimensions(array_key_last($this->items));
+            $this->fillWeight(array_key_last($this->items));
         }
 
         $this->showProductModal = false;
@@ -681,6 +692,8 @@ class Form extends Component
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|numeric|min:0.01',
             'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.poids' => 'nullable|numeric|min:0',
+            'items.*.prix_achat_kg' => 'nullable|numeric|min:0',
         ]);
 
         $data = [
@@ -714,6 +727,7 @@ class Form extends Component
             $this->commande->items()->create([
                 'product_id' => $item['product_id'],
                 ...$this->dimensionsForSave($item),
+                ...$this->weightForSave($item),
                 'quantity' => $item['quantity'],
                 'unit_price' => $item['unit_price'],
                 'total' => $total,
@@ -752,6 +766,10 @@ class Form extends Component
             'brands' => \App\Models\Brand::orderBy('name')->get(),
             'scansLeft' => ($l = \App\Support\Plans::limit('scans')) === null ? null : max(0, $l - \App\Models\AiScan::usedThisMonth()),
             'canPay' => $this->canPay(),
+            'useWeight' => $this->usesWeight(),
+            'lastBuys' => auth()->user()->hasPermission('produits_prix_achat')
+                ? collect($this->items)->pluck('product_id')->filter()->unique()->mapWithKeys(fn ($id) => [(int) $id => $this->lastPurchase((int) $id)])->all()
+                : [],
             'payments' => $this->commande ? $this->commande->reglements()->with('tresorerieCompte')->orderBy('date')->orderBy('id')->get() : null,
             'banks' => \App\Support\Banks::for(),
             'comptes' => \App\Models\TresorerieCompte::where('is_active', true)->orderBy('name')->get(),
@@ -767,6 +785,7 @@ class Form extends Component
         if ($product) {
             $this->items[$index]['unit_price'] = (float) $product->purchase_price;
             $this->fillDimensions($index);
+            $this->fillWeight($index);
         }
     }
 }

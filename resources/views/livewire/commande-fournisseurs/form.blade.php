@@ -129,7 +129,11 @@
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produit</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
+                            @if ($useWeight)
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Poids KG/ML</th>
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix achat KG</th>
+                            @endif
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Quantité</th>
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Prix Achat U.</th>
                             <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Total</th>
@@ -225,8 +229,20 @@
                                         @endif
                                     @endif
                                     @error("items.{$index}.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                                    @php($last = ! empty($item['product_id']) ? ($lastBuys[(int) $item['product_id']] ?? null) : null)
+                                    @if ($last)
+                                        <p class="mt-1 text-xs text-gray-500">Fournisseur : {{ $last['fournisseur'] }} | Date : {{ $last['date'] }}</p>
+                                    @endif
                                     @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
+                                @if ($useWeight)
+                                <td class="px-2 py-2" data-label="Poids KG/ML">
+                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.poids" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Poids KG/ML" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                </td>
+                                <td class="px-2 py-2" data-label="Prix achat KG">
+                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.prix_achat_kg" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Prix achat KG" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                </td>
+                                @endif
                                 <td class="px-4 py-2" data-label="Quantité">
                                     <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
                                     @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
@@ -236,6 +252,9 @@
                                 </td>
                                 <td class="px-4 py-2" data-label="Prix Achat U.">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                    @if (! empty($item['product_id']) && ($lastBuys[(int) $item['product_id']] ?? null))
+                                        <p class="mt-1 text-right text-xs text-gray-500 whitespace-nowrap">Dernier P.U. : <b class="tabular-nums">{{ \App\Support\Fmt::money($lastBuys[(int) $item['product_id']]['unit_price']) }}</b></p>
+                                    @endif
                                     @if (! empty($lp) && auth()->user()->hasPermission('produits_prix_achat') && abs((float) $lp->purchase_price - (float) ($item['unit_price'] ?? 0)) > 0.004)
                                         <button type="button" wire:click="applyCataloguePrice({{ $index }})" title="Remettre le prix d’achat du catalogue sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix d’achat catalogue : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price) }}</b> <span class="text-gray-400">HT</span></button>
                                     @endif
