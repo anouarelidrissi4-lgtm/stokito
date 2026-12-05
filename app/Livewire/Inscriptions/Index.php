@@ -5,9 +5,12 @@ namespace App\Livewire\Inscriptions;
 use App\Models\Project;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Support\CompanyRemoval;
+use App\Support\Impersonation;
 use App\Support\Plans;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -67,6 +70,13 @@ class Index extends Component
 
     public string $uPassword = '';
 
+    /** « Supprimer la société »: the name typed again and the superadmin's own password */
+    public bool $delOpen = false;
+
+    public string $delNom = '';
+
+    public string $delPassword = '';
+
     /** every request, not only the first one */
     public function boot(): void
     {
@@ -93,6 +103,7 @@ class Index extends Component
         $this->gererId = $p->id;
         $this->tab = 'abo';
         $this->annulerUser();
+        $this->reset('delOpen', 'delNom', 'delPassword');
         $this->chargerAbonnement($p);
         $this->sName = (string) $p->name;
         $this->sSociete = (string) DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name');
@@ -325,6 +336,46 @@ class Index extends Component
         }
     }
 
+    /* ---------------------------------------------------------------- enter the account, delete the company */
+
+    /** without a user: the first active administrator */
+    public function entrer(?int $userId = null)
+    {
+        $u = $userId ? $this->cible($userId) : User::where('project_id', $this->gererId)->where('is_demo', false)->where('is_superadmin', false)
+            ->orderByRaw("role = 'admin' desc")->orderByRaw("status = 'inactive'")->orderBy('id')->firstOrFail();
+        Impersonation::start($u);
+        $this->skipRender();
+
+        return $this->redirect(route('dashboard'));
+    }
+
+    public function supprimer(): void
+    {
+        $p = Project::findOrFail($this->gererId);
+        $this->resetValidation();
+        if ($why = CompanyRemoval::refusal($p)) {
+            $this->addError('delNom', $why);
+
+            return;
+        }
+        $nom = trim((string) (DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name') ?: $p->name));
+        if (trim($this->delNom) !== $nom) {
+            $this->addError('delNom', 'Écrivez exactement : '.$nom);
+
+            return;
+        }
+        if (! Hash::check($this->delPassword, auth()->user()->password)) {
+            $this->addError('delPassword', 'Mot de passe incorrect.');
+
+            return;
+        }
+        $path = CompanyRemoval::delete($p);
+        $this->journal('supprimer', ['societe' => $nom, 'sauvegarde' => basename($path)]);
+        $this->fermer();
+        $this->reset('delOpen', 'delNom', 'delPassword');
+        session()->flash('success', $nom.' supprimée. Une sauvegarde est gardée sur le serveur ('.basename($path).').');
+    }
+
     protected function journal(string $action, array $context = []): void
     {
         Log::info('superadmin.'.$action, ['par' => auth()->id(), 'projet' => $this->gererId] + $context);
@@ -371,6 +422,7 @@ class Index extends Component
 
         return [
             'project' => $p,
+            'refus' => CompanyRemoval::refusal($p),
             'societe' => $of('societe')->value('name'),
             'users' => $users,
             'effectif' => Plans::effective($p),

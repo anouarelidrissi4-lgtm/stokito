@@ -33,6 +33,12 @@ class EnsureProjectActive
 
     public function handle(Request $request, Closure $next)
     {
+        // the superadmin inside a client account: may look at a switched-off one, never opens its profile page
+        if (\App\Support\Impersonation::active()) {
+            return $request->routeIs('profile')
+                ? redirect()->route('dashboard')->with('error', 'Le profil du client se modifie depuis « Inscriptions ».')
+                : $next($request);
+        }
         if ($message = self::refusal($request->user())) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();

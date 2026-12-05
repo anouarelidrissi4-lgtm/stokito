@@ -423,6 +423,13 @@ Route::post('logout', function () {
     return redirect('/');
 })->middleware('auth')->name('logout');
 
+// leave a client account opened from « Inscriptions » (2026-12-05)
+Route::post('superadmin/quitter-client', function () {
+    $project = \App\Support\Impersonation::stop();
+
+    return redirect()->route('inscriptions.index', array_filter(['gerer' => $project]));
+})->middleware('auth')->name('superadmin.quitter');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('categories', \App\Livewire\Categories\Index::class)->name('categories.index');
     Route::get('inventaire', \App\Livewire\Inventaire\Index::class)->name('inventaire.index');

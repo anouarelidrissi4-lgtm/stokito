@@ -12,7 +12,10 @@ class Logout
      */
     public function __invoke(): void
     {
-        Auth::guard('web')->logout();
+        // from inside a client account: keep the client's own « remember me » devices signed in
+        \App\Support\Impersonation::active()
+            ? Auth::guard('web')->logoutCurrentDevice()
+            : Auth::guard('web')->logout();
 
         Session::invalidate();
         Session::regenerateToken();

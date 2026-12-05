@@ -107,7 +107,7 @@
                     @endif
 
                     <!-- Page Content -->
-                    <main class="flex-1 min-w-0">
+                    <main class="flex-1 min-w-0 {{ \App\Support\Impersonation::active() ? 'pb-28' : '' }}">
                         {{ $slot }}
                     </main>
                     @if (auth()->user()?->hasPermission('copilot') && ! request()->routeIs('copilot', 'caisse.*'))
@@ -120,6 +120,12 @@
             </div>
         </div>
         {{-- iPhone/iPad: no install prompt, so explain "Sur l'écran d'accueil" (2026-11-26) --}}
+        @if (\App\Support\Impersonation::active())
+            <div class="sp-impersonation fixed z-[70] bottom-3 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:w-max sm:max-w-[95vw] flex flex-wrap items-center justify-center gap-3 rounded-xl bg-[#d92d20] px-4 py-2.5 text-sm text-white shadow-2xl print:hidden">
+                <span>Vous êtes dans le compte de <strong>{{ \App\Models\Societe::current()?->name }}</strong> ({{ auth()->user()->name }}). Ce que vous faites est réel.</span>
+                <form method="POST" action="{{ route('superadmin.quitter') }}">@csrf<button type="submit" class="h-8 px-3 rounded-lg bg-white text-zinc-900 font-semibold whitespace-nowrap">Revenir à mon compte</button></form>
+            </div>
+        @endif
         <div id="stk-ios-help" hidden class="fixed z-[60] inset-x-3 bottom-3 sm:inset-x-auto sm:end-4 sm:max-w-sm rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-800 shadow-2xl">
             <p class="font-semibold text-zinc-900">{{ __("Installer Stokito sur l'iPhone") }}</p>
             <p class="mt-1">{{ __("Dans Safari, touchez le bouton Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».") }}</p>

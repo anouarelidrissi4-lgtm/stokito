@@ -138,7 +138,12 @@
                         <h2 class="text-xl font-bold text-slate-900">{{ $nom }}</h2>
                         <div class="text-sm text-slate-500">{{ $flags[$p->country_code ?: 'MA']['name'] ?? '—' }} · {{ $p->signup_source === 'self' ? 'inscrit seul (libre-service)' : 'créé par vous' }} · inscrit le {{ $p->created_at->format('d/m/Y à H:i') }}</div>
                     </div>
-                    <button type="button" wire:click="fermer" class="h-9 w-9 shrink-0 rounded-lg border border-gray-300 text-gray-600 hover:border-zinc-900" title="Fermer">✕</button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        @if ($g['users']->where('is_superadmin', false)->isNotEmpty())
+                            <button type="button" wire:click="entrer" wire:confirm="Entrer dans le compte de {{ $nom }} ? Tout ce que vous y faites est réel." class="h-9 px-3 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-700">Entrer dans son compte</button>
+                        @endif
+                        <button type="button" wire:click="fermer" class="h-9 w-9 rounded-lg border border-gray-300 text-gray-600 hover:border-zinc-900" title="Fermer">✕</button>
+                    </div>
                 </div>
 
                 <div class="flex gap-1 px-5 pt-3 border-b overflow-x-auto">
@@ -225,6 +230,26 @@
                             <button type="button" wire:click="basculerCompte" wire:confirm="{{ $p->is_active ? 'Désactiver' : 'Réactiver' }} le compte de {{ $nom }} ?" class="h-9 px-3 rounded-lg text-sm font-semibold shrink-0 {{ $p->is_active ? 'bg-[#d92d20] text-white hover:bg-[#b42318]' : 'bg-[#16a34a] text-white hover:bg-[#15803d]' }}">{{ $p->is_active ? 'Désactiver' : 'Réactiver' }}</button>
                         </div>
 
+                        <div class="rounded-lg border border-rose-300 p-3 text-sm space-y-2">
+                            <div class="font-semibold text-[#d92d20]">Supprimer définitivement</div>
+                            @if ($g['refus'])
+                                <p class="text-xs text-slate-600">{{ $g['refus'] }}</p>
+                            @elseif (! $delOpen)
+                                <p class="text-xs text-slate-600">Efface la société, ses utilisateurs et toutes ses données.</p>
+                                <button type="button" wire:click="$set('delOpen', true)" class="{{ $btn }} !text-[#d92d20] !border-rose-300">Supprimer cette société…</button>
+                            @else
+                                <p class="text-xs text-slate-600">Seront effacés : {{ collect($g['counts'])->filter()->map(fn ($n, $l) => $n.' '.mb_strtolower($l))->implode(', ') ?: 'aucun document' }}, et {{ $g['users']->count() }} utilisateur(s).</p>
+                                <div><label class="{{ $lbl }}">Écrivez le nom : <strong class="select-all">{{ trim($nom) }}</strong></label><input wire:model="delNom" type="text" class="{{ $inp }}" autocomplete="off"></div>
+                                <div><label class="{{ $lbl }}">Votre mot de passe</label><input wire:model="delPassword" type="password" class="{{ $inp }}" autocomplete="new-password"></div>
+                                @error('delPassword') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                                <div class="flex gap-2">
+                                    <button type="button" wire:click="supprimer" wire:confirm="Dernière confirmation : supprimer {{ $nom }} ?" class="h-9 px-4 rounded-lg bg-[#d92d20] text-white text-xs font-semibold hover:bg-[#b42318]">Supprimer pour toujours</button>
+                                    <button type="button" wire:click="$set('delOpen', false)" class="{{ $btn }}">Annuler</button>
+                                </div>
+                            @endif
+                            @error('delNom') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                        </div>
+
                     @elseif ($tab === 'users')
                         @foreach ($g['users'] as $u)
                             <div class="rounded-lg border p-3 text-sm space-y-2" wire:key="gu-{{ $u->id }}">
@@ -254,6 +279,7 @@
                                     </div>
                                 @else
                                     <div class="flex flex-wrap gap-2">
+                                        <button type="button" wire:click="entrer({{ $u->id }})" wire:confirm="Entrer dans Stokito en tant que {{ $u->name }} ? Tout ce que vous y faites est réel." class="{{ $btn }}">Entrer en tant que</button>
                                         <button type="button" wire:click="editerUser({{ $u->id }})" class="{{ $btn }}">Modifier / mot de passe</button>
                                         <button type="button" wire:click="envoyerLien({{ $u->id }})" wire:confirm="Envoyer à {{ $u->email }} un lien pour changer son mot de passe ?" class="{{ $btn }}">Envoyer le lien mot de passe</button>
                                         @if (! $u->email_verified_at)

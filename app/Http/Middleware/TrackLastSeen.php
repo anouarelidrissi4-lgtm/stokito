@@ -13,7 +13,7 @@ class TrackLastSeen
     {
         $response = $next($request);
         $u = $request->user();
-        if ($u && ! $u->is_demo && (! $u->last_seen_at || $u->last_seen_at->lt(now()->subMinutes(5)))) {
+        if ($u && ! $u->is_demo && ! \App\Support\Impersonation::active() && (! $u->last_seen_at || $u->last_seen_at->lt(now()->subMinutes(5)))) {
             DB::table('users')->where('id', $u->id)->update(['last_seen_at' => now()]);   // no updated_at change, no events
         }
 
