@@ -222,7 +222,7 @@ html:not(.dark) .sp-app table:not(.sp-keep) > thead > tr { background-color: #ff
 html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 11, 0.12) !important; }
 /* Product line heads (2026-12-05): the yellow of the logo, black text, light and dark */
 .sp-app thead.sp-lines-head, .sp-app thead.sp-lines-head > tr, .sp-app div.sp-lines-head { background-color: #ffcc00 !important; }
-.sp-app thead.sp-lines-head th, .sp-app div.sp-lines-head { color: #18181b !important; }
+.sp-app thead.sp-lines-head th, .sp-app div.sp-lines-head { color: #18181b !important; font-weight: 700 !important; }
 
 
 /* sr-only leak (2026-11-28): Tailwind's .sr-only is position:absolute. Inside a scrolling table wrapper (overflow-x:auto) that is not
