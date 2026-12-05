@@ -46,7 +46,7 @@ class PeriodStats
 
         // a delivery note counts until it is invoiced, then its invoice does; till invoices are already in the tickets
         $ventes = (float) $in(Facture::horsCaisse())->sum('total_ttc')
-            + (float) $in(BonLivraison::whereDoesntHave('facture'))->sum('total')
+            + (float) $in(BonLivraison::whereDoesntHave('facture'))->sum('total') - Acompte::surBonsDeLaPeriode($a, $b) /* deposits already counted as invoices */
             + (float) (clone $tickets)->sum('total_ttc')
             - (float) $in(AvoirClient::query())->sum('montant')
             - (float) $in(\App\Models\BonRetour::whereHas('bonLivraison', fn ($q) => $q->whereDoesntHave('facture')))->sum('total');

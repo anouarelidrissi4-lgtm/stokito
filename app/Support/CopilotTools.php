@@ -214,7 +214,7 @@ class CopilotTools
         $cur = Societe::current()->currency ?: 'EUR';
         $caFac = (float) (clone $fac)->sum('total_ttc');
         $caTk = (float) (clone $tk)->sum('total_ttc');
-        $top = FactureItem::query()->selectRaw('product_id, SUM(total) as ca')->whereIn('facture_id', (clone $fac)->select('id'))->groupBy('product_id')->get()
+        $top = FactureItem::query()->selectRaw('product_id, SUM(total) as ca')->whereNotNull('product_id')->whereIn('facture_id', (clone $fac)->select('id'))->groupBy('product_id')->get()
             ->concat(CaisseTicketLigne::query()->selectRaw('product_id, SUM(total_ht) as ca')->whereNotNull('product_id')->whereIn('ticket_id', (clone $tk)->select('id'))->groupBy('product_id')->get())
             ->groupBy('product_id')->map(fn ($g) => $g->sum(fn ($r) => (float) $r->ca))->sortDesc()->take(5);
         $names = Product::whereIn('id', $top->keys())->pluck('name', 'id');

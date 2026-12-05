@@ -331,6 +331,18 @@
             </div>
 
             <div class="w-full sm:w-64 space-y-2">
+                @php $acomptes = $this->lignesAcompte(); @endphp
+                @if ($acomptes)
+                    <div class="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-zinc-700">
+                        @foreach ($acomptes as $l)
+                            <div class="flex items-start justify-between gap-3">
+                                <span>{{ $l['designation'] }}</span>
+                                <span class="whitespace-nowrap font-semibold">- {{ \App\Support\Fmt::money($l['unit_price']) }}{{ $avecTva ? ' HT' : '' }}</span>
+                            </div>
+                        @endforeach
+                        <p class="mt-1 text-zinc-500">Déduit automatiquement ; la remise ne s’applique pas aux acomptes.</p>
+                    </div>
+                @endif
                 @if ($this->montantRemise > 0 || $this->montantRemiseLignes > 0)
                     <div class="flex items-center justify-between text-sm">
                         <span class="text-gray-500">{{ $avecTva ? 'Total brut HT' : 'Total brut' }}</span>

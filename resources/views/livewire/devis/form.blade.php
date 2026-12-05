@@ -53,7 +53,7 @@
             <h2 class="text-lg font-semibold text-gray-900 mb-1">Devis {{ $devis->numero }} enregistre</h2>
             <p class="text-sm text-gray-500 mb-6">Total devis : {{ \App\Support\Fmt::money($devis->total_ttc) }}</p>
             <div class="flex items-center justify-center gap-3 flex-wrap">
-                @if ($devis->status === 'accepted' && ! $devis->bonLivraisons()->exists() && ! $devis->factures()->exists())
+                @if ($devis->status === 'accepted' && ! $devis->bonLivraisons()->exists() && ! $devis->facturesDefinitives()->exists())
                     <button wire:click="convertToBonLivraison" class="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-indigo-700">
                         Suivant : Convertir en Bon de Livraison &rarr;
                     </button>

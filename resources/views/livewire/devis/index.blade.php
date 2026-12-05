@@ -92,4 +92,29 @@
         <div class="p-4">{{ $devisList->links() }}</div>
     </div>
     @include('livewire.partials.send-document-modal')
+
+    @if ($acompteDevis)
+        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('acompteDevisId', null); bd = false">
+            <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+                <h2 class="text-lg font-semibold text-gray-900">Facture d’acompte</h2>
+                <p class="mt-1 text-sm text-gray-500">Devis {{ $acompteDevis->numero }} · {{ \App\Support\Fmt::money($acompteDevis->total_ttc) }} · maximum {{ \App\Support\Fmt::money($acompteDisponible) }}</p>
+
+                <label class="block text-sm font-medium text-gray-700 mb-1 mt-4">Acompte demandé</label>
+                <div class="flex gap-2">
+                    <input wire:model="acompteValeur" type="text" inputmode="decimal" class="flex-1 rounded-md border-gray-300 text-sm">
+                    <select wire:model="acompteMode" class="rounded-md border-gray-300 text-sm">
+                        <option value="percent">%</option>
+                        <option value="montant">Montant TTC</option>
+                    </select>
+                </div>
+                @error('acompteValeur') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                <p class="mt-3 text-xs text-gray-500">La facture reçoit un numéro dans la suite de vos factures. Elle sera déduite automatiquement de la facture finale.</p>
+
+                <div class="flex justify-end gap-2 mt-5">
+                    <button type="button" wire:click="$set('acompteDevisId', null)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>
+                    <button type="button" wire:click="creerAcompte" wire:loading.attr="disabled" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700">Créer la facture</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

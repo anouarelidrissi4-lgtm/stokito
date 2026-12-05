@@ -42,6 +42,14 @@ class GrandLivre
             }
             $rows[] = ['date' => $b->date, 'element' => 'Bon de livraison', 'ref' => $b->numero, 'debit' => (float) $b->total, 'credit' => 0.0, 'kind' => 'bl', 'id' => $b->id, 'sort' => 0];
         }
+        // deposits of delivery notes still to invoice: the note shows the whole sale, take off what is already invoiced
+        foreach (Acompte::surBonsNonFactures((int) $client->id) as $blId => $montant) {
+            if ($hidePaid && in_array($blId, $hiddenBls, true)) {
+                continue;
+            }
+            $b = \App\Models\BonLivraison::find($blId);
+            $rows[] = ['date' => $b->date, 'element' => 'Acompte déjà facturé', 'ref' => $b->numero, 'debit' => 0.0, 'credit' => (float) $montant, 'kind' => 'acompte', 'id' => $blId, 'sort' => 2];
+        }
         foreach ($client->reglements()->with(['facture', 'bonLivraison'])->get() as $r) {
             if ($hidePaid && (($r->facture_id && in_array($r->facture_id, $hiddenFactures, true)) || (! $r->facture_id && $r->bon_livraison_id && in_array($r->bon_livraison_id, $hiddenBls, true)))) {
                 continue;

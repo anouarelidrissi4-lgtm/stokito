@@ -356,12 +356,17 @@ Route::get('dashboard', function () {
             ->join('products', 'products.id', '=', 'caisse_ticket_lignes.product_id')
             ->whereIn('caisse_ticket_lignes.ticket_id', $tk($monthStart)->select('id'))
             ->sum(\Illuminate\Support\Facades\DB::raw('caisse_ticket_lignes.quantity * products.purchase_price'));
+    // deposit lines (invoiced or deducted) carry no goods: left out of the margin (2026-12-04)
+    $htAcomptes = (float) \App\Models\FactureItem::whereIn('facture_id', $facIds($monthStart))
+        ->where(fn ($q) => $q->whereNotNull('acompte_facture_id')->orWhereIn('facture_id', \App\Models\Facture::where('type', 'acompte')->select('id')))
+        ->sum('total');
     $from90 = now()->subDays(90)->startOfDay();
     $devisAttente = \App\Models\Devis::whereIn('status', ['draft', 'sent']);
     $devis90 = \App\Models\Devis::where('date', '>=', $from90)->whereIn('status', ['sent', 'accepted', 'rejected']);
     $devis90Total = (clone $devis90)->count();
     $topProduits = \App\Models\FactureItem::query()
         ->selectRaw('product_id, SUM(total) as ca, SUM(quantity) as qty')
+        ->whereNotNull('product_id')
         ->whereIn('facture_id', $facIds($from90))
         ->groupBy('product_id')->orderByDesc('ca')->get();
     $caisseTop = \App\Models\CaisseTicketLigne::query()->selectRaw('product_id, SUM(total_ht) as ca, SUM(quantity) as qty')
@@ -378,11 +383,11 @@ Route::get('dashboard', function () {
     return view('dashboard', [
         'depensesMoisTtc' => $depTtc,
         'depensesMoisHt' => $depTtc - (float) (clone $depMois)->sum('montant_tva'),
-        'margeMois' => $htMois - $coutMois,
-        'margePct' => $htMois > 0 ? round(($htMois - $coutMois) / $htMois * 100) : null,
+        'margeMois' => $htMois - $htAcomptes - $coutMois,
+        'margePct' => $htMois - $htAcomptes > 0 ? round(($htMois - $htAcomptes - $coutMois) / ($htMois - $htAcomptes) * 100) : null,
         'valeurStock' => (float) Product::where('stock_qty', '>', 0)->sum(\Illuminate\Support\Facades\DB::raw('stock_qty * purchase_price')),
         'dormants' => Product::where('stock_qty', '>', 0)->where('created_at', '<', $from90)
-            ->whereNotIn('id', \App\Models\FactureItem::whereIn('facture_id', $facIds($from90))->select('product_id'))->count(),
+            ->whereNotIn('id', \App\Models\FactureItem::whereNotNull('product_id')->whereIn('facture_id', $facIds($from90))->select('product_id'))->count(),
         'devisAttenteCount' => (clone $devisAttente)->count(),
         'devisAttenteMontant' => (float) (clone $devisAttente)->sum('total_ttc'),
         'tauxAcceptation' => $devis90Total > 0 ? round((clone $devis90)->where('status', 'accepted')->count() / $devis90Total * 100) : null,
@@ -820,7 +825,7 @@ Route::middleware(['auth'])->group(function () {
         })->sortByDesc('solde_calcule')->take(5)->values();
 
         // invoices + till lines (2026-11-25); invoices made for a till ticket are skipped (the ticket is counted)
-        $topProduits = \App\Models\FactureItem::selectRaw('product_id, SUM(quantity) as qte_vendue')
+        $topProduits = \App\Models\FactureItem::selectRaw('product_id, SUM(quantity) as qte_vendue')->whereNotNull('product_id')
             ->whereIn('facture_id', \App\Models\Facture::horsCaisse()->select('id'))
             ->groupBy('product_id')->get()
             ->concat(\App\Models\CaisseTicketLigne::selectRaw('product_id, SUM(quantity) as qte_vendue')->whereNotNull('product_id')

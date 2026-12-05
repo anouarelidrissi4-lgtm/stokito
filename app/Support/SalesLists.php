@@ -123,7 +123,7 @@ class SalesLists
      */
     public static function prefillUrl(string $formClass, string $route, $doc, array $props, string $message): string
     {
-        $items = $doc->items->map(fn ($i) => ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity,
+        $items = $doc->items->whereNotNull('product_id')->map(fn ($i) => ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity,
             'unit_price' => (float) $i->unit_price, 'tva_rate' => $i->tva_rate !== null ? (float) $i->tva_rate : (float) $doc->tva_rate]
             + ($i->getAttribute('remise_type') !== null ? ['remise_type' => $i->remise_type, 'remise_value' => (float) ($i->remise_value ?? 0)] : [])
             + ($i->getAttribute('nombre') !== null ? ['nombre' => (float) $i->nombre, 'longueur' => (float) $i->longueur,

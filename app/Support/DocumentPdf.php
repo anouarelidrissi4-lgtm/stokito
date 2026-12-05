@@ -58,6 +58,7 @@ class DocumentPdf
 
         return [
             'title' => 'Facture',
+            'docTitle' => $facture->isAcompte() ? 'Facture d’acompte' : null,
             'sansTva' => (bool) $facture->sans_tva,
             'numero' => $facture->numero,
             'date' => $facture->date->format('d/m/Y'),
@@ -67,7 +68,7 @@ class DocumentPdf
             'partyLabel' => 'Client',
             'party' => $facture->client,
             'items' => $facture->items->map(fn ($i) => [
-                'name' => (($i->product->name ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
+                'name' => (($i->product->name ?? $i->designation ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => $i->product->unit ?? '',
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
@@ -78,6 +79,7 @@ class DocumentPdf
             'totals' => [
                 'brut' => $facture->montantBrutHt(),
                 'remise' => $facture->montantRemise(),
+                'acompte' => $facture->acompteDeduit(),
                 'ht' => $facture->total_ht,
                 'tva_rate' => $facture->tva_rate,
                 'groups' => $facture->vatTotals()['groups'],

@@ -42,6 +42,12 @@ class Devis extends Model
         return $this->hasMany(Facture::class);
     }
 
+    /** Invoices that are the sale itself (a deposit invoice does not make the quote "invoiced"). */
+    public function facturesDefinitives(): HasMany
+    {
+        return $this->hasMany(Facture::class)->where('type', '!=', 'acompte');
+    }
+
     /** Still a proposal and past its validity date. */
     public function isExpired(): bool
     {

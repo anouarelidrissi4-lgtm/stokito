@@ -19,7 +19,7 @@ class Facture extends Model
 
     protected $fillable = [
         'sans_tva',
-        'client_id', 'bon_livraison_id', 'devis_id', 'caisse_ticket_id', 'numero', 'date', 'due_date',
+        'type', 'client_id', 'bon_livraison_id', 'devis_id', 'caisse_ticket_id', 'numero', 'date', 'due_date',
         'total_ht', 'tva_rate', 'total_ttc', 'montant_paye', 'status', 'sent_at', 'relance_niveau', 'relance_at', 'notes', 'objet', 'adresse_livraison', 'nature_operation',
         'remise_type', 'remise_value',
     ];
@@ -62,9 +62,21 @@ class Facture extends Model
         return $this->hasMany(AvoirClient::class);
     }
 
+    public function isAcompte(): bool
+    {
+        return $this->type === 'acompte';
+    }
+
+    /** Lines of goods and services (deducted deposits left aside). */
     public function montantBrutHt(): float
     {
-        return (float) $this->items()->sum('total');
+        return (float) $this->items()->whereNull('acompte_facture_id')->sum('total');
+    }
+
+    /** HT already invoiced as deposits and taken off this invoice (positive number). */
+    public function acompteDeduit(): float
+    {
+        return -1 * (float) $this->items()->whereNotNull('acompte_facture_id')->sum('total');
     }
 
     public function montantRemise(): float
@@ -85,7 +97,7 @@ class Facture extends Model
             ? round($brutHt * ((float) $this->remise_value) / 100, 2)
             : min((float) $this->remise_value, $brutHt);
 
-        $totalHt = $brutHt - $remise;
+        $totalHt = $brutHt - $remise - $this->acompteDeduit();
         $totalTtc = $this->vatTotals()['ttc'];
 
         $this->update(['total_ht' => $totalHt, 'total_ttc' => $totalTtc]);

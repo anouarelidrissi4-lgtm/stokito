@@ -74,7 +74,10 @@ class Client extends Model
         // goods brought back on delivery notes still to invoice (once invoiced, the invoice is already net)
         $totalRetours = BonRetour::where('client_id', $this->id)->whereHas('bonLivraison', fn ($q) => $q->whereDoesntHave('facture'))->sum('total');
 
-        return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours;
+        // a delivery note still to invoice is owed in full: its deposits are already counted as invoices (2026-12-04)
+        $totalAcomptes = array_sum(\App\Support\Acompte::surBonsNonFactures((int) $this->id));
+
+        return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours - (float) $totalAcomptes;
     }
 
     public function isOverCreditLimit(): bool

@@ -75,7 +75,7 @@
         </tr>
     </table>
 
-    <div class="title"><span>{{ $title }}</span></div>
+    <div class="title"><span>{{ $docTitle ?? $title }}</span></div>
 
     @if (! empty($objet) || $deliveryAddress)
         <div class="objet">
@@ -119,6 +119,10 @@
                     @if (! empty($totals['remise']))
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
+                    @endif
+                    @if (! empty($totals['acompte']))
+                        @if (empty($totals['remise']))<tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>@endif
+                        <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Acompte déjà facturé</td><td class="r">- {{ $money($totals['acompte']) }}</td></tr>
                     @endif
                     <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total HT</td><td class="r">{{ $money($totals['ht']) }}</td></tr>
                     @if ($franchise && (float) $totals['ttc'] === (float) $totals['ht'])

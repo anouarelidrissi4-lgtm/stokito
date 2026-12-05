@@ -7,13 +7,15 @@ trait HasVatLines
 {
     public function vatTotals(): array
     {
-        $lines = $this->items()->get()->map(fn ($i) => [
+        $row = fn ($i) => [
             (float) ($i->total ?? ((float) $i->quantity * (float) ($i->unit_price ?? 0))),
             (float) ($i->tva_rate ?? $this->tva_rate ?? 0),
-        ])->all();
+        ];
+        [$fixed, $normal] = $this->items()->get()->partition(fn ($i) => $i->acompte_facture_id !== null);
+        $lines = $normal->map($row)->values()->all();
 
         $remise = method_exists($this, 'montantRemiseGlobale') ? $this->montantRemiseGlobale() : $this->montantRemise();
 
-        return \App\Support\DocTotals::compute($lines, (float) $remise);
+        return \App\Support\DocTotals::compute($lines, (float) $remise, $fixed->map($row)->values()->all());
     }
 }

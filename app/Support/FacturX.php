@@ -108,7 +108,7 @@ class FacturX
         $exemptionCode = $franchise ? 'VATEX-FR-FRANCHISE' : null;
 
         $d = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_EN16931);
-        $d->setDocumentInformation((string) $f->numero, '380', $f->date->toDateTime(), $currency);
+        $d->setDocumentInformation((string) $f->numero, $f->isAcompte() ? '386' : '380', $f->date->toDateTime(), $currency);
         if ($f->objet) {
             $d->addDocumentNote((string) $f->objet);
         }
@@ -192,6 +192,8 @@ class FacturX
 
         // lines
         $byRate = [];
+        $discountable = [];
+        $deducted = [];
         $lineTotal = 0.0;
         foreach ($f->items->values() as $i => $it) {
             $rate = (float) ($it->tva_rate ?? $f->tva_rate ?? 0);
@@ -199,7 +201,7 @@ class FacturX
             $net = self::r((float) ($it->total ?? ((float) $it->quantity * (float) $it->unit_price)));
             $brut = self::r((float) $it->quantity * (float) $it->unit_price);
             $d->addNewPosition((string) ($i + 1));
-            $d->setDocumentPositionProductDetails((string) ($it->product->name ?? 'Article'), null, $it->product->reference ?? null);
+            $d->setDocumentPositionProductDetails((string) ($it->product->name ?? $it->designation ?? 'Article'), null, $it->product->reference ?? null);
             $d->setDocumentPositionNetPrice(self::r((float) $it->unit_price));
             $d->setDocumentPositionQuantity((float) $it->quantity, self::unitCode($it->product->unit ?? null));
             if ($brut - $net > 0.004) {
@@ -209,16 +211,21 @@ class FacturX
             $d->setDocumentPositionLineSummation($net);
             $k = DocTotals::key($rate);
             $byRate[$k] = ($byRate[$k] ?? 0) + $net;
+            if ($it->acompte_facture_id) {
+                $deducted[] = [$net, $rate];
+            } else {
+                $discountable[$k] = ($discountable[$k] ?? 0) + $net;
+            }
             $lineTotal += $net;
         }
         $lineTotal = self::r($lineTotal);
 
         // VAT breakdown (after the document discount, same rounding as the PDF) and one allowance per rate for that discount
         $lines = [];
-        foreach ($byRate as $k => $sum) {
+        foreach ($discountable as $k => $sum) {
             $lines[] = [$sum, (float) $k];
         }
-        $groups = DocTotals::compute($lines, (float) $f->montantRemise())['groups'];
+        $groups = DocTotals::compute($lines, (float) $f->montantRemise(), $deducted)['groups'];
         $basisTotal = 0.0;
         $taxTotal = 0.0;
         $allowanceTotal = 0.0;

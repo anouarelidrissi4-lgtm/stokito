@@ -45,7 +45,7 @@
                 @forelse ($doc->items as $it)
                     <tr>
                         <td class="px-3 py-2">
-                            <span class="font-medium text-zinc-900">{{ $it->product?->name ?? '—' }}</span>
+                            <span class="font-medium text-zinc-900">{{ $it->product?->name ?? $it->designation ?? '—' }}</span>
                             @if ($it->product?->reference)<span class="block text-xs text-zinc-400">{{ $it->product->reference }}</span>@endif
                         </td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ rtrim(rtrim(number_format((float) $it->quantity, 3, ',', ' '), '0'), ',') }} {{ $it->product?->unit }}</td>

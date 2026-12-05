@@ -14,7 +14,7 @@
         ['L’assurance décennale doit-elle figurer sur le devis et la facture ?', 'Oui pour les artisans et micro-entrepreneurs dont le métier rend cette assurance obligatoire : chaque devis et chaque facture indiquent l’assurance professionnelle, les coordonnées de l’assureur ou du garant et la couverture géographique du contrat. Dans Stokito, vous saisissez ce texte une fois dans « Ma Société » et il s’imprime sur vos devis et vos factures.'],
         ['Peut-on mettre plusieurs taux de TVA sur un même devis ?', 'Oui. Dans Stokito, chaque ligne a son taux (20 %, 10 %, 5,5 %…) et le PDF affiche le détail de la TVA par taux.'],
         ['Faut-il encore une attestation pour la TVA à taux réduit ?', 'Depuis le 1er mars 2025, l’attestation séparée n’est plus demandée : une mention du client sur le devis ou la facture suffit. Reprenez la formulation du modèle publié au BOFiP ; vous pouvez la coller dans le champ « Notes » du devis ou de la facture.'],
-        ['Stokito gère-t-il les situations de travaux et la retenue de garantie ?', 'Pas pour le moment : Stokito ne fait pas les situations de travaux, la retenue de garantie ni les factures d’acompte dédiées. Les règlements partiels reçus sur une facture sont en revanche suivis, avec le reste à encaisser.'],
+        ['Stokito gère-t-il les situations de travaux et la retenue de garantie ?', 'Pas pour le moment : Stokito fait la facture d’acompte à partir d’un devis, mais pas les situations de travaux ni la retenue de garantie. Les règlements partiels reçus sur une facture sont en revanche suivis, avec le reste à encaisser.'],
         ['Et l’autoliquidation de la TVA en sous-traitance ?', 'Stokito ne gère pas encore l’autoliquidation, notamment dans le fichier Factur-X. Pour une facture de sous-traitance avec autoliquidation, utilisez un autre moyen ou demandez conseil à votre expert-comptable.'],
         ['Stokito est-il gratuit pour un artisan du bâtiment ?', 'Le plan Free est gratuit : devis, bons de livraison, stock et ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois. À l’inscription, vous avez 3 mois de Premium offerts (factures illimitées), sans carte bancaire. Au-delà de ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois ensuite, il faut le plan Pro (79 € par an ou 25 € les 3 mois). Le module Personnel fait partie des offres payantes.'],
     ];
@@ -137,7 +137,7 @@
         <h2 id="limites">Ce que Stokito ne fait pas encore</h2>
         <p>Pour éviter les mauvaises surprises :</p>
         <ul>
-            <li>pas de <strong>situations de travaux</strong>, de <strong>retenue de garantie</strong> ni de factures d’acompte dédiées ;</li>
+            <li>pas de <strong>situations de travaux</strong> ni de <strong>retenue de garantie</strong> ;</li>
             <li>pas de <strong>métrés</strong> ni de bibliothèque d’ouvrages avec déboursés ;</li>
             <li>l’<strong>autoliquidation</strong> en sous-traitance n’est pas gérée (la facture du sous-traitant doit porter la mention « Autoliquidation », voir le <a href="{{ $autoliq }}" target="_blank" rel="noopener">BOFiP</a>) ;</li>
             <li>l’attestation d’assurance n’est pas jointe automatiquement : envoyez-la avec votre devis.</li>

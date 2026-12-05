@@ -74,6 +74,52 @@ class Index extends Component
         }
     }
 
+    // --- deposit invoice (2026-12-04) ---
+    public ?int $acompteDevisId = null;
+
+    public string $acompteMode = 'percent';
+
+    public $acompteValeur = 30;
+
+    public function openAcompte($id): void
+    {
+        $this->requirePermission('devis_valider');
+        $devis = Devis::findOrFail($id);
+        $this->resetErrorBag();
+        if ($refus = \App\Support\Acompte::refus($devis)) {
+            session()->flash('error', $refus);
+
+            return;
+        }
+        $this->acompteDevisId = $devis->id;
+        $this->acompteMode = 'percent';
+        $this->acompteValeur = 30;
+    }
+
+    public function creerAcompte()
+    {
+        $this->requirePermission('devis_valider');
+        $devis = Devis::findOrFail($this->acompteDevisId);
+        $valeur = (float) str_replace([' ', ','], ['', '.'], (string) $this->acompteValeur);
+        if ($this->acompteMode === 'percent' && ($valeur <= 0 || $valeur > 100)) {
+            $this->addError('acompteValeur', 'Indiquez un pourcentage entre 1 et 100.');
+
+            return;
+        }
+        $montant = $this->acompteMode === 'percent' ? round((float) $devis->total_ttc * $valeur / 100, 2) : $valeur;
+        try {
+            $facture = \App\Support\Acompte::creer($devis, $montant);
+        } catch (\InvalidArgumentException $e) {
+            $this->addError('acompteValeur', $e->getMessage());
+
+            return;
+        }
+        $this->acompteDevisId = null;
+        session()->flash('success', 'Facture d’acompte '.$facture->numero.' créée.');
+
+        return $this->redirect(route('factures.index'), navigate: true);
+    }
+
     public function convertToFacture($id)
     {
         $this->requirePermission('devis_valider');
@@ -86,7 +132,7 @@ class Index extends Component
     {
         $this->requirePermission('devis_valider');
         $devis = Devis::with('items')->findOrFail($id);
-        if ($devis->bonLivraisons()->exists() || $devis->factures()->exists()) {
+        if ($devis->bonLivraisons()->exists() || $devis->facturesDefinitives()->exists()) {
             session()->flash('error', 'Ce devis a déjà un bon de livraison ou une facture.');
 
             return;
@@ -136,7 +182,9 @@ class Index extends Component
     {
         $devisList = \App\Support\SalesLists::devis($this->filters())->paginate(10);
 
-        return view('livewire.devis.index', ['details' => $this->detailsFor(\App\Models\Devis::class), 'devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
+        $acompteDevis = $this->acompteDevisId ? \App\Models\Devis::find($this->acompteDevisId) : null;
+
+        return view('livewire.devis.index', ['acompteDevis' => $acompteDevis, 'acompteDisponible' => $acompteDevis ? \App\Support\Acompte::disponible($acompteDevis) : 0, 'details' => $this->detailsFor(\App\Models\Devis::class), 'devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

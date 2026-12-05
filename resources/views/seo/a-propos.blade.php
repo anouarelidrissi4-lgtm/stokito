@@ -100,7 +100,7 @@
             <li>Pas de <strong>comptabilité générale</strong> ni de déclarations fiscales.</li>
             <li>Les reçus de paie ne sont <strong>pas des bulletins de paie officiels</strong>.</li>
             <li>Pas de <strong>plusieurs dépôts</strong>.</li>
-            <li>Pas de situations de travaux, retenue de garantie, factures d’acompte dédiées ni autoliquidation.</li>
+            <li>Pas de situations de travaux, retenue de garantie ni autoliquidation.</li>
             <li>Pas d’application sur l’App Store ou Google Play : l’application web s’installe depuis le navigateur.</li>
             <li>Une <strong>connexion Internet</strong> est nécessaire.</li>
         </ul>

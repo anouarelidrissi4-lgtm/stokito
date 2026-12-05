@@ -106,6 +106,12 @@ class Form extends Component
 
         if ($factureId) {
             $this->facture = Facture::with('items')->findOrFail($factureId);
+            if ($this->facture->isAcompte()) {
+                session()->flash('error', 'Une facture d’acompte ne se modifie pas : supprimez-la ou faites un avoir.');
+                $this->redirect(route('factures.index'), navigate: true);
+
+                return;
+            }
             $this->client_id = $this->facture->client_id;
             $this->bon_livraison_id = $this->facture->bon_livraison_id;
             $this->devis_id = $this->facture->devis_id;
@@ -122,7 +128,7 @@ class Form extends Component
             $this->nature_operation = $this->facture->nature_operation ?? '';
             $this->remise_type = $this->facture->remise_type ?? 'percent';
             $this->remise_value = $this->facture->remise_value ?? 0;
-            $this->items = $this->facture->items->map(fn ($i) => [
+            $this->items = $this->facture->items->whereNull('acompte_facture_id')->values()->map(fn ($i) => [
                 'product_id' => $i->product_id,
                 ...$this->dimensionsOf($i),
                 'quantity' => (float) $i->quantity,
@@ -217,6 +223,29 @@ class Form extends Component
         if (\App\Support\Plans::currency() === 'MAD' && (float) $this->remise_value == 0) {
             $this->remise_type = 'fixed';
         }
+    }
+
+    /** Deposits taken off this invoice: shown read-only, never edited by hand. */
+    public function lignesAcompte(): array
+    {
+        if ($this->facture) {
+            return $this->facture->items()->whereNotNull('acompte_facture_id')->get()->map(fn ($i) => [
+                'designation' => $i->designation, 'acompte_facture_id' => $i->acompte_facture_id,
+                'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price, 'tva_rate' => (float) $i->tva_rate,
+            ])->all();
+        }
+        if ($this->caisse_ticket_id) {
+            return [];
+        }
+        $devisId = $this->devis_id ?: ($this->bon_livraison_id ? BonLivraison::find($this->bon_livraison_id)?->devis_id : null);
+
+        return \App\Support\Acompte::deductions($devisId, $this->client_id);
+    }
+
+    /** [net HT, VAT rate] of the deducted deposits, for the totals (never discounted). */
+    public function lignesFixes(): array
+    {
+        return array_map(fn ($l) => [round($l['quantity'] * $l['unit_price'], 2), $l['tva_rate']], $this->lignesAcompte());
     }
 
     public function addItem()
@@ -410,7 +439,7 @@ class Form extends Component
 
     public function getTotalHtProperty()
     {
-        return $this->brutHt - $this->montantRemiseLignes - $this->montantRemise;
+        return $this->brutHt - $this->montantRemiseLignes - $this->montantRemise + array_sum(array_column($this->lignesFixes(), 0));
     }
 
     public function getTotalTtcProperty()
@@ -506,6 +535,13 @@ class Form extends Component
             return;
         }
 
+        $acomptes = $this->lignesAcompte();   // read before the existing lines are deleted
+        if ($acomptes && $this->vat['ttc'] < -0.005) {
+            $this->addError('items', 'Les acomptes déjà facturés dépassent le montant de cette facture. Faites un avoir sur l’acompte.');
+
+            return;
+        }
+
         $data = [
             'client_id' => $this->client_id,
             'bon_livraison_id' => $this->bon_livraison_id,
@@ -544,6 +580,10 @@ class Form extends Component
                 'tva_rate' => $this->lineRate($item),
                 'total' => $total,
             ]);
+        }
+
+        foreach ($acomptes as $l) {
+            $this->facture->items()->create($l + ['remise_type' => 'percent', 'remise_value' => 0, 'total' => round($l['quantity'] * $l['unit_price'], 2)]);
         }
 
         $this->facture->recalculateTotals();

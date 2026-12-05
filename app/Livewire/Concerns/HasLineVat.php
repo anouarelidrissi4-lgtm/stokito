@@ -75,7 +75,7 @@ trait HasLineVat
 
         $remise = method_exists($this, 'getRemiseGlobaleProperty') ? $this->remiseGlobale : $this->montantRemise;
 
-        return DocTotals::compute($lines, (float) $remise);
+        return DocTotals::compute($lines, (float) $remise, method_exists($this, 'lignesFixes') ? $this->lignesFixes() : []);
     }
 
     /** Suggested rates for the line input (free value still allowed). */

@@ -2,8 +2,12 @@
     @if ($facture->resteAPayer() > 0)
         <a href="{{ route('reglements-clients.create', ['factureId' => $facture->id]) }}" wire:navigate class="!font-semibold"><x-sp-icon name="coins" class="w-4 h-4 shrink-0 text-zinc-500" /> Encaisser</a>
     @endif
+    @unless ($facture->isAcompte())
     <button type="button" wire:click="duplicate({{ $facture->id }})"><x-sp-icon name="copy" class="w-4 h-4 shrink-0 text-zinc-500" /> Dupliquer</button>
+    @endunless
+    @unless ($facture->isAcompte())
     <a href="{{ route('factures.edit', $facture->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
+    @endunless
     <a href="{{ route('factures.pdf', $facture->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
     @if (\App\Support\FacturX::applicable())
         <a href="{{ route('factures.xml', $facture->id) }}" title="XML Factur-X (EN 16931) pour votre logiciel comptable ou votre plateforme agréée"><x-sp-icon name="download" class="w-4 h-4 shrink-0 text-zinc-500" /> XML Factur-X</a>
