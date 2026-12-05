@@ -346,6 +346,15 @@ class DemoReset extends Command
             }
         }
 
+        // delivery notes and direct invoices take their goods out, as in a real account (2026-12-05: without these
+        // movements a credit note had nothing to put back). The stock shown stays the catalogue's: it is "after" these sales.
+        $demo = fn ($q) => $q->where('project_id', Auth::user()->project_id)->where('is_demo', true);
+        $demo(Facture::query())->get()->each(fn (Facture $f) => \App\Support\StockSync::facture($f));
+        $demo(BonLivraison::query())->get()->each(fn (BonLivraison $b) => \App\Support\StockSync::bonLivraison($b));
+        foreach ($rows as $r) {
+            Product::whereKey($products[$r[0]]->id)->update(['stock_qty' => $r[9]]);
+        }
+
         // counter sales at the caisse over the last 3 days; the past days are closed by a Z (2026-11-25)
         $societe->update(['caisse_enabled' => true]);
         $base = now();
