@@ -215,7 +215,7 @@
                             @elseif ($imagePath && ! $removeImage)
                                 <img src="{{ asset('storage/'.$imagePath) }}" alt="" class="w-16 h-16 object-cover border border-zinc-200 rounded-lg">
                             @endif
-                            <label class="cursor-pointer inline-flex items-center gap-1.5 border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold hover:bg-[#fff3c4] rounded-lg">
+                            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#16a34a] !text-white hover:bg-[#15803d] rounded-lg">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.66-.9l.82-1.2A2 2 0 0 1 10.07 4h3.86a2 2 0 0 1 1.66.9l.82 1.2a2 2 0 0 0 1.66.9H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9Z"/><circle cx="12" cy="13" r="3"/></svg>
                                 {{ ($imagePath && ! $removeImage) || $image ? 'Changer la photo' : 'Ajouter une photo' }}
                                 <input type="file" wire:model="image" accept="image/*" class="sr-only">

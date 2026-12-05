@@ -75,7 +75,7 @@
             <div class="sp-band-card rounded-lg px-3 py-2 flex items-center justify-between mb-2">
                 <label class="block text-sm font-medium text-gray-700">Lignes</label>
                 <div class="flex items-center gap-3">
-                    <button type="button" wire:click="addItem" class="text-sm !text-[#16a34a] font-semibold hover:underline">+ Ajouter une ligne</button>
+                    <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] !text-white hover:bg-[#15803d] text-sm font-semibold whitespace-nowrap">+ Ajouter une ligne</button>
                     <x-barcode-scanner on-scan="onBarcodeScanned" label="Scanner un produit" />
                 </div>
             </div>

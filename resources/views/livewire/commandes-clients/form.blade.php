@@ -36,7 +36,7 @@
             @endforeach
         </div>
         <div class="border-t border-gray-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#16a34a] text-[#15803d] text-sm font-semibold">+ Ajouter une ligne</button>
+            <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#16a34a] !text-white hover:bg-[#15803d] text-sm font-semibold">+ Ajouter une ligne</button>
             <p class="text-sm text-gray-600">Total{{ $t['tva'] > 0 ? ' TTC' : '' }} : <span class="text-xl font-bold text-gray-900 tabular-nums">{{ $money($t['ttc']) }}</span></p>
         </div>
         @error('items') <p class="px-4 text-red-600 text-xs">{{ $message }}</p> @enderror
