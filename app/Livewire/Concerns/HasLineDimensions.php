@@ -39,9 +39,41 @@ trait HasLineDimensions
         }
     }
 
+    /** Forms with a « Longueur » column (2026-12-05): « Quantité » counts the pieces once a length is given. */
+    protected function quantityCountsPieces(): bool
+    {
+        return false;
+    }
+
+    /** true when nothing else has to be computed */
+    private function updatedPieces($index, string $field): bool
+    {
+        $long = (float) ($this->items[$index]['longueur'] ?? 0);
+        $n = (float) ($this->items[$index]['nombre'] ?? 0);
+
+        if ($field === 'longueur' && $long > 0 && $n <= 0) {
+            // the figure already in « Quantité » becomes the number of pieces
+            $this->items[$index]['nombre'] = (float) ($this->items[$index]['quantity'] ?? 0) ?: 1;
+        } elseif ($field === 'longueur' && $long <= 0 && $n > 0) {
+            $this->items[$index]['quantity'] = $n;          // length removed: the same figure stays in « Quantité »
+            $this->items[$index]['nombre'] = '';
+
+            return true;
+        } elseif ($field === 'nombre' && $long > 0 && $n <= 0) {
+            $this->items[$index]['quantity'] = 0;           // emptied: never keep the old total silently
+
+            return true;
+        }
+
+        return false;
+    }
+
     /** Called by updatedItems for every field the user changes on a line. */
     protected function updatedDimension($index, string $field): void
     {
+        if ($this->quantityCountsPieces() && $this->updatedPieces($index, $field)) {
+            return;
+        }
         if (in_array($field, ['nombre', 'longueur', 'largeur'], true)) {
             $this->quantityFromDimensions($index);
         } elseif ($field === 'quantity') {

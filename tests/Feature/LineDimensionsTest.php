@@ -70,6 +70,25 @@ class LineDimensionsTest extends TestCase
         Livewire::withQueryParams(['copilot' => $q['copilot']])->test(\App\Livewire\BonLivraisons\Form::class)->assertSet('items.0.nombre', 10.0);
     }
 
+    public function test_delivery_note_counts_pieces_in_quantity_with_a_length_column(): void
+    {
+        $this->companyUser('MA');
+        $tube = $this->product('TUBE', 500);
+        $tube->update(['unit' => 'Mètre Linéaire', 'longueur' => null]);
+
+        $c = Livewire::test(\App\Livewire\BonLivraisons\Form::class)->assertSee('Longueur (m)')
+            ->set('items.0.product_id', $tube->id)
+            ->assertSee('items.0.longueur', false)->assertDontSee('items.0.nombre', false)->assertSee('items.0.quantity', false);
+
+        // 5 typed in « Quantité », then the length: 5 pieces of 6 m
+        $c->set('items.0.quantity', 5)->set('items.0.longueur', 6)->assertSet('items.0.nombre', 5.0)->assertSet('items.0.quantity', 30.0)
+            ->assertSee('items.0.nombre', false)->assertSee('= 30 m');
+        $c->set('items.0.nombre', 4)->assertSet('items.0.quantity', 24.0);
+        // emptied: no silent old total; length removed: the figure stays in « Quantité »
+        $c->set('items.0.nombre', '')->assertSet('items.0.quantity', 0)->set('items.0.nombre', 3)->assertSet('items.0.quantity', 18.0);
+        $c->set('items.0.longueur', '')->assertSet('items.0.quantity', 3.0)->assertSet('items.0.nombre', '');
+    }
+
     public function test_product_sheet_keeps_length_and_width(): void
     {
         $this->companyUser('MA');

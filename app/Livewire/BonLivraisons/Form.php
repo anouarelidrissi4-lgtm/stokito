@@ -182,6 +182,12 @@ class Form extends Component
         return round($ttc / (1 + $this->productRate($product) / 100), 2);
     }
 
+    /** the lines have their own « Longueur » column */
+    protected function quantityCountsPieces(): bool
+    {
+        return true;
+    }
+
     public function updatedItems($value, $key)
     {
         [$index, $field] = explode('.', $key);
