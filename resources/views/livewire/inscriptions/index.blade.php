@@ -52,16 +52,16 @@
         <table class="min-w-full text-sm">
             <thead class="bg-zinc-50 text-zinc-500 text-xs border-b border-zinc-200">
                 <tr>
-                    <th class="text-start px-4 py-3">Société</th>
-                    <th class="text-start px-4 py-3">Contact</th>
-                    <th class="text-start px-4 py-3">Inscription</th>
-                    <th class="text-end px-4 py-3">Produits</th>
-                    <th class="text-end px-4 py-3">Clients</th>
-                    <th class="text-end px-4 py-3">Devis</th>
-                    <th class="text-end px-4 py-3">Factures</th>
-                    <th class="text-start px-4 py-3">Plan</th>
-                    <th class="text-start px-4 py-3">Dernière activité</th>
-                    <th class="px-4 py-3"></th>
+                    <th class="text-start px-2.5 py-3">Société</th>
+                    <th class="text-start px-2.5 py-3">Contact</th>
+                    <th class="text-start px-2.5 py-3">Inscription</th>
+                    <th class="text-end px-2.5 py-3">Produits</th>
+                    <th class="text-end px-2.5 py-3">Clients</th>
+                    <th class="text-end px-2.5 py-3">Devis</th>
+                    <th class="text-end px-2.5 py-3">Factures</th>
+                    <th class="text-start px-2.5 py-3">Plan</th>
+                    <th class="text-start px-2.5 py-3">Dernière activité</th>
+                    <th class="px-2.5 py-3"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -72,11 +72,11 @@
                         $actif = ($r->nb_devis + $r->nb_factures) > 0;
                     @endphp
                     <tr class="{{ $r->is_active ? '' : 'opacity-50' }}">
-                        <td class="px-4 py-3">
+                        <td class="px-2.5 py-3">
                             <div class="font-semibold text-slate-900">{{ $r->societe ?: $r->name }}</div>
                             <div class="text-xs text-slate-500">{{ $flags[$r->country_code ?: 'MA']['name'] ?? '—' }} · {{ $r->signup_source === 'self' ? 'libre-service' : 'créé par admin' }}@if (! $r->is_active) · désactivé @endif</div>
                         </td>
-                        <td class="px-4 py-3">
+                        <td class="px-2.5 py-3">
                             <div class="text-slate-800">{{ $r->admin_name ?: '—' }}</div>
                             @if ($r->admin_email)
                                 <a href="mailto:{{ $r->admin_email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $r->admin_email }}</a>
@@ -84,19 +84,23 @@
                             @endif
                             @if ($wa)<div><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 underline">WhatsApp {{ $r->contact_phone }}</a></div>@endif
                         </td>
-                        <td class="px-4 py-3 whitespace-nowrap text-slate-700">{{ \Illuminate\Support\Carbon::parse($r->created_at)->format('d/m/Y') }}<div class="text-xs text-slate-400">{{ \Illuminate\Support\Carbon::parse($r->created_at)->locale('fr')->diffForHumans() }}</div></td>
-                        <td class="px-4 py-3 text-end">{{ $r->nb_products }}</td>
-                        <td class="px-4 py-3 text-end">{{ $r->nb_clients }}</td>
-                        <td class="px-4 py-3 text-end">{{ $r->nb_devis }}</td>
-                        <td class="px-4 py-3 text-end font-semibold {{ $r->nb_factures ? 'text-emerald-700' : '' }}">{{ $r->nb_factures }}</td>
+                        <td class="px-2.5 py-3 whitespace-nowrap text-slate-700">{{ \Illuminate\Support\Carbon::parse($r->created_at)->format('d/m/Y') }}<div class="text-xs text-slate-400">{{ \Illuminate\Support\Carbon::parse($r->created_at)->locale('fr')->diffForHumans() }}</div></td>
+                        <td class="px-2.5 py-3 text-end">{{ $r->nb_products }}</td>
+                        <td class="px-2.5 py-3 text-end">{{ $r->nb_clients }}</td>
+                        <td class="px-2.5 py-3 text-end">{{ $r->nb_devis }}</td>
+                        <td class="px-2.5 py-3 text-end font-semibold {{ $r->nb_factures ? 'text-emerald-700' : '' }}">{{ $r->nb_factures }}</td>
                         @php
-                            $eff = ($r->plan && $r->plan !== 'free' && $r->plan_ends_at && \Illuminate\Support\Carbon::parse($r->plan_ends_at)->isFuture()) ? $r->plan : 'free';
+                            $ends = $r->plan_ends_at ? \Illuminate\Support\Carbon::parse($r->plan_ends_at) : null;
+                            $paid = $r->plan && $r->plan !== 'free';
+                            $eff = $paid && (! $ends || $ends->isFuture()) ? $r->plan : 'free';
                         @endphp
-                        <td class="px-4 py-3 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $eff === 'premium' ? 'bg-zinc-900 text-amber-300' : ($eff === 'pro' ? 'bg-[#ffcc00] text-zinc-900' : 'bg-gray-100 text-gray-600') }}">{{ \App\Support\Plans::LABELS[$eff] }}{{ $r->plan_trial && $eff !== 'free' ? ' · essai' : '' }}</span>
-                            @if ($eff !== 'free')<div class="text-xs text-slate-400 mt-0.5">→ {{ \Illuminate\Support\Carbon::parse($r->plan_ends_at)->format('d/m/Y') }}</div>@endif
+                        <td class="px-2.5 py-3 whitespace-nowrap">
+                            <button type="button" wire:click="gerer({{ $r->id }})" title="Changer le plan ou la date" class="text-start group">
+                                <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $eff === 'premium' ? 'bg-zinc-900 text-amber-300' : ($eff === 'pro' ? 'bg-[#ffcc00] text-zinc-900' : 'bg-gray-100 text-gray-600') }}">{{ \App\Support\Plans::LABELS[$eff] }}{{ $r->plan_trial && $eff !== 'free' ? ' · essai' : '' }}</span>
+                                <span class="block mt-0.5 text-xs underline decoration-dotted group-hover:text-zinc-900 {{ $paid && $eff === 'free' ? 'text-rose-600' : 'text-slate-500' }}">{{ $eff !== 'free' ? ($ends ? '→ '.$ends->format('d/m/Y') : 'sans fin') : ($paid && $ends ? 'expiré le '.$ends->format('d/m/Y') : 'changer') }}</span>
+                            </button>
                         </td>
-                        <td class="px-4 py-3 whitespace-nowrap">
+                        <td class="px-2.5 py-3 whitespace-nowrap">
                             @if ($r->last_seen)<div class="text-xs text-slate-500">Vu {{ \Illuminate\Support\Carbon::parse($r->last_seen)->locale('fr')->diffForHumans() }}</div>@endif
                             @if ($last)
                                 {{ \Illuminate\Support\Carbon::parse($last)->format('d/m/Y') }}
@@ -104,7 +108,7 @@
                                 <span class="text-xs font-semibold {{ $actif ? '' : 'text-rose-600' }}">Aucun document</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-end">
+                        <td class="px-2.5 py-3 text-end">
                             <button type="button" wire:click="gerer({{ $r->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] whitespace-nowrap">Gérer</button>
                         </td>
                     </tr>
@@ -116,108 +120,185 @@
     </div>
     <div>{{ $rows->links() }}</div>
 
-    {{-- « Gérer » panel (2026-11-28) --}}
+    {{-- « Gérer » panel (2026-11-28; tabs and full control 2026-12-05) --}}
     @if ($g)
         @php
             $p = $g['project'];
             $planBadge = fn ($eff) => $eff === 'premium' ? 'bg-zinc-900 text-amber-300' : ($eff === 'pro' ? 'bg-[#ffcc00] text-zinc-900' : 'bg-gray-100 text-gray-600');
+            $nom = $g['societe'] ?: $p->name;
+            $btn = 'h-9 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900';
+            $lbl = 'block text-xs font-medium text-slate-500 mb-1';
+            $inp = 'w-full rounded-md border-gray-300 text-sm';
         @endphp
         <div class="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center overflow-y-auto p-3 sm:p-6" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.fermer(); bd = false" @keydown.escape.window="$wire.fermer()">
-            <div class="bg-white w-full max-w-3xl rounded-xl shadow-2xl">
+            <div class="bg-white w-full max-w-2xl rounded-xl shadow-2xl max-h-full overflow-y-auto">
                 <div class="sp-band flex items-start justify-between gap-3 p-5 border-b">
                     <div>
                         <div class="text-xs font-semibold text-slate-500">Gérer le client</div>
-                        <h2 class="text-xl font-bold text-slate-900">{{ $g['societe'] ?: $p->name }}</h2>
+                        <h2 class="text-xl font-bold text-slate-900">{{ $nom }}</h2>
                         <div class="text-sm text-slate-500">{{ $flags[$p->country_code ?: 'MA']['name'] ?? '—' }} · {{ $p->signup_source === 'self' ? 'inscrit seul (libre-service)' : 'créé par vous' }} · inscrit le {{ $p->created_at->format('d/m/Y à H:i') }}</div>
                     </div>
                     <button type="button" wire:click="fermer" class="h-9 w-9 shrink-0 rounded-lg border border-gray-300 text-gray-600 hover:border-zinc-900" title="Fermer">✕</button>
                 </div>
 
-                <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {{-- activity --}}
-                    <div class="space-y-3">
-                        <h3 class="font-semibold text-slate-900">Activité</h3>
-                        <div class="rounded-lg border p-3 text-sm space-y-1">
-                            <div class="flex justify-between gap-3"><span class="text-slate-500">Dernière visite</span>
-                                <span class="font-semibold">{{ $g['lastSeen'] ? $g['lastSeen']->format('d/m/Y H:i').' ('.$g['lastSeen']->locale('fr')->diffForHumans().')' : 'pas encore suivie' }}</span></div>
-                            <div class="flex justify-between gap-3"><span class="text-slate-500">Dernier document</span>
-                                <span class="font-semibold {{ $g['lastDoc'] ? '' : 'text-rose-600' }}">{{ $g['lastDoc'] ? $g['lastDoc']->format('d/m/Y').' ('.$g['lastDoc']->locale('fr')->diffForHumans().')' : 'aucun' }}</span></div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-sm">
-                            @foreach ($g['counts'] as $lab => $nb)
-                                <div class="rounded-lg border px-3 py-1.5 flex justify-between"><span class="text-slate-500">{{ $lab }}</span><span class="font-semibold {{ $nb ? 'text-emerald-700' : 'text-slate-400' }}">{{ $nb }}</span></div>
-                            @endforeach
-                        </div>
-                        <p class="text-xs text-slate-500">« Dernière visite » est notée depuis le 28/11/2026, à chaque utilisation de l’application (toutes les 5 minutes au plus).</p>
+                <div class="flex gap-1 px-5 pt-3 border-b overflow-x-auto">
+                    @foreach (['abo' => 'Abonnement', 'societe' => 'Société', 'users' => 'Utilisateurs ('.$g['users']->count().')', 'activite' => 'Activité'] as $k => $lab)
+                        <button type="button" wire:click="$set('tab', '{{ $k }}')" class="px-3 py-2 text-sm font-semibold rounded-t-lg whitespace-nowrap {{ $tab === $k ? 'bg-[#ffcc00] text-zinc-900' : 'text-slate-500 hover:text-zinc-900' }}">{{ $lab }}</button>
+                    @endforeach
+                </div>
 
-                        <h3 class="font-semibold text-slate-900 pt-2">Utilisateurs</h3>
-                        <div class="space-y-2">
-                            @foreach ($g['users'] as $u)
-                                <div class="rounded-lg border p-3 text-sm" wire:key="gu-{{ $u->id }}">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <span class="font-semibold">{{ $u->name }} <span class="text-xs font-normal text-slate-500">{{ $u->role === 'admin' ? 'administrateur' : 'utilisateur' }}</span></span>
-                                        @if ($u->email_verified_at)
-                                            <span class="text-xs font-semibold text-emerald-700">email confirmé</span>
-                                        @else
-                                            <span class="text-xs font-semibold text-amber-700">email non confirmé</span>
-                                        @endif
-                                    </div>
-                                    <a href="mailto:{{ $u->email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $u->email }}</a>
-                                    @if (! $u->email_verified_at)
-                                        <p class="mt-1 text-xs text-slate-500">Il n’a pas cliqué le lien reçu par email. Ça ne le bloque pas : il peut utiliser Stokito normalement.</p>
-                                        <button type="button" wire:click="confirmerEmail({{ $u->id }})" wire:confirm="Marquer l’email de {{ $u->name }} comme confirmé ?" class="mt-1 text-xs font-semibold underline">Marquer comme confirmé</button>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                        @if ($g['whatsapp'])
-                            <a href="https://wa.me/{{ $g['whatsapp'] }}?text={{ rawurlencode('Bonjour, c’est l’équipe Stokito. Merci pour votre inscription ! Avez-vous besoin d’aide pour démarrer (produits, devis, factures) ?') }}" target="_blank" rel="noopener"
-                                class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">WhatsApp {{ $p->contact_phone }}</a>
-                        @endif
-                    </div>
+                @if (session('success'))<p class="mx-5 mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">{{ session('success') }}</p>@endif
+                @if (session('error'))<p class="mx-5 mt-4 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{{ session('error') }}</p>@endif
 
-                    {{-- plan --}}
-                    <div class="space-y-3">
-                        <h3 class="font-semibold text-slate-900">Abonnement</h3>
+                <div class="p-5 space-y-4">
+                    @if ($tab === 'abo')
                         <div class="rounded-lg border p-3 text-sm">
                             Actuellement : <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $planBadge($g['effectif']) }}">{{ \App\Support\Plans::LABELS[$g['effectif']] }}{{ $p->plan_trial && $g['effectif'] !== 'free' ? ' · essai' : '' }}</span>
-                            @if ($g['effectif'] !== 'free' && $p->plan_ends_at) jusqu’au <strong>{{ $p->plan_ends_at->format('d/m/Y') }}</strong>@endif
+                            @if ($g['effectif'] !== 'free')
+                                @if ($p->plan_ends_at) jusqu’au <strong>{{ $p->plan_ends_at->format('d/m/Y') }}</strong> ({{ (int) today()->diffInDays($p->plan_ends_at->copy()->startOfDay()) }} jours restants)
+                                @else <strong>sans date de fin</strong>@endif
+                            @endif
                             @if ($p->plan !== 'free' && $g['effectif'] === 'free' && $p->plan_ends_at)<div class="text-xs text-rose-600 mt-1">Son plan {{ \App\Support\Plans::LABELS[$p->plan] ?? $p->plan }} a expiré le {{ $p->plan_ends_at->format('d/m/Y') }}.</div>@endif
                         </div>
+
                         <div>
-                            <label class="block text-xs font-medium text-slate-500 mb-1">Nouveau plan</label>
+                            <label class="{{ $lbl }}">1. Le plan</label>
                             <div class="grid grid-cols-3 gap-2">
                                 @foreach (\App\Support\Plans::LABELS as $k => $lab)
                                     <button type="button" wire:click="$set('mPlan', '{{ $k }}')" class="h-10 rounded-lg border text-sm font-semibold {{ $mPlan === $k ? 'border-zinc-900 '.$planBadge($k) : 'border-gray-200 text-gray-700 hover:border-zinc-900' }}">{{ $lab }}</button>
                                 @endforeach
                             </div>
                         </div>
+
                         @if ($mPlan !== 'free')
                             <div>
-                                <label class="block text-xs font-medium text-slate-500 mb-1">Jusqu’au</label>
-                                <input wire:model="mUntil" type="date" class="w-full rounded-md border-gray-300 text-sm">
+                                <label class="{{ $lbl }}">2. La date de fin (écrivez la date que vous voulez)</label>
+                                <input wire:model="mUntil" type="date" class="{{ $inp }} h-11 text-base font-semibold disabled:opacity-40" @disabled($mNoEnd)>
                                 @error('mUntil') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                 <div class="mt-2 flex flex-wrap gap-2">
-                                    @foreach ([1 => '+ 1 mois', 3 => '+ 3 mois', 6 => '+ 6 mois', 12 => '+ 1 an'] as $m => $lab)
-                                        <button type="button" wire:click="duree({{ $m }})" class="h-8 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900">{{ $lab }}</button>
+                                    @foreach ([1 => '+ 1 mois', 3 => '+ 3 mois', 6 => '+ 6 mois', 12 => '+ 1 an', -1 => '− 1 mois'] as $m => $lab)
+                                        <button type="button" wire:click="duree({{ $m }})" class="{{ $btn }}">{{ $lab }}</button>
+                                    @endforeach
+                                    @foreach ([7 => '+ 7 jours', -7 => '− 7 jours'] as $d => $lab)
+                                        <button type="button" wire:click="jours({{ $d }})" class="{{ $btn }}">{{ $lab }}</button>
                                     @endforeach
                                 </div>
+                                <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="mNoEnd" class="rounded border-gray-300"> Sans date de fin (n’expire jamais)</label>
                             </div>
-                            <label class="flex items-start gap-2 text-sm">
-                                <input type="checkbox" wire:model="mTrial" class="mt-0.5 rounded border-gray-300">
-                                <span>Essai gratuit <span class="block text-xs text-slate-500">Coché : affiché « essai » (pas encore payé). Décoché : abonnement payé.</span></span>
-                            </label>
+                            @unless ($mNoEnd)
+                                <label class="flex items-start gap-2 text-sm">
+                                    <input type="checkbox" wire:model="mTrial" class="mt-0.5 rounded border-gray-300">
+                                    <span>Essai gratuit <span class="block text-xs text-slate-500">Coché : affiché « essai » (pas encore payé). Décoché : abonnement payé.</span></span>
+                                </label>
+                            @endunless
                         @else
-                            <p class="text-xs text-slate-500">Free : 5 factures par mois, sans Copilot IA, scanner ni module Personnel. Ses données restent.</p>
+                            <p class="text-xs text-slate-500">Free : 5 factures par mois, sans Copilot IA, scanner ni module Personnel. Ses données restent. Pour choisir une date, prenez d’abord Pro ou Premium.</p>
                         @endif
-                        <button type="button" wire:click="enregistrerPlan" wire:confirm="Appliquer ce plan à {{ $g['societe'] ?: $p->name }} ?" class="w-full h-11 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Appliquer le plan</button>
 
-                        <h3 class="font-semibold text-slate-900 pt-3">Compte</h3>
-                        <div class="rounded-lg border p-3 text-sm flex items-center justify-between gap-3">
-                            <span>{{ $p->is_active ? 'Actif : il peut se connecter.' : 'Désactivé : il ne peut plus se connecter.' }}</span>
-                            <button type="button" wire:click="basculerCompte" wire:confirm="{{ $p->is_active ? 'Désactiver' : 'Réactiver' }} le compte de {{ $g['societe'] ?: $p->name }} ?" class="h-9 px-3 rounded-lg text-sm font-semibold {{ $p->is_active ? 'bg-[#d92d20] text-white hover:bg-[#b42318]' : 'bg-[#16a34a] text-white hover:bg-[#15803d]' }}">{{ $p->is_active ? 'Désactiver' : 'Réactiver' }}</button>
+                        <button type="button" wire:click="enregistrerPlan" wire:confirm="Appliquer à {{ $nom }} ?" class="w-full h-11 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer l’abonnement</button>
+                        @if ($g['effectif'] !== 'free')
+                            <button type="button" wire:click="expirer" wire:confirm="Arrêter maintenant l’abonnement de {{ $nom }} ? Il passe en Free." class="w-full h-10 rounded-lg border border-[#d92d20] text-sm font-semibold text-[#d92d20] hover:bg-rose-50">Arrêter l’abonnement maintenant</button>
+                        @endif
+
+                    @elseif ($tab === 'societe')
+                        <div>
+                            <label class="{{ $lbl }}">Nom de la société (sur ses documents)</label>
+                            <input wire:model="sSociete" type="text" class="{{ $inp }}">
+                            @error('sSociete') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
-                    </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="{{ $lbl }}">Nom du projet (liste interne)</label>
+                                <input wire:model="sName" type="text" class="{{ $inp }}">
+                                @error('sName') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label class="{{ $lbl }}">Téléphone / WhatsApp</label>
+                                <input wire:model="sPhone" type="text" class="{{ $inp }}">
+                                @error('sPhone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                        <button type="button" wire:click="enregistrerSociete" class="w-full h-11 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+
+                        <div class="rounded-lg border p-3 text-sm flex items-center justify-between gap-3">
+                            <span>{{ $p->is_active ? 'Compte actif : il peut se connecter.' : 'Compte désactivé : personne ne peut se connecter.' }}</span>
+                            <button type="button" wire:click="basculerCompte" wire:confirm="{{ $p->is_active ? 'Désactiver' : 'Réactiver' }} le compte de {{ $nom }} ?" class="h-9 px-3 rounded-lg text-sm font-semibold shrink-0 {{ $p->is_active ? 'bg-[#d92d20] text-white hover:bg-[#b42318]' : 'bg-[#16a34a] text-white hover:bg-[#15803d]' }}">{{ $p->is_active ? 'Désactiver' : 'Réactiver' }}</button>
+                        </div>
+
+                    @elseif ($tab === 'users')
+                        @foreach ($g['users'] as $u)
+                            <div class="rounded-lg border p-3 text-sm space-y-2" wire:key="gu-{{ $u->id }}">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-semibold">{{ $u->name }} <span class="text-xs font-normal text-slate-500">{{ $u->role === 'admin' ? 'administrateur' : 'utilisateur' }}</span>
+                                        @if (! $u->isActive())<span class="ms-1 text-xs font-semibold text-rose-600">désactivé</span>@endif</span>
+                                    @if ($u->email_verified_at)
+                                        <span class="text-xs font-semibold text-emerald-700">email confirmé</span>
+                                    @else
+                                        <span class="text-xs font-semibold text-amber-700">email non confirmé</span>
+                                    @endif
+                                </div>
+                                <a href="mailto:{{ $u->email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $u->email }}</a>
+
+                                @if ($u->is_superadmin)
+                                    <p class="text-xs text-slate-500">Votre compte superadmin : à modifier depuis « Profil ».</p>
+                                @elseif ($uId === $u->id)
+                                    <div class="grid sm:grid-cols-2 gap-2 border-t pt-2">
+                                        <div><label class="{{ $lbl }}">Nom</label><input wire:model="uName" type="text" class="{{ $inp }}">@error('uName') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
+                                        <div><label class="{{ $lbl }}">Email (pour se connecter)</label><input wire:model="uEmail" type="email" class="{{ $inp }}" autocomplete="off">@error('uEmail') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
+                                        <div><label class="{{ $lbl }}">Rôle</label><select wire:model="uRole" class="{{ $inp }}"><option value="admin">Administrateur</option><option value="user">Utilisateur</option></select>@error('uRole') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
+                                        <div><label class="{{ $lbl }}">Nouveau mot de passe (facultatif)</label><input wire:model="uPassword" type="text" class="{{ $inp }}" autocomplete="off" placeholder="8 caractères au moins">@error('uPassword') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button type="button" wire:click="enregistrerUser" class="h-9 px-4 rounded-lg bg-[#16a34a] text-white text-xs font-semibold hover:bg-[#15803d]">Enregistrer</button>
+                                        <button type="button" wire:click="annulerUser" class="{{ $btn }}">Annuler</button>
+                                    </div>
+                                @else
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" wire:click="editerUser({{ $u->id }})" class="{{ $btn }}">Modifier / mot de passe</button>
+                                        <button type="button" wire:click="envoyerLien({{ $u->id }})" wire:confirm="Envoyer à {{ $u->email }} un lien pour changer son mot de passe ?" class="{{ $btn }}">Envoyer le lien mot de passe</button>
+                                        @if (! $u->email_verified_at)
+                                            <button type="button" wire:click="confirmerEmail({{ $u->id }})" wire:confirm="Marquer l’email de {{ $u->name }} comme confirmé ?" class="{{ $btn }}">Marquer l’email confirmé</button>
+                                        @endif
+                                        <button type="button" wire:click="basculerUser({{ $u->id }})" wire:confirm="{{ $u->isActive() ? 'Désactiver' : 'Réactiver' }} {{ $u->name }} ?" class="{{ $btn }} {{ $u->isActive() ? '!text-[#d92d20]' : '!text-[#16a34a]' }}">{{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}</button>
+                                    </div>
+                                @endif
+                            </div>
+                        @endforeach
+
+                    @else
+                        <div class="rounded-lg border p-3 text-sm space-y-1">
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Dernière visite</span>
+                                <span class="font-semibold">{{ $g['lastSeen'] ? $g['lastSeen']->format('d/m/Y H:i').' ('.$g['lastSeen']->locale('fr')->diffForHumans().')' : 'pas encore suivie' }}</span></div>
+                            <div class="flex justify-between gap-3"><span class="text-slate-500">Dernier document</span>
+                                <span class="font-semibold {{ $g['lastDoc'] ? '' : 'text-rose-600' }}">{{ $g['lastDoc'] ? $g['lastDoc']->format('d/m/Y').' ('.$g['lastDoc']->locale('fr')->diffForHumans().')' : 'aucun' }}</span></div>
+                        </div>
+                        <h3 class="font-semibold text-slate-900">Au total</h3>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            @foreach ($g['counts'] as $lab => $nb)
+                                <div class="rounded-lg border px-3 py-1.5 flex justify-between"><span class="text-slate-500">{{ $lab }}</span><span class="font-semibold {{ $nb ? 'text-emerald-700' : 'text-slate-400' }}">{{ $nb }}</span></div>
+                            @endforeach
+                        </div>
+                        <h3 class="font-semibold text-slate-900">Ce mois-ci</h3>
+                        <div class="grid grid-cols-3 gap-2 text-sm">
+                            @foreach ($g['mois'] as $lab => $nb)
+                                <div class="rounded-lg border px-3 py-1.5"><div class="text-xs text-slate-500">{{ $lab }}</div><div class="font-semibold">{{ $nb }}</div></div>
+                            @endforeach
+                        </div>
+                        <h3 class="font-semibold text-slate-900">Paiements en ligne</h3>
+                        @forelse ($g['paiements'] as $pay)
+                            <div class="rounded-lg border px-3 py-1.5 text-sm flex flex-wrap justify-between gap-2">
+                                <span>{{ $pay->created_at->format('d/m/Y') }} · {{ \App\Support\Plans::LABELS[$pay->plan] ?? $pay->plan }}</span>
+                                <span class="font-semibold">{{ number_format($pay->amount, 2, ',', ' ') }} {{ $pay->currency }} · {{ ['completed' => 'payé', 'pending' => 'en attente', 'failed' => 'échoué'][$pay->status] ?? $pay->status }}{{ $pay->mode === 'sandbox' ? ' (test)' : '' }}</span>
+                            </div>
+                        @empty
+                            <p class="text-sm text-slate-500">Aucun paiement PayPal.</p>
+                        @endforelse
+                    @endif
+
+                    @if ($g['whatsapp'])
+                        <a href="https://wa.me/{{ $g['whatsapp'] }}?text={{ rawurlencode('Bonjour, c’est l’équipe Stokito. Merci pour votre inscription ! Avez-vous besoin d’aide pour démarrer (produits, devis, factures) ?') }}" target="_blank" rel="noopener"
+                            class="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">WhatsApp {{ $p->contact_phone }}</a>
+                    @endif
                 </div>
             </div>
         </div>

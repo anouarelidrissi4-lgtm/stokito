@@ -80,6 +80,12 @@ class Form extends Component
             'password' => $this->user ? 'nullable|min:8' : 'required|min:8',
         ]);
 
+        if ($this->user && $this->user->id === auth()->id() && $this->status === 'inactive') {
+            $this->addError('status', 'Vous ne pouvez pas désactiver votre propre compte.');
+
+            return;
+        }
+
         $data = [
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,

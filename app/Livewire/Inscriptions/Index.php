@@ -3,10 +3,15 @@
 namespace App\Livewire\Inscriptions;
 
 use App\Models\Project;
+use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Support\Plans;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -15,6 +20,8 @@ use Livewire\WithPagination;
  * Superadmin: every company that signed up, with its activity (2026-11-24). Reads raw tables, demo excluded.
  * 2026-11-28: « Gérer » panel per company: plan (Free / Pro / Premium) until any date, trial flag, account on/off,
  * email confirmed by hand, last time seen in the app, documents made.
+ * 2026-12-05: full control: any end date (past = expired) or no end, company name and phone, users (name, email, role,
+ * password, reset link, on/off), payments and this month's usage. Every action is written to the log.
  */
 class Index extends Component
 {
@@ -33,15 +40,41 @@ class Index extends Component
     #[Url(as: 'gerer')]
     public ?int $gererId = null;
 
+    public string $tab = 'abo'; // abo | societe | users | activite
+
     public string $mPlan = 'free';
 
     public ?string $mUntil = null;
 
     public bool $mTrial = false;
 
+    public bool $mNoEnd = false;
+
+    public string $sName = '';
+
+    public string $sSociete = '';
+
+    public string $sPhone = '';
+
+    /** user being edited in the panel */
+    public ?int $uId = null;
+
+    public string $uName = '';
+
+    public string $uEmail = '';
+
+    public string $uRole = 'admin';
+
+    public string $uPassword = '';
+
+    /** every request, not only the first one */
+    public function boot(): void
+    {
+        abort_unless((bool) auth()->user()?->isSuperAdmin(), 403);
+    }
+
     public function mount(): void
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
         if ($this->gererId) {
             $this->gerer($this->gererId);
         }
@@ -58,60 +91,246 @@ class Index extends Component
     {
         $p = Project::findOrFail($id);
         $this->gererId = $p->id;
-        $this->mPlan = Plans::effective($p);
-        $this->mTrial = $this->mPlan !== 'free' && (bool) $p->plan_trial;
-        $this->mUntil = ($this->mPlan !== 'free' && $p->plan_ends_at) ? $p->plan_ends_at->format('Y-m-d') : now()->addMonths(3)->format('Y-m-d');
+        $this->tab = 'abo';
+        $this->annulerUser();
+        $this->chargerAbonnement($p);
+        $this->sName = (string) $p->name;
+        $this->sSociete = (string) DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name');
+        $this->sPhone = (string) $p->contact_phone;
         $this->resetValidation();
     }
 
     public function fermer(): void
     {
         $this->gererId = null;
+        $this->annulerUser();
     }
 
-    /** +1 month, +3 months, +1 year: from the current end date if the plan still runs, else from today */
+    /* ---------------------------------------------------------------- subscription */
+
+    protected function chargerAbonnement(Project $p): void
+    {
+        // the stored plan, even when it has expired, so its date can be corrected
+        $this->mPlan = array_key_exists((string) $p->plan, Plans::LABELS) ? $p->plan : 'free';
+        $this->mTrial = $this->mPlan !== 'free' && (bool) $p->plan_trial;
+        $this->mNoEnd = $this->mPlan !== 'free' && ! $p->plan_ends_at;
+        $this->mUntil = ($this->mPlan !== 'free' && $p->plan_ends_at) ? $p->plan_ends_at->format('Y-m-d') : now()->format('Y-m-d');
+    }
+
+    /** the date in the field, or today when it is empty or unreadable */
+    protected function dateSaisie(): Carbon
+    {
+        try {
+            return $this->mUntil ? Carbon::parse($this->mUntil)->startOfDay() : today();
+        } catch (\Throwable) {
+            return today();
+        }
+    }
+
+    /** + / - months, counted from the date in the field; adding to a date already past starts from today */
     public function duree(int $months): void
     {
-        $p = Project::findOrFail($this->gererId);
-        $base = ($p->plan_ends_at && $p->plan_ends_at->isFuture() && Plans::effective($p) === $this->mPlan) ? $p->plan_ends_at->copy() : now();
-        $this->mUntil = $base->addMonths($months)->format('Y-m-d');
+        $base = $this->dateSaisie();
+        if ($months > 0 && $base->lt(today())) {
+            $base = today();
+        }
+        $this->mUntil = $base->addMonthsNoOverflow($months)->format('Y-m-d');
+        $this->mNoEnd = false;
+    }
+
+    public function jours(int $days): void
+    {
+        $base = $this->dateSaisie();
+        if ($days > 0 && $base->lt(today())) {
+            $base = today();
+        }
+        $this->mUntil = $base->addDays($days)->format('Y-m-d');
+        $this->mNoEnd = false;
     }
 
     public function enregistrerPlan(): void
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $rules = ['mPlan' => 'required|in:'.implode(',', array_keys(Plans::LABELS))];
-        if ($this->mPlan !== 'free') {                      // Free has no end date
-            $rules['mUntil'] = 'required|date|after_or_equal:today';
+        $dated = $this->mPlan !== 'free' && ! $this->mNoEnd;      // Free has no end date
+        if ($dated) {
+            $rules['mUntil'] = 'required|date|after:2020-01-01|before:2100-01-01';
         }
-        $this->validate($rules, ['mUntil.required' => 'Choisissez jusqu’à quelle date.', 'mUntil.after_or_equal' => 'La date doit être aujourd’hui ou plus tard.'],
+        $this->validate($rules, ['mUntil.required' => 'Choisissez jusqu’à quelle date.', 'mUntil.after' => 'Date trop ancienne.', 'mUntil.before' => 'Date trop lointaine.'],
             ['mUntil' => 'date de fin']);
         $p = Project::findOrFail($this->gererId);
+
         if ($this->mPlan === 'free') {
             $p->forceFill(['plan' => 'free', 'plan_ends_at' => null, 'plan_period' => null, 'plan_trial' => false])->save();
+            $detail = '';
+        } elseif ($this->mNoEnd) {
+            $p->forceFill(['plan' => $this->mPlan, 'plan_ends_at' => null, 'plan_period' => null, 'plan_trial' => false])->save();
+            $this->mTrial = false;
+            $detail = ' sans date de fin';
         } else {
             $until = Carbon::parse($this->mUntil)->endOfDay();
             $p->forceFill(['plan' => $this->mPlan, 'plan_ends_at' => $until, 'plan_trial' => $this->mTrial,
                 'plan_period' => now()->diffInMonths($until) >= 11 ? 'annee' : 'trimestre'])->save();
+            $detail = ($this->mTrial ? ' (essai)' : '').' jusqu’au '.$until->format('d/m/Y').($until->isPast() ? ' : date passée, le client est en Free' : '');
         }
-        session()->flash('success', $p->name.' : plan '.Plans::LABELS[$this->mPlan].($this->mPlan !== 'free' ? ($this->mTrial ? ' (essai)' : '').' jusqu’au '.Carbon::parse($this->mUntil)->format('d/m/Y') : '').'.');
+        $this->journal('plan', ['plan' => $p->plan, 'jusqu_au' => $p->plan_ends_at?->toDateString(), 'essai' => (bool) $p->plan_trial]);
+        session()->flash('success', $p->name.' : plan '.Plans::LABELS[$this->mPlan].$detail.'.');
     }
+
+    /** stops the paid plan now; its name is kept so it can be reopened with a new date */
+    public function expirer(): void
+    {
+        $p = Project::findOrFail($this->gererId);
+        if (Plans::effective($p) === 'free') {
+            return;
+        }
+        $p->forceFill(['plan_ends_at' => today()->subDay()->endOfDay()])->save();
+        $this->chargerAbonnement($p);
+        $this->journal('expirer', ['plan' => $p->plan]);
+        session()->flash('success', $p->name.' : abonnement arrêté, le client est en Free.');
+    }
+
+    /* ---------------------------------------------------------------- company */
 
     public function basculerCompte(): void
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $p = Project::findOrFail($this->gererId);
         $p->forceFill(['is_active' => ! $p->is_active])->save();
+        $this->journal('compte', ['actif' => (bool) $p->is_active]);
         session()->flash('success', $p->name.' : compte '.($p->is_active ? 'réactivé' : 'désactivé (plus de connexion possible)').'.');
+    }
+
+    public function enregistrerSociete(): void
+    {
+        $this->validate([
+            'sName' => 'required|string|max:255',
+            'sSociete' => 'required|string|max:255',
+            'sPhone' => 'nullable|string|max:30',
+        ], [], ['sName' => 'nom du projet', 'sSociete' => 'nom de la société', 'sPhone' => 'téléphone']);
+        $p = Project::findOrFail($this->gererId);
+        $p->forceFill(['name' => trim($this->sName), 'contact_phone' => trim($this->sPhone) ?: null])->save();
+        DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->update(['name' => trim($this->sSociete), 'updated_at' => now()]);
+        $this->journal('societe');
+        session()->flash('success', 'Informations de '.$p->name.' enregistrées.');
+    }
+
+    /* ---------------------------------------------------------------- users */
+
+    /** a user of the opened company; the platform account itself is only changed from « Profil » */
+    protected function cible(int $userId): User
+    {
+        return User::where('project_id', $this->gererId)->where('is_demo', false)->where('is_superadmin', false)->findOrFail($userId);
+    }
+
+    protected function dernierAdmin(User $u): bool
+    {
+        return $u->role === 'admin' && $u->isActive()
+            && ! User::where('project_id', $u->project_id)->where('is_demo', false)->where('role', 'admin')->where('id', '!=', $u->id)
+                ->where(fn ($q) => $q->whereNull('status')->orWhere('status', 'active'))->exists();
+    }
+
+    public function editerUser(int $userId): void
+    {
+        $u = $this->cible($userId);
+        $this->uId = $u->id;
+        $this->uName = (string) $u->name;
+        $this->uEmail = (string) $u->email;
+        $this->uRole = $u->role === 'admin' ? 'admin' : 'user';
+        $this->uPassword = '';
+        $this->resetValidation();
+    }
+
+    public function annulerUser(): void
+    {
+        $this->uId = null;
+        $this->uName = $this->uEmail = $this->uPassword = '';
+        $this->uRole = 'admin';
+    }
+
+    public function enregistrerUser(): void
+    {
+        $u = $this->cible((int) $this->uId);
+        $this->uEmail = trim($this->uEmail);
+        $this->validate([
+            'uName' => 'required|string|max:255',
+            'uEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($u->id)],
+            'uRole' => 'required|in:admin,user',
+            'uPassword' => 'nullable|string|min:8',
+        ], [], ['uName' => 'nom', 'uEmail' => 'email', 'uRole' => 'rôle', 'uPassword' => 'mot de passe']);
+
+        if ($this->uRole !== 'admin' && $this->dernierAdmin($u)) {
+            $this->addError('uRole', 'C’est le seul administrateur actif de la société.');
+
+            return;
+        }
+
+        $name = trim($this->uName);
+        $data = ['name' => $name, 'email' => $this->uEmail, 'role' => $this->uRole];
+        if ($name !== $u->name) {
+            [$first, $last] = array_pad(explode(' ', $name, 2), 2, '');
+            $data += ['first_name' => $first, 'last_name' => $last];
+        }
+        $password = $this->uPassword;
+        if ($password !== '') {
+            $data['password'] = $password;                       // hashed by the model cast
+            $data['remember_token'] = Str::random(60);
+        }
+        $changed = array_keys(array_filter(['email' => $this->uEmail !== $u->email, 'role' => $this->uRole !== $u->role, 'password' => $password !== '']));
+        $u->forceFill($data)->save();
+        if ($password !== '') {
+            $this->fermerSessions($u);
+        }
+        $this->journal('utilisateur', ['user' => $u->id, 'modifie' => $changed]);
+        $this->annulerUser();
+        session()->flash('success', $u->name.' enregistré'.($password !== '' ? ' avec son nouveau mot de passe' : '').'.');
+    }
+
+    public function envoyerLien(int $userId): void
+    {
+        $u = $this->cible($userId);
+        $status = Password::sendResetLink(['email' => $u->email]);
+        $this->journal('lien_mot_de_passe', ['user' => $u->id, 'statut' => $status]);
+        $status === Password::RESET_LINK_SENT
+            ? session()->flash('success', 'Lien envoyé à '.$u->email.'.')
+            : session()->flash('error', 'Lien non envoyé : réessayez dans quelques minutes.');
+    }
+
+    public function basculerUser(int $userId): void
+    {
+        $u = $this->cible($userId);
+        if ($u->isActive() && $this->dernierAdmin($u)) {
+            session()->flash('error', 'C’est le seul administrateur actif : désactivez plutôt le compte de la société.');
+
+            return;
+        }
+        $u->forceFill(['status' => $u->isActive() ? 'inactive' : 'active'])->save();
+        if (! $u->isActive()) {
+            $this->fermerSessions($u);
+        }
+        $this->journal('utilisateur_statut', ['user' => $u->id, 'statut' => $u->status]);
+        session()->flash('success', $u->name.($u->isActive() ? ' réactivé.' : ' désactivé : il ne peut plus se connecter.'));
     }
 
     public function confirmerEmail(int $userId): void
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
         $u = User::where('project_id', $this->gererId)->where('is_demo', false)->findOrFail($userId);
         $u->forceFill(['email_verified_at' => now()])->save();
+        $this->journal('email_confirme', ['user' => $u->id]);
         session()->flash('success', 'Email de '.$u->name.' marqué comme confirmé.');
     }
+
+    protected function fermerSessions(User $u): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $u->id)->delete();
+        }
+    }
+
+    protected function journal(string $action, array $context = []): void
+    {
+        Log::info('superadmin.'.$action, ['par' => auth()->id(), 'projet' => $this->gererId] + $context);
+    }
+
+    /* ---------------------------------------------------------------- reading */
 
     protected function base()
     {
@@ -143,18 +362,24 @@ class Index extends Component
         if (! $p) {
             return null;
         }
-        $n = fn ($t) => DB::table($t)->where('project_id', $p->id)->where('is_demo', false)->count();
+        $of = fn ($t) => DB::table($t)->where('project_id', $p->id)->where('is_demo', false);
+        $n = fn ($t) => $of($t)->count();
         $users = User::where('project_id', $p->id)->where('is_demo', false)->orderByRaw("role = 'admin' desc")->orderBy('id')->get();
         $docs = collect(['devis', 'bon_livraisons', 'factures', 'commande_fournisseurs', 'caisse_tickets'])
-            ->map(fn ($t) => DB::table($t)->where('project_id', $p->id)->where('is_demo', false)->max('created_at'))->filter()->max();
+            ->map(fn ($t) => $of($t)->max('created_at'))->filter()->max();
+        $month = fn ($t) => $of($t)->where('created_at', '>=', now()->startOfMonth());
 
         return [
             'project' => $p,
-            'societe' => DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name'),
+            'societe' => $of('societe')->value('name'),
             'users' => $users,
             'effectif' => Plans::effective($p),
             'counts' => ['Produits' => $n('products'), 'Clients' => $n('clients'), 'Devis' => $n('devis'), 'Bons de livraison' => $n('bon_livraisons'),
                 'Factures' => $n('factures'), 'Bons de commande' => $n('commande_fournisseurs'), 'Tickets de caisse' => $n('caisse_tickets')],
+            'mois' => ['Factures' => $month('factures')->count(),
+                'Scans IA' => $month('ai_scans')->where('kind', 'facture_fournisseur')->where('status', 'ok')->count(),
+                'Questions Copilot' => $month('ai_scans')->where('kind', 'copilot')->where('status', 'ok')->count()],
+            'paiements' => SubscriptionPayment::where('project_id', $p->id)->where('status', '!=', 'created')->latest()->limit(10)->get(),
             'lastSeen' => $users->pluck('last_seen_at')->filter()->max(),
             'lastDoc' => $docs ? Carbon::parse($docs) : null,
             'whatsapp' => $p->contact_phone ? \App\Support\Relance::phone($p->contact_phone, $p->country_code ?: 'MA') : null,

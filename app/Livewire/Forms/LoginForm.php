@@ -40,12 +40,11 @@ class LoginForm extends Form
 
         RateLimiter::clear($this->throttleKey());
 
-        // a company deactivated by the superadmin cannot sign in (2026-11-28)
-        $u = Auth::user();
-        if ($u && $u->project_id && ! $u->isSuperAdmin() && ! \App\Models\Project::whereKey($u->project_id)->value('is_active')) {
+        // a deactivated company or user cannot sign in (2026-11-28, users 2026-12-05)
+        if ($message = \App\Http\Middleware\EnsureProjectActive::refusal(Auth::user())) {
             Auth::guard('web')->logout();
 
-            throw ValidationException::withMessages(['form.email' => \App\Http\Middleware\EnsureProjectActive::MESSAGE]);
+            throw ValidationException::withMessages(['form.email' => $message]);
         }
     }
 

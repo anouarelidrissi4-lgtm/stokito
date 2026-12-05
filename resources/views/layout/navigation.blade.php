@@ -71,11 +71,10 @@
 
 @if (! $user->project_id)
     <nav class="p-3 space-y-1">
-        <div class="px-3 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{{ __('Administration globale') }}</div>
-        <a href="{{ route('projects.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('projects.index')) }}"><x-sp-icon name="folder" class="w-4 h-4" /> {{ __('Projets') }}</a>
-        <a href="{{ route('inscriptions.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('inscriptions.index')) }}"><x-sp-icon name="chart" class="w-4 h-4" /> {{ __('Inscriptions') }}</a>
-        <a href="{{ route('blog-admin.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('blog-admin.*')) }}"><x-sp-icon name="doc" class="w-4 h-4" /> {{ __('Blog (site public)') }}</a>
         <a href="{{ route('profile') }}" wire:navigate class="{{ $linkClass(request()->routeIs('profile')) }}"><x-sp-icon name="user" class="w-4 h-4" /> {{ __('Profil') }}</a>
+        @if ($user->isSuperAdmin())
+            @include('layout.superadmin-nav')
+        @endif
     </nav>
 @else
     @php
@@ -95,13 +94,12 @@
         @foreach ($menu['sections'] as $key => $section)
             @php
                 $items = $visible($section['items'])->values();
-                $super = $key === 'administration' && $user->isSuperAdmin();
-                $hasActive = $items->contains(fn ($i) => $isActive($i)) || ($super && request()->routeIs('projects.index', 'inscriptions.index', 'blog-admin.*'));
+                $hasActive = $items->contains(fn ($i) => $isActive($i));
                 $icon = $sectionIcons[$key] ?? 'folder';
             @endphp
-            @continue($items->isEmpty() && ! $super)
+            @continue($items->isEmpty())
 
-            @if ($items->count() === 1 && ! $super)
+            @if ($items->count() === 1)
                 {{-- one-link section (e.g. Tableau de bord): a plain row, no folding --}}
                 <a href="{{ route($items[0]['route']) }}" wire:navigate class="{{ $linkClass($isActive($items[0])) }}">
                     <x-sp-icon :name="$icon" class="w-[18px] h-[18px]" /> {{ __($items[0]['label']) }}
@@ -139,11 +137,6 @@
                                 @endforeach
                             @endif
                         @endforeach
-                        @if ($super)
-                            <a href="{{ route('projects.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('projects.index')) }} !py-1.5">{{ __('Projets (global)') }}</a>
-                            <a href="{{ route('inscriptions.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('inscriptions.index')) }} !py-1.5">{{ __('Inscriptions') }}</a>
-                            <a href="{{ route('blog-admin.index') }}" wire:navigate class="{{ $linkClass(request()->routeIs('blog-admin.*')) }} !py-1.5">{{ __('Blog (site public)') }}</a>
-                        @endif
                     </div>
                 </div>
             @endif
@@ -172,6 +165,9 @@
                 <x-sp-icon name="user" class="w-[18px] h-[18px]" /> <span class="truncate">{{ $user->name }}</span>
             </a>
         </div>
+        @if ($user->isSuperAdmin())
+            @include('layout.superadmin-nav')
+        @endif
     </nav>
 @endif
 </aside>
