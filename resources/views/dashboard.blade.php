@@ -204,7 +204,7 @@
                                     <div class="text-xs text-slate-500 truncate">{{ $f->client->name ?? '-' }}</div>
                                 </div>
                                 <div class="text-end shrink-0">
-                                    <div class="text-sm font-semibold text-slate-900">{{ $money($f->total_ttc - $f->montant_paye) }}</div>
+                                    <div class="text-sm font-semibold text-slate-900">{{ $money($f->reste) }}</div>
                                     <div class="text-[11px] {{ $late ? 'text-rose-600 font-semibold' : 'text-slate-400' }}">
                                         {{ $f->due_date ? ($late ? __('En retard depuis le').' '.$f->due_date->format('d/m') : __('Échéance').' '.$f->due_date->format('d/m')) : '' }}
                                     </div>

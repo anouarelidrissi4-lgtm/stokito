@@ -333,18 +333,26 @@ Route::get('dashboard', function () {
     $caMois = (float) \App\Models\Facture::horsCaisse()->nonRemplacees()->where('date', '>=', $monthStart)->sum('total_ttc') + (float) $tk($monthStart)->sum('total_ttc');
     $caPrev = (float) \App\Models\Facture::horsCaisse()->nonRemplacees()->whereBetween('date', [$prevStart, $monthStart->copy()->subDay()])->sum('total_ttc')
         + (float) $tk($prevStart, $monthStart)->sum('total_ttc');
-    $impayes = \App\Models\Facture::with('client')
+    // credit notes come off the sales (2026-12-05)
+    $avMois = \App\Support\AvoirsVentes::periode($monthStart->toDateString());
+    $caMois -= \App\Support\AvoirsVentes::ttc($avMois);
+    $caPrev -= \App\Support\AvoirsVentes::ttc(\App\Support\AvoirsVentes::periode($prevStart->toDateString(), $monthStart->copy()->subDay()->toDateString()));
+    $impayes = \App\Models\Facture::with('client')->withSum('avoirs', 'montant')
         ->where('status', '!=', 'payee')
         ->whereRaw('total_ttc - montant_paye > 0.009')
         ->orderByRaw('COALESCE(due_date, date)')
-        ->get();
+        ->get()
+        // what is still due once the credit notes are taken off
+        ->each(fn ($f) => $f->reste = round((float) $f->total_ttc - (float) $f->montant_paye - (float) $f->avoirs_sum_montant, 2))
+        ->filter(fn ($f) => $f->reste > 0.009)->values();
     $months = collect(range(5, 0))->map(function ($i) use ($tk) {
         $start = now()->subMonthsNoOverflow($i)->startOfMonth();
 
         return [
             'label' => ucfirst($start->locale(app()->getLocale())->isoFormat('MMM')),
             'total' => (float) \App\Models\Facture::horsCaisse()->nonRemplacees()->whereBetween('date', [$start, $start->copy()->endOfMonth()])->sum('total_ttc')
-                + (float) $tk($start, $start->copy()->addMonthNoOverflow())->sum('total_ttc'),
+                + (float) $tk($start, $start->copy()->addMonthNoOverflow())->sum('total_ttc')
+                - \App\Support\AvoirsVentes::ttc(\App\Support\AvoirsVentes::periode($start->toDateString(), $start->copy()->endOfMonth()->toDateString())),
         ];
     });
 
@@ -363,6 +371,10 @@ Route::get('dashboard', function () {
     $htAcomptes = (float) \App\Models\FactureItem::whereIn('facture_id', $facIds($monthStart))
         ->where(fn ($q) => $q->whereNotNull('acompte_facture_id')->orWhereIn('facture_id', \App\Models\Facture::where('type', 'acompte')->select('id')))
         ->sum('total');
+    // margin: the credit notes lower the sales; goods put back into stock lower their cost; deposits stay out of both
+    $htMois -= \App\Support\AvoirsVentes::ht($avMois);
+    $htAcomptes -= \App\Support\AvoirsVentes::ht($avMois->filter(fn ($a) => $a->facture?->isAcompte()));
+    $coutMois -= \App\Support\AvoirsVentes::coutRetourne($avMois);
     $from90 = now()->subDays(90)->startOfDay();
     $devisAttente = \App\Models\Devis::whereIn('status', ['draft', 'sent']);
     $devis90 = \App\Models\Devis::where('date', '>=', $from90)->whereIn('status', ['sent', 'accepted', 'rejected']);
@@ -397,15 +409,17 @@ Route::get('dashboard', function () {
         'tvaMois' => $caMois - $htMois,
         'topProduits' => $topProduits->map(fn ($r) => ['name' => $topNoms[$r->product_id] ?? '-', 'ca' => (float) $r->ca, 'qty' => (float) $r->qty]),
         'topClients' => \App\Models\Facture::horsCaisse()->nonRemplacees()->with('client')->where('date', '>=', $from90)
-            ->selectRaw('client_id, SUM(total_ttc) as ca, COUNT(*) as nb')->groupBy('client_id')->orderByDesc('ca')->limit(5)->get()
-            ->map(fn ($r) => ['name' => $r->client->name ?? '-', 'ca' => (float) $r->ca, 'nb' => (int) $r->nb]),
+            ->selectRaw('client_id, SUM(total_ttc) as ca, COUNT(*) as nb')->groupBy('client_id')->get()
+            ->map(fn ($r) => ['name' => $r->client->name ?? '-', 'nb' => (int) $r->nb,
+                'ca' => round((float) $r->ca - \App\Support\AvoirsVentes::ttc(\App\Support\AvoirsVentes::periode($from90->toDateString())->where('client_id', $r->client_id)), 2)])
+            ->filter(fn ($r) => $r['ca'] > 0)->sortByDesc('ca')->take(5)->values(),
         'caMois' => $caMois,
         'caEvolution' => $caPrev > 0 ? round(($caMois - $caPrev) / $caPrev * 100) : null,
         'encaisseMois' => (float) \App\Models\ReglementClient::where('date', '>=', $monthStart)->sum('montant')
             + (float) \App\Models\CaissePaiement::whereIn('ticket_id', $tk($monthStart)->select('id'))->sum('montant'),
         'impayes' => $impayes,
-        'totalImpayes' => $impayes->sum(fn ($f) => $f->total_ttc - $f->montant_paye),
-        'aEncaisser30' => $impayes->filter(fn ($f) => $f->due_date && $f->due_date->between($today, $today->copy()->addDays(30)))->sum(fn ($f) => $f->total_ttc - $f->montant_paye),
+        'totalImpayes' => $impayes->sum('reste'),
+        'aEncaisser30' => $impayes->filter(fn ($f) => $f->due_date && $f->due_date->between($today, $today->copy()->addDays(30)))->sum('reste'),
         'months' => $months,
         'achatsMois' => (float) CommandeFournisseur::where('date', '>=', $monthStart)->sum('total'),
         'lowStock' => $lowStock,

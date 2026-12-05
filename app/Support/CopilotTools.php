@@ -217,17 +217,21 @@ class CopilotTools
         $top = FactureItem::query()->selectRaw('product_id, SUM(total) as ca')->whereNotNull('product_id')->whereIn('facture_id', (clone $fac)->select('id'))->groupBy('product_id')->get()
             ->concat(CaisseTicketLigne::query()->selectRaw('product_id, SUM(total_ht) as ca')->whereNotNull('product_id')->whereIn('ticket_id', (clone $tk)->select('id'))->groupBy('product_id')->get())
             ->groupBy('product_id')->map(fn ($g) => $g->sum(fn ($r) => (float) $r->ca))->sortDesc()->take(5);
+        $avoirs = AvoirsVentes::periode($from->toDateString(), $to->copy()->subDay()->toDateString());
+        $caFac -= AvoirsVentes::ttc($avoirs);
         $names = Product::whereIn('id', $top->keys())->pluck('name', 'id');
 
         return [
             'periode' => $label.' (du '.$from->format('d/m/Y').' au '.$to->copy()->subDay()->format('d/m/Y').')', 'devise' => $cur,
             'chiffre_affaires_ttc' => Fmt::money($caFac + $caTk), 'dont_factures_ttc' => Fmt::money($caFac), 'dont_caisse_ttc' => Fmt::money($caTk),
-            'chiffre_affaires_ht' => Fmt::money((float) (clone $fac)->sum('total_ht') + (float) (clone $tk)->sum('total_ht')),
+            'chiffre_affaires_ht' => Fmt::money((float) (clone $fac)->sum('total_ht') - AvoirsVentes::ht($avoirs) + (float) (clone $tk)->sum('total_ht')),
             'nombre_factures' => (clone $fac)->count(), 'nombre_tickets_caisse' => (clone $tk)->where('type', 'vente')->count(),
             'encaissements_factures' => Fmt::money((float) ReglementClient::where('date', '>=', $from->toDateString())->where('date', '<', $to->toDateString())->sum('montant')),
             'meilleurs_produits_ht' => $top->map(fn ($v, $id) => ['produit' => $names[$id] ?? '-', 'ca_ht' => Fmt::money($v)])->values()->all(),
-            'meilleurs_clients_ttc' => (clone $fac)->with('client')->selectRaw('client_id, SUM(total_ttc) as ca')->groupBy('client_id')->orderByDesc('ca')->limit(5)->get()
-                ->map(fn ($r) => ['client' => $r->client->name ?? '-', 'ca_ttc' => Fmt::money($r->ca)])->all(),
+            'meilleurs_clients_ttc' => (clone $fac)->with('client')->selectRaw('client_id, SUM(total_ttc) as ca')->groupBy('client_id')->get()
+                ->map(fn ($r) => ['client' => $r->client->name ?? '-', 'ca' => (float) $r->ca - AvoirsVentes::ttc($avoirs->where('client_id', $r->client_id))])
+                ->filter(fn ($r) => $r['ca'] > 0)->sortByDesc('ca')->take(5)
+                ->map(fn ($r) => ['client' => $r['client'], 'ca_ttc' => Fmt::money($r['ca'])])->values()->all(),
         ];
     }
 
@@ -239,10 +243,10 @@ class CopilotTools
 
         return [
             'devise' => Societe::current()->currency ?: 'EUR',
-            'total_reste' => Fmt::money($rows->sum(fn ($f) => $f->total_ttc - $f->montant_paye)),
+            'total_reste' => Fmt::money($rows->sum(fn ($f) => max(0, $f->resteAPayer()))),
             'factures' => $rows->map(fn ($f) => ['numero' => $f->numero, 'client' => $f->client->name ?? '-', 'date' => $f->date->format('d/m/Y'),
                 'echeance' => optional($f->due_date)->format('d/m/Y'), 'en_retard' => $f->due_date && $f->due_date->isPast(),
-                'total_ttc' => Fmt::money($f->total_ttc), 'reste' => Fmt::money($f->total_ttc - $f->montant_paye)])->all(),
+                'total_ttc' => Fmt::money($f->total_ttc), 'reste' => Fmt::money(max(0, $f->resteAPayer()))])->all(),
         ];
     }
 
