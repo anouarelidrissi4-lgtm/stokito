@@ -18,7 +18,7 @@
             <div><label class="block text-sm font-medium text-gray-700 mb-1">Date</label><input type="date" wire:model="date" class="w-full rounded-md border-gray-300 text-sm"></div>
             <div><label class="block text-sm font-medium text-gray-700 mb-1">À livrer le <span class="font-normal text-gray-400">(facultatif)</span></label><input type="date" wire:model="date_prevue" class="w-full rounded-md border-gray-300 text-sm"></div>
         </div>
-        <div class="border-t border-gray-200 divide-y divide-gray-100">
+        <div class="sp-band border-t border-gray-200 divide-y divide-gray-100">
             @foreach ($items as $i => $l)
                 <div class="p-4 grid grid-cols-6 gap-2 items-end" wire:key="cl-{{ $l['uid'] }}">
                     <div class="col-span-6 sm:col-span-3">
@@ -32,7 +32,7 @@
                 </div>
             @endforeach
         </div>
-        <div class="p-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3">
             <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#16a34a] text-[#15803d] text-sm font-semibold">+ Ajouter une ligne</button>
             <p class="text-sm text-gray-600">Total{{ $t['tva'] > 0 ? ' TTC' : '' }} : <span class="text-xl font-bold text-gray-900 tabular-nums">{{ $money($t['ttc']) }}</span></p>
         </div>

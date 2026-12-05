@@ -115,7 +115,7 @@
         </div>
 
         <div>
-            <div class="flex flex-wrap gap-2 items-center justify-between mb-2">
+            <div class="sp-band-card rounded-lg px-3 py-2 flex flex-wrap gap-2 items-center justify-between mb-2">
                 <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle')</div>
                 <div class="flex flex-wrap gap-2 items-center gap-3">
                     <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border-2 border-[#16a34a] bg-transparent text-sm font-semibold !text-[#16a34a] hover:bg-[#16a34a] hover:!text-white transition whitespace-nowrap">+ Ajouter une ligne</button>

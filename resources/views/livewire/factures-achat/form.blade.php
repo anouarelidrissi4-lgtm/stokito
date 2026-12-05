@@ -72,7 +72,7 @@
         </div>
 
         <div>
-            <div class="flex items-center justify-between mb-2">
+            <div class="sp-band-card rounded-lg px-3 py-2 flex items-center justify-between mb-2">
                 <label class="block text-sm font-medium text-gray-700">Lignes</label>
                 <div class="flex items-center gap-3">
                     <button type="button" wire:click="addItem" class="text-sm !text-[#16a34a] font-semibold hover:underline">+ Ajouter une ligne</button>
