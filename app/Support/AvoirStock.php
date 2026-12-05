@@ -42,6 +42,38 @@ class AvoirStock
         return $out;
     }
 
+    /**
+     * VAT-included value of the goods coming back, at what this invoice charged (line and document discounts included).
+     *
+     * @param array<int, float> $quantites [product id => quantity]
+     * @return array{ttc: float, taux: array<int, float>} the amount and the VAT rates of these goods
+     */
+    public static function valeur(Facture $f, array $quantites): array
+    {
+        $items = $f->items()->whereNull('acompte_facture_id')->get();
+        $brut = (float) $items->sum('total');
+        $facteur = $brut > 0 ? ($brut - $f->montantRemise()) / $brut : 0;
+        $parProduit = $items->whereNotNull('product_id')->groupBy('product_id');
+
+        $lignes = [];
+        $taux = [];
+        foreach ($quantites as $pid => $q) {
+            $groupe = $parProduit->get($pid);
+            $vendu = $groupe ? (float) $groupe->sum('quantity') : 0;
+            if ($vendu <= 0) {
+                continue;
+            }
+            // the same article on several lines: each line gives back the same share
+            foreach ($groupe as $item) {
+                $rate = $f->sans_tva ? 0.0 : (float) ($item->tva_rate ?? $f->tva_rate ?? 0);
+                $lignes[] = [(float) $item->total * $q / $vendu * $facteur, $rate];
+                $taux[DocTotals::key($rate)] = $rate;
+            }
+        }
+
+        return ['ttc' => DocTotals::compute($lignes, 0.0)['ttc'], 'taux' => array_values($taux)];
+    }
+
     /** @return array<int, float> product id => quantity this credit note put back */
     public static function de(AvoirClient $avoir): array
     {

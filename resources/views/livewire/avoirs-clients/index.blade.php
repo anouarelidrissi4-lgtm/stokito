@@ -99,7 +99,11 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" wire:click="toutRemettre" class="mt-1 text-xs font-semibold text-gray-600 underline">tout remettre</button>
+                        <div class="mt-2 flex items-center justify-between gap-3">
+                            <button type="button" wire:click="toutRemettre" class="text-xs font-semibold text-gray-600 underline">tout remettre</button>
+                            <button type="button" wire:click="calculerMontant" class="inline-flex items-center h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]">Calculer le montant</button>
+                        </div>
+                        @if ($infoMontant)<p class="mt-1 text-xs font-semibold text-emerald-700">{{ $infoMontant }}</p>@endif
                     @endif
                 @elseif ($choisie)
                     <p class="mt-3 text-xs text-gray-400">{{ $choisie->caisse_ticket_id ? 'Vente de caisse : pour remettre la marchandise en stock, annulez le ticket.' : 'Aucune marchandise de cette facture à remettre en stock.' }}</p>

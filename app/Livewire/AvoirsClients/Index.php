@@ -50,6 +50,9 @@ class Index extends Component
     /** [product id => quantity coming back] */
     public array $retour = [];
 
+    /** what « Calculer le montant » found */
+    public string $infoMontant = '';
+
     public function mount()
     {
         $this->requirePermission('gestion_avoirs_clients');
@@ -61,7 +64,7 @@ class Index extends Component
 
     public function create()
     {
-        $this->reset(['editingId', 'client_id', 'facture_id', 'tva_rate', 'montant', 'motif', 'notes', 'retour_stock', 'retour']);
+        $this->reset(['editingId', 'client_id', 'facture_id', 'tva_rate', 'montant', 'motif', 'notes', 'retour_stock', 'retour', 'infoMontant']);
         $this->resetErrorBag();
         $this->date = now()->format('Y-m-d');
         $this->montant = 0;
@@ -82,6 +85,7 @@ class Index extends Component
         $this->notes = $avoir->notes;
         $this->retour = AvoirStock::de($avoir);
         $this->retour_stock = $this->retour !== [];
+        $this->infoMontant = '';
         $this->showModal = true;
     }
 
@@ -89,13 +93,56 @@ class Index extends Component
     {
         $this->facture_id = null;
         $this->tva_rate = '';
-        $this->reset(['retour_stock', 'retour']);
+        $this->reset(['retour_stock', 'retour', 'infoMontant']);
     }
 
     public function updatedFactureId(): void
     {
         $this->tva_rate = '';
-        $this->reset(['retour_stock', 'retour']);
+        $this->reset(['retour_stock', 'retour', 'infoMontant']);
+    }
+
+    /** fill the amount with what the invoice charged for the quantities coming back */
+    public function calculerMontant(): void
+    {
+        $facture = $this->factureChoisie();
+        if (! $facture) {
+            return;
+        }
+        $this->resetErrorBag(['retour', 'montant', 'tva_rate']);
+        $this->infoMontant = '';
+        try {
+            $quantites = AvoirStock::verifier($facture, $this->retour, $this->editingId);
+        } catch (InvalidArgumentException $e) {
+            $this->addError('retour', $e->getMessage());
+
+            return;
+        }
+
+        $valeur = AvoirStock::valeur($facture, $quantites);
+        $reste = AvoirDocument::creditable($facture, $this->editingId);
+        $montant = $valeur['ttc'];
+        $limite = $montant > $reste + 0.02;
+        // above what is left, or a rounding cent away from it: take exactly what is left
+        if ($limite || abs($reste - $montant) <= 0.02) {
+            $montant = $reste;
+        }
+        if ($montant <= 0) {
+            $this->addError('retour', 'Il n’y a rien à créditer pour ces quantités sur cette facture.');
+
+            return;
+        }
+        $unTaux = AvoirDocument::needsRate($facture, (float) $montant);
+        if ($unTaux && count($valeur['taux']) > 1) {
+            $this->addError('retour', 'Ces articles ont des taux de TVA différents : faites un avoir par taux.');
+
+            return;
+        }
+
+        $this->montant = $montant;
+        $this->tva_rate = $unTaux ? DocTotals::key($valeur['taux'][0]) : '';
+        $this->infoMontant = 'Montant TTC calculé : '.Fmt::money($montant)
+            .($limite ? ' (limité à ce qui reste à créditer sur cette facture).' : '.');
     }
 
     /** every article that can still come back */
