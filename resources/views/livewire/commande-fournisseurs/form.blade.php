@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
+<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
 <style>
     @media (max-width: 767px) {
         table.sp-lines, table.sp-lines tbody { display: block; width: 100%; min-width: 0 !important; }
@@ -129,21 +129,21 @@
 <table class="sp-lines min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase min-w-[13rem]">Produit</th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[18rem]">Produit</th>
                             @if ($useWeight)
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Poids KG/ML</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Prix achat KG</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Poids KG/ML</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix achat KG</th>
                             @endif
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Quantité</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Prix Achat U.</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Total</th>
-                            <th class="w-10"></th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantité</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                            <th class="w-8"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($items as $index => $item)
                             <tr class="align-top" wire:key="item-{{ $scanRun }}-{{ $index }}">
-                                <td class="px-4 py-2 sp-line-main" data-label="Produit">
+                                <td class="px-3 py-2 sp-line-main" data-label="Produit">
                                     <div class="flex gap-1">
                                         <button type="button" wire:click="openProductModal({{ $index }})" title="Ajouter un produit" class="shrink-0 h-9 w-9 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50">+</button>
                                         <div class="relative flex-1"
@@ -236,33 +236,33 @@
                                     @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
                                 @if ($useWeight)
-                                <td class="px-2 py-2" data-label="Poids KG/ML">
-                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.poids" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Poids KG/ML" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                <td class="px-1.5 py-2" data-label="Poids KG/ML">
+                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.poids" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Poids KG/ML" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
-                                <td class="px-2 py-2" data-label="Prix achat KG">
-                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.prix_achat_kg" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Prix achat KG" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                <td class="px-1.5 py-2" data-label="Prix achat KG">
+                                    <input wire:model.live.debounce.500ms="items.{{ $index }}.prix_achat_kg" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Prix achat KG" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
                                 @endif
-                                <td class="px-4 py-2" data-label="Quantité">
-                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                <td class="px-1.5 py-2" data-label="Quantité">
+                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                     @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
                                     @if ($lp)
-                                        <p class="mt-1 text-right text-xs text-gray-500"><span class="whitespace-nowrap">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                        <p class="mt-1 md:w-20 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span>Stock actuel : <b class="tabular-nums whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-2" data-label="Prix Achat U.">
-                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                <td class="px-1.5 py-2" data-label="Prix Achat U.">
+                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                     @if (! empty($item['product_id']) && ($lastBuys[(int) $item['product_id']] ?? null))
-                                        <p class="mt-1 text-right text-xs text-gray-500 whitespace-nowrap">Dernier P.U. : <b class="tabular-nums">{{ \App\Support\Fmt::money($lastBuys[(int) $item['product_id']]['unit_price']) }}</b></p>
+                                        <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500">Dernier P.U. : <b class="tabular-nums whitespace-nowrap">{{ \App\Support\Fmt::money($lastBuys[(int) $item['product_id']]['unit_price']) }}</b></p>
                                     @endif
                                     @if (! empty($lp) && auth()->user()->hasPermission('produits_prix_achat') && abs((float) $lp->purchase_price - (float) ($item['unit_price'] ?? 0)) > 0.004)
-                                        <button type="button" wire:click="applyCataloguePrice({{ $index }})" title="Remettre le prix d’achat du catalogue sur la ligne" class="mt-1 block w-full text-right text-xs text-gray-500 hover:text-gray-900 hover:underline">Prix d’achat catalogue : <b class="tabular-nums">{{ \App\Support\Fmt::money($lp->purchase_price) }}</b> <span class="text-gray-400">HT</span></button>
+                                        <button type="button" wire:click="applyCataloguePrice({{ $index }})" title="Remettre le prix d’achat du catalogue sur la ligne" class="mt-1 block w-full md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500 hover:text-gray-900 hover:underline">Prix d’achat catalogue : <b class="tabular-nums whitespace-nowrap">{{ \App\Support\Fmt::money($lp->purchase_price) }}</b> <span class="text-gray-400">HT</span></button>
                                     @endif
                                 </td>
-                                <td class="px-4 py-2 text-right text-sm text-gray-900 pt-[1.05rem]" data-label="Total">
+                                <td class="px-2 py-2 text-right text-sm text-gray-900 pt-[1.05rem] whitespace-nowrap" data-label="Total">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}
                                 </td>
-                                <td class="px-4 py-2 text-center pt-[1.05rem]" data-label="">
+                                <td class="px-1 py-2 text-center pt-[1.05rem]" data-label="">
                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500 hover:text-red-700">&times;</button>
                                 </td>
                             </tr>

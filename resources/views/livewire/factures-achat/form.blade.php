@@ -1,5 +1,5 @@
 {{-- Facture d'achat (2026-11-28): built by build_form_view.py from the purchase order form (lines, totals and product modal identical). --}}
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
+<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
     <div class="flex items-center justify-between mb-6">
         <h1 class="text-2xl font-bold text-gray-900">{{ $facture ? 'Facture d’achat '.$facture->numero : 'Nouvelle facture d’achat' }}</h1>
         <div class="flex items-center gap-3">
@@ -86,11 +86,11 @@
 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produit</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-28">Quantité</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Prix Achat U.</th>
-                            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase w-32">Total</th>
-                            <th class="w-10"></th>
+                            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[13rem] md:min-w-[18rem]">Produit</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantité</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                            <th class="w-8"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -185,15 +185,15 @@
                                     @include('livewire.partials.line-dimensions', ['lp' => ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null])
                                 </td>
                                 <td class="px-4 py-2">
-                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                    <input wire:model.live="items.{{ $index }}.quantity" type="number" step="0.01" class="w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
                                 <td class="px-4 py-2">
-                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm text-right">
+                                    <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
-                                <td class="px-4 py-2 text-right text-sm text-gray-900">
+                                <td class="px-2 py-2 text-right text-sm text-gray-900 whitespace-nowrap">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}
                                 </td>
-                                <td class="px-4 py-2 text-center">
+                                <td class="px-1 py-2 text-center">
                                     <button type="button" wire:click="removeItem({{ $index }})" class="text-red-500 hover:text-red-700">&times;</button>
                                 </td>
                             </tr>
