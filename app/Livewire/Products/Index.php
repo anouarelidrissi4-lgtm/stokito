@@ -12,11 +12,15 @@ use App\Support\ProductSheet;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\WithPagination;
 
 class Index extends Component
 {
-    use WithFileUploads, WithPagination, RequiresPermission;
+    use WithFileUploads, RequiresPermission;
+
+    /** one page: this many rows first, as many again each time the bottom is reached (2026-12-05) */
+    public const STEP = 100;
+
+    public int $shown = self::STEP;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
     public string $search = '';
@@ -34,6 +38,21 @@ class Index extends Component
 
     /** columns of the list, in the user's order (2026-11-25) */
     public array $columns = [];
+
+    public function updatedSearch(): void
+    {
+        $this->shown = self::STEP;
+    }
+
+    public function updatedCategoryFilter(): void
+    {
+        $this->shown = self::STEP;
+    }
+
+    public function loadMore(): void
+    {
+        $this->shown += self::STEP;
+    }
 
     public function mount(): void
     {
@@ -175,7 +194,7 @@ class Index extends Component
     public function onBarcodeSearch(string $code): void
     {
         $this->search = $code;
-        $this->resetPage();
+        $this->shown = self::STEP;
     }
 
     public function save(): void
@@ -305,11 +324,11 @@ class Index extends Component
     protected function filteredQuery()
     {
         return Product::with(['category', 'brand', 'fournisseur'])
-            ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%")
+            ->when($this->search, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->search}%")
                 ->orWhere('reference', 'like', "%{$this->search}%")
-                ->orWhere('barcode', $this->search))
+                ->orWhere('barcode', $this->search)))
             ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
-            ->orderBy('name');
+            ->orderBy('name')->orderBy('id');
     }
 
     /** Real .xlsx export of the filtered list (2026-11-25, the old comma CSV opened in one column in Excel FR). */
@@ -449,7 +468,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.products.index', [
-            'products' => $this->filteredQuery()->paginate(10),
+            'products' => $this->filteredQuery()->limit($this->shown)->get(),
             'categories' => Category::orderBy('name')->get(),
             'brands' => Brand::orderBy('name')->get(),
             'fournisseurs' => Fournisseur::orderBy('name')->get(),

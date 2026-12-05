@@ -34,7 +34,7 @@
         <div class="sp-band p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">{{ __('Liste des produits') }}</h2>
-                <p class="text-sm text-gray-400">{{ $products->total() }} produit(s)</p>
+                <p class="text-sm text-gray-400">{{ $totals['n'] }} produit(s)</p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                 <div class="flex items-center gap-2 w-full sm:w-auto">
@@ -140,7 +140,15 @@
             </tbody>
         </table>
 </div>
-        <div class="p-4 print:hidden">{{ $products->links() }}</div>
+        {{-- the next rows load when this line comes near the screen; the key restarts the watch after each load --}}
+        @if ($products->count() < $totals['n'])
+            <div class="p-4 text-center print:hidden" wire:key="more-{{ $products->count() }}" x-intersect.margin.600px="$wire.loadMore()">
+                <button type="button" wire:click="loadMore" class="text-sm font-semibold text-gray-600 hover:text-zinc-900 underline">
+                    <span wire:loading.remove wire:target="loadMore">Afficher la suite ({{ $products->count() }} / {{ $totals['n'] }})</span>
+                    <span wire:loading wire:target="loadMore">Chargement…</span>
+                </button>
+            </div>
+        @endif
     </div>
 
     @if ($showModal)
