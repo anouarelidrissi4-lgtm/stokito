@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 
-/** Administration > Abonnement > payer (2026-11-29): checkout page with the PayPal buttons. */
+/** Administration > Abonnement > payer (2026-11-29): checkout page with the PayPal buttons, on its own bare layout. */
 class Checkout extends Component
 {
     public string $plan = 'pro';
@@ -24,7 +24,7 @@ class Checkout extends Component
 
     public function mount()
     {
-        if (auth()->user()->project_id && Plans::currency() === 'MAD') {
+        if (auth()->user()->project_id && Plans::currency() === 'MAD' && ! auth()->user()->isSuperAdmin()) {
             return redirect()->route('abonnement');                  // bank transfer, details shown there
         }
         abort_unless(CheckoutRules::availableFor(auth()->user()), 404);
@@ -119,6 +119,8 @@ class Checkout extends Component
             'replacesTrial' => $project->plan_trial && $project->plan_ends_at?->isFuture() && $project->plan !== $this->plan,
             'live' => PayPal::live(),
             'clientId' => config('services.paypal.client_id'),
-        ])->layout('layouts.app');
+            'email' => auth()->user()->email,
+            'preview' => Plans::currency() === 'MAD',   // only the superadmin gets this far with a DH company
+        ])->layout('layouts.checkout');
     }
 }

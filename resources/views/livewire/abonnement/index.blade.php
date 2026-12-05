@@ -61,7 +61,7 @@
     </div>
 
     {{-- period switch --}}
-    <div class="mt-10 flex flex-wrap items-center justify-between gap-3">
+    <div class="mt-10 flex flex-col items-center gap-3 text-center">
         <h2 class="text-xl font-bold text-zinc-900">Choisir un plan</h2>
         <div class="inline-flex rounded-xl bg-zinc-100 p-1" role="radiogroup" aria-label="Durée">
             <button type="button" @click="period = 'trimestre'" :class="period === 'trimestre' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-9 px-4 rounded-lg text-sm font-semibold">3 mois</button>
@@ -98,12 +98,12 @@
                         @if ($renew)<p class="mb-2 text-center text-xs font-semibold {{ $top ? 'text-[#d4af37]' : 'text-zinc-500' }}">Votre plan actuel</p>@endif
                         @if ($online)
                             <a :href="period === 'annee' ? @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'annee'])) : @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'trimestre']))"
-                               class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
-                                {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }} · payer en ligne
+                               class="flex h-12 items-center justify-center gap-2 rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
+                                {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
                             </a>
                             <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
-                               class="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold {{ $top ? 'border-[#d4af37]/60 bg-transparent text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900' }}">
-                                <x-sp-icon name="whatsapp" class="w-4 h-4" /> Payer par virement
+                               class="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium underline {{ $top ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900' }}">
+                                <x-sp-icon name="whatsapp" class="w-3.5 h-3.5" /> ou payer par virement
                             </a>
                         @else
                         <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
@@ -125,16 +125,16 @@
 
     <div class="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-sm text-zinc-600 leading-relaxed">
         @if ($bank)
-        <p><strong class="text-zinc-900">Comment payer ?</strong> Faites un virement ou un versement sur le compte ci-dessous, puis cliquez sur « Choisir » et envoyez-nous le reçu sur WhatsApp : votre plan est activé dès réception du paiement.</p>
+        <p><strong class="text-zinc-900">Comment payer ?</strong> Faites un virement ou un versement sur le compte ci-dessous, puis cliquez sur « {{ $online ? 'ou payer par virement' : 'Choisir' }} » et envoyez-nous le reçu sur WhatsApp : votre plan est activé dès réception du paiement.</p>
         <dl class="mt-3 rounded-xl border border-zinc-200 bg-white p-4 grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-4">
             @if (filled($bank['name']))<dt class="text-zinc-500">Banque</dt><dd class="font-semibold text-zinc-900">{{ $bank['name'] }}</dd>@endif
             @if (filled($bank['holder']))<dt class="text-zinc-500">Titulaire</dt><dd class="font-semibold text-zinc-900">{{ $bank['holder'] }}</dd>@endif
             <dt class="text-zinc-500">RIB</dt><dd class="font-mono font-semibold text-zinc-900 break-all select-all">{{ $bank['rib'] }}</dd>
         </dl>
         @else
-        <p><strong class="text-zinc-900">Comment payer ?</strong> Cliquez sur « Choisir » : votre demande part sur WhatsApp. Nous vous envoyons les coordonnées pour payer par virement ou versement bancaire, et votre plan est activé dès réception du paiement.</p>
+        <p><strong class="text-zinc-900">{{ $online ? 'Par virement ?' : 'Comment payer ?' }}</strong> Cliquez sur « {{ $online ? 'ou payer par virement' : 'Choisir' }} » : votre demande part sur WhatsApp. Nous vous envoyons les coordonnées pour payer par virement ou versement bancaire, et votre plan est activé dès réception du paiement.</p>
         @endif
-        @if ($online)<p class="mt-2"><strong class="text-zinc-900">En ligne.</strong> « Payer en ligne » ouvre le paiement PayPal (montant en euros) : le plan est activé dès que PayPal confirme.</p>@endif
+        @if ($online)<p class="mt-2"><strong class="text-zinc-900">En ligne.</strong> « Choisir » ouvre le paiement par PayPal ou carte bancaire (montant en euros) : le plan est activé dès que PayPal confirme.</p>@endif
         @if (! $ma)
         <p class="mt-2 {{ $online ? 'hidden' : '' }}"><strong class="text-zinc-900">PayPal ?</strong> Cliquez sur « Payer avec PayPal » (montant en euros) et choisissez « Biens et services ». Envoyez ensuite la confirmation sur WhatsApp : votre plan est activé dans la journée.</p>
         @endif

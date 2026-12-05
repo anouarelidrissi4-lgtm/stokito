@@ -73,6 +73,16 @@ class CheckoutTest extends TestCase
         $this->get('/abonnement')->assertDontSee('Titulaire Test')->assertSee('Nous vous envoyons les coordonnées');
     }
 
+    public function test_the_superadmin_sees_the_checkout_from_a_moroccan_company(): void
+    {
+        $this->keys();
+        $u = $this->companyUser('MA');
+        $u->forceFill(['is_superadmin' => true])->save();
+
+        $this->get('/abonnement')->assertOk()->assertSee('payer?plan', false);
+        $this->get('/abonnement/payer')->assertOk()->assertSee('Aperçu superadmin')->assertSee('79,00');
+    }
+
     public function test_test_mode_is_hidden_from_customers(): void
     {
         $this->keys('sandbox');
@@ -89,7 +99,7 @@ class CheckoutTest extends TestCase
         $u = $this->companyUser('FR');
         $u->project->forceFill(['plan' => 'free', 'plan_ends_at' => null, 'plan_trial' => false])->save();
 
-        $this->get('/abonnement')->assertSee('payer?plan', false)->assertSee('payer en ligne', false);   // URL is JSON-escaped inside x-bind
+        $this->get('/abonnement')->assertSee('payer?plan', false)->assertSee('ou payer par virement', false);   // URL is JSON-escaped inside x-bind
         $page = Livewire::test(Checkout::class)->call('choose', 'premium', 'annee')->assertSee('149,00');
         $page->call('createOrder');
         $payment = SubscriptionPayment::first();
@@ -166,6 +176,17 @@ class CheckoutTest extends TestCase
 
         $this->assertSame('free', $u->project->fresh()->plan);
         Http::assertSent(fn ($r) => str_starts_with($r->url(), 'https://api-m.sandbox.paypal.com'));
+    }
+
+    public function test_the_payment_page_stands_alone(): void
+    {
+        $this->keys();
+        $u = $this->companyUser('FR');
+
+        $this->get('/abonnement/payer?plan=premium&period=annee')->assertOk()
+            ->assertSee($u->email)->assertSee('149,00')->assertSee('Conditions de vente')
+            ->assertSee('noindex', false)
+            ->assertDontSee('sp-topbar', false);                          // no app menu around the payment
     }
 
     public function test_homepage_pay_button_is_public_only_when_live(): void
