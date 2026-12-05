@@ -375,9 +375,51 @@ class Index extends Component
         session()->flash('success', $nom.' supprimée. Une sauvegarde est gardée sur le serveur ('.basename($path).').');
     }
 
+    /**
+     * The trash button of a row (2026-12-05), for people who only signed up to look around. A company that made no
+     * document and paid nothing goes after one confirm box (the backup file is still written). Any other one opens the
+     * full « Supprimer » section: its name and the superadmin's password.
+     */
+    public function jeter(int $id): void
+    {
+        $p = Project::findOrFail($id);
+        $nom = trim((string) (DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name') ?: $p->name));
+        if ($why = CompanyRemoval::refusal($p)) {
+            $this->dispatch('stk-toast', type: 'error', message: $nom.' : '.$why);
+
+            return;
+        }
+        if ($this->aTravaille($p)) {
+            $this->gerer($p->id);
+            $this->tab = 'societe';
+            $this->delOpen = true;
+            $this->dispatch('stk-toast', type: 'error', message: $nom.' a des documents ou un abonnement payé : confirmez avec son nom et votre mot de passe.');
+
+            return;
+        }
+        $path = CompanyRemoval::delete($p);
+        $this->journal('supprimer', ['projet' => $p->id, 'societe' => $nom, 'sauvegarde' => basename($path)]);
+        if ($this->gererId === $p->id) {
+            $this->fermer();
+        }
+        $this->dispatch('stk-toast', type: 'success', message: $nom.' supprimée. Une sauvegarde est gardée sur le serveur.');
+    }
+
+    protected function aTravaille(Project $p): bool
+    {
+        foreach (['devis', 'factures', 'bon_livraisons', 'commandes_clients', 'commande_fournisseurs', 'factures_achat'] as $table) {
+            if (DB::table($table)->where('project_id', $p->id)->exists()) {
+                return true;
+            }
+        }
+
+        return (Plans::effective($p) !== 'free' && ! $p->plan_trial)
+            || SubscriptionPayment::where('project_id', $p->id)->where('status', 'completed')->exists();
+    }
+
     protected function journal(string $action, array $context = []): void
     {
-        Log::info('superadmin.'.$action, ['par' => auth()->id(), 'projet' => $this->gererId] + $context);
+        Log::info('superadmin.'.$action, $context + ['par' => auth()->id(), 'projet' => $this->gererId]);
     }
 
     /* ---------------------------------------------------------------- reading */
@@ -457,6 +499,7 @@ class Index extends Component
 
         return view('livewire.inscriptions.index', [
             'rows' => $rows, 'stats' => $stats, 'pays' => $pays,
+            'mine' => User::where('is_superadmin', true)->pluck('project_id')->all(),   // no trash button on these
             'g' => $this->gererId ? $this->details($this->gererId) : null,
         ])->layout('layouts.app');
     }

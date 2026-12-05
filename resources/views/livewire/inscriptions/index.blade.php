@@ -109,7 +109,16 @@
                             @endif
                         </td>
                         <td class="px-2.5 py-3 text-end">
-                            <button type="button" wire:click="gerer({{ $r->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] whitespace-nowrap">Gérer</button>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" wire:click="gerer({{ $r->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] whitespace-nowrap">Gérer</button>
+                                @unless (in_array($r->id, $mine))
+                                    <button type="button" wire:key="jeter-{{ $r->id }}-{{ $actif ? 'a' : 'v' }}" wire:click="jeter({{ $r->id }})"
+                                        @if (! $actif) wire:confirm="Supprimer {{ trim($r->societe ?: $r->name) }} ({{ $r->admin_email ?: 'sans email' }}) ? {{ (int) $r->nb_products }} produit(s), {{ (int) $r->nb_clients }} client(s), aucun devis ni facture. La société et ses utilisateurs seront effacés." @endif
+                                        title="Supprimer" aria-label="Supprimer {{ trim($r->societe ?: $r->name) }}" class="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md bg-[#d92d20] text-white hover:bg-[#b42318]">
+                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
+                                    </button>
+                                @endunless
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -230,7 +239,7 @@
                             <button type="button" wire:click="basculerCompte" wire:confirm="{{ $p->is_active ? 'Désactiver' : 'Réactiver' }} le compte de {{ $nom }} ?" class="h-9 px-3 rounded-lg text-sm font-semibold shrink-0 {{ $p->is_active ? 'bg-[#d92d20] text-white hover:bg-[#b42318]' : 'bg-[#16a34a] text-white hover:bg-[#15803d]' }}">{{ $p->is_active ? 'Désactiver' : 'Réactiver' }}</button>
                         </div>
 
-                        <div class="rounded-lg border border-rose-300 p-3 text-sm space-y-2">
+                        <div class="rounded-lg border border-rose-300 p-3 text-sm space-y-2" wire:key="del-{{ $p->id }}-{{ $delOpen ? 1 : 0 }}" @if ($delOpen) x-init="$nextTick(() => $el.scrollIntoView({ block: 'center' }))" @endif>
                             <div class="font-semibold text-[#d92d20]">Supprimer définitivement</div>
                             @if ($g['refus'])
                                 <p class="text-xs text-slate-600">{{ $g['refus'] }}</p>
