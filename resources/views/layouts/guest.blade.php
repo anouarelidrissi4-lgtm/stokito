@@ -42,7 +42,7 @@
                 <div class="lg:hidden ind-hazard absolute top-0 inset-x-0 h-2"></div>
 
                 <div x-data="{ open: false }" class="absolute top-5 {{ $rtl ? 'left-5' : 'right-5' }} z-10">
-                    <button @click="open = ! open" type="button" class="h-9 px-3 border border-zinc-200 bg-white text-xs font-medium hover:bg-zinc-100 rounded-lg">{{ strtoupper(app()->getLocale()) }}</button>
+                    <button @click="open = ! open" type="button" class="h-9 px-3 bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] rounded-lg shadow-sm">{{ strtoupper(app()->getLocale()) }}</button>
                     <div x-show="open" @click.outside="open = false" x-cloak class="absolute {{ $rtl ? 'left-0' : 'right-0' }} mt-2 w-36 bg-white border border-zinc-200 text-sm rounded-lg">
                         <a href="{{ route('locale.switch', 'fr') }}" class="block px-3 py-2 hover:bg-zinc-100">Français</a>
                         <a href="{{ route('locale.switch', 'ar') }}" class="block px-3 py-2 hover:bg-zinc-100">العربية</a>
