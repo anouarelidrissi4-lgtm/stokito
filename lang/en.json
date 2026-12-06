@@ -531,5 +531,11 @@
     "Scanner code barre en ligne": "Online barcode scanner",
     "Étiquette code barre": "Barcode labels",
     "Gestion de stock Excel": "Excel stock management template",
-    "Payer maintenant": "Pay now"
+    "Payer maintenant": "Pay now",
+    "Paiement": "Payment",
+    "Ventes du mois": "Sales this month",
+    "Payée": "Paid",
+    "En attente": "Pending",
+    "barres": "bars",
+    "Facture envoyée sur WhatsApp": "Invoice sent on WhatsApp"
 }

@@ -21,23 +21,21 @@
         <div class="min-h-screen grid lg:grid-cols-2">
 
             {{-- left: brand panel (hidden on phones) --}}
-            <div class="hidden lg:flex relative flex-col justify-between bg-zinc-900 text-white p-12 overflow-hidden">
+            <div class="hidden lg:block bg-zinc-900"><div class="flex sticky top-0 h-screen min-h-[560px] flex-col text-white p-12 overflow-hidden" style="background-image:radial-gradient(circle at 70% 62%,rgba(255,204,0,.13),transparent 55%),radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:auto,26px 26px">
                 <a href="{{ url('/') }}" class="flex items-center gap-3 mt-4">
                     <span class="grid place-items-center w-10 h-10 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-6 h-6" /></span>
                     <span class="ind-h text-xl">Stokito</span>
                 </a>
-                <div>
+                <div class="mt-10">
                     <p class="text-sm font-medium text-zinc-400">{{ __('Logiciel de gestion de stock en ligne') }}</p>
                     <h1 class="mt-4 ind-h text-4xl xl:text-5xl leading-[1.1]">{{ __('Votre stock, vos devis et vos factures.') }}<br><span class="text-[#ffcc00]">{{ __('Au même endroit.') }}</span></h1>
                 </div>
-                <div class="flex items-end justify-between gap-6">
-                    <div class="border border-zinc-700 bg-zinc-800/60 p-3 w-56 rounded-xl">
-                        <div class="text-xs text-zinc-400">Stock · FER-RD-10</div>
-                        <div class="ind-h text-lg mt-1">260 barres</div>
-                    </div>
-                    <p class="text-xs text-zinc-500">&copy; {{ date('Y') }} Stokito</p>
+                {{-- animated tour of the product (2026-12-06) --}}
+                <div class="flex-1 min-h-0 my-8 flex items-center" aria-hidden="false">
+                    @include('partials.login-scene')
                 </div>
-            </div>
+                <p class="text-xs text-zinc-500">&copy; {{ date('Y') }} Stokito</p>
+            </div></div>
 
             {{-- right: form --}}
             <div class="relative flex flex-col items-center justify-center px-4 py-10">
