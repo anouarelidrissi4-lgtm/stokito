@@ -160,7 +160,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Référence</label>
-                        <input wire:model="reference" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        <input wire:model="reference" type="text" placeholder="Automatique si vide" class="w-full rounded-md border-gray-300 text-sm">
                         @error('reference') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     <div>

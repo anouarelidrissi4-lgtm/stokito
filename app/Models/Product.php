@@ -7,6 +7,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
+    /** The next free reference « P-00001 », for a product typed without one (2026-12-06). */
+    public static function nextReference(): string
+    {
+        $max = static::query()->where('reference', 'like', 'P-%')->pluck('reference')
+            ->map(fn ($r) => (int) preg_replace('/\D/', '', substr((string) $r, 2)))->max() ?? 0;
+
+        return 'P-'.str_pad((string) ($max + 1), 5, '0', STR_PAD_LEFT);
+    }
+
     use ScopedToDemoMode;
 
     protected $fillable = [

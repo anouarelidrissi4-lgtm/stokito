@@ -348,6 +348,8 @@ class Form extends Component
     public function saveProduct()
     {
         $this->new_product_name = trim((string) $this->new_product_name);
+        // no reference typed: the next free one, so a trader without codes is not stopped (2026-12-06)
+        $this->new_product_reference = trim((string) $this->new_product_reference) ?: \App\Models\Product::nextReference();
         $this->validate([
             'new_product_reference' => ['required', 'string', 'max:255', \App\Support\Tenant::unique('products', 'reference')],
             'new_product_barcode' => ['nullable', 'string', 'max:255', \App\Support\Tenant::unique('products', 'barcode')],
@@ -358,7 +360,7 @@ class Form extends Component
             'new_product_wholesale_price' => 'nullable|numeric|min:0',
             'new_product_stock_qty' => 'required|integer|min:0',
             'new_product_stock_alert_threshold' => 'nullable|integer|min:0',
-        ], ['new_product_reference.unique' => 'Cette référence existe déjà.', 'new_product_name.unique' => 'Un produit porte déjà ce nom.', 'new_product_barcode.unique' => 'Ce code-barres est déjà utilisé par un autre produit.']);
+        ], ['new_product_reference.unique' => 'Cette référence existe déjà.', 'new_product_name.unique' => 'Un produit porte déjà ce nom.', 'new_product_barcode.unique' => 'Ce code-barres est déjà utilisé par un autre produit.'], ['new_product_name' => 'désignation', 'new_product_reference' => 'référence', 'new_product_unit' => 'unité', 'new_product_purchase_price' => 'prix d’achat', 'new_product_sale_price' => 'prix de vente', 'new_product_wholesale_price' => 'prix de gros', 'new_product_stock_qty' => 'stock initial', 'new_product_stock_alert_threshold' => 'seuil d’alerte']);
 
         $product = Product::create([
             'reference' => $this->new_product_reference,

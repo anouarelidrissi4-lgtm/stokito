@@ -204,6 +204,9 @@ class Index extends Component
         $this->requirePermission($this->editingId ? 'produits_edition' : 'produits_creer');
         $this->name = trim($this->name);
         $this->reference = trim($this->reference);
+        if ($this->reference === '' && ! $this->editingId) {
+            $this->reference = Product::nextReference();   // no code typed: the next free reference (2026-12-06)
+        }
         // one product per name: checked on creation and when the name changes (old duplicates can still be edited)
         $oldName = $this->editingId ? (string) Product::find($this->editingId)?->name : null;
         $nameRule = $oldName !== null && mb_strtolower(trim($oldName)) === mb_strtolower($this->name)

@@ -83,7 +83,7 @@
                 <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Clients *</label>
                     <div class="flex gap-2">
-                        <div class="relative flex-1" x-data="{ query: @js($this->selectedClientName), open: false }">
+                        <div class="relative flex-1" wire:key="client-pick-{{ $client_id }}-{{ $clients->count() }}" x-data="{ query: @js($this->selectedClientName), open: false }">
                             <input type="text" x-model="query" @focus="open = true" @input="open = true"
                                 placeholder="Choisir un client..." class="w-full rounded-md border-gray-300 text-sm" autocomplete="off">
                             <div x-show="open" @click.outside="open = false" x-cloak
@@ -203,7 +203,7 @@
                                 <td class="px-4 py-2 sp-line-main" data-label="Produit">
                                     <div class="flex gap-1">
                                         <button type="button" wire:click="openProductModal({{ $index }})" title="Ajouter un produit" class="shrink-0 h-9 w-9 flex items-center justify-center rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50">+</button>
-                                        <div class="relative flex-1"
+                                        <div class="relative flex-1" wire:key="prod-pick-{{ $index }}-{{ $item['product_id'] ?? '' }}-{{ $products->count() }}"
                                             x-data="{
                                                 query: @js(optional($products->firstWhere('id', $item['product_id'] ?: null))->name ?? ''),
                                                 allProducts: @js($products->map(fn ($p) => [
@@ -430,7 +430,7 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Référence</label>
-                        <input wire:model="new_product_reference" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        <input wire:model="new_product_reference" type="text" placeholder="Automatique si vide" class="w-full rounded-md border-gray-300 text-sm">
                         @error('new_product_reference') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     <div>
