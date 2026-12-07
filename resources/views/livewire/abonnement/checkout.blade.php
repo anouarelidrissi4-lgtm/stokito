@@ -96,11 +96,11 @@
                 <p class="mt-5 mb-2 text-sm font-medium text-zinc-700">Moyen de paiement</p>
                 {{-- Card / Apple Pay / Google Pay on pay.stokito.com (2026-12-07). The plan is activated by hand there; ref says which company paid. --}}
                 <a href="https://pay.stokito.com/payer/{{ $plan }}{{ $period === 'annee' ? '-1an' : '' }}?ref=P{{ auth()->user()->project_id }}"
-                   class="flex flex-col items-center justify-center gap-2 rounded-lg bg-[#ffcc00] px-3 py-3 text-center text-sm font-bold text-zinc-900">
-                    <span>Carte bancaire, Apple Pay ou Google Pay</span>
-                    <span class="flex items-center justify-center gap-2" aria-hidden="true">
+                   class="flex h-12 items-center justify-center gap-3 rounded-md bg-zinc-900 px-3 text-base font-bold text-white shadow-lg hover:bg-zinc-700">
+                    <span class="whitespace-nowrap">Payer par carte</span>
+                    <span class="flex items-center gap-1" aria-hidden="true">
                         @foreach (['visa', 'mastercard', 'apple-pay', 'google-pay'] as $icon)
-                            <img src="{{ asset('images/pay/'.$icon.'.svg') }}" alt="" class="h-7 w-auto rounded bg-white">
+                            <img src="{{ asset('images/pay/'.$icon.'.svg') }}" alt="" class="h-5 w-auto rounded ring-1 ring-white/40">
                         @endforeach
                     </span>
                 </a>
