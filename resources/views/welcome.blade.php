@@ -149,9 +149,9 @@
         <nav class="hidden xl:flex items-center gap-6 whitespace-nowrap text-sm font-medium text-white/75">
             <a href="#parcours" class="hidden 2xl:inline hover:text-white">{{ __('Comment ça marche') }}</a>
             <a href="#fonctionnalites" class="hover:text-white">{{ __('Fonctionnalités') }}</a>
+            <a href="#caisse" class="hover:text-white">{{ __('Caisse') }}</a>
             <a href="#scanner" class="hover:text-white">{{ __('Scanner IA') }}</a>
             <a href="#copilot" class="hover:text-white">{{ __('Copilot') }}</a>
-            <a href="#caisse" class="hover:text-white">{{ __('Caisse') }}</a>
             <a href="#ecrans" class="hover:text-white">{{ __('Écrans') }}</a>
             <a href="#guide" class="hover:text-white">{{ __('Guide') }}</a>
             <a href="#tarifs" class="hover:text-white">{{ __('Tarifs') }}</a>
@@ -178,9 +178,9 @@
     <div x-show="menu" x-cloak @click="menu = false" class="xl:hidden border-t border-white/10 px-4 pb-4 pt-2 text-base font-medium">
         <a href="#parcours" class="block py-2.5 border-b border-white/10">{{ __('Comment ça marche') }}</a>
         <a href="#fonctionnalites" class="block py-2.5 border-b border-white/10">{{ __('Fonctionnalités') }}</a>
+        <a href="#caisse" class="block py-2.5 border-b border-white/10">{{ __('Caisse') }}</a>
         <a href="#scanner" class="block py-2.5 border-b border-white/10">{{ __('Scanner IA') }}</a>
         <a href="#copilot" class="block py-2.5 border-b border-white/10">{{ __('Copilot') }}</a>
-        <a href="#caisse" class="block py-2.5 border-b border-white/10">{{ __('Caisse') }}</a>
         <a href="#ecrans" class="block py-2.5 border-b border-white/10">{{ __('Écrans') }}</a>
         <a href="#guide" class="block py-2.5 border-b border-white/10">{{ __('Guide') }}</a>
         <a href="#tarifs" class="block py-2.5 border-b border-white/10">{{ __('Tarifs') }}</a>
@@ -213,14 +213,13 @@
          'img' => 'screen-scanner-facture', 'w' => 992, 'h' => 1092, 'url' => 'stokito.com/commande-fournisseurs', 'badge' => ['FA-24-11872', '✓ 4 / 4']],
     ];
 @endphp
-<section class="hero-bg relative overflow-hidden text-white"
+<section class="hero-bg relative overflow-hidden text-white" style="background-image:none"
     x-data="{ i: 0, n: {{ count($heroSlides) }}, t: null,
         start() { clearInterval(this.t); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.t = setInterval(() => this.i = (this.i + 1) % this.n, 7000) },
         go(k) { this.i = k; this.start() } }"
     x-init="start()" @mouseenter="clearInterval(t)" @mouseleave="start()">
     <div aria-hidden="true" class="pointer-events-none absolute inset-0">
         
-        <div class="absolute bottom-24 {{ $rtl ? 'left-6' : 'right-6' }} w-64 h-40 hero-dots hidden sm:block"></div>
     </div>
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-10">
         <div class="grid">
@@ -249,16 +248,12 @@
                                 <path d="M12 1.2 2.4 6.3v11.4l9.6 5.1 9.6-5.1V6.3z" stroke="#ffcc00" stroke-width="1.1"/>
                                 <path d="M2.4 6.3 12 11.4l9.6-5.1M12 11.4v11.4" stroke="#ffcc00" stroke-opacity=".45" stroke-width=".55"/>
                             </svg>
-                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full lg:w-[96%] rounded-xl bg-white shadow-2xl shadow-black/50 ring-1 ring-white/10 overflow-hidden {{ $k % 2 ? 'rotate-[1.5deg]' : '-rotate-[1.5deg]' }}">
+                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full lg:w-[96%] rounded-xl bg-white shadow-2xl shadow-black/50 ring-1 ring-white/10 overflow-hidden">
                                 <div class="h-7 flex items-center gap-1.5 px-3 bg-zinc-100 border-b border-zinc-200">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
                                     <span class="ms-3 text-[11px] text-zinc-500 truncate" dir="ltr">{{ $s['url'] }}</span>
                                 </div>
                                 <img src="/images/screens/{{ $s['img'] }}.webp?v=20261125m" width="{{ $s['w'] }}" height="{{ $s['h'] }}" alt="" class="block w-full aspect-[16/10] object-cover object-left-top" @if ($k > 0) loading="lazy" @endif>
-                            </div>
-                            <div class="absolute bottom-[9%] {{ $rtl ? 'right-0' : 'left-0' }} rounded-xl bg-white text-zinc-900 shadow-xl px-4 py-3 flex items-center gap-3">
-                                <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00]"><x-sp-icon name="chart" class="w-5 h-5" /></span>
-                                <span><span class="block text-xs text-zinc-500">{{ $s['badge'][0] }}</span><span class="block font-bold tabular-nums" dir="ltr">{{ $s['badge'][1] }}</span></span>
                             </div>
                         </div>
                     </div>
@@ -275,7 +270,6 @@
             @endforeach
         </div>
         <a href="#scanner" class="mt-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10">
-            <span class="text-[10px] font-semibold rounded-full bg-[#ffcc00] text-zinc-900 px-2 py-0.5">{{ __('NOUVEAU') }}</span>
             {{ __('Scannez vos factures fournisseurs') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span>
         </a>
     </div>
@@ -314,83 +308,59 @@
     <script type="application/ld+json">{"@@context":"https://schema.org","@type":"VideoObject","name":"Stokito en 50 secondes","description":"Présentation de Stokito : produits et stock, devis, factures, encaissements, caisse, scanner de factures fournisseurs et Copilot, sur de vraies captures de l’application.","thumbnailUrl":"https://stokito.com/images/video/stokito-presentation.jpg","uploadDate":"2026-11-26T12:00:00+01:00","duration":"PT49S","contentUrl":"https://stokito.com/videos/stokito-presentation.mp4","inLanguage":"fr"}</script>
 </section>
 
-<section id="parcours" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-        <div class="flex flex-wrap items-end justify-between gap-6 border-b border-zinc-200 pb-6">
-            <div class="max-w-2xl">
-                <p class="text-sm font-semibold text-amber-600">{{ __('Comment ça marche') }}</p>
-                <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Du devis à l’encaissement, en 4 étapes') }}</h2>
-            </div>
-            <p class="max-w-sm text-zinc-600">{{ __('Chaque document reprend le précédent : vous ne retapez jamais les mêmes lignes.') }}</p>
-        </div>
-        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 border border-zinc-200 bg-white lp-loop rounded-lg">
-            {{-- 1 --}}
-            <div class="p-5 border-b sm:border-e lg:border-b-0 border-zinc-200">
-                <div class="flex items-baseline justify-between"><span class="grid place-items-center w-9 h-9 rounded-full bg-zinc-900 text-white text-sm font-semibold">01</span></div>
-                <div class="mt-4 h-32 border border-zinc-200 bg-zinc-50 p-2.5 text-[11px] rounded-lg" dir="ltr">
-                    <div class="ind-mono text-[10px]">DEV-00042</div>
-                    <div>
-                        <div class="c-line flex justify-between border-b border-zinc-200 py-1"><span>Fer rond Ø10 × 50</span><b class="ind-mono">360,00</b></div>
-                        <div class="c-line flex justify-between border-b border-zinc-200 py-1"><span>Tube carré 40 × 12</span><b class="ind-mono">222,00</b></div>
-                        <div class="c-line flex justify-between py-1"><span>Antirouille 4 L × 6</span><b class="ind-mono">197,40</b></div>
+<section id="parcours" class="py-20 sm:py-24 scroll-mt-20 bg-white">
+    @php
+        $steps = [
+            ['devis', __('Le devis'), __('Tapez le nom du produit, la quantité : le prix HT, la TVA et le total se calculent seuls. Tarif normal ou tarif de gros.'), 310, null, 'DEV-00042', null],
+            ['bl', __('La livraison'), __('Un clic transforme le devis en bon de livraison. Quand il passe en « Livré », le stock baisse automatiquement.'), 260, '−50', 'BL-00031', null],
+            ['facture', __('La facture'), __('Facture PDF avec votre logo, vos identifiants fiscaux, la TVA détaillée et le montant en lettres.'), 260, null, 'FAC-00058', null],
+            ['facture', __('L’encaissement'), __('Enregistrez chaque paiement. Pour un retard, le bouton « Relancer » prépare le message WhatsApp pour vous.'), 260, null, 'FAC-00058', __('PAYÉE')],
+        ];
+    @endphp
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <p class="text-sm text-zinc-500">{{ __('Comment ça marche') }}</p>
+        <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight max-w-2xl">{{ __('Du devis à l’encaissement, en 4 étapes') }}</h2>
+        <p class="mt-3 max-w-xl text-zinc-600">{{ __('Chaque document reprend le précédent : vous ne retapez jamais les mêmes lignes.') }}</p>
+        <p class="mt-6 inline-block border-b-4 border-[#ffcc00] pb-1 font-semibold">{{ __('Suivez 50 barres de fer rond Ø10, du devis au paiement.') }}</p>
+
+        <ol class="mt-10">
+            @foreach ($steps as $i => [$doc, $title, $text, $stock, $move, $numero, $stamp])
+                <li class="grid items-center gap-6 border-t border-zinc-200 py-10 md:grid-cols-12 md:gap-8">
+                    <figure class="md:col-span-7 {{ $i % 2 ? 'md:ms-10' : '' }}">
+                        <div class="relative border border-zinc-300 bg-white shadow-[6px_6px_0_#f4f4f5]" dir="ltr">
+                            <img src="/images/parcours/{{ $doc }}.jpg" alt="{{ $title }} {{ $numero }}" loading="lazy" class="block w-full h-auto">
+                            @if ($stamp)<span class="absolute right-6 bottom-6 -rotate-12 border-4 border-[#0a7a3e] px-4 py-1 text-3xl font-extrabold tracking-widest text-[#0a7a3e]">{{ $stamp }}</span>@endif
+                        </div>
+                    </figure>
+                    <div class="md:col-span-3">
+                        <p class="text-sm tabular-nums text-zinc-400" dir="ltr">{{ $i + 1 }} / 4 · {{ $numero }}</p>
+                        <h3 class="mt-1 ind-h text-2xl">{{ $title }}</h3>
+                        <p class="mt-2 leading-relaxed text-zinc-600">{{ $text }}</p>
                     </div>
-                </div>
-                <h3 class="mt-4 ind-h text-lg">{{ __('Le devis') }}</h3>
-                <p class="mt-1 text-sm text-zinc-600">{{ __('Tapez le nom du produit, la quantité : le prix HT, la TVA et le total se calculent seuls. Tarif normal ou tarif de gros.') }}</p>
-            </div>
-            {{-- 2 --}}
-            <div class="p-5 border-b lg:border-b-0 lg:border-e border-zinc-200">
-                <div class="flex items-baseline justify-between"><span class="grid place-items-center w-9 h-9 rounded-full bg-zinc-900 text-white text-sm font-semibold">02</span></div>
-                <div class="mt-4 h-32 border border-zinc-200 bg-zinc-50 p-2.5 text-[11px] flex flex-col justify-between rounded-lg" dir="ltr">
-                    <div class="flex items-center justify-between"><span class="ind-mono text-[10px]">BL-00031</span><span class="c-click border border-zinc-200 px-2 py-0.5 ind-h text-xs rounded-lg">MARQUER LIVRÉ</span></div>
-                    <div class="border border-amber-200 bg-amber-50 p-2 rounded-lg">
-                        <div class="ind-mono text-[10px]">STOCK · FER RD Ø10</div>
-                        <div class="relative h-6 ind-h text-xl"><span class="c-a absolute">310</span><span class="c-b absolute">260 <span class="ind-mono text-xs">−50</span></span></div>
+                    <div class="md:col-span-2 md:text-end">
+                        <p class="text-sm text-zinc-500">{{ __('En stock') }}</p>
+                        <p class="text-4xl font-extrabold tabular-nums" dir="ltr">{{ $stock }}</p>
+                        @if ($move)<p class="inline-block bg-[#ffcc00] px-2 text-sm font-bold" dir="ltr">{{ $move }}</p>@endif
                     </div>
-                </div>
-                <h3 class="mt-4 ind-h text-lg">{{ __('La livraison') }}</h3>
-                <p class="mt-1 text-sm text-zinc-600">{{ __('Un clic transforme le devis en bon de livraison. Quand il passe en « Livré », le stock baisse automatiquement.') }}</p>
-            </div>
-            {{-- 3 --}}
-            <div class="p-5 border-b sm:border-b-0 sm:border-e border-zinc-200">
-                <div class="flex items-baseline justify-between"><span class="grid place-items-center w-9 h-9 rounded-full bg-zinc-900 text-white text-sm font-semibold">03</span></div>
-                <div class="mt-4 h-32 border border-zinc-200 bg-zinc-50 p-2.5 text-[10px] leading-4 rounded-lg" dir="ltr">
-                    <div class="mx-auto w-40 h-full bg-white border border-zinc-200 p-2 relative rounded-lg">
-                        <div class="flex justify-between"><b>FACTURE</b><span class="ind-mono text-zinc-500">FAC-00058</span></div>
-                        <div class="ind-mono text-[9px] text-zinc-500">ICE · IF · RC · TP</div>
-                        <div class="mt-1 h-0.5 bg-zinc-900"></div>
-                        <div class="mt-1 flex justify-between ind-mono"><span>TVA 20 %</span><b>155,88</b></div>
-                        <div class="flex justify-between ind-mono"><span>TTC</span><b>935,28 €</b></div>
-                        <div class="mt-0.5 italic text-zinc-500">« six mille huit cent… »</div>
-                        <div class="absolute right-1 bottom-1 rotate-[-10deg] border border-[#c62828] text-[#c62828] ind-h text-[9px] px-1 rounded-lg">CACHET</div>
-                    </div>
-                </div>
-                <h3 class="mt-4 ind-h text-lg">{{ __('La facture') }}</h3>
-                <p class="mt-1 text-sm text-zinc-600">{{ __('Facture PDF avec votre logo, vos identifiants fiscaux, la TVA détaillée et le montant en lettres.') }}</p>
-            </div>
-            {{-- 4 --}}
-            <div class="p-5">
-                <div class="flex items-baseline justify-between"><span class="grid place-items-center w-9 h-9 rounded-full bg-zinc-900 text-white text-sm font-semibold">04</span></div>
-                <div class="mt-4 h-32 border border-zinc-200 bg-zinc-50 p-2.5 text-[11px] flex flex-col justify-between rounded-lg" dir="ltr">
-                    <div>
-                        <div class="flex justify-between"><span class="ind-mono text-[10px]">FAC-00058 · REÇU</span><span class="c-paid bg-[#0a7a3e] text-white ind-h text-[11px] px-1.5">PAYÉE</span></div>
-                        <div class="mt-2 h-3 border border-zinc-200 bg-white rounded-lg"><div class="c-pay h-full bg-zinc-900"></div></div>
-                        <div class="mt-1 ind-mono text-[10px] text-zinc-500">CHÈQUE · VIREMENT · ESPÈCES</div>
-                    </div>
-                    <div class="self-end border border-zinc-200 bg-[#dcf8c6] px-2 py-1 text-[10.5px] rounded-lg">Rappel FAC-00058 <span class="text-[#1d8ad6] font-bold">✓✓</span></div>
-                </div>
-                <h3 class="mt-4 ind-h text-lg">{{ __('L’encaissement') }}</h3>
-                <p class="mt-1 text-sm text-zinc-600">{{ __('Enregistrez chaque paiement. Pour un retard, le bouton « Relancer » prépare le message WhatsApp pour vous.') }}</p>
-            </div>
-        </div>
+                </li>
+            @endforeach
+        </ol>
+        <p class="border-t border-zinc-200 pt-4 text-sm text-zinc-500">{{ __('Documents PDF réellement produits par Stokito, avec les données fictives de la démo.') }}</p>
     </div>
 </section>
+
+<div class="border-y border-zinc-200 bg-zinc-50">
+    <div class="max-w-6xl mx-auto flex flex-col gap-3 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between">
+        <p class="text-zinc-700">{{ __('Stokito est développé à Ouezzane, au Maroc, par Anouar. Une question ? Écrivez-moi directement.') }}</p>
+        <a href="https://wa.me/212676035777" target="_blank" rel="noopener" class="shrink-0 font-bold underline decoration-[#ffcc00] decoration-4 underline-offset-4" dir="ltr">WhatsApp +212 676 035 777</a>
+    </div>
+</div>
 
 {{-- ============ FEATURES: rack of modules ============ --}}
 <section id="fonctionnalites" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50 border-y border-zinc-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div class="border-b border-zinc-200 pb-6">
-            <p class="text-sm font-semibold text-amber-600">{{ __('Fonctionnalités') }}</p>
+            <p class="text-sm text-zinc-500">{{ __('Fonctionnalités') }}</p>
             <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight max-w-3xl">{{ __('Ce qu’il faut pour un commerce, sans le superflu') }}</h2>
         </div>
         <div class="mt-10 grid md:grid-cols-6 border border-zinc-200 bg-white lp-loop rounded-lg">
@@ -470,11 +440,67 @@
     </div>
 </section>
 
+{{-- ============ CAISSE (2026-11-25) ============ --}}
+<section id="caisse" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6">
+            <p class="text-sm text-zinc-500">{{ __('Caisse') }}</p>
+            <h2 class="mt-3 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Une caisse pour le comptoir, reliée au stock.') }}</h2>
+            <p class="mt-5 text-zinc-300">{{ __('Scannez, encaissez en espèces, par carte ou par chèque : le rendu de monnaie se calcule et le ticket s’imprime. Chaque vente sort du stock et compte dans votre tableau de bord.') }}</p>
+            <ul class="mt-6 space-y-2.5 text-sm">
+                @foreach ([
+                    __('Tickets numérotés et signés : impossible de les modifier ou de les supprimer'),
+                    __('Erreur ou retour : ticket d’annulation, et chaque réimpression est notée « duplicata »'),
+                    __('Clôture Z chaque jour, puis chaque mois et chaque année, avec le grand total perpétuel'),
+                    __('Archives signées de chaque période et contrôle d’intégrité en un clic'),
+                ] as $pt)
+                    <li class="flex gap-3"><span class="mt-0.5 grid place-items-center w-5 h-5 shrink-0 rounded-full bg-[#ffcc00] text-zinc-900 text-[11px] font-bold">✓</span><span>{{ $pt }}</span></li>
+                @endforeach
+            </ul>
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+                <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">{{ __('Créer un compte gratuit') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
+                <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900 shadow-sm">{{ __('Essayer la caisse') }}</a>
+                <a href="{{ route('seo.caisse') }}" class="text-sm font-semibold underline decoration-amber-400 decoration-2 underline-offset-4">{{ __('En savoir plus') }}</a>
+            </div>
+            <p class="mt-4 ind-mono text-[11px] text-zinc-400">{{ __('En France : conçue pour les quatre conditions de la loi anti-fraude à la TVA (inaltérabilité, sécurisation, conservation, archivage). À activer dans Ma Société.') }}</p>
+        </div>
+
+        {{-- coded receipt + Z (fictional demo data) --}}
+        <div class="lg:col-span-6 flex flex-col sm:flex-row items-center sm:items-start justify-center gap-6" dir="ltr" aria-hidden="true">
+            <div class="w-[290px] bg-white text-zinc-900 px-5 py-6 ind-mono text-[11.5px] leading-snug shadow-sm -rotate-1">
+                <div class="text-center font-bold text-[13px]">DÉMO MATÉRIAUX SAS</div>
+                <div class="text-center text-[10px] text-zinc-500">12 rue de l’Industrie, 69007 Lyon<br>SIRET : 000 000 000 00000</div>
+                <div class="my-2 border-t border-dashed border-zinc-200"></div>
+                <div class="flex justify-between"><span>Ticket T-000128</span><span>25/11 10:15</span></div>
+                <div class="my-2 border-t border-dashed border-zinc-200"></div>
+                @foreach ([['Disque à tronçonner 115', '4 x 1,00', '4,00'], ['Électrodes 2,5 mm (5 kg)', '1 x 16,50', '16,50'], ['Fer rond Ø8 (12 m)', '2 x 5,50', '11,00']] as [$n, $q, $t])
+                    <div>{{ $n }}</div><div class="flex justify-between ps-3 text-zinc-600"><span>{{ $q }}</span><span>{{ $t }}</span></div>
+                @endforeach
+                <div class="my-2 border-t border-dashed border-zinc-200"></div>
+                <div class="flex justify-between font-bold text-[14px]"><span>TOTAL TTC</span><span>31,50 €</span></div>
+                <div class="flex justify-between text-[10px] text-zinc-500"><span>TVA 20 % sur 26,25</span><span>5,25</span></div>
+                <div class="my-2 border-t border-dashed border-zinc-200"></div>
+                <div class="flex justify-between"><span>Espèces</span><span>50,00</span></div>
+                <div class="flex justify-between font-bold"><span>Rendu</span><span>18,50</span></div>
+                <div class="mt-3 text-center text-[9px] text-zinc-500">Stokito Caisse · Signature 7FA9095F</div>
+            </div>
+            <div class="w-[220px] sm:mt-16 border border-amber-300 p-4 ind-mono text-[11px] text-amber-300 rotate-1 rounded-xl">
+                <div class="ind-h text-lg text-white">CLÔTURE Z</div>
+                <div class="text-[#bbb]">Jour · 25/11/2026 · Z n° 42</div>
+                <div class="mt-3 flex justify-between"><span>Ventes</span><span class="text-white">37</span></div>
+                <div class="flex justify-between"><span>Annulations</span><span class="text-white">1</span></div>
+                <div class="flex justify-between"><span>Total TTC</span><span class="text-white">1 284,60</span></div>
+                <div class="mt-2 pt-2 border-t border-[#444] flex justify-between"><span>Grand total</span><span class="text-white">48 912,30</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
 {{-- ============ SCANNER IA (2026-11-24) ============ --}}
 <section id="scanner" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50 border-b border-zinc-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-5">
-            <p class="text-sm font-semibold text-amber-600"><span class="rounded-full bg-[#ffcc00] text-zinc-900 px-2 py-0.5 me-1 text-[11px]">{{ __('NOUVEAU') }}</span> {{ __('Scanner IA') }}</p>
+            <p class="text-sm text-zinc-500">{{ __('Scanner IA') }}</p>
             <h2 class="mt-3 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Une photo de la facture. Le bon de commande se remplit.') }}</h2>
             <p class="mt-5 text-zinc-700">{{ __('Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit le fournisseur, la date, le numéro et chaque ligne, puis retrouve vos produits. Vous vérifiez, vous enregistrez : à la réception, le stock monte tout seul.') }}</p>
             <ul class="mt-6 space-y-2.5 text-sm">
@@ -548,7 +574,7 @@
 <section id="copilot" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50 border-y border-zinc-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 items-center">
         <div class="lg:col-span-5">
-            <p class="text-sm font-semibold text-amber-600"><span class="rounded-full bg-[#ffcc00] text-zinc-900 px-2 py-0.5 me-1 text-[11px]">{{ __('NOUVEAU') }}</span> {{ __('Copilot IA') }}</p>
+            <p class="text-sm text-zinc-500">{{ __('Copilot IA') }}</p>
             <h2 class="mt-3 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Demandez. Le Copilot prépare, vous validez.') }}</h2>
             <p class="mt-5 text-zinc-700">{{ __('Écrivez en français, en arabe ou en darija. Le Copilot répond avec vos propres chiffres et prépare vos documents à partir de vos clients et de votre catalogue.') }}</p>
             <ul class="mt-6 space-y-2.5 text-sm">
@@ -597,61 +623,6 @@
     </div>
 </section>
 
-{{-- ============ CAISSE (2026-11-25) ============ --}}
-<section id="caisse" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-900 text-white">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-6">
-            <p class="text-sm font-semibold text-amber-600"><span class="rounded-full bg-[#ffcc00] text-zinc-900 px-2 py-0.5 me-1 text-[11px]">{{ __('NOUVEAU') }}</span> {{ __('Caisse') }}</p>
-            <h2 class="mt-3 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Une caisse pour le comptoir, reliée au stock.') }}</h2>
-            <p class="mt-5 text-zinc-300">{{ __('Scannez, encaissez en espèces, par carte ou par chèque : le rendu de monnaie se calcule et le ticket s’imprime. Chaque vente sort du stock et compte dans votre tableau de bord.') }}</p>
-            <ul class="mt-6 space-y-2.5 text-sm">
-                @foreach ([
-                    __('Tickets numérotés et signés : impossible de les modifier ou de les supprimer'),
-                    __('Erreur ou retour : ticket d’annulation, et chaque réimpression est notée « duplicata »'),
-                    __('Clôture Z chaque jour, puis chaque mois et chaque année, avec le grand total perpétuel'),
-                    __('Archives signées de chaque période et contrôle d’intégrité en un clic'),
-                ] as $pt)
-                    <li class="flex gap-3"><span class="mt-0.5 grid place-items-center w-5 h-5 shrink-0 rounded-full bg-[#ffcc00] text-zinc-900 text-[11px] font-bold">✓</span><span>{{ $pt }}</span></li>
-                @endforeach
-            </ul>
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-                <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">{{ __('Créer un compte gratuit') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
-                <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900 shadow-sm">{{ __('Essayer la caisse') }}</a>
-                <a href="{{ route('seo.caisse') }}" class="text-sm font-semibold underline decoration-amber-400 decoration-2 underline-offset-4">{{ __('En savoir plus') }}</a>
-            </div>
-            <p class="mt-4 ind-mono text-[11px] text-zinc-400">{{ __('En France : conçue pour les quatre conditions de la loi anti-fraude à la TVA (inaltérabilité, sécurisation, conservation, archivage). À activer dans Ma Société.') }}</p>
-        </div>
-
-        {{-- coded receipt + Z (fictional demo data) --}}
-        <div class="lg:col-span-6 flex flex-col sm:flex-row items-center sm:items-start justify-center gap-6" dir="ltr" aria-hidden="true">
-            <div class="w-[290px] bg-white text-zinc-900 px-5 py-6 ind-mono text-[11.5px] leading-snug shadow-sm -rotate-1">
-                <div class="text-center font-bold text-[13px]">DÉMO MATÉRIAUX SAS</div>
-                <div class="text-center text-[10px] text-zinc-500">12 rue de l’Industrie, 69007 Lyon<br>SIRET : 000 000 000 00000</div>
-                <div class="my-2 border-t border-dashed border-zinc-200"></div>
-                <div class="flex justify-between"><span>Ticket T-000128</span><span>25/11 10:15</span></div>
-                <div class="my-2 border-t border-dashed border-zinc-200"></div>
-                @foreach ([['Disque à tronçonner 115', '4 x 1,00', '4,00'], ['Électrodes 2,5 mm (5 kg)', '1 x 16,50', '16,50'], ['Fer rond Ø8 (12 m)', '2 x 5,50', '11,00']] as [$n, $q, $t])
-                    <div>{{ $n }}</div><div class="flex justify-between ps-3 text-zinc-600"><span>{{ $q }}</span><span>{{ $t }}</span></div>
-                @endforeach
-                <div class="my-2 border-t border-dashed border-zinc-200"></div>
-                <div class="flex justify-between font-bold text-[14px]"><span>TOTAL TTC</span><span>31,50 €</span></div>
-                <div class="flex justify-between text-[10px] text-zinc-500"><span>TVA 20 % sur 26,25</span><span>5,25</span></div>
-                <div class="my-2 border-t border-dashed border-zinc-200"></div>
-                <div class="flex justify-between"><span>Espèces</span><span>50,00</span></div>
-                <div class="flex justify-between font-bold"><span>Rendu</span><span>18,50</span></div>
-                <div class="mt-3 text-center text-[9px] text-zinc-500">Stokito Caisse · Signature 7FA9095F</div>
-            </div>
-            <div class="w-[220px] sm:mt-16 border border-amber-300 p-4 ind-mono text-[11px] text-amber-300 rotate-1 rounded-xl">
-                <div class="ind-h text-lg text-white">CLÔTURE Z</div>
-                <div class="text-[#bbb]">Jour · 25/11/2026 · Z n° 42</div>
-                <div class="mt-3 flex justify-between"><span>Ventes</span><span class="text-white">37</span></div>
-                <div class="flex justify-between"><span>Annulations</span><span class="text-white">1</span></div>
-                <div class="flex justify-between"><span>Total TTC</span><span class="text-white">1 284,60</span></div>
-                <div class="mt-2 pt-2 border-t border-[#444] flex justify-between"><span>Grand total</span><span class="text-white">48 912,30</span></div>
-            </div>
-        </div>
-    </div>
-</section>
 
 {{-- ============ SCREENS (coded replicas, 2026-11-24) ============ --}}
 @include('landing.screens')
@@ -685,7 +656,7 @@
 
         {{-- text + downloads --}}
         <div>
-            <p class="text-sm font-semibold text-amber-600">{{ __('Guide') }}</p>
+            <p class="text-sm text-zinc-500">{{ __('Guide') }}</p>
             <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight">{{ __("Guide d'utilisation gratuit") }}</h2>
             <p class="mt-4 text-zinc-600 leading-relaxed">{{ __("Tout Stokito expliqué simplement, avec des captures d'écran : produits, devis, bons de livraison, factures, encaissements, inventaire. Idéal pour former votre équipe.") }}</p>
             <div class="mt-8 space-y-3">
@@ -714,7 +685,7 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-6 border-b border-zinc-200 pb-6">
             <div>
-                <p class="text-sm font-semibold text-amber-600">BLOG · {{ __('Guides pratiques') }}</p>
+                <p class="text-sm text-zinc-500">BLOG · {{ __('Guides pratiques') }}</p>
                 <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Derniers articles') }}</h2>
             </div>
             <a href="{{ route('blog.index') }}" class="ind-h underline decoration-amber-400 decoration-2 underline-offset-4">{{ __('Tous les articles du blog') }} →</a>
@@ -750,7 +721,7 @@
 <section id="tarifs" class="py-20 sm:py-24 scroll-mt-20 bg-white border-y border-zinc-200" x-data="{ period: 'annee' }">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="text-center max-w-2xl mx-auto">
-            <p class="text-sm font-semibold text-amber-600">{{ __('Tarifs') }}</p>
+            <p class="text-sm text-zinc-500">{{ __('Tarifs') }}</p>
             <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Commencez gratuitement, passez à Pro quand vous grandissez') }}</h2>
             <p class="mt-3 text-zinc-600">{{ __('Le plan Free est gratuit pour toujours, sans carte bancaire.') }}</p>
             <div class="mt-6 inline-flex rounded-xl bg-zinc-100 p-1" role="radiogroup" aria-label="{{ __('Durée') }}">
@@ -790,13 +761,13 @@
                 </div>
             @endforeach
         </div>
-        <p class="mt-6 text-center text-sm text-zinc-500">{{ __('Paiement par virement, versement bancaire ou PayPal. Sans engagement : à la fin de la période, votre compte repasse au plan Free et vos données restent là.') }}</p>
+        <p class="mt-6 text-center text-sm text-zinc-500">{{ __('Paiement par carte bancaire, PayPal, virement ou versement bancaire. Sans engagement : à la fin de la période, votre compte repasse au plan Free et vos données restent là.') }}</p>
     </div>
 </section>
 
 <section id="faq" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
-        <p class="text-sm font-semibold text-amber-600">{{ __('Questions') }}</p>
+        <p class="text-sm text-zinc-500">{{ __('Questions') }}</p>
         <h2 class="mt-2 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Questions fréquentes') }}</h2>
         <div class="mt-10 border border-zinc-200 bg-white rounded-lg" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $a])
