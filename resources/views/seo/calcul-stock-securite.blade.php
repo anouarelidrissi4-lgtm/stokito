@@ -180,7 +180,7 @@
             <li><strong class="text-zinc-900">Compter les jours de rupture comme des jours sans demande</strong> : la consommation paraît plus faible qu’elle n’est.</li>
             <li><strong class="text-zinc-900">Prendre le délai annoncé</strong> par le fournisseur au lieu du délai réellement constaté.</li>
             <li><strong class="text-zinc-900">Garder le même chiffre toute l’année</strong> alors que le produit est saisonnier.</li>
-            <li><strong class="text-zinc-900">Calculer sur un stock faux</strong> : faites un inventaire d’abord.</li>
+            <li><strong class="text-zinc-900">Calculer sur un stock faux</strong> : faites un <a href="{{ route('seo.inventaire') }}" class="{{ $a }}">inventaire</a> d’abord.</li>
         </ul>
 
         <h2 id="logiciel" class="{{ $h2 }}">Utiliser le résultat dans Stokito</h2>

@@ -33,6 +33,7 @@ Route::view('calcul-ht-ttc', 'seo.calcul-ht-ttc')->name('seo.calcul-ht-ttc');
 Route::view('facture-pro-forma', 'seo.facture-pro-forma')->name('seo.pro-forma');
 Route::view('facture-d-avoir', 'seo.facture-avoir')->name('seo.facture-avoir');
 Route::view('facture-d-acompte', 'seo.facture-acompte')->name('seo.facture-acompte');
+Route::view('inventaire-de-stock', 'seo.inventaire')->name('seo.inventaire');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
@@ -68,6 +69,7 @@ Route::get('llms.txt', function () {
         '- [نموذج فاتورة المغرب]('.route('seo.generateur-facture-maroc-ar').')',
         '- [Gestion de stock]('.route('seo.logiciel-gratuit').')',
         '- [Calcul du stock de sécurité]('.route('seo.stock-securite').')',
+        '- [Inventaire de stock]('.route('seo.inventaire').')',
         '- [Calcul de marge]('.route('seo.calcul-marge').')',
         '- [Calcul HT TTC]('.route('seo.calcul-ht-ttc').')',
         '- [Facture pro forma]('.route('seo.pro-forma').')',
@@ -104,6 +106,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.etiquette-code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.stock-excel'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.stock-securite'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.inventaire'), 'lastmod' => '2026-12-07', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-ht-ttc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.pro-forma'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],

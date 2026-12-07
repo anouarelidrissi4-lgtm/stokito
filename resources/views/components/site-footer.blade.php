@@ -26,6 +26,7 @@
                 <li><a href="{{ route('seo.bon-de-commande') }}" class="hover:text-white">{{ __('Modèle de bon de commande') }}</a></li>
                 <li><a href="{{ route('seo.bon-de-livraison') }}" class="hover:text-white">{{ __('Modèle de bon de livraison') }}</a></li>
                 <li><a href="{{ route('seo.stock-securite') }}" class="hover:text-white">{{ __('Calcul du stock de sécurité') }}</a></li>
+                <li><a href="{{ route('seo.inventaire') }}" class="hover:text-white">{{ __('Inventaire de stock') }}</a></li>
                 <li><a href="{{ route('seo.calcul-marge') }}" class="hover:text-white">{{ __('Calcul de marge') }}</a></li>
                 <li><a href="{{ route('seo.calcul-ht-ttc') }}" class="hover:text-white">{{ __('Calcul HT TTC') }}</a></li>
                 <li><a href="{{ route('seo.pro-forma') }}" class="hover:text-white">{{ __('Facture pro forma') }}</a></li>

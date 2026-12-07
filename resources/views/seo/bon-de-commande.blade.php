@@ -146,7 +146,7 @@
         <p class="mb-5">Pour aller plus loin : <a href="{{ route('blog.show', 'difference-devis-facture') }}" class="{{ $a }}">la différence entre un devis et une facture</a> et <a href="{{ route('blog.show', 'transformer-devis-en-facture') }}" class="{{ $a }}">comment transformer un devis en facture</a>.</p>
 
         <h2 id="logiciel" class="mt-16 mb-5 pt-4 border-t border-zinc-200 text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-zinc-900 scroll-mt-24">Faire ses bons de commande avec Stokito (gratuit)</h2>
-        <p class="mb-5">Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, un bon de commande fournisseur se prépare en une minute, et ce qui suit se fait tout seul :</p>
+        <p class="mb-5">Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, un bon de commande fournisseur se prépare en une minute dans ce <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>, et ce qui suit se fait tout seul :</p>
         <ul class="mb-6 list-disc ps-6 space-y-2">
             <li>le <strong class="text-zinc-900">numéro</strong> est donné automatiquement, sans doublon ;</li>
             <li>vous choisissez le fournisseur et les produits de votre catalogue : prix d’achat, TVA et totaux se calculent ;</li>

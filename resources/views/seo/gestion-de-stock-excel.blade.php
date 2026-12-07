@@ -131,7 +131,7 @@
                 </li>
             @endforeach
         </ol>
-        <p class="mb-5">Une règle simple évite la plupart des erreurs : ne modifiez jamais le stock à la main. Tout passe par un mouvement, et le stock en découle. Une fois par mois ou par trimestre, faites un <strong class="text-zinc-900">inventaire</strong> : comptez, comparez avec la colonne « Stock » et enregistrez l’écart comme une entrée ou une sortie « Correction inventaire ».</p>
+        <p class="mb-5">Une règle simple évite la plupart des erreurs : ne modifiez jamais le stock à la main. Tout passe par un mouvement, et le stock en découle. Une fois par mois ou par trimestre, faites un <a href="{{ route('seo.inventaire') }}" class="{{ $a }}">inventaire de stock</a> : comptez, comparez avec la colonne « Stock » et enregistrez l’écart comme une entrée ou une sortie « Correction inventaire ».</p>
 
         <h2 id="formules" class="{{ $h2 }}">Les formules Excel de la gestion de stock</h2>
         <p class="mb-3">Le fichier fonctionne avec quelques formules classiques (affichées ici dans un Excel en français ; la ligne 2 correspond au premier produit) :</p>
