@@ -4,9 +4,12 @@
         $pct = fn ($a, $b) => $b > 0 ? round($a / $b * 100) : 0;
         $flags = \App\Support\Countries::ALL;
     @endphp
-    <div>
-        <p class="ind-mono text-xs text-zinc-500">Superadmin</p>
-        <h1 class="ind-h text-4xl leading-none mt-1">Inscriptions</h1>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="ind-mono text-xs text-zinc-500">Superadmin</p>
+            <h1 class="ind-h text-4xl leading-none mt-1">Inscriptions</h1>
+        </div>
+        <button type="button" wire:click="nouveauCompte" class="h-10 px-4 rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d]">+ Ajouter un compte</button>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -128,6 +131,80 @@
         </table>
     </div>
     <x-scroll-more :list="$rows" />
+
+    {{-- « Ajouter un compte » (2026-12-07) --}}
+    @if ($cOpen)
+        @php
+            $cl = 'block text-xs font-medium text-slate-500 mb-1';
+            $ci = 'w-full rounded-md border-gray-300 text-sm';
+        @endphp
+        <div class="fixed inset-0 z-50 bg-black/40 flex items-start sm:items-center justify-center overflow-y-auto p-3 sm:p-6" @keydown.escape.window="$wire.fermerCompte()">
+            <div class="bg-white w-full max-w-lg rounded-xl shadow-2xl max-h-full overflow-y-auto">
+                <div class="sp-band flex items-start justify-between gap-3 p-5 border-b">
+                    <h2 class="text-xl font-bold text-slate-900">{{ $cree ? 'Compte créé' : 'Ajouter un compte' }}</h2>
+                    <button type="button" wire:click="fermerCompte" class="h-9 w-9 shrink-0 rounded-lg border border-gray-300 text-gray-600 hover:border-zinc-900" title="Fermer">✕</button>
+                </div>
+
+                @if ($cree)
+                    <div class="p-5 space-y-4" x-data="{ copie: false }">
+                        <p class="text-sm text-slate-700">Le compte de <strong>{{ $cree['nom'] }}</strong> est prêt. Envoyez-lui ses accès maintenant : le mot de passe ne sera plus affiché après la fermeture.</p>
+                        <pre x-ref="msg" class="whitespace-pre-wrap break-words rounded-lg border bg-zinc-50 p-3 text-sm font-sans text-slate-800">{{ $cree['message'] }}</pre>
+                        @if ($cree['mail_voulu'])
+                            <p class="text-xs {{ $cree['mail'] ? 'text-slate-500' : 'text-rose-600' }}">{{ $cree['mail'] ? 'Email de bienvenue envoyé à '.$cree['email'].' (sans le mot de passe).' : 'L’email de bienvenue n’est pas parti : envoyez les accès par WhatsApp.' }}</p>
+                        @endif
+                        <a href="{{ $cree['wa'] }}" target="_blank" rel="noopener" class="flex w-full h-11 items-center justify-center rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d]">Envoyer par WhatsApp</a>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" @click="navigator.clipboard.writeText($refs.msg.textContent).then(() => copie = true)" class="h-10 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:border-zinc-900" x-text="copie ? 'Copié ✓' : 'Copier le message'">Copier le message</button>
+                            <button type="button" wire:click="nouveauCompte" class="h-10 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 hover:border-zinc-900">Ajouter un autre</button>
+                        </div>
+                    </div>
+                @else
+                    <form wire:submit="creerCompte" class="p-5 space-y-3" autocomplete="off">
+                        <div>
+                            <label class="{{ $cl }}" for="cName">Nom</label>
+                            <input wire:model="cName" id="cName" type="text" class="{{ $ci }}" autocomplete="off" required>
+                            @error('cName') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label class="{{ $cl }}" for="cEmail">Email (pour se connecter)</label>
+                            <input wire:model="cEmail" id="cEmail" type="email" class="{{ $ci }}" autocomplete="off" required>
+                            @error('cEmail') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="{{ $cl }}" for="cPhone">Numéro WhatsApp</label>
+                                <input wire:model="cPhone" id="cPhone" type="tel" class="{{ $ci }}" autocomplete="off" placeholder="06 12 34 56 78" required>
+                                @error('cPhone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label class="{{ $cl }}" for="cPays">Pays</label>
+                                <select wire:model="cPays" id="cPays" class="{{ $ci }}">
+                                    @foreach ($pays_liste as $code => $label)
+                                        <option value="{{ $code }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="{{ $cl }}" for="cSociete">Société (facultatif)</label>
+                                <input wire:model="cSociete" id="cSociete" type="text" class="{{ $ci }}" autocomplete="off" placeholder="sinon : son nom">
+                                @error('cSociete') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label class="{{ $cl }}" for="cPassword">Mot de passe</label>
+                                <input wire:model="cPassword" id="cPassword" type="text" class="{{ $ci }} font-mono" autocomplete="off" required>
+                                @error('cPassword') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="cMail" class="rounded border-gray-300"> Envoyer aussi l’email de bienvenue</label>
+                        <p class="text-xs text-slate-500">Comme une inscription normale : Premium d’essai pendant {{ \App\Support\Plans::TRIAL_MONTHS }} mois.</p>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="creerCompte" class="w-full h-11 rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d] disabled:opacity-60">Créer le compte</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    @endif
 
     {{-- « Gérer » panel (2026-11-28; tabs and full control 2026-12-05) --}}
     @if ($g)

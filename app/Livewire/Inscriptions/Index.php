@@ -6,6 +6,8 @@ use App\Models\Project;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Support\CompanyRemoval;
+use App\Support\CompanySignup;
+use App\Support\Countries;
 use App\Support\Impersonation;
 use App\Support\Plans;
 use Illuminate\Support\Carbon;
@@ -76,6 +78,26 @@ class Index extends Component
 
     public string $delPassword = '';
 
+    /** « Ajouter un compte » (2026-12-07): for people who cannot sign up on their own */
+    public bool $cOpen = false;
+
+    public string $cName = '';
+
+    public string $cEmail = '';
+
+    public string $cPhone = '';
+
+    public string $cSociete = '';
+
+    public string $cPays = 'MA';
+
+    public string $cPassword = '';
+
+    public bool $cMail = true;
+
+    /** the account just made, with what to send to the client; shown until the box is closed */
+    public ?array $cree = null;
+
     /** every request, not only the first one */
     public function boot(): void
     {
@@ -114,6 +136,81 @@ class Index extends Component
     {
         $this->gererId = null;
         $this->annulerUser();
+    }
+
+    /* ---------------------------------------------------------------- new account */
+
+    public function nouveauCompte(): void
+    {
+        $this->reset('cName', 'cEmail', 'cPhone', 'cSociete', 'cPays', 'cMail', 'cree');
+        $this->cPassword = $this->motDePasse();
+        $this->cOpen = true;
+        $this->resetValidation();
+    }
+
+    public function fermerCompte(): void
+    {
+        $this->reset('cOpen', 'cree', 'cPassword');
+        $this->resetValidation();
+    }
+
+    /** 8 characters easy to read on a phone and to dictate: no 0/o, 1/l/i */
+    protected function motDePasse(): string
+    {
+        $abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+
+        return implode('', array_map(fn () => $abc[random_int(0, strlen($abc) - 1)], range(1, 8)));
+    }
+
+    public function creerCompte(): void
+    {
+        $this->cName = trim($this->cName);
+        $this->cEmail = mb_strtolower(trim($this->cEmail));
+        $this->cPhone = trim($this->cPhone);
+        $this->cSociete = trim($this->cSociete);
+
+        $this->validate([
+            'cName' => 'required|string|max:120',
+            'cEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'cPhone' => ['required', 'string', 'max:40', function ($attribute, $value, $fail) {
+                if (! \App\Support\Relance::phone($value, $this->cPays)) {
+                    $fail('Numéro WhatsApp incomplet.');
+                }
+            }],
+            'cSociete' => 'nullable|string|max:120',
+            'cPays' => ['required', Rule::in(array_keys(Countries::ALL))],
+            'cPassword' => 'required|string|min:8|max:60',
+        ], ['cEmail.unique' => 'Un compte existe déjà avec cet email.'],
+            ['cName' => 'nom', 'cEmail' => 'email', 'cPhone' => 'numéro WhatsApp', 'cSociete' => 'société', 'cPays' => 'pays', 'cPassword' => 'mot de passe']);
+
+        $company = $this->cSociete ?: $this->cName;
+        $user = CompanySignup::create(['company' => $company, 'country' => $this->cPays, 'name' => $this->cName,
+            'email' => $this->cEmail, 'phone' => $this->cPhone, 'password' => $this->cPassword], 'admin');
+
+        $mail = false;
+        if ($this->cMail) {
+            // never lose the account because the mail server is down
+            try {
+                $user->notify(new \App\Notifications\WelcomeStokito($company));
+                $mail = true;
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        $message = "Bonjour {$this->cName}, votre compte Stokito est prêt.\n\n"
+            .'Connexion : '.route('login')."\n"
+            ."Email : {$this->cEmail}\n"
+            ."Mot de passe : {$this->cPassword}\n\n"
+            .'Vous pouvez changer le mot de passe dans « Profil ».';
+
+        $this->cree = ['projet' => $user->project_id, 'nom' => $this->cName, 'email' => $this->cEmail, 'mail' => $mail,
+            'mail_voulu' => $this->cMail, 'message' => $message,
+            'wa' => 'https://wa.me/'.\App\Support\Relance::phone($this->cPhone, $this->cPays).'?text='.rawurlencode($message)];
+
+        Log::info('superadmin.creer_compte', ['par' => auth()->id(), 'projet' => $user->project_id, 'user' => $user->id]);
+        $this->reset('cPassword', 'search', 'periode', 'actifs');
+        $this->resetPage();
     }
 
     /* ---------------------------------------------------------------- subscription */
@@ -499,6 +596,7 @@ class Index extends Component
 
         return view('livewire.inscriptions.index', [
             'rows' => $rows, 'stats' => $stats, 'pays' => $pays,
+            'pays_liste' => Countries::options(),
             'mine' => User::where('is_superadmin', true)->pluck('project_id')->all(),   // no trash button on these
             'g' => $this->gererId ? $this->details($this->gererId) : null,
         ])->layout('layouts.app');

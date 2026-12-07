@@ -1,13 +1,10 @@
 <?php
 
-use App\Models\Project;
-use App\Models\Societe;
 use App\Models\User;
+use App\Support\CompanySignup;
 use App\Support\Countries;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
@@ -51,23 +48,7 @@ new #[Layout('layouts.guest')] class extends Component
             'terms' => ['accepted'],
         ]);
 
-        $c = Countries::get($v['country']);
-        $user = DB::transaction(function () use ($v, $c) {
-            $project = Project::create(['name' => $v['company'], 'is_active' => true]);
-            $project->forceFill(['country_code' => $v['country'], 'contact_phone' => $v['phone'] ?: null, 'signup_source' => 'self'])->save();
-
-            $user = new User(['name' => $v['name'], 'email' => $v['email'], 'password' => Hash::make($v['password']), 'role' => 'admin', 'status' => 'active']);
-            $user->forceFill(['project_id' => $project->id, 'is_demo' => false, 'is_superadmin' => false])->save();
-
-            $societe = new Societe([
-                'name' => $v['company'], 'country' => $c['name'], 'phone' => $v['phone'] ?: null, 'email' => $v['email'],
-                'currency' => $c['currency'], 'tva_rate_default' => $c['vat'], 'qty_decimals' => 2, 'price_decimals' => $c['decimals'],
-                'facture_type' => 'avec_entete', 'show_ref_facture' => true, 'show_ref_bl' => true, 'bons_chargement_enabled' => false,
-            ]);
-            $societe->forceFill(['project_id' => $project->id, 'is_demo' => false, 'country_code' => $v['country']])->save();
-
-            return $user;
-        });
+        $user = CompanySignup::create($v, 'self');
 
         event(new Registered($user));
         // welcome email; never block the sign-up if the mail server is down
