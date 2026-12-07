@@ -94,6 +94,14 @@
                 @endif
 
                 <p class="mt-5 mb-2 text-sm font-medium text-zinc-700">Moyen de paiement</p>
+                {{-- Card / Apple Pay / Google Pay on pay.stokito.com (2026-12-07). The plan is activated by hand there; ref says which company paid. --}}
+                <a href="https://pay.stokito.com/payer/{{ $plan }}{{ $period === 'annee' ? '-1an' : '' }}?ref=P{{ auth()->user()->project_id }}"
+                   class="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#ffcc00] text-sm font-bold text-zinc-900">
+                    Carte bancaire, Apple Pay ou Google Pay
+                </a>
+                <p class="mt-1 text-center text-xs text-zinc-500">Votre plan est activé après vérification du paiement, en général dans la journée.</p>
+                <p class="my-4 text-center text-xs text-zinc-400">ou avec PayPal</p>
+
                 {{-- PayPal draws its own buttons here (PayPal and bank card); Livewire must not touch them --}}
                 <div wire:ignore x-data="{ ready: false, failed: false,
                         init() {
@@ -115,7 +123,7 @@
                 </div>
 
                 <ul class="mt-4 space-y-1.5 text-xs text-zinc-500">
-                    <li class="flex gap-2"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-900" />Paiement sécurisé par PayPal : Stokito ne voit pas vos données bancaires.</li>
+                    <li class="flex gap-2"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-900" />Paiement sécurisé : Stokito ne voit pas vos données bancaires.</li>
                     <li class="flex gap-2"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-900" />Sans renouvellement automatique.</li>
                     <li class="flex gap-2"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-900" />Premier paiement remboursé sur demande dans les 14 jours.</li>
                 </ul>

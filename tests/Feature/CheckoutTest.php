@@ -59,6 +59,17 @@ class CheckoutTest extends TestCase
         $this->get('/abonnement')->assertOk()->assertSee('paypal.me', false)->assertDontSee('payer?plan', false);
     }
 
+    public function test_card_option_follows_the_chosen_plan_and_period(): void
+    {
+        $this->keys();
+        $u = $this->companyUser('FR');
+
+        Livewire::test(Checkout::class)
+            ->call('choose', 'pro', 'annee')->assertSee('https://pay.stokito.com/payer/pro-1an?ref=P'.$u->project_id, false)
+            ->call('choose', 'premium', 'trimestre')->assertSee('https://pay.stokito.com/payer/premium?ref=P'.$u->project_id, false)
+            ->assertDontSee('Whop');
+    }
+
     public function test_moroccan_companies_pay_by_transfer_only(): void
     {
         $this->keys();
