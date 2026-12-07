@@ -11,13 +11,9 @@ class Project extends Model
 
     protected static function booted(): void
     {
-        // every new company starts with the Premium trial (2026-11-27)
+        // no automatic trial since 2026-12-07: the superadmin grants Premium by hand (Inscriptions › Gérer)
         static::creating(function (Project $p) {
-            if (! $p->plan || $p->plan === 'free') {
-                $p->plan = 'premium';
-                $p->plan_trial = true;
-                $p->plan_ends_at = now()->addMonths(\App\Support\Plans::TRIAL_MONTHS);
-            }
+            $p->plan = $p->plan ?: 'free';
         });
     }
 

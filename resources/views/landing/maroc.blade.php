@@ -6,7 +6,6 @@
     $stock = request('utm_content') === 'stock';
     $video = $stock ? 'stock' : 'facturation';
     $free = Plans::FREE_INVOICES_PER_MONTH;
-    $trial = Plans::TRIAL_MONTHS;
     $price = fn (string $plan, string $period) => Plans::price($plan, $period, 'MAD');
     $wa = 'https://wa.me/212676035777?text='.rawurlencode('Bonjour, j’ai vu la publicité Stokito. J’ai une question : ');
     $waIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c-.8.4-1 1.4-.7 2.4.9 2.9 3 5 5.9 5.9 1 .3 2-.1 2.3-.9l.1-.8-2.2-1.1-.9 1c-1.5-.6-2.7-1.8-3.3-3.3l1-.9-1.1-2.4z"/></svg>';
@@ -136,7 +135,7 @@
                     <a class="btn wa" href="{{ $wa }}" data-ev="whatsapp">{!! $waIcon !!} Une question ? WhatsApp</a>
                     <a class="btn o" href="{{ route('register') }}" data-ev="register">Créer mon compte gratuit</a>
                 </div>
-                <p class="small">Gratuit jusqu’à {{ $free }} factures par mois, sans carte bancaire. {{ $trial }} mois Premium offerts à l’inscription.</p>
+                <p class="small">Gratuit jusqu’à {{ $free }} factures par mois, sans carte bancaire.</p>
             </div>
         </div>
     </div>

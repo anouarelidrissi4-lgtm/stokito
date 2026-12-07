@@ -16,7 +16,7 @@
         ['Faut-il encore une attestation pour la TVA à taux réduit ?', 'Depuis le 1er mars 2025, l’attestation séparée n’est plus demandée : une mention du client sur le devis ou la facture suffit. Reprenez la formulation du modèle publié au BOFiP ; vous pouvez la coller dans le champ « Notes » du devis ou de la facture.'],
         ['Stokito gère-t-il les situations de travaux et la retenue de garantie ?', 'Pas pour le moment : Stokito fait la facture d’acompte à partir d’un devis, mais pas les situations de travaux ni la retenue de garantie. Les règlements partiels reçus sur une facture sont en revanche suivis, avec le reste à encaisser.'],
         ['Et l’autoliquidation de la TVA en sous-traitance ?', 'Stokito ne gère pas encore l’autoliquidation, notamment dans le fichier Factur-X. Pour une facture de sous-traitance avec autoliquidation, utilisez un autre moyen ou demandez conseil à votre expert-comptable.'],
-        ['Stokito est-il gratuit pour un artisan du bâtiment ?', 'Le plan Free est gratuit : devis, bons de livraison, stock et ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois. À l’inscription, vous avez 3 mois de Premium offerts (factures illimitées), sans carte bancaire. Au-delà de ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois ensuite, il faut le plan Pro (79 € par an ou 25 € les 3 mois). Le module Personnel fait partie des offres payantes.'],
+        ['Stokito est-il gratuit pour un artisan du bâtiment ?', 'Le plan Free est gratuit : devis, bons de livraison, stock et ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois. Au-delà de ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois, il faut le plan Pro (79 € par an ou 25 € les 3 mois). Le module Personnel fait partie des offres payantes.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         [
@@ -63,7 +63,7 @@
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900">Tester la démo</a>
                 </div>
-                <p class="mt-4 ind-mono text-xs text-zinc-400">3 mois de Premium offerts, sans carte bancaire · puis plan gratuit : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</p>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · plan gratuit : {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</p>
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <img src="/images/screens/devis-btp-assurance-decennale.webp?v=20261129" width="1100" height="957" alt="Devis de travaux créé avec Stokito : TVA 20 %, 10 % et 5,5 % sur des lignes différentes, mention de l’assurance décennale et case Bon pour accord" class="w-full">

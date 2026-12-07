@@ -5,10 +5,9 @@
     $P = \App\Support\Plans::PRICES;
     $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
     $pro = \App\Support\Plans::limits('pro');
-    $trial = \App\Support\Plans::TRIAL_MONTHS;
     $faqs = [
         ['Qu’est-ce que Stokito ?', 'Stokito est un logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse, destiné aux commerces, grossistes, artisans et petites entreprises. Il s’utilise dans le navigateur, sur ordinateur, tablette et téléphone.'],
-        ['Stokito est-il gratuit ?', 'Il existe un plan gratuit, sans carte bancaire : devis, bons de livraison, stock, caisse et ' . $free . ' factures par mois. Les factures illimitées et les fonctions d’intelligence artificielle sont dans les plans payants. Chaque nouveau compte reçoit ' . $trial . ' mois de Premium offerts.'],
+        ['Stokito est-il gratuit ?', 'Il existe un plan gratuit, sans carte bancaire : devis, bons de livraison, stock, caisse et ' . $free . ' factures par mois. Les factures illimitées et les fonctions d’intelligence artificielle sont dans les plans payants.'],
         ['Combien coûte Stokito ?', 'Pro : ' . $P['pro']['trimestre']['EUR'] . ' € pour 3 mois ou ' . $P['pro']['annee']['EUR'] . ' € par an. Premium : ' . $P['premium']['trimestre']['EUR'] . ' € pour 3 mois ou ' . $P['premium']['annee']['EUR'] . ' € par an. Au Maroc : ' . $P['pro']['annee']['MAD'] . ' DH et ' . $P['premium']['annee']['MAD'] . ' DH par an. Il n’y a pas de renouvellement automatique.'],
         ['Stokito est-il une plateforme agréée pour la facture électronique ?', 'Non. Stokito crée des factures au format Factur-X (profil EN 16931) pour les entreprises établies en France, mais la transmission obligatoire passe par une plateforme agréée que vous choisissez.'],
         ['La caisse de Stokito est-elle certifiée NF525 ?', 'Non. La caisse n’est pas certifiée NF525 et Stokito ne délivre pas encore d’attestation d’éditeur. Vérifiez vos obligations avant de l’utiliser pour encaisser des particuliers si vous êtes assujetti à la TVA.'],
@@ -62,7 +61,6 @@
                         ['Langues', 'Français, arabe, anglais'],
                         ['Pays', 'France, Maroc, Belgique, Suisse, Luxembourg, Tunisie, Algérie, Sénégal, Côte d’Ivoire, Cameroun et autres'],
                         ['Prix', 'Free 0 € · Pro ' . $P['pro']['annee']['EUR'] . ' € / an · Premium ' . $P['premium']['annee']['EUR'] . ' € / an'],
-                        ['Essai', $trial . ' mois de Premium offerts à l’inscription, sans carte bancaire'],
                         ['Paiement', 'PayPal ou carte bancaire en ligne, ou virement. Pas de renouvellement automatique'],
                         ['Éditeur', 'Anouar Elidrissi, Ouezzane (Maroc)'],
                         ['Hébergement', 'Serveur à Paris (France), sauvegarde chaque nuit'],

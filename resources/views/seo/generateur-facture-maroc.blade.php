@@ -5,14 +5,13 @@
     $url = route('seo.generateur-facture-maroc');
     $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
     $price = \App\Support\Plans::PRICES['pro']['annee']['MAD'];
-    $trial = \App\Support\Plans::TRIAL_MONTHS;
     $cgi = 'https://www.finances.gov.ma/Publication/dgi/2025/CGI-2026-FR.pdf';
     $faqs = [
         ['Comment faire une facture au Maroc gratuitement ?', 'Remplissez le formulaire en haut de cette page (votre ICE, IF et taxe professionnelle, le client et son ICE, les lignes, le mode de paiement), puis cliquez sur « Télécharger le PDF ». C’est gratuit et sans inscription.'],
         ['Quelles sont les mentions obligatoires d’une facture au Maroc ?', 'L’article 145 du Code général des impôts demande notamment : l’identité du vendeur, son identifiant fiscal et son numéro de taxe professionnelle, la date de l’opération, le nom et l’adresse du client avec son ICE, les prix, quantités et nature des biens ou services, la TVA de manière distincte, les références et le mode de paiement. L’ICE du vendeur est également obligatoire.'],
         ['Quels taux de TVA mettre sur la facture ?', 'L’article 99 du Code général des impôts 2026 fixe deux taux : 20 % et 10 % (restauration et hébergement, par exemple). Certaines opérations sont exonérées : la facture indique alors l’exonération à la place de la taxe.'],
         ['Un auto-entrepreneur doit-il respecter ces mentions ?', 'L’article 145 précise qu’il ne s’applique pas aux personnes physiques sous le régime de la contribution professionnelle unique ou de l’auto-entrepreneur. Votre client professionnel peut tout de même vous demander un document complet : renseignez-vous auprès de votre centre des impôts.'],
-        ['Comment mettre mon logo sur la facture ?', 'Le logo et la couleur sont réservés aux abonnés : créez un compte (' . $trial . ' mois de Premium offerts, sans carte bancaire), revenez sur cette page et ajoutez-les. Ensuite, le plan Pro coûte ' . $price . ' DH par an.'],
+        ['Comment mettre mon logo sur la facture ?', 'Le logo et la couleur sont réservés aux abonnés : créez un compte, passez à une offre payante, puis revenez sur cette page et ajoutez-les. Le plan Pro coûte ' . $price . ' DH par an.'],
         ['Mes données sont-elles envoyées à Stokito ?', 'Non. Le PDF est fabriqué dans votre navigateur : ce que vous saisissez n’est pas envoyé à notre serveur.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [

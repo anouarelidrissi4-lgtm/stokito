@@ -198,7 +198,7 @@
                             </div>
                         </div>
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="cMail" class="rounded border-gray-300"> Envoyer aussi l’email de bienvenue</label>
-                        <p class="text-xs text-slate-500">Comme une inscription normale : Premium d’essai pendant {{ \App\Support\Plans::TRIAL_MONTHS }} mois.</p>
+                        <p class="text-xs text-slate-500">Comme une inscription normale : plan Free. Pour offrir Premium, utilisez ensuite « Gérer ».</p>
                         <button type="submit" wire:loading.attr="disabled" wire:target="creerCompte" class="w-full h-11 rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d] disabled:opacity-60">Créer le compte</button>
                     </form>
                 @endif

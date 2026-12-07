@@ -5,7 +5,7 @@
     $url = route('seo.scanner-facture');
     $fe = route('blog.show', 'facture-electronique-obligatoire-2026-2027');
     $faqs = [
-        ['Le scanner de factures est-il gratuit ?', 'Le scanner fait partie des offres payantes : Pro (' . \App\Support\Plans::limits('pro')['scans'] . ' factures fournisseurs par mois) et Premium (illimité). Vous l’essayez pendant les 3 mois de Premium offerts à l’inscription, sans carte bancaire. La saisie manuelle reste toujours gratuite.'],
+        ['Le scanner de factures est-il gratuit ?', 'Le scanner fait partie des offres payantes : Pro (' . \App\Support\Plans::limits('pro')['scans'] . ' factures fournisseurs par mois) et Premium (illimité). La saisie manuelle reste toujours gratuite.'],
         ['Quels fichiers puis-je scanner ?', 'Une photo prise avec le téléphone (JPG ou PNG) ou un fichier PDF, jusqu’à 10 Mo. Pour une facture de plusieurs pages, le PDF est le meilleur choix.'],
         ['Le bon de commande est-il enregistré automatiquement ?', 'Non. Le scanner remplit le formulaire, puis vous vérifiez le fournisseur, les quantités et les prix avant de cliquer sur « Enregistrer ». Rien n’est enregistré sans vous.'],
         ['Que se passe-t-il si un produit de la facture n’existe pas dans mon catalogue ?', 'La ligne est signalée « produit introuvable » avec un bouton « Créer ce produit ». La fiche s’ouvre déjà remplie avec la désignation, la référence et le prix d’achat lus sur la facture : il reste à indiquer le prix de vente.'],
@@ -38,7 +38,7 @@
 @endphp
 @component('layouts.public', [
     'title' => 'Scanner facture fournisseur : saisie automatique par IA | Stokito',
-    'description' => 'Scannez une facture fournisseur en photo ou PDF : fournisseur, date et lignes remplis par l’IA, produits retrouvés, stock à jour. Inclus dans les 3 mois de Premium offerts, puis offres Pro et Premium.',
+    'description' => 'Scannez une facture fournisseur en photo ou PDF : fournisseur, date et lignes remplis par l’IA, produits retrouvés, stock à jour. Inclus dans les offres Pro et Premium.',
     'canonical' => $url,
     'jsonLd' => $jsonLd,
 ])
@@ -57,7 +57,7 @@
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="#comment" class="ind-btn bg-white text-zinc-900">Voir comment ça marche</a>
                 </div>
-                <p class="mt-4 ind-mono text-xs text-zinc-400">3 mois de Premium offerts · puis offres Pro et Premium · photo ou PDF</p>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Offres Pro et Premium · photo ou PDF</p>
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/commande-fournisseurs/create</div>
@@ -166,7 +166,7 @@
             <li>Il <strong>n’enregistre rien seul</strong> : vous validez toujours le bon de commande.</li>
             <li>Il ne lit qu’<strong>une facture par scan</strong> ; il n’y a pas d’import en lot ni de lecture des emails.</li>
             <li>Ce n’est <strong>pas un logiciel de comptabilité</strong> : il ne passe pas d’écritures et ne fait pas de rapprochement bancaire.</li>
-            <li>Il fait partie des offres payantes (Pro : <strong>{{ \App\Support\Plans::limits('pro')['scans'] }} factures par mois</strong> ; Premium : illimité), est inclus dans les 3 mois d’essai, et désactivé dans la démo.</li>
+            <li>Il fait partie des offres payantes (Pro : <strong>{{ \App\Support\Plans::limits('pro')['scans'] }} factures par mois</strong> ; Premium : illimité) et désactivé dans la démo.</li>
             <li>La photo est transmise à Anthropic pour la lecture, puis supprimée par Stokito (voir la <a href="{{ route('legal.privacy') }}">politique de confidentialité</a>). Si vous préférez éviter cette transmission, la saisie manuelle reste disponible.</li>
         </ul>
         <p>Pour le reste du parcours (bons de livraison, factures clients, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a> et le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>.</p>

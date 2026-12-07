@@ -56,7 +56,7 @@ Route::get('llms.txt', function () {
         '> Logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse pour commerces, grossistes, artisans et petites entreprises (France, Maroc, pays francophones). Interface en français, arabe et anglais.',
         '',
         '- Plan gratuit : devis, bons de livraison, stock, caisse et '.$free.' factures par mois, sans carte bancaire.',
-        '- Pro : '.$P['pro']['annee']['EUR'].' € par an. Premium : '.$P['premium']['annee']['EUR'].' € par an. '.\App\Support\Plans::TRIAL_MONTHS.' mois de Premium offerts à l’inscription.',
+        '- Pro : '.$P['pro']['annee']['EUR'].' € par an. Premium : '.$P['premium']['annee']['EUR'].' € par an.',
         '- Factures au format Factur-X (EN 16931) pour les entreprises françaises. Stokito n’est pas une plateforme agréée. La caisse n’est pas certifiée NF525.',
         '',
         '## Pages',

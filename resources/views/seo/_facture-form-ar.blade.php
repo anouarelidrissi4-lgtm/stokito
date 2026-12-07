@@ -6,7 +6,6 @@
     $member = $user && ! $user->isDemo();
     $unlocked = $member && \App\Support\Plans::current() !== 'free';
     $price = \App\Support\Plans::PRICES['pro']['annee']['MAD'];
-    $trial = \App\Support\Plans::TRIAL_MONTHS;
     $company = [];
     if ($member) {
         $s = \App\Models\Societe::current();
@@ -156,7 +155,7 @@
                 @if ($member)
                     حسابك في الباقة المجانية. إضافة الشعار واللون في هذه الأداة ضمن الاشتراكات (Pro: {{ $price }} درهم في السنة).
                 @else
-                    الشعار واللون خاصان بالمشتركين: {{ $trial }} أشهر من Premium مجانا عند التسجيل دون بطاقة بنكية، ثم Pro بـ {{ $price }} درهم في السنة. بعد تسجيل الدخول ارجع إلى هذه الصفحة: ما كتبته محفوظ في متصفحك.
+                    الشعار واللون خاصان بالمشتركين (Pro: {{ $price }} درهم في السنة). بعد تسجيل الدخول ارجع إلى هذه الصفحة: ما كتبته محفوظ في متصفحك.
                 @endif
             </p>
             <div class="mt-3 flex flex-wrap gap-2">

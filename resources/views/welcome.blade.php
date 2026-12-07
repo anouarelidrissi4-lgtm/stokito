@@ -14,7 +14,7 @@
         ['Puis-je importer mes produits depuis Excel ?', 'Oui. Exportez la liste pour obtenir le modèle, remplissez-le dans Excel puis importez-le : les catégories manquantes sont créées automatiquement.'],
         ['Mes données sont-elles sauvegardées ?', 'Oui. Une sauvegarde automatique est faite chaque nuit et chaque société ne voit que ses propres données.'],
         ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées, le Copilot (150 messages par mois) et le scanner (30 factures par mois) : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium rend tout illimité : 45 € les 3 mois ou 149 € par an (449 DH ou 1 000 DH).'],
-        ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt, sans carte bancaire. Chaque nouveau compte profite de 3 mois du plan Premium offerts. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
+        ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt. C’est gratuit, sans carte bancaire. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
     ];
     $screens = [
         ['dashboard', 'Tableau de bord'], ['devis_form', 'Devis'], ['factures', 'Factures'], ['inventaire', 'Inventaire'], ['products', 'Produits'],
@@ -491,7 +491,7 @@
                 <a href="{{ route('register') }}" class="ind-btn bg-zinc-900 text-white">{{ __('Créer un compte gratuit') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
                 <a href="{{ route('seo.scanner-facture') }}" class="ind-btn bg-white text-zinc-900">{{ __('En savoir plus') }}</a>
             </div>
-            <p class="mt-4 ind-mono text-[11px] text-zinc-500">{{ __('Plans Pro et Premium · 3 mois de Premium offerts à l’inscription · photo JPG, PNG ou PDF · 10 Mo max.') }}</p>
+            <p class="mt-4 ind-mono text-[11px] text-zinc-500">{{ __('Plans Pro et Premium · photo JPG, PNG ou PDF · 10 Mo max.') }}</p>
         </div>
 
         {{-- animation: the invoice is read, then the lines appear in the purchase order --}}
@@ -752,7 +752,7 @@
         <div class="text-center max-w-2xl mx-auto">
             <p class="text-sm font-semibold text-amber-600">{{ __('Tarifs') }}</p>
             <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Commencez gratuitement, passez à Pro quand vous grandissez') }}</h2>
-            <p class="mt-3 text-zinc-600">{{ __('Chaque nouveau compte profite de 3 mois du plan Premium offerts, sans carte bancaire.') }}</p>
+            <p class="mt-3 text-zinc-600">{{ __('Le plan Free est gratuit pour toujours, sans carte bancaire.') }}</p>
             <div class="mt-6 inline-flex rounded-xl bg-zinc-100 p-1" role="radiogroup" aria-label="{{ __('Durée') }}">
                 <button type="button" @click="period = 'trimestre'" :class="period === 'trimestre' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-10 px-5 rounded-lg text-sm font-semibold">{{ __('3 mois') }}</button>
                 <button type="button" @click="period = 'annee'" :class="period === 'annee' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-10 px-5 rounded-lg text-sm font-semibold">{{ __('1 an') }} <span class="ms-1 rounded-full bg-[#ffcc00] px-2 py-0.5 text-[11px] font-bold text-zinc-900">{{ __('économique') }}</span></button>
@@ -762,7 +762,6 @@
             @foreach ($tiers as $key => [$name, $tag, $feats])
                 @php $top = $key === 'premium'; @endphp
                 <div class="relative flex flex-col rounded-2xl p-7 {{ $top ? 'text-white md:-my-3 md:py-10' : 'border border-zinc-200 bg-white' }}" @if ($top) style="background: radial-gradient(120% 70% at 100% 0%, rgba(212,175,55,.20), transparent 55%), linear-gradient(165deg, #1c1c1e 0%, #0b0b0c 100%); border: 1px solid rgba(212,175,55,.65); box-shadow: 0 0 0 1px rgba(212,175,55,.12) inset, 0 30px 60px -25px rgba(0,0,0,.65);" @endif>
-                    @if ($top)<span class="absolute -top-3 start-7 rounded-full bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] px-3 py-1 text-xs font-bold text-zinc-900 shadow">{{ __('3 mois offerts') }}</span>@endif
                     <p class="text-xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}">{{ $name }}</p>
                     <p class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}">{{ $tag }}</p>
                     <div class="mt-5 min-h-[4.5rem]">
@@ -782,16 +781,12 @@
                             </li>
                         @endforeach
                     </ul>
-                    <a href="{{ auth()->check() ? route('abonnement') : route('register') }}"
+                    @php $payNow = $key !== 'free' && \App\Support\Checkout::shownPublicly(); @endphp
+                    <a href="{{ $payNow ? route('pay.start', [$key, 'trimestre']) : (auth()->check() ? route('abonnement') : route('register')) }}"
+                       @if ($payNow) :href="period === 'annee' ? @js(route('pay.start', [$key, 'annee'])) : @js(route('pay.start', [$key, 'trimestre']))" rel="nofollow" @endif
                        class="mt-7 flex h-12 items-center justify-center rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : ($key === 'pro' ? 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' : 'border border-zinc-300 text-zinc-900 hover:border-zinc-900') }}">
-                        {{ $key === 'free' ? __('Créer un compte gratuit') : __('Essayer 3 mois gratuits') }}
+                        {{ $payNow ? __('Payer maintenant') : __('Créer un compte gratuit') }}
                     </a>
-                    @if ($key !== 'free' && \App\Support\Checkout::shownPublicly())
-                        <a :href="period === 'annee' ? @js(route('pay.start', [$key, 'annee'])) : @js(route('pay.start', [$key, 'trimestre']))" rel="nofollow"
-                           class="mt-2 flex h-11 items-center justify-center rounded-lg border text-sm font-bold {{ $top ? 'border-[#d4af37]/60 text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900' }}">
-                            {{ __('Payer maintenant') }}
-                        </a>
-                    @endif
                 </div>
             @endforeach
         </div>

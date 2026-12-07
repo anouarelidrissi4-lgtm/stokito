@@ -4,14 +4,13 @@
     $url = route('seo.generateur-facture');
     $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
     $price = \App\Support\Plans::PRICES['pro']['annee']['EUR'];
-    $trial = \App\Support\Plans::TRIAL_MONTHS;
     $eco = 'https://www.economie.gouv.fr/entreprises/gerer-son-entreprise-au-quotidien/gerer-sa-comptabilite-et-ses-demarches/mentions-obligatoires-dune-facture-tout-savoir';
     $urssaf = 'https://www.autoentrepreneur.urssaf.fr/portail/accueil/une-question/toutes-les-fiches-pratiques/rediger-une-facture.html';
     $dgfip = 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique';
     $faqs = [
         ['Ce générateur de facture est-il gratuit ?', 'Oui : vous remplissez le formulaire et téléchargez le PDF sans inscription et sans limite de nombre. Le PDF gratuit porte une petite mention « Créée avec Stokito » en bas de page. Le logo et la couleur personnalisés sont réservés aux abonnés.'],
         ['Mes données sont-elles envoyées à Stokito ?', 'Non. Le PDF est fabriqué dans votre navigateur : ce que vous saisissez n’est pas envoyé à notre serveur. La saisie est seulement gardée dans ce navigateur pour la retrouver ; le bouton « Tout effacer » la supprime.'],
-        ['Comment mettre mon logo sur la facture ?', 'Avec un abonnement : créez un compte (' . $trial . ' mois de Premium offerts, sans carte bancaire), revenez sur cette page et ajoutez votre logo et votre couleur. Ensuite, le plan Pro coûte ' . $price . ' € par an.'],
+        ['Comment mettre mon logo sur la facture ?', 'Avec un abonnement : créez un compte, passez au plan Pro, puis revenez sur cette page et ajoutez votre logo et votre couleur. Le plan Pro coûte ' . $price . ' € par an.'],
         ['Puis-je faire une facture en tant qu’auto-entrepreneur ?', 'Oui. Cochez « Franchise en base de TVA » : la TVA disparaît du document et la mention « TVA non applicable, art. 293 B du CGI » est ajoutée.'],
         ['Cette facture PDF est-elle une facture électronique ?', 'Non. Un PDF simple n’est pas une facture électronique au sens de la réforme. À partir du 1er septembre 2027, les TPE, PME et micro-entreprises devront émettre leurs factures entre professionnels dans un format structuré, via une plateforme agréée.'],
         ['Comment numéroter mes factures ?', 'Utilisez une série unique, chronologique et sans trou, par exemple F-2026-001, F-2026-002. Ce générateur ne tient pas le compte à votre place : un logiciel de facturation le fait automatiquement.'],

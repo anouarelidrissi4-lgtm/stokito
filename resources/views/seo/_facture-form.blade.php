@@ -9,7 +9,6 @@
     $member = $user && ! $user->isDemo();
     $unlocked = $member && \App\Support\Plans::current() !== 'free';
     $price = \App\Support\Plans::PRICES['pro']['annee'][$ma ? 'MAD' : 'EUR'] . ($ma ? ' DH' : ' €');
-    $trial = \App\Support\Plans::TRIAL_MONTHS;
     $company = [];
     if ($member) {
         $s = \App\Models\Societe::current();
@@ -195,7 +194,7 @@
                 @if ($member)
                     Votre compte est au plan Free. Le logo et la couleur dans ce générateur font partie des abonnements (Pro : {{ $price }} par an).
                 @else
-                    Le logo et la couleur sont réservés aux abonnés : {{ $trial }} mois de Premium offerts à l’inscription, sans carte bancaire, puis Pro à {{ $price }} par an. Une fois connecté, revenez sur cette page : votre saisie est conservée dans ce navigateur.
+                    Le logo et la couleur sont réservés aux abonnés (Pro : {{ $price }} par an). Une fois connecté, revenez sur cette page : votre saisie est conservée dans ce navigateur.
                 @endif
             </p>
             <div class="mt-3 flex flex-wrap gap-2">
