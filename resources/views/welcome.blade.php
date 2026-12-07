@@ -349,12 +349,6 @@
     </div>
 </section>
 
-<div class="border-y border-zinc-200 bg-zinc-50">
-    <div class="max-w-6xl mx-auto flex flex-col gap-3 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <p class="text-zinc-700">{{ __('Stokito est développé à Ouezzane, au Maroc, par Anouar. Une question ? Écrivez-moi directement.') }}</p>
-        <a href="https://wa.me/212676035777" target="_blank" rel="noopener" class="shrink-0 font-bold underline decoration-[#ffcc00] decoration-4 underline-offset-4" dir="ltr">WhatsApp +212 676 035 777</a>
-    </div>
-</div>
 
 {{-- ============ FEATURES: rack of modules ============ --}}
 <section id="fonctionnalites" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50 border-y border-zinc-200">
