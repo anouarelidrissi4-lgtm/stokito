@@ -13,6 +13,7 @@ Route::get('blog/{slug}', \App\Livewire\Blog\Show::class)->name('blog.show');
 Route::view('conditions-utilisation', 'legal.terms')->name('legal.terms');
 Route::view('confidentialite', 'legal.privacy')->name('legal.privacy');
 Route::view('mentions-legales', 'legal.mentions')->name('legal.mentions');
+Route::view('suppression-compte', 'legal.suppression')->name('legal.suppression');   // Google Play, 2026-12-07
 
 // SEO pillar page (FR), 2026-11-23
 Route::view('logiciel-gestion-de-stock-gratuit', 'seo.logiciel-gratuit')->name('seo.logiciel-gratuit');

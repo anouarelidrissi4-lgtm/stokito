@@ -1,4 +1,4 @@
-<x-legal-page title="Politique de confidentialité" ref="SP-PRIV" updated="28/11/2026">
+<x-legal-page title="Politique de confidentialité" ref="SP-PRIV" updated="07/12/2026">
 <h2>1. Qui sommes-nous ?</h2>
 <p>Stokito (stokito.com) est un logiciel en ligne de gestion de stock, de devis et de facturation, édité par Anouar Elidrissi, responsable du traitement de vos données (adresse dans les <a href="{{ route('legal.mentions') }}">mentions légales</a>). Pour toute question sur vos données, écrivez à <a href="mailto:contact@stokito.com">contact@stokito.com</a> ou contactez-nous sur WhatsApp au <a href="https://wa.me/212676035777">+212 676 035 777</a>.</p>
 
@@ -28,7 +28,7 @@
 <p><strong>Paiement en ligne</strong> : quand vous payez avec PayPal, vos données de paiement sont saisies chez PayPal et traitées par PayPal. Stokito reçoit la confirmation du paiement : référence, montant et adresse email du compte PayPal.</p>
 @endif
 <h2>5. Combien de temps</h2>
-<p>Tant que votre compte est actif. Si vous demandez la suppression de votre compte, vos données sont effacées, sauf ce que la loi nous oblige à garder.</p>
+<p>Tant que votre compte est actif. Si vous demandez la suppression de votre compte, vos données sont effacées, sauf ce que la loi nous oblige à garder. Détails : <a href="{{ route('legal.suppression') }}">supprimer votre compte</a>.</p>
 
 <h2>6. Vos droits</h2>
 <p>Vous pouvez demander l'accès à vos données, leur correction, leur export ou leur suppression, en nous écrivant sur WhatsApp. Selon votre pays, ces droits sont prévus notamment par le RGPD (Union européenne) et la loi 09-08 (Maroc).</p>
