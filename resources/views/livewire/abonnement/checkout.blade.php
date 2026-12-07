@@ -107,7 +107,7 @@
                 <p class="mt-1 text-center text-xs text-zinc-500">Votre plan est activé après vérification du paiement, en général dans la journée.</p>
                 <p class="my-4 text-center text-xs text-zinc-400">ou avec PayPal</p>
 
-                {{-- PayPal draws its own buttons here (PayPal and bank card); Livewire must not touch them --}}
+                {{-- PayPal draws its own button here (its card button is off: cards go through the button above); Livewire must not touch it --}}
                 <div wire:ignore x-data="{ ready: false, failed: false,
                         init() {
                             const draw = () => { this.ready = true; window.paypal.Buttons({
@@ -118,7 +118,7 @@
                             }).render(this.$refs.buttons) };
                             if (window.paypal) { draw(); return }
                             const s = document.createElement('script');
-                            s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(@js($clientId)) + '&currency=EUR&intent=capture&locale=fr_FR';
+                            s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(@js($clientId)) + '&currency=EUR&intent=capture&locale=fr_FR&disable-funding=card';
                             s.onload = draw; s.onerror = () => { this.failed = true };
                             document.head.appendChild(s);
                         } }">
