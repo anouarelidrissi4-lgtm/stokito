@@ -96,8 +96,13 @@
                 <p class="mt-5 mb-2 text-sm font-medium text-zinc-700">Moyen de paiement</p>
                 {{-- Card / Apple Pay / Google Pay on pay.stokito.com (2026-12-07). The plan is activated by hand there; ref says which company paid. --}}
                 <a href="https://pay.stokito.com/payer/{{ $plan }}{{ $period === 'annee' ? '-1an' : '' }}?ref=P{{ auth()->user()->project_id }}"
-                   class="flex h-12 items-center justify-center gap-2 rounded-lg bg-[#ffcc00] text-sm font-bold text-zinc-900">
-                    Carte bancaire, Apple Pay ou Google Pay
+                   class="flex flex-col items-center justify-center gap-2 rounded-lg bg-[#ffcc00] px-3 py-3 text-center text-sm font-bold text-zinc-900">
+                    <span>Carte bancaire, Apple Pay ou Google Pay</span>
+                    <span class="flex items-center justify-center gap-2" aria-hidden="true">
+                        @foreach (['visa', 'mastercard', 'apple-pay', 'google-pay'] as $icon)
+                            <img src="{{ asset('images/pay/'.$icon.'.svg') }}" alt="" class="h-7 w-auto rounded bg-white">
+                        @endforeach
+                    </span>
                 </a>
                 <p class="mt-1 text-center text-xs text-zinc-500">Votre plan est activé après vérification du paiement, en général dans la journée.</p>
                 <p class="my-4 text-center text-xs text-zinc-400">ou avec PayPal</p>
