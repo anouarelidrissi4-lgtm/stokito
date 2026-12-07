@@ -1,80 +1,113 @@
-{{-- shared footer: landing page + blog (industrial style, 2026-11-23). Internal links: product anchors, latest articles, guides, legal. --}}
+{{-- shared footer: landing page + blog (compact, grouped links since 2026-12-07; folded on phones). --}}
 @php
     $wa = 'https://wa.me/212676035777';
     $home = url('/');
-    $latest = \App\Models\BlogPost::published()->latest('published_at')->take(4)->get(['title', 'slug']);
+    $latest = \App\Models\BlogPost::published()->latest('published_at')->take(3)->get(['title', 'slug']);
+    $groups = [
+        'logiciel' => [__('Logiciel'), [
+            [route('seo.logiciel-gratuit'), __('Logiciel de gestion de stock gratuit')],
+            [route('seo.logiciel-devis-facture'), __('Logiciel devis facture gratuit')],
+            [route('seo.caisse'), __('Logiciel de caisse gratuit')],
+            [route('seo.scanner-facture'), __('Scanner de factures fournisseurs')],
+            [route('seo.facturation-auto-entrepreneur'), __('Facturation auto-entrepreneur')],
+            [route('seo.facturation-btp'), __('Facturation BTP')],
+            [route('seo.devis-bl-stock'), __('Comparatif devis, BL et stock')],
+            [route('seo.factur-x'), __('Facture électronique Factur-X')],
+        ]],
+        'documents' => [__('Factures et bons'), [
+            [route('seo.generateur-facture'), __('Créer une facture PDF')],
+            [route('seo.generateur-facture-maroc'), __('Facture Maroc PDF')],
+            [route('seo.generateur-facture-maroc-ar'), 'نموذج فاتورة المغرب'],
+            [route('seo.pro-forma'), __('Facture pro forma')],
+            [route('seo.facture-avoir'), __('Facture d’avoir')],
+            [route('seo.facture-acompte'), __('Facture d’acompte')],
+            [route('seo.bon-de-commande'), __('Modèle de bon de commande')],
+            [route('seo.bon-de-livraison'), __('Modèle de bon de livraison')],
+        ]],
+        'outils' => [__('Outils gratuits'), [
+            [route('seo.code-barre'), __('Générateur de code barre gratuit')],
+            [route('seo.etiquette-code-barre'), __('Étiquette code barre')],
+            [route('seo.scanner-code-barre'), __('Scanner code barre en ligne')],
+            [route('seo.code-barre-pays'), __('Code barre pays')],
+            [route('seo.calcul-marge'), __('Calcul de marge')],
+            [route('seo.calcul-ht-ttc'), __('Calcul HT TTC')],
+            [route('seo.stock-securite'), __('Calcul du stock de sécurité')],
+            [route('seo.inventaire'), __('Inventaire de stock')],
+            [route('seo.stock-excel'), __('Gestion de stock Excel')],
+        ]],
+    ];
 @endphp
-<footer class="bg-[#0b0b0b] text-zinc-400 border-t border-zinc-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid sm:grid-cols-2 lg:grid-cols-5 gap-10 text-sm">
-        <div>
-            <a href="{{ $home }}" class="flex items-center gap-3 text-white"><span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span><span class="ind-h text-lg">Stokito</span></a>
-            <p class="mt-3">{{ __('Logiciel de gestion de stock, de devis et de facturation en ligne pour les PME.') }}</p>
+<footer class="bg-[#0b0b0b] text-zinc-400 text-sm">
+    <div class="max-w-6xl mx-auto px-5 sm:px-6">
+
+        <div class="flex flex-col gap-5 border-b border-white/10 py-8 md:flex-row md:items-center md:justify-between">
+            <div>
+                <a href="{{ $home }}" class="inline-flex items-center gap-2.5 text-white">
+                    <span class="grid place-items-center w-8 h-8 rounded-md bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span>
+                    <span class="text-lg font-bold">Stokito</span>
+                </a>
+                <p class="mt-2 max-w-md">{{ __('Logiciel de gestion de stock, de devis et de facturation en ligne pour les PME.') }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <a href="{{ route('register') }}" class="inline-flex h-10 items-center rounded-md bg-[#ffcc00] px-4 font-semibold text-zinc-900 hover:bg-[#ffd633]">{{ __('Créer un compte gratuit') }}</a>
+                <a href="{{ route('demo.login') }}" rel="nofollow" class="text-white hover:underline">{{ __('Tester la démo') }}</a>
+                <a href="{{ route('login') }}" class="text-white hover:underline">{{ __('Se connecter') }}</a>
+            </div>
         </div>
-        <div>
-            <h3 class="ind-h text-lg text-white">{{ __('Produit') }}</h3>
-            <ul class="mt-3 space-y-2">
-                <li><a href="{{ route('seo.logiciel-gratuit') }}" class="hover:text-white">{{ __('Logiciel de gestion de stock gratuit') }}</a></li>
-                <li><a href="{{ route('seo.logiciel-devis-facture') }}" class="hover:text-white">{{ __('Logiciel devis facture gratuit') }}</a></li>
-                <li><a href="{{ route('seo.facturation-auto-entrepreneur') }}" class="hover:text-white">{{ __('Facturation auto-entrepreneur') }}</a></li>
-                <li><a href="{{ route('seo.facturation-btp') }}" class="hover:text-white">{{ __('Facturation BTP') }}</a></li>
-                <li><a href="{{ route('seo.generateur-facture') }}" class="hover:text-white">{{ __('Créer une facture PDF') }}</a></li>
-                <li><a href="{{ route('seo.generateur-facture-maroc') }}" class="hover:text-white">{{ __('Facture Maroc PDF') }}</a></li>
-                <li><a href="{{ route('seo.generateur-facture-maroc-ar') }}" class="hover:text-white" lang="ar" dir="rtl">نموذج فاتورة المغرب</a></li>
-                <li><a href="{{ route('seo.devis-bl-stock') }}" class="hover:text-white">{{ __('Comparatif devis, BL et stock') }}</a></li>
-                <li><a href="{{ route('seo.scanner-facture') }}" class="hover:text-white">{{ __('Scanner de factures fournisseurs') }}</a></li>
-                <li><a href="{{ route('seo.caisse') }}" class="hover:text-white">{{ __('Logiciel de caisse gratuit') }}</a></li>
-                <li><a href="{{ route('seo.bon-de-commande') }}" class="hover:text-white">{{ __('Modèle de bon de commande') }}</a></li>
-                <li><a href="{{ route('seo.bon-de-livraison') }}" class="hover:text-white">{{ __('Modèle de bon de livraison') }}</a></li>
-                <li><a href="{{ route('seo.stock-securite') }}" class="hover:text-white">{{ __('Calcul du stock de sécurité') }}</a></li>
-                <li><a href="{{ route('seo.inventaire') }}" class="hover:text-white">{{ __('Inventaire de stock') }}</a></li>
-                <li><a href="{{ route('seo.calcul-marge') }}" class="hover:text-white">{{ __('Calcul de marge') }}</a></li>
-                <li><a href="{{ route('seo.calcul-ht-ttc') }}" class="hover:text-white">{{ __('Calcul HT TTC') }}</a></li>
-                <li><a href="{{ route('seo.pro-forma') }}" class="hover:text-white">{{ __('Facture pro forma') }}</a></li>
-                <li><a href="{{ route('seo.facture-avoir') }}" class="hover:text-white">{{ __('Facture d’avoir') }}</a></li>
-                <li><a href="{{ route('seo.facture-acompte') }}" class="hover:text-white">{{ __('Facture d’acompte') }}</a></li>
-                <li><a href="{{ route('seo.code-barre') }}" class="hover:text-white">{{ __('Générateur de code barre gratuit') }}</a></li>
-                <li><a href="{{ route('seo.code-barre-pays') }}" class="hover:text-white">{{ __('Code barre pays') }}</a></li>
-                <li><a href="{{ route('seo.scanner-code-barre') }}" class="hover:text-white">{{ __('Scanner code barre en ligne') }}</a></li>
-                <li><a href="{{ route('seo.etiquette-code-barre') }}" class="hover:text-white">{{ __('Étiquette code barre') }}</a></li>
-                <li><a href="{{ route('seo.stock-excel') }}" class="hover:text-white">{{ __('Gestion de stock Excel') }}</a></li>
-                <li><a href="{{ route('seo.factur-x') }}" class="hover:text-white">{{ __('Facture électronique Factur-X') }}</a></li>
-                <li><a href="{{ $home }}#parcours" class="hover:text-white">{{ __('Comment ça marche') }}</a></li>
-                <li><a href="{{ $home }}#fonctionnalites" class="hover:text-white">{{ __('Fonctionnalités') }}</a></li>
-                <li><a href="{{ $home }}#ecrans" class="hover:text-white">{{ __('Écrans') }}</a></li>
-                <li><a href="{{ route('register') }}" class="hover:text-white">{{ __('Créer un compte gratuit') }}</a></li>
-                <li><a href="{{ route('demo.login') }}" class="hover:text-white">{{ __('Tester la démo') }}</a></li>
-            </ul>
+
+        <nav class="grid md:grid-cols-3 md:gap-8 md:py-8">
+            @foreach ($groups as $key => [$title, $links])
+                <div class="border-b border-white/10 md:border-0">
+                    <input type="checkbox" id="pied-{{ $key }}" class="peer sr-only md:hidden">
+                    <label for="pied-{{ $key }}" class="flex cursor-pointer items-center justify-between py-3.5 font-semibold text-white md:cursor-default md:py-0">
+                        {{ $title }} <span class="text-zinc-500 md:hidden" aria-hidden="true">+</span>
+                    </label>
+                    <ul class="hidden space-y-2 pb-4 peer-checked:block md:mt-3 md:block md:pb-0">
+                        @foreach ($links as [$url, $label])
+                            <li><a href="{{ $url }}" class="hover:text-white">{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
+        </nav>
+
+        @if ($latest->isNotEmpty())
+            <div class="border-white/10 py-6 md:border-t">
+                <div class="flex items-center justify-between gap-4">
+                    <p class="font-semibold text-white">{{ __('Derniers articles') }}</p>
+                    <a href="{{ route('blog.index') }}" class="text-[#ffcc00] hover:underline">{{ __('Tous les articles du blog') }}</a>
+                </div>
+                <ul class="mt-3 grid gap-2 md:grid-cols-3 md:gap-8">
+                    @foreach ($latest as $p)
+                        <li class="truncate"><a href="{{ route('blog.show', $p->slug) }}" title="{{ $p->title }}" class="hover:text-white">{{ $p->title }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <div class="flex flex-col gap-3 border-t border-white/10 py-6 md:flex-row md:items-center md:justify-between">
+            <p class="flex flex-wrap gap-x-4 gap-y-2">
+                <span class="text-zinc-500">{{ __('Guide PDF') }}</span>
+                <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener" class="hover:text-white">Français</a>
+                <a href="/docs/guide-stokito-ar.pdf" target="_blank" rel="noopener" class="hover:text-white">العربية</a>
+                <a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="hover:text-white">English</a>
+            </p>
+            <p class="flex flex-wrap gap-x-4 gap-y-2">
+                <a href="{{ $wa }}" target="_blank" rel="noopener" class="text-white hover:underline" dir="ltr">WhatsApp +212 676 035 777</a>
+                <a href="https://www.facebook.com/stokitoapp" target="_blank" rel="noopener me" class="hover:text-white">Facebook</a>
+                <a href="https://www.instagram.com/sto.kito/" target="_blank" rel="noopener me" class="hover:text-white">Instagram</a>
+                <a href="https://www.youtube.com/@sto-kito" target="_blank" rel="noopener me" class="hover:text-white">YouTube</a>
+                <a href="https://www.g2.com/products/stokito/reviews" target="_blank" rel="noopener me" class="hover:text-white">G2</a>
+            </p>
         </div>
-        <div class="lg:col-span-2">
-            <h3 class="ind-h text-lg text-white">{{ __('Derniers articles') }}</h3>
-            <ul class="mt-3 space-y-2">
-                @foreach ($latest as $p)
-                    <li><a href="{{ route('blog.show', $p->slug) }}" class="hover:text-white">{{ $p->title }}</a></li>
-                @endforeach
-                <li><a href="{{ route('blog.index') }}" class="text-white hover:text-white underline decoration-amber-400 decoration-2 underline-offset-4">{{ __('Tous les articles du blog') }}</a></li>
-            </ul>
+
+        <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 py-5 text-xs text-zinc-500">
+            <span class="md:me-auto">&copy; {{ date('Y') }} Stokito · {{ __('Tous droits réservés.') }}</span>
+            <a href="{{ route('legal.terms') }}" class="hover:text-white">{{ __('Conditions d’utilisation') }}</a>
+            <a href="{{ route('legal.privacy') }}" class="hover:text-white">{{ __('Politique de confidentialité') }}</a>
+            <a href="{{ route('seo.a-propos') }}" class="hover:text-white">{{ __('À propos') }}</a>
+            <a href="{{ route('legal.mentions') }}" class="hover:text-white">{{ __('Mentions légales') }}</a>
+            <button type="button" onclick="window.stkConsent && stkConsent.open()" class="hover:text-white">{{ __('Gérer les cookies') }}</button>
         </div>
-        <div>
-            <h3 class="ind-h text-lg text-white">{{ __('Ressources') }}</h3>
-            <ul class="mt-3 space-y-2">
-                <li><a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener" class="hover:text-white">{{ __('Guide en français (PDF)') }}</a></li>
-                <li><a href="/docs/guide-stokito-ar.pdf" target="_blank" rel="noopener" class="hover:text-white" dir="rtl">الدليل بالعربية (PDF)</a></li>
-                <li><a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="hover:text-white">User guide in English (PDF)</a></li>
-                <li><a href="{{ $wa }}" target="_blank" rel="noopener" class="hover:text-white ind-mono" dir="ltr">WhatsApp +212 676 035 777</a></li>
-                <li><a href="https://www.facebook.com/stokitoapp" target="_blank" rel="noopener me" class="hover:text-white">Facebook</a></li>
-                <li><a href="https://www.instagram.com/sto.kito/" target="_blank" rel="noopener me" class="hover:text-white">Instagram</a></li>
-                <li><a href="https://www.youtube.com/@sto-kito" target="_blank" rel="noopener me" class="hover:text-white">YouTube</a></li>
-                <li><a href="https://www.g2.com/products/stokito/reviews" target="_blank" rel="noopener me" class="hover:text-white">G2</a></li>
-                <li><a href="{{ route('login') }}" class="hover:text-white">{{ __('Se connecter') }}</a></li>
-            </ul>
-        </div>
-    </div>
-    <div class="border-t border-zinc-800 py-5 px-4 flex flex-wrap justify-center gap-x-6 gap-y-2 ind-mono text-xs">
-        <span>&copy; {{ date('Y') }} Stokito · {{ __('Tous droits réservés.') }}</span>
-        <a href="{{ route('legal.terms') }}" class="hover:text-white">{{ __('Conditions d’utilisation') }}</a>
-        <a href="{{ route('legal.privacy') }}" class="hover:text-white">{{ __('Politique de confidentialité') }}</a>
-        <a href="{{ route('seo.a-propos') }}" class="hover:text-white">{{ __('À propos') }}</a>
-        <a href="{{ route('legal.mentions') }}" class="hover:text-white">{{ __('Mentions légales') }}</a>
-        <button type="button" onclick="window.stkConsent && stkConsent.open()" class="hover:text-white">{{ __('Gérer les cookies') }}</button>
     </div>
 </footer>
