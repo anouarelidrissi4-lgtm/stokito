@@ -63,7 +63,7 @@
                     <!-- Language switcher -->
                     <div x-data="{ open: false }" class="relative">
                         <button @click="open = ! open" type="button" class="flex items-center gap-1.5 h-9 px-2.5 rounded-lg text-zinc-600 text-sm font-medium hover:bg-zinc-100">
-                            <x-sp-icon name="globe" class="w-4 h-4" /> {{ strtoupper(app()->getLocale()) }}
+                            <x-sp-icon name="globe" class="w-4 h-4" /> <span class="{{ \App\Support\Impersonation::admin() ? 'hidden sm:inline' : '' }}">{{ strtoupper(app()->getLocale()) }}</span>
                         </button>
                         <div x-show="open" @click.outside="open = false" x-cloak
                             class="absolute {{ app()->getLocale() === 'ar' ? 'left-0' : 'right-0' }} mt-2 w-40 bg-white rounded-lg shadow-lg overflow-hidden z-40 text-sm">
@@ -76,6 +76,10 @@
                     <span class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 border border-zinc-200 text-zinc-600 text-xs max-w-[200px] rounded-lg">
                         <x-sp-icon name="user" class="w-4 h-4 shrink-0" /><span class="truncate">{{ auth()->user()->name }}</span>
                     </span>
+
+                    @if (\App\Support\Impersonation::admin())
+                        <livewire:changer-compte />
+                    @endif
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
