@@ -112,6 +112,7 @@
                     <option value="ordered">Commandee</option>
                     <option value="received">Reçue</option>
                 </select>
+                <p class="text-xs text-gray-500 mt-1">« Reçue » : les quantités entrent en stock et le prix d’achat des produits est mis à jour.</p>
             </div>
         </div>
 
@@ -409,6 +410,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Stock initial</label>
                         <input wire:model="new_product_stock_qty" type="number" class="w-full rounded-md border-gray-300 text-sm">
+                        <p class="text-xs text-gray-500 mt-1">Laissez 0 : la quantité de ce bon s’ajoute toute seule.</p>
                         @error('new_product_stock_qty') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                 </div>

@@ -146,6 +146,7 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = \App\Models\Societe::current()->tva_rate_default;
+            $this->status = 'received';   // saving puts the goods in the product list (2026-12-07)
             $this->addItem();
         }
         $this->applyCopilotPrefill();
@@ -684,6 +685,7 @@ class Form extends Component
             'remise_type' => 'required|in:percent,fixed',
             'remise_value' => 'nullable|numeric|min:0',
             'reference_fournisseur' => 'nullable|string|max:255',
+            'status' => 'required|in:draft,ordered,received',
         ]);
 
         if (empty($this->items)) {
@@ -711,12 +713,9 @@ class Form extends Component
             'reference_fournisseur' => trim((string) $this->reference_fournisseur) ?: null,
         ];
 
-        // Choosing "Reçue" in the form must add the goods to the stock, like "Marquer reçue" in the list
-        // (2026-11-24: it used to only change the status, and the list then hid the button, so stock never moved).
-        $receiveNow = $this->status === 'received' && ($this->commande?->status ?? null) !== 'received';
-        if ($receiveNow) {
-            $data['status'] = $this->commande->status ?? 'ordered';
-        }
+        // what the order had already put in the product list, to adjust the stock and prices after saving
+        $wasReceived = $this->commande?->status === 'received';
+        $before = $wasReceived ? $this->commande->items()->pluck('unit_price', 'product_id')->map(fn ($v) => (float) $v)->all() : [];
 
         if ($this->commande) {
             $this->commande->update($data);
@@ -749,14 +748,12 @@ class Form extends Component
         \App\Models\ReglementFournisseur::where('commande_fournisseur_id', $this->commande->id)->where('fournisseur_id', '!=', $this->commande->fournisseur_id)
             ->update(['fournisseur_id' => $this->commande->fournisseur_id]);
 
-        if ($receiveNow) {
-            $this->commande->load('items.product')->markReceived();
-            session()->flash('success', 'Bon de commande enregistré et reçu : stock mis à jour.');
+        \App\Support\StockSync::commandeFournisseur($this->commande, $wasReceived);
+        $this->commande->applyPurchasePrices($before);
 
-            return $this->redirect(route('commande-fournisseurs.index'), navigate: true);
-        }
-
-        session()->flash('success', 'Bon de commande enregistré.');
+        session()->flash('success', $this->status === 'received'
+            ? 'Bon de commande enregistré : stock et prix d’achat mis à jour.'
+            : 'Bon de commande enregistré. Le stock changera quand il sera « Reçue ».');
 
         return $this->redirect(route('commande-fournisseurs.index'), navigate: true);
     }

@@ -21,6 +21,12 @@ class CommandeFournisseur extends Model
         'date' => 'date',
     ];
 
+    protected static function booted(): void
+    {
+        // a deleted received order takes its goods back out of the stock
+        static::deleted(fn (CommandeFournisseur $cf) => \App\Support\StockSync::commandeFournisseur($cf, deleting: true));
+    }
+
     public function fournisseur(): BelongsTo
     {
         return $this->belongsTo(Fournisseur::class);
@@ -81,18 +87,40 @@ class CommandeFournisseur extends Model
         if ($this->status === 'received') {
             return; // already in stock: never add the goods twice
         }
-        foreach ($this->items as $item) {
-            $product = $item->product;
-            $product->increment('stock_qty', $item->quantity);
-            StockMovement::create([
-                'product_id' => $product->id,
-                'type' => 'entry',
-                'quantity' => $item->quantity,
-                'reference_type' => 'commande_fournisseur',
-                'reference_id' => $this->id,
-                'date' => now(),
-            ]);
-        }
         $this->update(['status' => 'received']);
+        \App\Support\StockSync::commandeFournisseur($this);
+        $this->applyPurchasePrices();
+    }
+
+    /**
+     * « Prix d'achat » of the product sheet follows the latest received order (2026-12-07).
+     * $before: [product_id => price] the order already had when received, so that saving it again does not put an
+     * old price back over one typed since on the product.
+     */
+    public function applyPurchasePrices(array $before = []): void
+    {
+        if ($this->status !== 'received') {
+            return;
+        }
+        foreach ($this->items()->orderBy('id')->get() as $item) {
+            $price = (float) $item->unit_price;
+            if ($price <= 0 || (isset($before[$item->product_id]) && abs($before[$item->product_id] - $price) < 0.005)) {
+                continue;
+            }
+            $newer = self::where('status', 'received')->where('id', '!=', $this->id)
+                ->where(fn ($q) => $q->whereDate('date', '>', $this->date)
+                    ->orWhere(fn ($w) => $w->whereDate('date', $this->date)->where('id', '>', $this->id)))
+                ->whereHas('items', fn ($q) => $q->where('product_id', $item->product_id))
+                ->exists();
+            if ($newer) {
+                continue;
+            }
+            $values = ['purchase_price' => $price];
+            // bought by weight: the sheet computes its price from these two, so they follow too
+            if ((float) $item->prix_achat_kg > 0 && (float) $item->poids > 0) {
+                $values += ['prix_achat_kg' => $item->prix_achat_kg, 'poids' => $item->poids];
+            }
+            Product::find($item->product_id)?->update($values);
+        }
     }
 }
