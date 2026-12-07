@@ -14,7 +14,7 @@
         }
     }
     $wa = function ($plan, $period) use ($societe, $currency) {
-        return 'https://wa.me/212676035777?text='.rawurlencode('Bonjour, je souhaite passer au plan '.\App\Support\Plans::LABELS[$plan].' ('.\App\Support\Plans::PERIODS[$period]['label'].', '.\App\Support\Plans::price($plan, $period, $currency).') pour la société '.($societe?->name ?? '').' (compte : '.auth()->user()->email.').');
+        return 'https://wa.me/212676035777?text='.rawurlencode('Bonjour, je souhaite passer au plan '.\App\Support\Plans::LABELS[$plan].' ('.\App\Support\Plans::PERIODS[$period]['label'].', '.\App\Support\Plans::price($plan, $period, $currency).') pour la société '.($societe?->name ?? '').' (compte : '.auth()->user()->identifiant().').');
     };
     // PayPal.me (2026-11-27): PayPal has no MAD, so PayPal amounts are always in euros
     $paypal = fn ($plan, $period) => 'https://paypal.me/'.\App\Support\Plans::PAYPAL_ME.'/'.\App\Support\Plans::PRICES[$plan][$period]['EUR'].'EUR';

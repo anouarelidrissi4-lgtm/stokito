@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
     'name', 'first_name', 'last_name', 'login', 'email', 'password',
     'role', 'status', 'permissions', 'project_id',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'verify_code'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -30,6 +30,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
+            'verify_expires_at' => 'datetime',
             'password' => 'hashed',
             'is_demo' => 'boolean',
             'is_superadmin' => 'boolean',
@@ -37,6 +39,12 @@ class User extends Authenticatable
             'last_seen_at' => 'datetime',
             'ui_prefs' => 'array',
         ];
+    }
+
+    /** what to show to identify the account: the email, else the number */
+    public function identifiant(): string
+    {
+        return $this->email ?: ($this->phone ? '+'.$this->phone : '');
     }
 
     public function project(): BelongsTo

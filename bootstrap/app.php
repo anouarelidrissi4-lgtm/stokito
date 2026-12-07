@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\EnsureProjectActive::class,
+            \App\Http\Middleware\EnsureCodeVerified::class,
             \App\Http\Middleware\TrackLastSeen::class,
         ]);
     })

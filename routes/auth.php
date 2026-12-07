@@ -22,6 +22,10 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // the 6-digit code after a free sign-up (2026-12-07)
+    Volt::route('verification-code', 'pages.auth.verify-code')
+        ->name('verification.code');
+
     Volt::route('verify-email', 'pages.auth.verify-email')
         ->name('verification.notice');
 

@@ -39,7 +39,7 @@ class RegistrationTest extends TestCase
 
         $component->call('register');
 
-        $component->assertRedirect(route('dashboard', absolute: false));
+        $component->assertRedirect(route('verification.code', absolute: false));
         $this->assertAuthenticated();
 
         $user = auth()->user();
@@ -49,7 +49,8 @@ class RegistrationTest extends TestCase
         $societe = Societe::withoutGlobalScopes()->where('project_id', $project->id)->first();
         $this->assertSame('EUR', $societe->currency);
         $this->assertSame('Menuiserie Test', $societe->name);
-        Notification::assertSentTo($user, WelcomeStokito::class);
+        Notification::assertSentTo($user, \App\Notifications\CodeStokito::class);
+        Notification::assertNotSentTo($user, WelcomeStokito::class);   // after the code
     }
 
     public function test_terms_must_be_accepted(): void

@@ -18,10 +18,8 @@ new #[Layout('layouts.guest')] class extends Component
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::guard('web')->validate([
-            'email' => Auth::user()->email,
-            'password' => $this->password,
-        ])) {
+        // not by email: some accounts only have a number
+        if (! \Illuminate\Support\Facades\Hash::check($this->password, Auth::user()->password)) {
             throw ValidationException::withMessages([
                 'password' => __('auth.password'),
             ]);

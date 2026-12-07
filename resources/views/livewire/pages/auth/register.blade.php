@@ -3,6 +3,8 @@
 use App\Models\User;
 use App\Support\CompanySignup;
 use App\Support\Countries;
+use App\Support\PhoneLogin;
+use App\Support\VerificationCode;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -38,30 +40,50 @@ new #[Layout('layouts.guest')] class extends Component
         RateLimiter::hit($key, 3600);
         abort_if($this->website !== '', 422);
 
+        $this->email = trim($this->email);
+        $this->phone = trim($this->phone);
         $v = $this->validate([
             'company' => ['required', 'string', 'max:120'],
             'country' => ['required', Rule::in(array_keys(Countries::ALL))],
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            // one of the two is enough (2026-12-07)
+            'email' => ['nullable', 'required_without:phone', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'max:40'],
             'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
             'terms' => ['accepted'],
-        ]);
+        ], ['email.required_without' => __('Donnez un numéro WhatsApp ou un email.')]);
+
+        if ($v['email'] === '') {
+            // the number is then the only way to sign in: it must be complete and free
+            $number = PhoneLogin::normalize($v['phone'], $v['country']);
+            if (! $number) {
+                $this->addError('phone', __('Numéro WhatsApp incomplet.'));
+
+                return;
+            }
+            if (User::where('phone', $number)->exists()) {
+                $this->addError('phone', __('Un compte existe déjà avec ce numéro.'));
+
+                return;
+            }
+        }
 
         $user = CompanySignup::create($v, 'self');
 
         event(new Registered($user));
-        // welcome email; never block the sign-up if the mail server is down
-        try {
-            $user->notify(new \App\Notifications\WelcomeStokito($v['company']));
-        } catch (\Throwable $e) {
-            report($e);
-        }
         Auth::login($user);
         session()->regenerate();
         session()->flash('welcome', true);
 
         session()->flash('gtm_event', ['event' => 'sign_up', 'method' => 'email']);   // GA4 conversion (sent only with consent)
+        // confirmation code first: email when given, else WhatsApp. No code sent = nobody is blocked.
+        $channel = VerificationCode::channels($user)[0] ?? null;
+        if ($channel && VerificationCode::send($user, $channel) === null) {
+            $this->redirect(route('verification.code', absolute: false), navigate: false);
+
+            return;
+        }
+        VerificationCode::welcome($user);
         // came from « Payer maintenant » (2026-11-29): go to the checkout instead of the dashboard
         $this->redirect(session()->pull('checkout_intent') ?: route('dashboard', absolute: false), navigate: false);
     }
@@ -103,15 +125,16 @@ new #[Layout('layouts.guest')] class extends Component
                 <x-input-error :messages="$errors->get('name')" class="mt-2" />
             </div>
             <div>
-                <x-input-label for="phone" :value="__('Téléphone / WhatsApp (facultatif)')" />
-                <x-text-input wire:model="phone" id="phone" class="block mt-1 w-full" type="tel" autocomplete="tel" />
+                <x-input-label for="phone" :value="__('Numéro WhatsApp')" />
+                <x-text-input wire:model="phone" id="phone" class="block mt-1 w-full" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" />
                 <x-input-error :messages="$errors->get('phone')" class="mt-2" />
             </div>
         </div>
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" required autocomplete="username" />
+            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" autocomplete="username" />
+            <p class="mt-1 text-xs text-zinc-500">{{ __('Un numéro WhatsApp ou un email suffit.') }}</p>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 

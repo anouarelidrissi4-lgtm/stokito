@@ -46,6 +46,15 @@ return [
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),   // php artisan paypal:webhook
     ],
 
+    // confirmation codes by WhatsApp (Cloud API); empty = the channel is not offered
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_id' => env('WHATSAPP_PHONE_ID'),
+        'template' => env('WHATSAPP_TEMPLATE', 'stokito_code'),
+        'lang' => env('WHATSAPP_TEMPLATE_LANG', 'fr'),
+        'version' => env('WHATSAPP_API_VERSION', 'v23.0'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

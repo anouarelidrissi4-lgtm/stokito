@@ -35,7 +35,7 @@
                     <span class="border border-zinc-200 px-2 py-0.5 text-sm font-semibold rounded-lg">{{ $flags[$cc]['name'] ?? $cc }} · {{ $n }}</span>
                 @endforeach
             </div>
-            <div class="mt-1 text-xs text-slate-500">{{ $pct((int) $stats->verifies, (int) $stats->total) }} % ont confirmé leur email</div>
+            <div class="mt-1 text-xs text-slate-500">{{ $pct((int) $stats->verifies, (int) $stats->total) }} % ont confirmé leur compte</div>
         </div>
     </div>
 
@@ -85,7 +85,7 @@
                                 <a href="mailto:{{ $r->admin_email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $r->admin_email }}</a>
                                 @if (! $r->verified_at)<span class="ms-1 text-[10px] font-semibold text-amber-700">non confirmé</span>@endif
                             @endif
-                            @if ($wa)<div><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 underline">WhatsApp {{ $r->contact_phone }}</a></div>@endif
+                            @if ($wa)<div><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 underline">WhatsApp {{ $r->contact_phone }}</a>@if (! $r->admin_email && ! $r->phone_verified_at)<span class="ms-1 text-[10px] font-semibold text-amber-700">non confirmé</span>@endif</div>@endif
                         </td>
                         <td class="px-2.5 py-3 whitespace-nowrap text-slate-700">{{ \Illuminate\Support\Carbon::parse($r->created_at)->format('d/m/Y') }}<div class="text-xs text-slate-400">{{ \Illuminate\Support\Carbon::parse($r->created_at)->locale('fr')->diffForHumans() }}</div></td>
                         <td class="px-2.5 py-3 text-end">{{ $r->nb_products }}</td>
@@ -116,7 +116,7 @@
                                 <button type="button" wire:click="gerer({{ $r->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] whitespace-nowrap">Gérer</button>
                                 @unless (in_array($r->id, $mine))
                                     <button type="button" wire:key="jeter-{{ $r->id }}-{{ $actif ? 'a' : 'v' }}" wire:click="jeter({{ $r->id }})"
-                                        @if (! $actif) wire:confirm="Supprimer {{ trim($r->societe ?: $r->name) }} ({{ $r->admin_email ?: 'sans email' }}) ? {{ (int) $r->nb_products }} produit(s), {{ (int) $r->nb_clients }} client(s), aucun devis ni facture. La société et ses utilisateurs seront effacés." @endif
+                                        @if (! $actif) wire:confirm="Supprimer {{ trim($r->societe ?: $r->name) }} ({{ $r->admin_email ?: ($r->contact_phone ?: 'sans email') }}) ? {{ (int) $r->nb_products }} produit(s), {{ (int) $r->nb_clients }} client(s), aucun devis ni facture. La société et ses utilisateurs seront effacés." @endif
                                         title="Supprimer" aria-label="Supprimer {{ trim($r->societe ?: $r->name) }}" class="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md bg-[#d92d20] text-white hover:bg-[#b42318]">
                                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
                                     </button>
@@ -166,8 +166,8 @@
                             @error('cName') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="{{ $cl }}" for="cEmail">Email (pour se connecter)</label>
-                            <input wire:model="cEmail" id="cEmail" type="email" class="{{ $ci }}" autocomplete="off" required>
+                            <label class="{{ $cl }}" for="cEmail">Email (facultatif : sans email, il se connecte avec son numéro)</label>
+                            <input wire:model="cEmail" id="cEmail" type="email" class="{{ $ci }}" autocomplete="off">
                             @error('cEmail') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div class="grid sm:grid-cols-2 gap-3">
@@ -342,13 +342,14 @@
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <span class="font-semibold">{{ $u->name }} <span class="text-xs font-normal text-slate-500">{{ $u->role === 'admin' ? 'administrateur' : 'utilisateur' }}</span>
                                         @if (! $u->isActive())<span class="ms-1 text-xs font-semibold text-rose-600">désactivé</span>@endif</span>
-                                    @if ($u->email_verified_at)
-                                        <span class="text-xs font-semibold text-emerald-700">email confirmé</span>
+                                    @if ($u->email_verified_at || $u->phone_verified_at)
+                                        <span class="text-xs font-semibold text-emerald-700">{{ $u->email_verified_at ? 'email confirmé' : 'numéro confirmé' }}</span>
                                     @else
-                                        <span class="text-xs font-semibold text-amber-700">email non confirmé</span>
+                                        <span class="text-xs font-semibold text-amber-700">{{ $u->verify_channel ? 'attend son code' : ($u->email ? 'email non confirmé' : 'numéro non confirmé') }}</span>
                                     @endif
                                 </div>
-                                <a href="mailto:{{ $u->email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $u->email }}</a>
+                                @if ($u->email)<a href="mailto:{{ $u->email }}" class="text-xs underline decoration-amber-400 decoration-2">{{ $u->email }}</a>@endif
+                                @if ($u->phone)<div class="text-xs text-slate-600">Se connecte aussi avec +{{ $u->phone }}</div>@endif
 
                                 @if ($u->is_superadmin)
                                     <p class="text-xs text-slate-500">Votre compte superadmin : à modifier depuis « Profil ».</p>
@@ -356,6 +357,7 @@
                                     <div class="grid sm:grid-cols-2 gap-2 border-t pt-2">
                                         <div><label class="{{ $lbl }}">Nom</label><input wire:model="uName" type="text" class="{{ $inp }}">@error('uName') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
                                         <div><label class="{{ $lbl }}">Email (pour se connecter)</label><input wire:model="uEmail" type="email" class="{{ $inp }}" autocomplete="off">@error('uEmail') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
+                                        <div><label class="{{ $lbl }}">Numéro (pour se connecter)</label><input wire:model="uPhone" type="tel" class="{{ $inp }}" autocomplete="off">@error('uPhone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
                                         <div><label class="{{ $lbl }}">Rôle</label><select wire:model="uRole" class="{{ $inp }}"><option value="admin">Administrateur</option><option value="user">Utilisateur</option></select>@error('uRole') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
                                         <div><label class="{{ $lbl }}">Nouveau mot de passe (facultatif)</label><input wire:model="uPassword" type="text" class="{{ $inp }}" autocomplete="off" placeholder="8 caractères au moins">@error('uPassword') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror</div>
                                     </div>
@@ -367,9 +369,11 @@
                                     <div class="flex flex-wrap gap-2">
                                         <button type="button" wire:click="entrer({{ $u->id }})" wire:confirm="Entrer dans Stokito en tant que {{ $u->name }} ? Tout ce que vous y faites est réel." class="{{ $btn }}">Entrer en tant que</button>
                                         <button type="button" wire:click="editerUser({{ $u->id }})" class="{{ $btn }}">Modifier / mot de passe</button>
-                                        <button type="button" wire:click="envoyerLien({{ $u->id }})" wire:confirm="Envoyer à {{ $u->email }} un lien pour changer son mot de passe ?" class="{{ $btn }}">Envoyer le lien mot de passe</button>
-                                        @if (! $u->email_verified_at)
-                                            <button type="button" wire:click="confirmerEmail({{ $u->id }})" wire:confirm="Marquer l’email de {{ $u->name }} comme confirmé ?" class="{{ $btn }}">Marquer l’email confirmé</button>
+                                        @if ($u->email)
+                                            <button type="button" wire:click="envoyerLien({{ $u->id }})" wire:confirm="Envoyer à {{ $u->email }} un lien pour changer son mot de passe ?" class="{{ $btn }}">Envoyer le lien mot de passe</button>
+                                        @endif
+                                        @if ($u->verify_channel || (! $u->email_verified_at && ! $u->phone_verified_at))
+                                            <button type="button" wire:click="confirmerEmail({{ $u->id }})" wire:confirm="Marquer le compte de {{ $u->name }} comme confirmé ?" class="{{ $btn }}">Marquer confirmé</button>
                                         @endif
                                         <button type="button" wire:click="basculerUser({{ $u->id }})" wire:confirm="{{ $u->isActive() ? 'Désactiver' : 'Réactiver' }} {{ $u->name }} ?" class="{{ $btn }} {{ $u->isActive() ? '!text-[#d92d20]' : '!text-[#16a34a]' }}">{{ $u->isActive() ? 'Désactiver' : 'Réactiver' }}</button>
                                     </div>

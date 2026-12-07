@@ -119,7 +119,7 @@ class Checkout extends Component
             'replacesTrial' => $project->plan_trial && $project->plan_ends_at?->isFuture() && $project->plan !== $this->plan,
             'live' => PayPal::live(),
             'clientId' => config('services.paypal.client_id'),
-            'email' => auth()->user()->email,
+            'email' => auth()->user()->identifiant(),
             'preview' => Plans::currency() === 'MAD',   // only the superadmin gets this far with a DH company
         ])->layout('layouts.checkout');
     }

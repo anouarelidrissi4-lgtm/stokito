@@ -58,4 +58,9 @@ new #[Layout('layouts.guest')] class extends Component
             </x-primary-button>
         </div>
     </form>
+
+    <p class="mt-5 pt-4 border-t border-dashed border-[#111]/30 text-sm text-zinc-500">
+        {{ __('Inscrit avec un numéro seulement ?') }}
+        <a href="https://wa.me/212676035777?text={{ rawurlencode('Bonjour, j’ai oublié mon mot de passe Stokito. Mon numéro de compte : ') }}" target="_blank" rel="noopener" class="underline text-emerald-700">{{ __('Écrivez-nous sur WhatsApp') }}</a>
+    </p>
 </div>

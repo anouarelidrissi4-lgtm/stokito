@@ -21,7 +21,7 @@ class Form extends Component
     #[Validate('required|string|max:255')]
     public $login = '';
 
-    #[Validate('required|email|max:255')]
+    #[Validate('nullable|email|max:255')]
     public $email = '';
 
     public $password = '';
@@ -75,7 +75,7 @@ class Form extends Component
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'login' => 'required|string|max:255|unique:users,login,'.($this->user?->id),
-            'email' => 'required|email|max:255|unique:users,email,'.($this->user?->id),
+            'email' => ($this->user?->phone ? 'nullable' : 'required').'|email|max:255|unique:users,email,'.($this->user?->id),
             'status' => 'required|in:active,inactive',
             'password' => $this->user ? 'nullable|min:8' : 'required|min:8',
         ]);
@@ -91,7 +91,7 @@ class Form extends Component
             'last_name' => $this->last_name,
             'name' => trim($this->first_name.' '.$this->last_name),
             'login' => $this->login,
-            'email' => $this->email,
+            'email' => $this->email ?: null,
             'status' => $this->status,
             'permissions' => $this->permissions,
             // Always force the current admin's own project - never trust client input for this.

@@ -9,7 +9,9 @@ use App\Support\CompanyRemoval;
 use App\Support\CompanySignup;
 use App\Support\Countries;
 use App\Support\Impersonation;
+use App\Support\PhoneLogin;
 use App\Support\Plans;
+use App\Support\VerificationCode;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -66,6 +68,8 @@ class Index extends Component
     public string $uName = '';
 
     public string $uEmail = '';
+
+    public string $uPhone = '';
 
     public string $uRole = 'admin';
 
@@ -171,10 +175,13 @@ class Index extends Component
 
         $this->validate([
             'cName' => 'required|string|max:120',
-            'cEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'cEmail' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
             'cPhone' => ['required', 'string', 'max:40', function ($attribute, $value, $fail) {
-                if (! \App\Support\Relance::phone($value, $this->cPays)) {
+                $number = PhoneLogin::normalize($value, $this->cPays);
+                if (! $number) {
                     $fail('Numéro WhatsApp incomplet.');
+                } elseif ($this->cEmail === '' && User::where('phone', $number)->exists()) {
+                    $fail('Un compte existe déjà avec ce numéro.');
                 }
             }],
             'cSociete' => 'nullable|string|max:120',
@@ -188,7 +195,8 @@ class Index extends Component
             'email' => $this->cEmail, 'phone' => $this->cPhone, 'password' => $this->cPassword], 'admin');
 
         $mail = false;
-        if ($this->cMail) {
+        $veutMail = $this->cMail && $this->cEmail !== '';
+        if ($veutMail) {
             // never lose the account because the mail server is down
             try {
                 $user->notify(new \App\Notifications\WelcomeStokito($company));
@@ -200,12 +208,12 @@ class Index extends Component
 
         $message = "Bonjour {$this->cName}, votre compte Stokito est prêt.\n\n"
             .'Connexion : '.route('login')."\n"
-            ."Email : {$this->cEmail}\n"
+            .($this->cEmail !== '' ? "Email : {$this->cEmail}" : "Numéro : {$this->cPhone}")."\n"
             ."Mot de passe : {$this->cPassword}\n\n"
             .'Vous pouvez changer le mot de passe dans « Profil ».';
 
         $this->cree = ['projet' => $user->project_id, 'nom' => $this->cName, 'email' => $this->cEmail, 'mail' => $mail,
-            'mail_voulu' => $this->cMail, 'message' => $message,
+            'mail_voulu' => $veutMail, 'message' => $message,
             'wa' => 'https://wa.me/'.\App\Support\Relance::phone($this->cPhone, $this->cPays).'?text='.rawurlencode($message)];
 
         Log::info('superadmin.creer_compte', ['par' => auth()->id(), 'projet' => $user->project_id, 'user' => $user->id]);
@@ -341,6 +349,7 @@ class Index extends Component
         $this->uId = $u->id;
         $this->uName = (string) $u->name;
         $this->uEmail = (string) $u->email;
+        $this->uPhone = $u->phone ? '+'.$u->phone : '';
         $this->uRole = $u->role === 'admin' ? 'admin' : 'user';
         $this->uPassword = '';
         $this->resetValidation();
@@ -349,7 +358,7 @@ class Index extends Component
     public function annulerUser(): void
     {
         $this->uId = null;
-        $this->uName = $this->uEmail = $this->uPassword = '';
+        $this->uName = $this->uEmail = $this->uPhone = $this->uPassword = '';
         $this->uRole = 'admin';
     }
 
@@ -359,10 +368,18 @@ class Index extends Component
         $this->uEmail = trim($this->uEmail);
         $this->validate([
             'uName' => 'required|string|max:255',
-            'uEmail' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($u->id)],
+            'uEmail' => ['nullable', 'required_without:uPhone', 'email', 'max:255', Rule::unique('users', 'email')->ignore($u->id)],
+            'uPhone' => ['nullable', 'string', 'max:40', function ($attribute, $value, $fail) use ($u) {
+                $number = PhoneLogin::normalize($value, $this->paysDuClient());
+                if (! $number) {
+                    $fail('Numéro incomplet.');
+                } elseif (User::where('phone', $number)->where('id', '!=', $u->id)->exists()) {
+                    $fail('Ce numéro sert déjà à un autre compte.');
+                }
+            }],
             'uRole' => 'required|in:admin,user',
             'uPassword' => 'nullable|string|min:8',
-        ], [], ['uName' => 'nom', 'uEmail' => 'email', 'uRole' => 'rôle', 'uPassword' => 'mot de passe']);
+        ], [], ['uName' => 'nom', 'uEmail' => 'email', 'uPhone' => 'numéro', 'uRole' => 'rôle', 'uPassword' => 'mot de passe']);
 
         if ($this->uRole !== 'admin' && $this->dernierAdmin($u)) {
             $this->addError('uRole', 'C’est le seul administrateur actif de la société.');
@@ -371,7 +388,11 @@ class Index extends Component
         }
 
         $name = trim($this->uName);
-        $data = ['name' => $name, 'email' => $this->uEmail, 'role' => $this->uRole];
+        $number = PhoneLogin::normalize($this->uPhone, $this->paysDuClient());
+        $data = ['name' => $name, 'email' => $this->uEmail ?: null, 'role' => $this->uRole, 'phone' => $number];
+        if ($number !== $u->phone) {
+            $data['phone_verified_at'] = null;
+        }
         if ($name !== $u->name) {
             [$first, $last] = array_pad(explode(' ', $name, 2), 2, '');
             $data += ['first_name' => $first, 'last_name' => $last];
@@ -381,7 +402,7 @@ class Index extends Component
             $data['password'] = $password;                       // hashed by the model cast
             $data['remember_token'] = Str::random(60);
         }
-        $changed = array_keys(array_filter(['email' => $this->uEmail !== $u->email, 'role' => $this->uRole !== $u->role, 'password' => $password !== '']));
+        $changed = array_keys(array_filter(['email' => $this->uEmail !== (string) $u->email, 'numero' => $number !== $u->phone, 'role' => $this->uRole !== $u->role, 'password' => $password !== '']));
         $u->forceFill($data)->save();
         if ($password !== '') {
             $this->fermerSessions($u);
@@ -391,9 +412,17 @@ class Index extends Component
         session()->flash('success', $u->name.' enregistré'.($password !== '' ? ' avec son nouveau mot de passe' : '').'.');
     }
 
+    protected function paysDuClient(): string
+    {
+        return Project::find($this->gererId)?->country_code ?: 'MA';
+    }
+
     public function envoyerLien(int $userId): void
     {
         $u = $this->cible($userId);
+        if (! $u->email) {
+            return;
+        }
         $status = Password::sendResetLink(['email' => $u->email]);
         $this->journal('lien_mot_de_passe', ['user' => $u->id, 'statut' => $status]);
         $status === Password::RESET_LINK_SENT
@@ -420,9 +449,9 @@ class Index extends Component
     public function confirmerEmail(int $userId): void
     {
         $u = User::where('project_id', $this->gererId)->where('is_demo', false)->findOrFail($userId);
-        $u->forceFill(['email_verified_at' => now()])->save();
-        $this->journal('email_confirme', ['user' => $u->id]);
-        session()->flash('success', 'Email de '.$u->name.' marqué comme confirmé.');
+        VerificationCode::confirm($u, $u->email ? 'email' : 'whatsapp');
+        $this->journal('compte_confirme', ['user' => $u->id]);
+        session()->flash('success', ($u->email ? 'Email' : 'Numéro').' de '.$u->name.' marqué comme confirmé.');
     }
 
     protected function fermerSessions(User $u): void
@@ -535,6 +564,7 @@ class Index extends Component
             ->selectSub($first('name'), 'admin_name')
             ->selectSub($first('email'), 'admin_email')
             ->selectSub($first('email_verified_at'), 'verified_at')
+            ->selectSub($first('phone_verified_at'), 'phone_verified_at')
             ->selectSub(DB::table('users')->whereColumn('users.project_id', 'p.id')->where('users.is_demo', false)->selectRaw('max(users.last_seen_at)'), 'last_seen')
             ->selectSub($count('products'), 'nb_products')
             ->selectSub($count('clients'), 'nb_clients')
@@ -581,7 +611,7 @@ class Index extends Component
         $all = DB::query()->fromSub($this->base(), 'x');
         $stats = (clone $all)->selectRaw("count(*) as total,
             sum(created_at >= ?) as d7, sum(created_at >= ?) as d30,
-            sum(nb_devis + nb_factures > 0) as actifs, sum(verified_at is not null) as verifies,
+            sum(nb_devis + nb_factures > 0) as actifs, sum(verified_at is not null or phone_verified_at is not null) as verifies,
             sum(signup_source = 'self') as self", [now()->subDays(7), now()->subDays(30)])->first();
         $pays = (clone $all)->selectRaw('coalesce(country_code, \'MA\') as cc, count(*) as n')->groupBy('cc')->orderByDesc('n')->pluck('n', 'cc');
 
@@ -590,7 +620,7 @@ class Index extends Component
             ->when($this->actifs, fn ($q) => $q->whereRaw('nb_devis + nb_factures > 0'))
             ->when(trim($this->search) !== '', function ($q) {
                 $t = '%'.trim($this->search).'%';
-                $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t));
+                $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t)->orWhere('contact_phone', 'like', $t));
             })
             ->orderByDesc('created_at')->paginate(...$this->scrollPage());
 

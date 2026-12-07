@@ -14,20 +14,27 @@ use Illuminate\Support\Facades\Hash;
  */
 class CompanySignup
 {
-    /** @param array{company:string,country:string,name:string,email:string,phone:?string,password:string} $v already validated */
+    /** @param array{company:string,country:string,name:string,email:?string,phone:?string,password:string} $v already validated, email or phone given */
     public static function create(array $v, string $source): User
     {
         $c = Countries::get($v['country']);
 
-        return DB::transaction(function () use ($v, $c, $source) {
+        $email = ($v['email'] ?? null) ?: null;
+        // the number also signs in, unless another account already uses it
+        $login = PhoneLogin::normalize($v['phone'] ?? null, $v['country']);
+        if ($login && User::where('phone', $login)->exists()) {
+            $login = null;
+        }
+
+        return DB::transaction(function () use ($v, $c, $source, $email, $login) {
             $project = Project::create(['name' => $v['company'], 'is_active' => true]);
             $project->forceFill(['country_code' => $v['country'], 'contact_phone' => $v['phone'] ?: null, 'signup_source' => $source])->save();
 
-            $user = new User(['name' => $v['name'], 'email' => $v['email'], 'password' => Hash::make($v['password']), 'role' => 'admin', 'status' => 'active']);
-            $user->forceFill(['project_id' => $project->id, 'is_demo' => false, 'is_superadmin' => false])->save();
+            $user = new User(['name' => $v['name'], 'email' => $email, 'password' => Hash::make($v['password']), 'role' => 'admin', 'status' => 'active']);
+            $user->forceFill(['project_id' => $project->id, 'is_demo' => false, 'is_superadmin' => false, 'phone' => $login])->save();
 
             $societe = new Societe([
-                'name' => $v['company'], 'country' => $c['name'], 'phone' => $v['phone'] ?: null, 'email' => $v['email'],
+                'name' => $v['company'], 'country' => $c['name'], 'phone' => $v['phone'] ?: null, 'email' => $email,
                 'currency' => $c['currency'], 'tva_rate_default' => $c['vat'], 'qty_decimals' => 2, 'price_decimals' => $c['decimals'],
                 'facture_type' => 'avec_entete', 'show_ref_facture' => true, 'show_ref_bl' => true, 'bons_chargement_enabled' => false,
             ]);

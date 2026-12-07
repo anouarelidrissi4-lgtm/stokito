@@ -12,7 +12,8 @@ use Livewire\Form;
 
 class LoginForm extends Form
 {
-    #[Validate('required|string|email')]
+    /** email or WhatsApp number */
+    #[Validate('required|string|max:255')]
     public string $email = '';
 
     #[Validate('required|string')]
@@ -30,7 +31,12 @@ class LoginForm extends Form
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only(['email', 'password']), $this->remember)) {
+        $login = trim($this->email);
+        $credentials = str_contains($login, '@')
+            ? ['email' => $login]
+            : ['phone' => \App\Support\PhoneLogin::match($login, $this->password) ?? '-'];
+
+        if (! Auth::attempt($credentials + ['password' => $this->password], $this->remember)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
