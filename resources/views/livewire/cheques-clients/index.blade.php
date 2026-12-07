@@ -3,6 +3,7 @@
     $today = now()->startOfDay();
 @endphp
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
+    @include('livewire.partials.cheques-tabs', ['tab' => 'clients'])
     <h1 class="text-2xl font-bold text-gray-900 mb-1">Chèques / Effets clients</h1>
     <p class="text-sm text-gray-500 mb-5">Les chèques et effets reçus de vos clients, les plus urgents en premier. Ils viennent des règlements enregistrés en chèque ou en effet.</p>
 

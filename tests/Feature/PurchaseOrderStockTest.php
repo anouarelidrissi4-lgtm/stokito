@@ -116,4 +116,39 @@ class PurchaseOrderStockTest extends TestCase
         $row = ChequeEffetFournisseur::sole();
         $this->assertSame(['effet', 'E-77', 'en_attente'], [$row->type, $row->numero_cheque, $row->status]);
     }
+
+    public function test_a_cheque_left_open_in_the_panel_is_saved_with_the_order(): void
+    {
+        $this->companyUser('MA');
+        $p = $this->product('BC-6', 0, 5);
+        $f = Fournisseur::create(['name' => 'Ouvert']);
+
+        Livewire::test(Form::class)->set('fournisseur_id', $f->id)->set('items', $this->line($p, 2, 50))
+            ->call('openPayment', 'cheque')->set('payNumero', 'C-12')
+            ->call('save')->assertHasNoErrors();
+
+        $this->assertSame(['cheque', 'C-12'], [ChequeEffetFournisseur::sole()->type, ChequeEffetFournisseur::sole()->numero_cheque]);
+        $this->assertStringContainsString('Chèques / Effets fournisseurs', session('success'));
+    }
+
+    public function test_an_untouched_payment_panel_asks_before_saving(): void
+    {
+        $this->companyUser('MA');
+        $p = $this->product('BC-7', 0, 5);
+        $f = Fournisseur::create(['name' => 'Vide']);
+
+        Livewire::test(Form::class)->set('fournisseur_id', $f->id)->set('items', $this->line($p, 2, 50))
+            ->call('openPayment', 'cheque')->call('save')->assertHasErrors('payMontant');
+
+        $this->assertSame(0, CommandeFournisseur::count());
+        $this->assertSame(0, ChequeEffetFournisseur::count());
+    }
+
+    public function test_both_cheque_pages_link_to_each_other(): void
+    {
+        $this->companyUser('MA');
+
+        $this->get(route('cheques-clients.index'))->assertOk()->assertSee('data-sp="cheques-tabs"', false);
+        $this->get(route('cheques-fournisseurs.index'))->assertOk()->assertSee('data-sp="cheques-tabs"', false);
+    }
 }

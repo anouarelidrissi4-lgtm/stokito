@@ -8,6 +8,7 @@
     $bonLabel = fn ($c) => ($cf = $c->reglementFournisseur?->commandeFournisseur) ? $cf->numero.' : '.$money($cf->total) : '—';
 @endphp
 <div class="py-6 px-4 sm:px-6 lg:px-8">
+    @include('livewire.partials.cheques-tabs', ['tab' => 'fournisseurs'])
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets fournisseurs</h1>
         <div class="flex flex-wrap gap-2">

@@ -70,6 +70,9 @@ class Form extends Component
 
     public array $pendingPayments = [];    // payments typed before the order exists
 
+    /** 'cheque' or 'effet' sent to the follow-up page during this request, to say so in the message */
+    private ?string $transfere = null;
+
     // --- Scanner IA d'une facture fournisseur (2026-11-24) ---
     public $scanFile = null;
 
@@ -589,7 +592,17 @@ class Form extends Component
             'date_echeance' => $r->date_echeance ?? $r->date,
             'notes' => trim(implode(' · ', array_filter([$r->mode === 'effet' ? 'Effet' : null, $r->tireur, $r->notes]))) ?: null,
         ];
-        $existing ? $existing->update($vals) : \App\Models\ChequeEffetFournisseur::create($vals + ['status' => 'en_attente']);
+        if ($existing) {
+            $existing->update($vals);
+        } else {
+            \App\Models\ChequeEffetFournisseur::create($vals + ['status' => 'en_attente']);
+            $this->transfere = $r->mode;
+        }
+    }
+
+    private function messageTransfert(): string
+    {
+        return ($this->transfere === 'effet' ? 'Effet' : 'Chèque').' ajouté dans Trésorerie › Chèques / Effets fournisseurs.';
     }
 
     /** total of the order as typed, minus what is already paid */
@@ -648,6 +661,9 @@ class Form extends Component
         }
         $this->payGroup = '';
         $this->payEditKey = null;
+        if ($this->transfere) {
+            session()->flash('success', $this->messageTransfert());
+        }
     }
 
     public function removePayment($key): void
@@ -702,6 +718,20 @@ class Form extends Component
             'items.*.prix_achat_kg' => 'nullable|numeric|min:0',
         ]);
 
+        // a payment typed in the open panel counts, even without « Ajouter le règlement » (2026-12-07)
+        if ($this->payGroup !== '' && $this->canPay()) {
+            $typed = trim($this->payNumero.$this->payBanque.$this->payTireur.$this->payNotes) !== '';
+            if (! $typed && $this->payEditKey === null) {
+                $this->addError('payMontant', 'Ce règlement n’est pas encore ajouté : cliquez « Ajouter le règlement » ou « Annuler ».');
+
+                return;
+            }
+            $this->addPayment();
+            if ($this->payGroup !== '') {
+                return;   // refused: the panel stays open with its error
+            }
+        }
+
         $data = [
             'fournisseur_id' => $this->fournisseur_id,
             'date' => $this->date,
@@ -747,13 +777,16 @@ class Form extends Component
         // payments follow the order's supplier if it was changed
         \App\Models\ReglementFournisseur::where('commande_fournisseur_id', $this->commande->id)->where('fournisseur_id', '!=', $this->commande->fournisseur_id)
             ->update(['fournisseur_id' => $this->commande->fournisseur_id]);
+        \App\Models\ChequeEffetFournisseur::whereIn('reglement_fournisseur_id', \App\Models\ReglementFournisseur::where('commande_fournisseur_id', $this->commande->id)->pluck('id'))
+            ->update(['fournisseur_id' => $this->commande->fournisseur_id]);
 
         \App\Support\StockSync::commandeFournisseur($this->commande, $wasReceived);
         $this->commande->applyPurchasePrices($before);
 
-        session()->flash('success', $this->status === 'received'
+        session()->flash('success', ($this->status === 'received'
             ? 'Bon de commande enregistré : stock et prix d’achat mis à jour.'
-            : 'Bon de commande enregistré. Le stock changera quand il sera « Reçue ».');
+            : 'Bon de commande enregistré. Le stock changera quand il sera « Reçue ».')
+            .($this->transfere ? ' '.$this->messageTransfert() : ''));
 
         return $this->redirect(route('commande-fournisseurs.index'), navigate: true);
     }
