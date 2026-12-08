@@ -13,6 +13,7 @@
         <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets fournisseurs</h1>
         <div class="flex flex-wrap gap-2">
             <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer (PDF)</a>
+            <a href="{{ route('cheques.ecrire') }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-4 h-4" /> Écrire un chèque</a>
             <button wire:click="create" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un chèque / effet</button>
         </div>
     </div>
@@ -98,6 +99,7 @@
                                     @else
                                         <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-7 px-2 rounded-md bg-[#d92d20] text-xs font-semibold text-white hover:bg-[#b42318]">Annuler</button>
                                     @endif
+                                    @if ($c->type !== 'effet' && $c->status === 'en_attente')<a href="{{ route('cheques.ecrire', ['cheque' => $c->id]) }}" wire:navigate class="h-7 px-2 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 hover:border-zinc-900 align-middle inline-flex items-center gap-1" title="Écrire et imprimer ce chèque"><x-sp-icon name="printer" class="w-3.5 h-3.5" /> Écrire</a>@endif
                                     <button wire:click="edit({{ $c->id }})" class="h-7 px-2 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 hover:bg-[#ffd633] align-middle inline-flex items-center gap-1" title="Modifier"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>
                                     <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="p-1 rounded text-red-600 hover:text-red-700 align-middle" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                                 </td>
@@ -134,6 +136,7 @@
                             @else
                                 <button wire:click="markStatus({{ $c->id }}, 'en_attente')" class="h-8 px-3 rounded-md bg-[#d92d20] text-xs font-semibold text-white">Annuler</button>
                             @endif
+                            @if ($c->type !== 'effet' && $c->status === 'en_attente')<a href="{{ route('cheques.ecrire', ['cheque' => $c->id]) }}" wire:navigate class="h-8 px-3 rounded-md border border-gray-300 text-xs font-semibold text-gray-700 inline-flex items-center">Écrire</a>@endif
                             <button wire:click="edit({{ $c->id }})" class="h-8 px-3 rounded-md bg-[#ffcc00] text-xs font-semibold text-zinc-900 inline-flex items-center gap-1" title="Modifier"><x-sp-icon name="pencil" class="w-3.5 h-3.5" /> Modifier</button>
                             <button wire:click="delete({{ $c->id }})" wire:confirm="Supprimer ce chèque / effet ?" class="h-8 px-2 rounded-md text-red-600" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                         </div>

@@ -39,6 +39,7 @@ class Copilot
             ."- Dans l'historique, la mention [Outils utilisés : …] indique que ta réponse précédente s'appuyait vraiment sur les outils et que ses boutons sont valables : ne la refais pas et ne la corrige pas, sauf si l'utilisateur le demande.\n"
             ."- N'invente jamais un chiffre, un client, un produit ou un prix : utilise les outils. Si une information manque ou si plusieurs clients ou produits correspondent, pose une question courte.\n"
             ."- Pour un devis, une facture, un bon de livraison ou un bon de commande : cherche le client (ou fournisseur) et chaque produit, puis appelle preparer_document. Le document n'est PAS enregistré : dis à l'utilisateur d'ouvrir le formulaire pré-rempli avec le bouton, de vérifier puis d'enregistrer.\n"
+            ."- Pour écrire un chèque : appelle preparer_cheque (nom du bénéficiaire en lettres latines). Reprends le montant en lettres renvoyé par l'outil, ne l'écris jamais toi-même.\n"
             ."- Les prix du catalogue sont TTC pour la vente ; dans les documents les prix sont HT. « 175 DH HT » = prix_unitaire_ht 175 ; un prix TTC donné par l'utilisateur se convertit avec le taux de TVA du produit.\n"
             ."- Tu ne peux pas envoyer d'email ni de WhatsApp, ni modifier ou supprimer des données : dis-le simplement si on te le demande.\n"
             ."- Hors du travail de l'entreprise (stock, ventes, achats, documents), réponds brièvement que tu sers à la gestion dans Stokito.";

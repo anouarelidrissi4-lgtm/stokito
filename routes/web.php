@@ -780,6 +780,31 @@ Route::middleware(['auth'])->group(function () {
     Route::get('avoirs-fournisseurs/ajouter', \App\Livewire\AvoirsFournisseurs\Index::class)->name('avoirs-fournisseurs.create');
 
     Route::get('cheques-clients', \App\Livewire\ChequesClients\Index::class)->name('cheques-clients.index');
+    // écrire un chèque and print it on the bank's own cheque (2026-12-08)
+    Route::get('cheques/ecrire', \App\Livewire\Cheques\Ecrire::class)->name('cheques.ecrire');
+    Route::get('cheques/imprimer', function (\Illuminate\Http\Request $request) {
+        $m = \App\Models\ChequeModele::where('banque', trim((string) $request->query('banque')))->first();
+        $largeur = $m->largeur ?? \App\Support\ChequeLayout::LARGEUR;
+        $hauteur = $m->hauteur ?? \App\Support\ChequeLayout::HAUTEUR;
+        $papier = $m->papier ?? 'cheque';
+        $built = \App\Support\ChequeLayout::build(\App\Support\ChequeLayout::champs($m?->champs, $largeur, $hauteur), (float) $request->query('montant'),
+            (string) $request->query('beneficiaire'), (string) $request->query('date'), (string) $request->query('lieu'), \App\Models\Societe::current()->currency);
+        abort_if($built['errors'] !== [], 422, implode(' ', $built['errors']));
+        $ox = ($papier === 'a4c' ? (210 - $largeur) / 2 : 0) + ($m->decalage_x ?? 0);
+        $oy = $m->decalage_y ?? 0;
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.cheque', ['texts' => $built['texts'], 'ox' => $ox, 'oy' => $oy,
+            'largeur' => $largeur, 'hauteur' => $hauteur, 'essai' => $request->boolean('essai')]);
+        $papier === 'cheque' ? $pdf->setPaper([0, 0, $largeur * 72 / 25.4, $hauteur * 72 / 25.4]) : $pdf->setPaper('a4');
+
+        return $pdf->stream('cheque-'.now()->format('Ymd-Hi').'.pdf');
+    })->name('cheques.imprimer');
+    Route::get('cheques/modele/{id}/photo', function ($id) {
+        $m = \App\Models\ChequeModele::findOrFail($id);
+        abort_unless($m->photo_path && \Illuminate\Support\Facades\Storage::disk('local')->exists($m->photo_path), 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($m->photo_path);
+    })->whereNumber('id')->name('cheques.photo');
+
     // état des chèques clients for a due-date range, same filters as the screen (2026-12-08)
     Route::get('cheques-clients/pdf', function (\Illuminate\Http\Request $request) {
         abort_unless(auth()->user()->hasPermission('gestion_reglements_clients'), 403);

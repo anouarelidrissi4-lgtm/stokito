@@ -46,6 +46,15 @@ class CopilotTools
                     'lignes' => ['type' => 'array', 'items' => $line],
                     'notes' => ['type' => 'string'],
                 ], 'required' => ['type', 'lignes']]],
+            ['name' => 'preparer_cheque', 'description' => 'Prépare un chèque à imprimer : renvoie un lien vers « Écrire un chèque » pré-rempli. Le montant en lettres est calculé par le logiciel. Rien n’est enregistré ni imprimé ; l’utilisateur vérifie et imprime.',
+                'inputSchema' => ['type' => 'object', 'properties' => [
+                    'beneficiaire' => ['type' => 'string', 'description' => 'Nom en lettres latines'],
+                    'montant' => ['type' => 'number'],
+                    'banque' => ['type' => 'string'],
+                    'date' => ['type' => 'string', 'description' => 'AAAA-MM-JJ'],
+                    'echeance' => ['type' => 'string', 'description' => 'AAAA-MM-JJ'],
+                    'motif' => ['type' => 'string'],
+                ], 'required' => ['beneficiaire', 'montant']]],
             ['name' => 'statistiques', 'description' => 'Chiffre d’affaires (factures + caisse), encaissements, nombre de factures, meilleurs produits et clients sur une période.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'periode' => ['type' => 'string', 'enum' => ['aujourd_hui', 'hier', 'semaine', 'mois', 'mois_dernier', 'annee']],
@@ -67,6 +76,7 @@ class CopilotTools
                 'chercher_fournisseurs' => [self::fournisseurs((string) ($in['recherche'] ?? '')), null],
                 'chercher_produits' => [self::produits((string) ($in['recherche'] ?? '')), null],
                 'preparer_document' => self::preparer($in),
+                'preparer_cheque' => self::cheque($in),
                 'statistiques' => [$u->hasPermission('statistiques') || $u->hasPermission('factures_consulter') ? self::stats((string) ($in['periode'] ?? 'mois')) : ['erreur' => 'Accès refusé : droit « statistiques » nécessaire.'], null],
                 'factures_impayees' => [$u->hasPermission('factures_consulter') ? self::impayes($in['client_id'] ?? null) : ['erreur' => 'Accès refusé.'], null],
                 'stock' => [self::stock((string) ($in['recherche'] ?? ''), (bool) ($in['stock_bas_seulement'] ?? false)), null],
@@ -128,6 +138,24 @@ class CopilotTools
     }
 
     /** @return array{0: array, 1: ?array} */
+    protected static function cheque(array $in): array
+    {
+        $montant = round((float) ($in['montant'] ?? 0), 3);
+        $benef = mb_substr(trim((string) ($in['beneficiaire'] ?? '')), 0, 80);
+        if ($montant <= 0 || $montant >= 1000000000 || $benef === '') {
+            return [['erreur' => 'Il faut un bénéficiaire et un montant positif.'], null];
+        }
+        $day = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) ? $v : null;
+        $params = array_filter(['beneficiaire' => $benef, 'montant' => $montant, 'banque' => mb_substr(trim((string) ($in['banque'] ?? '')), 0, 100),
+            'date' => $day($in['date'] ?? null), 'echeance' => $day($in['echeance'] ?? null), 'motif' => mb_substr(trim((string) ($in['motif'] ?? '')), 0, 100)]);
+        $cur = Societe::current()->currency ?: 'MAD';
+
+        return [[
+            'ok' => true, 'beneficiaire' => $benef, 'montant' => Fmt::money($montant).' '.$cur, 'en_lettres' => MontantEnLettres::format($montant, $cur),
+            'note' => 'Le bouton sous votre réponse ouvre le chèque pré-rempli ; rien n’est imprimé ni enregistré avant que l’utilisateur le fasse.',
+        ], ['label' => 'Ouvrir le chèque — '.$benef, 'url' => route('cheques.ecrire', $params)]];
+    }
+
     protected static function preparer(array $in): array
     {
         $u = auth()->user();
