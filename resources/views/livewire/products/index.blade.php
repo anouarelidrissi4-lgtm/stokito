@@ -52,7 +52,7 @@
             <button wire:click="create" class="col-span-2 sm:col-span-1 justify-center flex items-center gap-1.5 bg-[#16a34a] text-white px-3 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">
                 <span>+</span> Ajouter un produit
             </button>
-            <button wire:click="exportExcel" class="justify-center flex items-center gap-1.5 bg-[#107c41] text-white border border-[#107c41] px-3 py-2 text-sm font-semibold hover:bg-[#0c6634] rounded-lg">
+            <button wire:click="exportExcel" class="sp-dl justify-center flex items-center gap-1.5 bg-[#107c41] text-white border border-[#107c41] px-3 py-2 text-sm font-semibold hover:bg-[#0c6634] rounded-lg">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="currentColor" opacity=".25"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
                 Exporter Excel
             </button>
@@ -60,7 +60,7 @@
                 <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="currentColor" opacity=".25"/><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
                 Importer Excel
             </button>
-            <a :href="printUrl()" target="_blank" rel="noopener" class="justify-center flex items-center gap-1.5 bg-white text-zinc-900 border border-zinc-200 px-3 py-2 text-sm font-semibold hover:bg-zinc-100 rounded-lg">
+            <a :href="printUrl()" target="_blank" rel="noopener" class="sp-dl justify-center flex items-center gap-1.5 bg-white text-zinc-900 border border-zinc-200 px-3 py-2 text-sm font-semibold hover:bg-zinc-100 rounded-lg">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a1 1 0 001 1h8a1 1 0 001-1v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a1 1 0 00-1-1H6a1 1 0 00-1 1zm2 0h6v3H7V4zm6 10v3H7v-5h6v2z" /></svg>
                 Imprimer
             </a>
@@ -314,7 +314,7 @@
         <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showImportModal', false); bd = false">
             <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
                 <h2 class="text-lg font-semibold mb-2 text-gray-900">Importer des produits (Excel)</h2>
-                <p class="text-sm text-gray-500 mb-3">Fichier Excel (.xlsx), LibreOffice (.ods) ou CSV. Le plus simple : cliquez sur <button type="button" wire:click="exportExcel" class="underline font-semibold text-gray-800">Exporter Excel</button>, complétez le fichier puis importez-le. Un produit est retrouvé par sa <b>référence</b> ; s'il n'existe pas, il est créé. Une case vide ne change rien.</p>
+                <p class="text-sm text-gray-500 mb-3">Fichier Excel (.xlsx), LibreOffice (.ods) ou CSV. Le plus simple : cliquez sur <button type="button" wire:click="exportExcel" class="sp-dl underline font-semibold text-gray-800">Exporter Excel</button>, complétez le fichier puis importez-le. Un produit est retrouvé par sa <b>référence</b> ; s'il n'existe pas, il est créé. Une case vide ne change rien.</p>
                 <input wire:model="importFile" type="file" accept=".xlsx,.ods,.csv" class="w-full rounded-md border-gray-300 text-sm mb-1">
                 @error('importFile') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
                 <div wire:loading wire:target="importFile" class="text-xs text-gray-400">Téléversement...</div>

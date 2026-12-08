@@ -20,7 +20,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3" data-sp="bulk-bar">
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ $selected ? route('factures.pdf-selection', ['ids' => implode(',', $selected)]) : '#' }}" x-data="{ vide: false }" @if ($selected) target="_blank" rel="noopener" @else x-on:click.prevent="vide = true" @endif class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Factures<span x-show="vide && {{ $selected ? 'false' : 'true' }}" x-cloak class="font-normal">: cochez une ligne</span></a>
+            <a href="{{ $selected ? route('factures.pdf-selection', ['ids' => implode(',', $selected)]) : '#' }}" x-data="{ vide: false }" @if ($selected) target="_blank" rel="noopener" @else x-on:click.prevent="vide = true" @endif class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Factures<span x-show="vide && {{ $selected ? 'false' : 'true' }}" x-cloak class="font-normal">: cochez une ligne</span></a>
             @if (auth()->user()->hasPermission('factures_supprimer') && count($selected) > 0)
             <button type="button" wire:click="deleteSelected" wire:confirm="Supprimer les {{ count($selected) }} facture(s) sélectionnée(s) ?" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#d92d20] text-white hover:bg-[#b42318]"><x-sp-icon name="trash" class="w-4 h-4" /> Supprimer la sélection ({{ count($selected) }})</button>
             @endif

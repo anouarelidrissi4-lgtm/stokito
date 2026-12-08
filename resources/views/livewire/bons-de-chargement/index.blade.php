@@ -27,7 +27,7 @@
         </div>
         <div x-show="sel.length" x-cloak class="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#ffcc00]/20 border-b border-amber-300">
             <span class="text-sm font-semibold text-zinc-900" x-text="sel.length + (sel.length > 1 ? ' bons de chargement sélectionnés' : ' bon de chargement sélectionné')"></span>
-            <a :href="url + '?ids=' + sel.join(',')" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-700">
+            <a :href="url + '?ids=' + sel.join(',')" target="_blank" rel="noopener" class="sp-dl inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-700">
                 <x-sp-icon name="printer" class="w-4 h-4" /> Imprimer la sélection
             </a>
             <button type="button" @click="if (confirm('Supprimer ' + sel.length + ' bon(s) de chargement ? C’est définitif.')) { $wire.deleteSelection(sel); sel = [] }" class="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]">

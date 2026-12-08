@@ -25,7 +25,7 @@
         @if (is_array(session('gtm_event')))@include('partials.analytics')@endif
         <style>@media (max-width: 767px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}</style>
 </head>
-    <body class="sp-app antialiased bg-zinc-50" x-data="{ nav: false }" @keydown.escape.window="nav = false">
+    <body class="sp-app antialiased bg-zinc-50 {{ auth()->user()?->hasPermission('telecharger') ? '' : 'sp-no-dl' }}" x-data="{ nav: false }" @keydown.escape.window="nav = false">
         <div class="min-h-screen flex flex-col">
 
             <!-- Top bar -->

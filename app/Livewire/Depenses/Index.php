@@ -204,6 +204,7 @@ class Index extends Component
 
     public function export()
     {
+        abort_unless(auth()->user()->hasPermission('telecharger'), 403, \App\Http\Middleware\ProtegeTelechargements::REFUS);
         $rows = $this->filtered()->with(['fournisseur', 'tresorerieCompte'])->orderBy('date')->orderBy('id')->get();
         $name = 'depenses-'.($this->mois === 'tout' ? 'tout' : $this->mois).'.csv';
 

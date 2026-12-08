@@ -10,6 +10,7 @@ namespace App\Support;
 class Permissions
 {
     public const ALL = [
+        'telecharger' => 'Télécharger, imprimer et envoyer (PDF, Excel, WhatsApp, email)',
         // --- Colonne 1 ---
         'bons_chargement' => 'Bons de chargement',
         'caisse' => 'Caisse : Encaisser',

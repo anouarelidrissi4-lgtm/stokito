@@ -250,3 +250,11 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
     table.sp-model > thead > tr > th { line-height: 1.15; }
     table.sp-model > tbody > tr > td { font-size: 12.5px; }
 }
+
+/* printing and downloading only with the right « telecharger » (2026-12-08); the server refuses them too */
+body.sp-no-dl .sp-dl,
+body.sp-no-dl a[href*="/imprimer"]:not([href*="caisse/"]):not([href*="cheques/imprimer"]),
+body.sp-no-dl a[href$="/pdf"], body.sp-no-dl a[href*="/pdf?"], body.sp-no-dl a[href*="pdf-selection"], body.sp-no-dl a[href$="/xml"],
+body.sp-no-dl a[href*="/ticket"]:not([href*="caisse/"]), body.sp-no-dl a[href*="/justificatif"], body.sp-no-dl a[href*="/archive"],
+body.sp-no-dl a[href*="mes-donnees"], body.sp-no-dl a[href*="%2Fd%2F"], body.sp-no-dl a[href*="%2Freleve"] { display: none !important; }
+@media print { body.sp-no-dl > * { display: none !important; } }

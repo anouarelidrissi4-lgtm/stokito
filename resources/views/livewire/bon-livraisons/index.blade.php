@@ -29,13 +29,13 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3" data-sp="bulk-bar">
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" x-on:click="print('')" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Bons livraison</button>
-            <button type="button" x-on:click="print('sans_prix=1&amp;')" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-[#d4a900] bg-white text-zinc-900 hover:bg-[#fff3c4]"><x-sp-icon name="printer" class="w-4 h-4" /> BL sans prix</button>
+            <button type="button" x-on:click="print('')" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Bons livraison</button>
+            <button type="button" x-on:click="print('sans_prix=1&amp;')" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-[#d4a900] bg-white text-zinc-900 hover:bg-[#fff3c4]"><x-sp-icon name="printer" class="w-4 h-4" /> BL sans prix</button>
             @if (auth()->user()->hasPermission('bl_facturer'))
             <button type="button" x-on:click="invoice()" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-800 bg-white text-zinc-900 hover:bg-zinc-100"><x-sp-icon name="doc" class="w-4 h-4" /> Générer facture</button>
             @endif
             @if ($chargement)
-            <button type="button" x-on:click="load()" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-700"><x-sp-icon name="printer" class="w-4 h-4" /> Bons chargement</button>
+            <button type="button" x-on:click="load()" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-700"><x-sp-icon name="printer" class="w-4 h-4" /> Bons chargement</button>
             @endif
             <span x-show="msg" x-cloak x-text="msg" class="text-sm font-semibold text-red-600"></span>
         </div>

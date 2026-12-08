@@ -21,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureProjectActive::class,
             \App\Http\Middleware\EnsureCodeVerified::class,
             \App\Http\Middleware\TrackLastSeen::class,
+            \App\Http\Middleware\ProtegeTelechargements::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

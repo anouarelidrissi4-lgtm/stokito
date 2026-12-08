@@ -23,7 +23,7 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3" data-sp="bulk-bar">
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" x-on:click="if (! sel.length) { msg = 'Cochez au moins une ligne.'; return } msg = ''; window.open(url + '?ids=' + sel.join(','), '_blank')" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Devis</button>
+            <button type="button" x-on:click="if (! sel.length) { msg = 'Cochez au moins une ligne.'; return } msg = ''; window.open(url + '?ids=' + sel.join(','), '_blank')" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Devis</button>
             @if (auth()->user()->hasPermission('devis_valider'))
             <button type="button" x-on:click="if (sel.length !== 1) { msg = 'Cochez un seul devis.'; return } msg = ''; $wire.convertToFacture(sel[0])" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-800 bg-white text-zinc-900 hover:bg-zinc-100"><x-sp-icon name="doc" class="w-4 h-4" /> Générer facture</button>
             <button type="button" x-on:click="if (sel.length !== 1) { msg = 'Cochez un seul devis.'; return } msg = ''; $wire.convertToBonLivraison(sel[0])"  class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-700"><x-sp-icon name="truck" class="w-4 h-4" /> Générer BL</button>

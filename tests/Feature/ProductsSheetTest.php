@@ -107,7 +107,7 @@ class ProductsSheetTest extends TestCase
         // an employee without the purchase-price right never gets that column, even if posted
         $emp = new \App\Models\User();
         $emp->forceFill(['name' => 'Emp', 'email' => uniqid('e').'@example.test', 'password' => bcrypt('secret-pass-123'), 'role' => 'user', 'status' => 'active',
-            'project_id' => $admin->project_id, 'is_demo' => false, 'email_verified_at' => now(), 'permissions' => ['produits_consulter']])->save();
+            'project_id' => $admin->project_id, 'is_demo' => false, 'email_verified_at' => now(), 'permissions' => ['produits_consulter', 'telecharger']])->save();
         $this->actingAs($emp);
         Livewire::test(Index::class)->call('saveColumns', [['key' => 'achat', 'visible' => true]]);
         $this->assertNotContains('achat', array_column($emp->fresh()->ui_prefs['products_columns'], 'key'));

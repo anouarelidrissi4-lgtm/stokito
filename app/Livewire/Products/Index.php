@@ -339,6 +339,7 @@ class Index extends Component
     /** the selected products only */
     public function exportSelection(array $ids)
     {
+        abort_unless(auth()->user()->hasPermission('telecharger'), 403, \App\Http\Middleware\ProtegeTelechargements::REFUS);
         $path = ProductSheet::export(Product::with(['category', 'brand', 'fournisseur'])->whereIn('id', array_map('intval', $ids))->orderBy('name')->get(),
             auth()->user()->hasPermission('produits_prix_achat'));
 
@@ -350,6 +351,7 @@ class Index extends Component
     /** Real .xlsx export of the filtered list (2026-11-25, the old comma CSV opened in one column in Excel FR). */
     public function exportExcel()
     {
+        abort_unless(auth()->user()->hasPermission('telecharger'), 403, \App\Http\Middleware\ProtegeTelechargements::REFUS);
         $path = ProductSheet::export($this->filteredQuery()->get(), auth()->user()->hasPermission('produits_prix_achat'));
 
         return response()->download($path, 'produits-'.now()->format('Y-m-d').'.xlsx', [

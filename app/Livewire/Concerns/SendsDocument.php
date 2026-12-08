@@ -19,6 +19,7 @@ trait SendsDocument
 
     public function openSend(int $id): void
     {
+        abort_unless(auth()->user()->hasPermission('telecharger'), 403, \App\Http\Middleware\ProtegeTelechargements::REFUS);
         $doc = ($this->sendModelClass())::with('client')->findOrFail($id);
         $d = DocumentSender::defaults($doc);
         $this->sendId = $doc->id;
@@ -31,6 +32,7 @@ trait SendsDocument
 
     public function sendDocument(): void
     {
+        abort_unless(auth()->user()->hasPermission('telecharger'), 403, \App\Http\Middleware\ProtegeTelechargements::REFUS);
         $this->validate([
             'sendTo' => 'required|email:rfc|max:255',
             'sendSujet' => 'required|string|max:200',
