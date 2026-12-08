@@ -50,11 +50,13 @@ class Prospect extends Model
 "
             ."Stokito kay-3awnek f stock, devis w factures, w t-3ref ch7al credit 3nd kol client.
 "
-            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek. Dkhol chouf kifach kay-khdem: https://stokito.com/maroc
+            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek.
 "
             ."Ila 7tajiti ay mosa3ada, mer7ba.
 "
-            ."Pages dyalna:
+            ."Site w pages dyalna:
+"
+            ."https://stokito.com
 "
             ."Facebook: https://www.facebook.com/stokitoapp
 "
