@@ -54,7 +54,7 @@ class Prospect extends Model
 "
             ."Ila 7tajiti ay mosa3ada, mer7ba.
 "
-            .'Nsift lik video? Ila ma mhtemch, golha liya w ma n-3awdch nsift.';
+            .'Nsift lik video? Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
 
     public function whatsappUrl(): string
