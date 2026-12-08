@@ -1,6 +1,6 @@
 {{-- SEO page (FR), 2026-12-08 — "logiciel inventaire" (1 000, KD 22, CPC $5.04), Semrush FR. SERP = "free software" lists, so the
      page stays on stock counting and answers the choosing questions honestly. How-to lives in /inventaire-de-stock.
-     App facts checked in app/Livewire/Inventaire/Form.php: counts live in the page until validation (nothing saved before),
+     App facts checked in app/Livewire/Inventaire/Form.php: counts are saved as a draft per user (App\Support\InventaireDraft),
      system stock always visible, integer quantities, gap valued at the product purchase price, barcode = exact search.
      Screenshots: temporary copy of the app with demo data (stockpilot-seo/logiciel-inventaire/shots.py). --}}
 @php
@@ -10,7 +10,7 @@
     $faqs = [
         ['Existe-t-il un logiciel d’inventaire gratuit ?', 'Oui. L’inventaire fait partie du plan gratuit de Stokito, sans carte bancaire. Les limites du plan gratuit portent sur le nombre de factures ('.$free.' par mois) et sur les fonctions IA, pas sur l’inventaire.'],
         ['Faut-il installer un logiciel ?', 'Non. Stokito s’utilise dans le navigateur, sur ordinateur, tablette ou téléphone, avec une connexion Internet.'],
-        ['Peut-on faire l’inventaire avec un téléphone ?', 'Oui, dans le navigateur du téléphone. Sur un petit écran, faites glisser le tableau vers la gauche pour voir la colonne des écarts.'],
+        ['Peut-on faire l’inventaire avec un téléphone ?', 'Oui, dans le navigateur du téléphone : le produit, la quantité comptée et l’écart tiennent sur l’écran, et la saisie est enregistrée si vous quittez la page.'],
         ['Peut-on utiliser une douchette code-barres ?', 'Oui pour trouver un produit : la douchette écrit le code dans la recherche. La quantité comptée se saisit ensuite ; chaque lecture n’ajoute pas une unité.'],
         ['Peut-on importer ses produits depuis Excel ?', 'Oui. Les produits s’importent avec leurs références, désignations, catégories, unités, prix et quantités, puis vous les vérifiez avec un premier inventaire.'],
         ['Quelle différence avec un logiciel de gestion de stock ?', 'La gestion de stock suit les entrées et les sorties au quotidien. L’inventaire vérifie, par un comptage, que le stock enregistré correspond à ce qui est en magasin. Stokito fait les deux.'],
@@ -105,7 +105,7 @@
                         ['Peut-on compter une seule famille de produits ?', 'Oui', 'filtre par catégorie'],
                         ['La valeur des écarts est-elle calculée ?', 'Oui', 'au prix d’achat de la fiche produit'],
                         ['Fonctionne-t-il sans Internet ?', 'Non', 'une connexion est nécessaire'],
-                        ['Peut-on interrompre un comptage et le reprendre ?', 'Non', 'ce qui n’est pas validé est perdu si vous quittez la page : validez famille par famille'],
+                        ['Peut-on interrompre un comptage et le reprendre ?', 'Oui', 'la saisie est enregistrée au fur et à mesure, et un produit dont le stock a bougé entre-temps est signalé'],
                         ['Peut-on masquer le stock théorique pendant le comptage ?', 'Non', 'pour compter à l’aveugle, utilisez d’abord la feuille à imprimer'],
                         ['Les quantités décimales sont-elles acceptées ?', 'Non', 'nombres entiers seulement'],
                         ['Gère-t-il plusieurs dépôts ?', 'Non', 'un seul stock par entreprise'],

@@ -8,6 +8,7 @@ use App\Models\Inventaire;
 use App\Models\InventaireItem;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Support\InventaireDraft;
 use App\Support\Tenant;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -35,13 +36,71 @@ class Form extends Component
 
     public string $notes = '';
 
+    /** product_id => system stock when its quantity was typed */
+    public array $seen = [];
+
+    /** « il y a 5 minutes » when a saved draft was reopened */
+    public ?string $restored = null;
+
     public function mount($inventaireId = null)
     {
         $this->requirePermission('inventaire');
         $this->inventaireId = $inventaireId ? (int) $inventaireId : null;
         if ($this->inventaireId) {
             Inventaire::findOrFail($this->inventaireId); // scoped: 404 for another project
+        } elseif ($draft = InventaireDraft::get()) {
+            $this->counted = $draft['counted'];
+            $this->seen = $draft['seen'];
+            $this->notes = $draft['notes'];
+            $this->restored = $draft['at']->locale('fr')->diffForHumans();
         }
+    }
+
+    public function updatedCounted($value, $key = null): void
+    {
+        if ($key === null) {
+            return;
+        }
+        $id = (int) $key;
+        $stock = Product::whereKey($id)->value('stock_qty');
+        if ($value === '' || $value === null || $stock === null) {
+            unset($this->counted[$id], $this->seen[$id]);
+        } else {
+            $this->seen[$id] = (int) $stock;
+        }
+        $this->saveDraft();
+    }
+
+    public function updatedNotes(): void
+    {
+        $this->saveDraft();
+    }
+
+    /** The quantity was checked again after the stock moved: keep it. */
+    public function confirmCount(int $id): void
+    {
+        $stock = Product::whereKey($id)->value('stock_qty');
+        if ($stock !== null && isset($this->counted[$id])) {
+            $this->seen[$id] = (int) $stock;
+            $this->saveDraft();
+        }
+    }
+
+    public function startOver(): void
+    {
+        $this->counted = $this->seen = [];
+        $this->notes = '';
+        $this->restored = null;
+        $this->saveDraft();
+    }
+
+    protected function saveDraft(): void
+    {
+        if ($this->inventaireId) {
+            return;
+        }
+        $this->requirePermission('inventaire');
+        InventaireDraft::put(array_filter($this->counted, fn ($v) => $v !== '' && $v !== null), $this->seen, $this->notes);
     }
 
     /** Fill the empty inputs of the visible products with their current stock. */
@@ -50,13 +109,16 @@ class Form extends Component
         foreach ($this->products()->get() as $p) {
             if (($this->counted[$p->id] ?? '') === '') {
                 $this->counted[$p->id] = (string) $p->stock_qty;
+                $this->seen[$p->id] = (int) $p->stock_qty;
             }
         }
+        $this->saveDraft();
     }
 
     public function resetCounts(): void
     {
-        $this->counted = [];
+        $this->counted = $this->seen = [];
+        $this->saveDraft();
     }
 
     protected function countedValues(): array
@@ -116,6 +178,7 @@ class Form extends Component
             return $inv;
         });
 
+        InventaireDraft::forget();
         session()->flash('success', "Inventaire {$inv->numero} validé : stock mis à jour pour {$inv->nb_ecarts} produit(s).");
 
         return $this->redirect(route('inventaire.show', $inv->id), navigate: true);
@@ -142,13 +205,16 @@ class Form extends Component
 
         $values = $this->countedValues();
         $all = Product::whereIn('id', array_keys($values))->get(['id', 'stock_qty', 'purchase_price'])->keyBy('id');
-        $gaps = collect($values)->filter(fn ($q, $id) => isset($all[$id]) && $q !== (int) $all[$id]->stock_qty);
+        $values = array_intersect_key($values, $all->all()); // a product deleted since the draft is not counted
+        $gaps = collect($values)->filter(fn ($q, $id) => $q !== (int) $all[$id]->stock_qty);
+        $moved = collect($values)->keys()->filter(fn ($id) => isset($this->seen[$id]) && (int) $this->seen[$id] !== (int) $all[$id]->stock_qty);
 
         return view('livewire.inventaire.form', [
             'products' => $this->products()->get(),
             'categories' => Category::orderBy('name')->get(),
             'nbCounted' => count($values),
             'nbGaps' => $gaps->count(),
+            'moved' => $moved->flip(),
             'gapValue' => $gaps->sum(fn ($q, $id) => ($q - (int) $all[$id]->stock_qty) * (float) $all[$id]->purchase_price),
             'seePrice' => $seePrice,
         ])->layout('layouts.app');

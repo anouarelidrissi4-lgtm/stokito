@@ -19,8 +19,8 @@
                 <thead class="bg-slate-50">
                     <tr>
                         <th class="px-4 py-3 text-start text-xs font-semibold text-slate-500 uppercase">Produit</th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Stock système</th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Compté</th>
+                        <th class="hidden sm:table-cell print:table-cell px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Stock système</th>
+                        <th class="hidden sm:table-cell print:table-cell px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Compté</th>
                         <th class="px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Écart</th>
                         @if ($seePrice)<th class="px-4 py-3 text-end text-xs font-semibold text-slate-500 uppercase">Valeur écart</th>@endif
                     </tr>
@@ -31,9 +31,10 @@
                             <td class="px-4 py-2.5">
                                 <div class="text-sm font-medium text-slate-900">{{ $i->product->name ?? '-' }}</div>
                                 <div class="text-xs text-slate-500">{{ $i->product->reference ?? '' }}</div>
+                                <div class="sm:hidden print:hidden text-xs text-slate-600">Système {{ $i->stock_systeme }} · Compté <strong>{{ $i->stock_compte }}</strong></div>
                             </td>
-                            <td class="px-4 py-2.5 text-end text-sm text-slate-600">{{ $i->stock_systeme }}</td>
-                            <td class="px-4 py-2.5 text-end text-sm text-slate-900 font-medium">{{ $i->stock_compte }}</td>
+                            <td class="hidden sm:table-cell print:table-cell px-4 py-2.5 text-end text-sm text-slate-600">{{ $i->stock_systeme }}</td>
+                            <td class="hidden sm:table-cell print:table-cell px-4 py-2.5 text-end text-sm text-slate-900 font-medium">{{ $i->stock_compte }}</td>
                             <td class="px-4 py-2.5 text-end text-sm font-semibold {{ $i->ecart === 0 ? 'text-emerald-600' : ($i->ecart > 0 ? 'text-indigo-600' : 'text-rose-600') }}">{{ $i->ecart === 0 ? 'OK' : ($i->ecart > 0 ? '+'.$i->ecart : $i->ecart) }}</td>
                             @if ($seePrice)<td class="px-4 py-2.5 text-end text-sm text-slate-600 whitespace-nowrap">{{ $i->ecart ? \App\Support\Fmt::money($i->ecart * (float) $i->purchase_price) : '' }}</td>@endif
                         </tr>
@@ -41,7 +42,7 @@
                 </tbody>
                 @if ($seePrice)
                     <tfoot class="bg-slate-50">
-                        <tr><td colspan="4" class="px-4 py-3 text-end text-sm font-semibold text-slate-700">Valeur totale des écarts (prix d'achat)</td>
+                        <tr><td colspan="2" class="sm:hidden print:hidden px-4 py-3 text-end text-sm font-semibold text-slate-700">Total des écarts</td><td colspan="4" class="hidden sm:table-cell print:table-cell px-4 py-3 text-end text-sm font-semibold text-slate-700">Valeur totale des écarts (prix d'achat)</td>
                             <td class="px-4 py-3 text-end text-sm font-bold {{ $value < 0 ? 'text-rose-600' : 'text-indigo-600' }} whitespace-nowrap">{{ \App\Support\Fmt::money($value) }}</td></tr>
                     </tfoot>
                 @endif

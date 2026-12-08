@@ -10,6 +10,13 @@
     </div>
 
 
+    @if ($draft)
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-[#fff8db] px-4 py-3 text-sm text-zinc-800">
+            <span><strong>Un inventaire est en cours</strong> : {{ count($draft['counted']) }} produit(s) saisi(s), {{ $draft['at']->locale('fr')->diffForHumans() }}.</span>
+            <a href="{{ route('inventaire.create') }}" wire:navigate class="inline-flex h-9 items-center rounded-lg bg-zinc-900 px-4 font-semibold text-white">Reprendre</a>
+        </div>
+    @endif
+
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100">

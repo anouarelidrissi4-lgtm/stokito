@@ -46,6 +46,7 @@ class CompanyRemoval
         'depenses_recurrentes' => true,
         'employes' => true,
         'stock_movements' => true,
+        'inventaire_brouillons' => true,
         'inventaires' => true,
         'factures' => true,
         'bon_livraisons' => true,

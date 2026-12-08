@@ -42,7 +42,7 @@ class DemoReset extends Command
         'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
         'cheques_effets_fournisseurs', 'mouvements_bancaires', 'bons_de_chargement',
         'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'stock_movements',
-        'rappels', 'documents_externes', 'inventaires', 'products', 'categories', 'brands', 'clients',
+        'rappels', 'documents_externes', 'inventaire_brouillons', 'inventaires', 'products', 'categories', 'brands', 'clients',
         'fournisseurs', 'tresorerie_comptes', 'societe',
     ];
 
