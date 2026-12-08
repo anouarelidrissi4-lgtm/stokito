@@ -699,38 +699,9 @@ Route::middleware(['auth'])->group(function () {
     })->name('factures-achat.pdf');
     Route::get('commande-fournisseurs/{commandeId}/pdf', function ($commandeId) {
         abort_unless(auth()->user()->hasPermission('gestion_commandes_fournisseurs'), 403);
-        $commande = \App\Models\CommandeFournisseur::with(['fournisseur', 'items.product'])->findOrFail($commandeId);
-        $societe = \App\Models\Societe::current();
+        $commande = \App\Models\CommandeFournisseur::findOrFail($commandeId);
 
-        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', [
-            'societe' => $societe,
-            'title' => 'Bon de commande',
-            'sansTva' => (bool) $commande->sans_tva,
-            'numero' => $commande->numero,
-            'date' => $commande->date->format('d/m/Y'),
-            'dueDate' => null,
-            'status' => $commande->status,
-            'partyLabel' => 'Fournisseur',
-            'party' => $commande->fournisseur,
-            'items' => $commande->items->map(fn ($i) => [
-                'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
-                'unit' => $i->product->unit ?? '',
-                'quantity' => $i->quantity,
-                'unit_price' => $i->unit_price,
-                'total' => $i->total,
-            ]),
-            'showPrices' => true,
-            'totals' => [
-                'brut' => $commande->montantBrutHt(),
-                'remise' => $commande->montantRemise(),
-                'ht' => $commande->total_ht,
-                'tva_rate' => $commande->tva_rate,
-                'ttc' => $commande->total,
-            ],
-            'notes' => null,
-        ]);
-
-        return $pdf->download($commande->numero.'.pdf');
+        return \App\Support\DocumentPdf::commandeFournisseur($commande)->download($commande->numero.'.pdf');
     })->name('commande-fournisseurs.pdf');
 
     Route::get('tresorerie/comptes-bancaires', \App\Livewire\TresorerieComptes\Index::class)->name('tresorerie.comptes-bancaires')->defaults('type', 'banque');
@@ -888,6 +859,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('blog-admin/create', \App\Livewire\BlogAdmin\Form::class)->name('blog-admin.create');
     Route::get('blog-admin/{postId}/edit', \App\Livewire\BlogAdmin\Form::class)->name('blog-admin.edit');
     Route::get('ma-societe', \App\Livewire\Societe\Edit::class)->name('societe.edit');
+    // « Télécharger toutes mes données » (2026-12-08): the company admin only
+    Route::get('ma-societe/mes-donnees', function (\Illuminate\Http\Request $request) {
+        $user = auth()->user();
+        abort_unless($user->project_id && $user->isAdmin() && ! $user->isDemo(), 403);
+        $parts = \App\Support\CompanyExport::parts();
+        $part = min(max((int) $request->query('partie', 1), 1), $parts);
+        set_time_limit(600);
+        $name = 'stokito-donnees-'.now()->format('Y-m-d').($parts > 1 ? '-partie-'.$part : '').'.zip';
+
+        return response()->download((new \App\Support\CompanyExport($user))->zip($part), $name)->deleteFileAfterSend();
+    })->middleware('throttle:30,10')->name('societe.export');
     Route::get('abonnement', \App\Livewire\Abonnement\Index::class)->name('abonnement');
     Route::get('abonnement/payer', \App\Livewire\Abonnement\Checkout::class)->name('abonnement.checkout');
 

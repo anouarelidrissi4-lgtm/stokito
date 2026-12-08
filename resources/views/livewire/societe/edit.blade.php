@@ -342,5 +342,19 @@
         </div>
     </div>
 
+    @if (auth()->user()->project_id && auth()->user()->isAdmin() && ! auth()->user()->isDemo())
+        @php($parts = \App\Support\CompanyExport::parts())
+        <div id="mes-donnees" class="bg-white shadow rounded-lg p-6 mt-6">
+            <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wide mb-2">Mes données</h2>
+            <p class="text-sm text-gray-600 mb-4">Gardez une copie chez vous : un fichier ZIP avec un classeur Excel de tous vos enregistrements, les PDF de vos documents et les fichiers que vous avez ajoutés. Rangez-le sur votre ordinateur, un disque externe ou votre Drive.</p>
+            <div class="flex flex-wrap gap-2">
+                @for ($i = 1; $i <= $parts; $i++)
+                    <a href="{{ route('societe.export', $parts > 1 ? ['partie' => $i] : []) }}" class="inline-block bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $parts > 1 ? 'Télécharger la partie '.$i.' sur '.$parts : 'Télécharger toutes mes données' }}</a>
+                @endfor
+            </div>
+            <p class="text-xs text-gray-400 mt-3">La préparation peut prendre quelques minutes si vous avez beaucoup de documents.</p>
+        </div>
+    @endif
+
     <livewire:societe.menu-editor />
 </div>

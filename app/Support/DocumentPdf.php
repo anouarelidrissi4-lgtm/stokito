@@ -148,6 +148,41 @@ class DocumentPdf
             'showHeader' => $type === 'facture' ? $societe->facture_type !== 'sans_entete' : true]);
     }
 
+    /** one purchase order (2026-12-08, was in the route) */
+    public static function commandeFournisseur(\App\Models\CommandeFournisseur $commande): \Barryvdh\DomPDF\PDF
+    {
+        $commande->loadMissing(['fournisseur', 'items.product']);
+        $societe = \App\Models\Societe::current();
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', [
+            'societe' => $societe,
+            'title' => 'Bon de commande',
+            'sansTva' => (bool) $commande->sans_tva,
+            'numero' => $commande->numero,
+            'date' => $commande->date->format('d/m/Y'),
+            'dueDate' => null,
+            'status' => $commande->status,
+            'partyLabel' => 'Fournisseur',
+            'party' => $commande->fournisseur,
+            'items' => $commande->items->map(fn ($i) => [
+                'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
+                'unit' => $i->product->unit ?? '',
+                'quantity' => $i->quantity,
+                'unit_price' => $i->unit_price,
+                'total' => $i->total,
+            ]),
+            'showPrices' => true,
+            'totals' => [
+                'brut' => $commande->montantBrutHt(),
+                'remise' => $commande->montantRemise(),
+                'ht' => $commande->total_ht,
+                'tva_rate' => $commande->tva_rate,
+                'ttc' => $commande->total,
+            ],
+            'notes' => null,
+        ]);
+    }
+
     /** view data of one delivery note (2026-11-27, was in the route) */
     public static function bonLivraisonData(\App\Models\BonLivraison $bl, bool $sansPrix = false): array
     {
