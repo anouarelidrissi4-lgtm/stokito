@@ -201,7 +201,7 @@
         </div>
 
         <h2 id="plateforme">Et la plateforme agréée ?</h2>
-        <p>À partir de votre date d’obligation, une facture entre entreprises établies en France doit être transmise par une <strong>plateforme agréée</strong> (la liste est publiée sur impots.gouv.fr). Pour être clair :</p>
+        <p>À partir de votre date d’obligation, une facture entre entreprises établies en France doit être transmise par une <strong>plateforme agréée</strong> (la liste est publiée sur impots.gouv.fr), qui trouve celle de votre client dans l’<a href="{{ route('seo.annuaire-efacture') }}">annuaire de la facturation électronique</a>. Pour être clair :</p>
         <ul>
             <li>Stokito <strong>n’est pas une plateforme agréée</strong>. Il produit des factures au format Factur-X EN 16931, l’un des trois formats que les plateformes agréées doivent accepter ;</li>
             <li>si votre plateforme accepte le dépôt de fichiers Factur-X, vous pouvez y déposer le PDF tel quel ;</li>

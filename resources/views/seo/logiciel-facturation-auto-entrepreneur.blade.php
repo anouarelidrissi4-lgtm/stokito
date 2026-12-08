@@ -166,7 +166,7 @@
         <ul>
             <li>depuis le <strong>1er septembre 2026</strong>, toutes les entreprises doivent pouvoir <strong>recevoir</strong> des factures électroniques via une plateforme agréée ;</li>
             <li>à partir du <strong>1er septembre 2027</strong>, les micro-entreprises devront aussi <strong>émettre</strong> leurs factures entre entreprises sous forme électronique et transmettre les données de leurs ventes aux particuliers (e-reporting) ;</li>
-            <li>l’émission passe par une <strong>plateforme agréée</strong>, que vous choisissez librement.</li>
+            <li>l’émission passe par une <strong>plateforme agréée</strong>, que vous choisissez librement ; c’est elle qui vous fait figurer dans l’<a href="{{ route('seo.annuaire-efacture') }}">annuaire de la facturation électronique</a>.</li>
         </ul>
         <p>Stokito crée chaque facture au format <a href="{{ $factur }}">Factur-X</a> (PDF lisible avec le fichier XML EN 16931 à l’intérieur), l’un des trois formats retenus. Stokito <strong>n’est pas une plateforme agréée</strong> : pour transmettre vos factures en 2027, vous passerez par la plateforme agréée de votre choix. Le calendrier détaillé est dans notre guide <a href="{{ $blog }}">facture électronique obligatoire 2026-2027</a>.</p>
 

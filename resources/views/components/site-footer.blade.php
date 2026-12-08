@@ -14,6 +14,7 @@
             [route('seo.facturation-btp'), __('Facturation BTP')],
             [route('seo.devis-bl-stock'), __('Comparatif devis, BL et stock')],
             [route('seo.factur-x'), __('Facture électronique Factur-X')],
+            [route('seo.annuaire-efacture'), __('Annuaire de la facturation électronique')],
         ]],
         'documents' => [__('Factures et bons'), [
             [route('seo.generateur-facture'), __('Créer une facture PDF')],
