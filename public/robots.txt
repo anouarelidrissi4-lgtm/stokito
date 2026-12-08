@@ -22,6 +22,7 @@ Allow: /facture-pro-forma
 Allow: /facture-d-avoir
 Allow: /facture-d-acompte
 Allow: /inventaire-de-stock
+Allow: /calcul-cump
 Allow: /facture-electronique-factur-x
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp

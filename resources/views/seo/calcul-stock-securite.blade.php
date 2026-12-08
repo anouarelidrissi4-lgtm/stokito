@@ -185,7 +185,7 @@
 
         <h2 id="logiciel" class="{{ $h2 }}">Utiliser le résultat dans Stokito</h2>
         <p class="mb-5">Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, chaque produit a un <strong class="text-zinc-900">seuil d’alerte</strong> : saisissez-y votre point de commande, et le tableau de bord liste les produits en stock bas. Le stock baisse avec les bons de livraison et les ventes, sans ressaisie. Stokito ne calcule pas encore le stock de sécurité à votre place.</p>
-        <p class="mb-5">Pour la suite : le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a>, le <a href="{{ route('blog.show', 'gestion-de-stock') }}" class="{{ $a }}">guide de la gestion de stock</a> (rotation, CMUP, inventaire) et notre <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>.</p>
+        <p class="mb-5">Pour la suite : le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a>, le <a href="{{ route('blog.show', 'gestion-de-stock') }}" class="{{ $a }}">guide de la gestion de stock</a> (rotation, inventaire), le <a href="{{ route('seo.cump') }}" class="{{ $a }}">calcul du CUMP</a> et notre <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Ne découvrez plus la rupture au comptoir</p>
             <p class="mt-2 text-zinc-300">Stokito a un plan gratuit, sans carte bancaire : stock, devis, bons de livraison et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois.</p>

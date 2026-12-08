@@ -33,6 +33,7 @@
             [route('seo.calcul-ht-ttc'), __('Calcul HT TTC')],
             [route('seo.stock-securite'), __('Calcul du stock de sécurité')],
             [route('seo.inventaire'), __('Inventaire de stock')],
+            [route('seo.cump'), __('Calcul du CUMP')],
             [route('seo.stock-excel'), __('Gestion de stock Excel')],
         ]],
     ];

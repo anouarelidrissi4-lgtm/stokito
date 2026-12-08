@@ -137,7 +137,7 @@
 
         <h2 id="marge" class="mt-4 mb-5 text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-zinc-900 scroll-mt-24">Calcul de la marge commerciale</h2>
         <div class="{{ $box }}"><strong class="text-zinc-900">Marge commerciale = prix de vente HT − prix d’achat HT</strong></div>
-        <p class="mb-5">Une perceuse achetée <strong class="text-zinc-900">60 € HT</strong> et vendue <strong class="text-zinc-900">90 € HT</strong> dégage 30 € de marge. Au prix d’achat, ajoutez le transport et les frais directement liés à l’achat si vous voulez une marge proche de la réalité. La TVA n’entre pas dans le calcul.</p>
+        <p class="mb-5">Une perceuse achetée <strong class="text-zinc-900">60 € HT</strong> et vendue <strong class="text-zinc-900">90 € HT</strong> dégage 30 € de marge. Au prix d’achat, ajoutez le transport et les frais directement liés à l’achat si vous voulez une marge proche de la réalité. Si le même article est acheté à des prix différents, partez de son <a href="{{ route('seo.cump') }}" class="{{ $a }}">coût moyen pondéré (CUMP)</a>. La TVA n’entre pas dans le calcul.</p>
 
         <h2 id="taux" class="{{ $h2 }}">Taux de marge et taux de marque</h2>
         <div class="{{ $box }}"><strong class="text-zinc-900">Taux de marge = marge ÷ prix d’achat HT × 100</strong><br><strong class="text-zinc-900">Taux de marque = marge ÷ prix de vente HT × 100</strong></div>

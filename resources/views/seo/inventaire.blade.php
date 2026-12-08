@@ -131,7 +131,7 @@
 
         <h2 id="ecarts" class="{{ $h2 }}">Calculer les écarts et la valeur du stock</h2>
         <p class="mb-5"><strong class="text-zinc-900">Écart = quantité comptée − stock théorique.</strong> Pour les vis de l’exemple : 45 − 48 = −3 boîtes, soit −12,60 € à 4,20 € la boîte. Sur les quatre lignes, la valeur des écarts est de −72,60 € et le stock compté vaut 1 558,00 €.</p>
-        <p class="mb-5">Pour des articles identiques achetés à des prix différents, le <a href="{{ $pcg }}" class="{{ $a }}" rel="noopener" target="_blank">Plan comptable général</a> (article 213-34) prévoit deux méthodes : le <strong class="text-zinc-900">coût moyen pondéré (CUMP)</strong> ou le <strong class="text-zinc-900">premier entré, premier sorti (PEPS, ou FIFO)</strong>.</p>
+        <p class="mb-5">Pour des articles identiques achetés à des prix différents, le <a href="{{ $pcg }}" class="{{ $a }}" rel="noopener" target="_blank">Plan comptable général</a> (article 213-34) prévoit deux méthodes : le <strong class="text-zinc-900">coût moyen pondéré (CUMP)</strong> ou le <strong class="text-zinc-900">premier entré, premier sorti (PEPS, ou FIFO)</strong>. La <a href="{{ route('seo.cump') }}" class="{{ $a }}">calculatrice CUMP et FIFO</a> compare les deux sur vos chiffres.</p>
         <p class="mb-5">Après l’inventaire, vérifiez aussi vos seuils : la <a href="{{ route('seo.stock-securite') }}" class="{{ $a }}">calculatrice de stock de sécurité</a> et le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a> ne valent que si le stock est juste.</p>
 
         <h2 id="stokito" class="{{ $h2 }}">Faire l’inventaire avec Stokito</h2>
