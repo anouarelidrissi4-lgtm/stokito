@@ -26,6 +26,7 @@ Allow: /calcul-cump
 Allow: /logiciel-inventaire-gratuit
 Allow: /facture-electronique-factur-x
 Allow: /annuaire-facturation-electronique
+Allow: /facturation-electronique-micro-entreprise
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
 Allow: /a-propos

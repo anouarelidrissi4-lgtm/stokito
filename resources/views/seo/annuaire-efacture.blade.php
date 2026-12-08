@@ -139,7 +139,7 @@
             <li>sa raison sociale exacte ;</li>
             <li>l’adresse de livraison quand elle diffère de son adresse.</li>
         </ul>
-        <p class="mb-5">Dans Stokito, le champ « SIRET / N° TVA » de la fiche client reprend ce numéro sur vos factures au format <a href="{{ route('seo.factur-x') }}" class="{{ $a }}">Factur-X</a>, sur le PDF et dans le fichier XML. Auto-entrepreneur ? Voyez aussi la <a href="{{ route('seo.facturation-auto-entrepreneur') }}" class="{{ $a }}">facturation auto-entrepreneur</a>.</p>
+        <p class="mb-5">Dans Stokito, le champ « SIRET / N° TVA » de la fiche client reprend ce numéro sur vos factures au format <a href="{{ route('seo.factur-x') }}" class="{{ $a }}">Factur-X</a>, sur le PDF et dans le fichier XML. Auto-entrepreneur ? Lisez la <a href="{{ route('seo.efacture-micro') }}" class="{{ $a }}">facturation électronique en micro-entreprise</a> et voyez la <a href="{{ route('seo.facturation-auto-entrepreneur') }}" class="{{ $a }}">facturation auto-entrepreneur</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Des factures Factur-X avec vos fiches clients à jour</p>
             <p class="mt-2 text-zinc-300">Devis, bons de livraison, factures et stock. Pour la transmission, vous choisissez votre plateforme agréée.</p>

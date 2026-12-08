@@ -38,6 +38,7 @@ Route::view('calcul-cump', 'seo.calcul-cump')->name('seo.cump');
 Route::view('logiciel-inventaire-gratuit', 'seo.logiciel-inventaire')->name('seo.logiciel-inventaire');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('annuaire-facturation-electronique', 'seo.annuaire-efacture')->name('seo.annuaire-efacture');
+Route::view('facturation-electronique-micro-entreprise', 'seo.efacture-micro')->name('seo.efacture-micro');
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
 Route::view('a-propos', 'seo.a-propos')->name('seo.a-propos');
@@ -84,6 +85,7 @@ Route::get('llms.txt', function () {
         '- [Modèle de bon de livraison]('.route('seo.bon-de-livraison').')',
         '- [Factur-X]('.route('seo.factur-x').')',
         '- [Annuaire de la facturation électronique]('.route('seo.annuaire-efacture').')',
+        '- [Facture électronique en micro-entreprise]('.route('seo.efacture-micro').')',
         '- [Facturation auto-entrepreneur]('.route('seo.facturation-auto-entrepreneur').')',
         '- [Facturation BTP]('.route('seo.facturation-btp').')',
         '- [Caisse]('.route('seo.caisse').')',
@@ -122,6 +124,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.facture-acompte'), 'lastmod' => '2026-12-05', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.factur-x'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.annuaire-efacture'), 'lastmod' => '2026-12-08', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.efacture-micro'), 'lastmod' => '2026-12-08', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
