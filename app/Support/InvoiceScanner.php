@@ -38,6 +38,13 @@ class InvoiceScanner
      */
     public function scan(string $path, string $mime): array
     {
+        return $this->ask($path, $mime, self::SYSTEM, self::schema(), 'Extrais les données de cette facture fournisseur.',
+            'La facture n’a pas pu être lue. Essayez une photo plus nette, bien à plat.');
+    }
+
+    /** one file, one JSON answer */
+    protected function ask(string $path, string $mime, string $system, array $schema, string $question, string $unreadable): array
+    {
         $block = $this->fileBlock($path, $mime);
         $client = new \Anthropic\Client(apiKey: config('services.anthropic.key'));
 
@@ -47,11 +54,11 @@ class InvoiceScanner
                 maxTokens: 16000,
                 betas: ['server-side-fallback-2026-07-01'],
                 fallbacks: 'default',
-                system: self::SYSTEM,
-                outputConfig: ['effort' => 'medium', 'format' => ['type' => 'json_schema', 'schema' => self::schema()]],
+                system: $system,
+                outputConfig: ['effort' => 'medium', 'format' => ['type' => 'json_schema', 'schema' => $schema]],
                 messages: [['role' => 'user', 'content' => [
                     $block,
-                    ['type' => 'text', 'text' => 'Extrais les données de cette facture fournisseur.'],
+                    ['type' => 'text', 'text' => $question],
                 ]]],
                 requestOptions: ['timeout' => 120, 'maxRetries' => 1],
             );
@@ -81,7 +88,7 @@ class InvoiceScanner
         }
         $data = $text !== null ? json_decode($text, true) : null;
         if (! is_array($data)) {
-            throw new InvoiceScanException('La facture n’a pas pu être lue. Essayez une photo plus nette, bien à plat.', 0, null, $in, $out);
+            throw new InvoiceScanException($unreadable, 0, null, $in, $out);
         }
 
         return ['data' => $data, 'input_tokens' => $in, 'output_tokens' => $out];

@@ -62,6 +62,20 @@
             <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editId ? 'Modifier le règlement' : 'Nouveau règlement client' }}</h2>
 
+                @unless ($editId)
+                    <div class="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                        <label for="chq-photo" class="block text-sm font-semibold text-zinc-900">Scanner un chèque ou un effet (IA)</label>
+                        <p class="text-xs text-zinc-600 mb-2">Prenez-le en photo, bien à plat : les champs se remplissent, vous vérifiez.</p>
+                        <input id="chq-photo" wire:model="chequePhoto" type="file" accept="image/*,application/pdf" class="block w-full text-sm">
+                        <p wire:loading wire:target="chequePhoto" class="mt-1 text-xs font-semibold text-zinc-700">Lecture du chèque…</p>
+                        @error('chequePhoto') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                        @if ($scanResume)<p class="mt-2 text-xs text-zinc-800">{{ $scanResume }}</p>@endif
+                        @foreach ($scanAlertes as [$couleur, $texte])
+                            <p class="mt-1 rounded px-2 py-1 text-xs font-semibold {{ $couleur === 'rouge' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900' }}">{{ $texte }}</p>
+                        @endforeach
+                    </div>
+                @endunless
+
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
                 @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
 <x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />

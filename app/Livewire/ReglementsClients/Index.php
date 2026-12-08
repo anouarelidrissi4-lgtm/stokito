@@ -8,10 +8,19 @@ use App\Models\ReglementClient;
 use App\Models\TresorerieCompte;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Index extends Component
 {
     use \App\Livewire\Concerns\DeletesSelection;
+    use WithFileUploads;
+
+    public $chequePhoto = null;
+
+    /** what to check after a scan: [colour, text] */
+    public array $scanAlertes = [];
+
+    public ?string $scanResume = null;
 
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
@@ -45,6 +54,7 @@ class Index extends Component
     public function edit($id)
     {
         $r = ReglementClient::findOrFail($id);
+        $this->reset(['chequePhoto', 'scanAlertes', 'scanResume']);
         $this->editId = $r->id;
         $this->client_id = $r->client_id;
         $this->facture_id = $r->facture_id;
@@ -109,16 +119,121 @@ class Index extends Component
             $this->client_id = $c->id;
             $this->montant = max(0, round($c->solde(), 2));
             $this->showModal = true;
+        } elseif (request()->query('scanner')) {
+            // « Scanner un chèque reçu » on the cheques page
+            $this->mode = 'cheque';
+            $this->showModal = true;
         }
     }
 
     public function create()
     {
+        $this->reset(['chequePhoto', 'scanAlertes', 'scanResume']);
         $this->reset(['editId', 'client_id', 'facture_id', 'bon_livraison_id', 'tresorerie_compte_id', 'montant', 'mode', 'numero_cheque', 'banque', 'tireur', 'date_echeance', 'notes']);
         $this->date = now()->format('Y-m-d');
         $this->montant = 0;
         $this->mode = 'especes';
         $this->showModal = true;
+    }
+
+    public function updatedChequePhoto(): void
+    {
+        $this->scanCheque();
+    }
+
+    /** reads the photo and fills the form; the user checks and saves */
+    public function scanCheque(): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $this->reset(['scanAlertes', 'scanResume']);
+        $this->resetErrorBag('chequePhoto');
+        $this->validate(['chequePhoto' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240'], [
+            'chequePhoto.mimes' => 'Envoyez une photo (JPG, PNG) ou un PDF.',
+            'chequePhoto.max' => 'Fichier trop lourd (10 Mo maximum).',
+        ]);
+        $scanner = app(\App\Support\ChequeScanner::class);
+        $limit = \App\Support\Plans::limit('scans');
+
+        if (auth()->user()->isDemo()) {
+            $this->addError('chequePhoto', 'Le scanner IA est désactivé dans la démo. Créez votre compte gratuit pour l’essayer.');
+        } elseif (! $scanner->isConfigured()) {
+            $this->addError('chequePhoto', 'Le scanner IA n’est pas encore activé sur ce serveur.');
+        } elseif ($limit === 0) {
+            $this->addError('chequePhoto', \App\Support\Plans::aiNotIncluded('Le scanner IA'));
+        } elseif ($limit !== null && \App\Models\AiScan::usedThisMonth() >= $limit) {
+            $this->addError('chequePhoto', "Vous avez utilisé vos {$limit} scans de ce mois. Le compteur repart le 1er du mois prochain.");
+        }
+        if ($this->getErrorBag()->has('chequePhoto')) {
+            $this->chequePhoto = null;
+
+            return;
+        }
+
+        @set_time_limit(180);
+        $log = ['user_id' => auth()->id(), 'kind' => 'cheque'];
+        try {
+            $res = $scanner->scan($this->chequePhoto->getRealPath(), (string) $this->chequePhoto->getMimeType());
+        } catch (\App\Support\InvoiceScanException $e) {
+            \App\Models\AiScan::create($log + ['status' => 'failed', 'error' => mb_substr($e->getPrevious()?->getMessage() ?? $e->getMessage(), 0, 2000),
+                'input_tokens' => $e->inputTokens, 'output_tokens' => $e->outputTokens,
+                'cost_usd' => \App\Support\InvoiceScanner::cost($e->inputTokens, $e->outputTokens)]);
+            $this->addError('chequePhoto', $e->getMessage());
+
+            return;
+        } finally {
+            try {
+                $this->chequePhoto?->delete();
+            } catch (\Throwable) {
+            }
+            $this->chequePhoto = null;
+        }
+        \App\Models\AiScan::create($log + ['status' => 'ok', 'input_tokens' => $res['input_tokens'], 'output_tokens' => $res['output_tokens'],
+            'cost_usd' => \App\Support\InvoiceScanner::cost($res['input_tokens'], $res['output_tokens'])]);
+        $this->fillFromCheque($res['data']);
+    }
+
+    protected function fillFromCheque(array $d): void
+    {
+        $text = fn (string $k, int $max) => mb_substr(trim((string) ($d[$k] ?? '')), 0, $max);
+        if (($d['type'] ?? '') === 'autre' || (($d['montant_chiffres'] ?? null) === null && $text('numero', 60) === '')) {
+            $this->addError('chequePhoto', 'Ce document ne ressemble pas à un chèque ou à un effet lisible.');
+
+            return;
+        }
+        $norm = fn ($v) => \App\Support\InvoiceScanner::norm($v);
+        $this->mode = $d['type'] === 'effet' ? 'effet' : 'cheque';
+        $this->montant = ($d['montant_chiffres'] ?? null) !== null ? round((float) $d['montant_chiffres'], 2) : 0;
+        $this->numero_cheque = $text('numero', 60);
+        $read = $norm($d['banque'] ?? '');
+        $this->banque = collect(\App\Support\Banks::for())->first(fn ($b) => $read !== '' && (str_contains($norm($b), $read) || str_contains($read, $norm(preg_replace('/\(.*?\)/u', '', $b))))) ?? $text('banque', 100);
+        $this->tireur = $text('tireur', 120);
+        $this->date_echeance = \App\Support\ChequeScanner::day($d['echeance'] ?? null) ?? \App\Support\ChequeScanner::day($d['date'] ?? null);
+
+        // the customer, only when one name matches
+        $who = $norm($this->tireur);
+        $matches = strlen($who) >= 4 ? Client::all()->filter(function ($c) use ($who, $norm) {
+            foreach ([$norm($c->name), $norm($c->name.$c->prenom), $norm($c->prenom.$c->name)] as $n) {
+                if (strlen($n) >= 4 && (str_contains($who, $n) || str_contains($n, $who))) {
+                    return true;
+                }
+            }
+
+            return false;
+        }) : collect();
+        $alertes = \App\Support\ChequeScanner::controls($d, \App\Models\Societe::current());
+        if ($matches->count() === 1) {
+            if ((int) $this->client_id !== $matches->first()->id) {
+                $this->facture_id = null;
+                $this->bon_livraison_id = null;
+            }
+            $this->client_id = $matches->first()->id;
+        } elseif (! $this->client_id) {
+            $alertes[] = ['jaune', $this->tireur !== '' ? 'Choisissez le client (nom lu sur le chèque : '.$this->tireur.').' : 'Choisissez le client.'];
+        }
+        $this->scanAlertes = $alertes;
+        $words = $text('montant_lettres_texte', 250);
+        $this->scanResume = 'Lu sur la photo : '.(($d['montant_chiffres'] ?? null) !== null ? \App\Support\Fmt::money($d['montant_chiffres']) : '?')
+            .($words !== '' ? ' · « '.$words.' »' : '').'. Vérifiez chaque champ avant d’enregistrer.';
     }
 
     public function save()

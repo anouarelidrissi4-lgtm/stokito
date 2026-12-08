@@ -14,6 +14,7 @@ class AiScan extends Model
 
     public static function usedThisMonth(string $kind = 'facture_fournisseur'): int
     {
-        return static::where('kind', $kind)->where('status', 'ok')->where('created_at', '>=', now()->startOfMonth())->count();
+        // the plan's « scans » are supplier invoices and customer cheques together (2026-12-08)
+        return static::whereIn('kind', $kind === 'facture_fournisseur' ? ['facture_fournisseur', 'cheque'] : [$kind])->where('status', 'ok')->where('created_at', '>=', now()->startOfMonth())->count();
     }
 }

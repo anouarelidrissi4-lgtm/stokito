@@ -20,7 +20,7 @@
     $paypal = fn ($plan, $period) => 'https://paypal.me/'.\App\Support\Plans::PAYPAL_ME.'/'.\App\Support\Plans::PRICES[$plan][$period]['EUR'].'EUR';
     $features = [
         'free' => [['Devis, bons de livraison, stock et caisse', true], [\App\Support\Plans::FREE_INVOICES_PER_MONTH.' factures par mois', true], ['Copilot IA', false], ['Scanner IA des factures', false]],
-        'pro' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], [config('services.anthropic.copilot_per_month', 150).' messages Copilot par mois', true], [config('services.anthropic.scans_per_month', 30).' scans de factures par mois', true]],
+        'pro' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], [config('services.anthropic.copilot_per_month', 150).' messages Copilot par mois', true], [config('services.anthropic.scans_per_month', 30).' scans IA par mois (factures et chèques)', true]],
         'premium' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], ['Copilot IA illimité', true], ['Scanner IA illimité', true]],
     ];
 @endphp
@@ -45,7 +45,7 @@
         <div class="rounded-2xl border border-zinc-200 bg-white p-6">
             <p class="text-sm font-semibold text-zinc-900">Ce mois-ci</p>
             <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                @foreach ([['Factures', $usage['factures'], $limits['factures'], 'illimitées'], ['Messages Copilot', $usage['copilot'], $limits['copilot'], null], ['Scans de factures', $usage['scans'], $limits['scans'], null]] as [$label, $used, $limit])
+                @foreach ([['Factures', $usage['factures'], $limits['factures'], 'illimitées'], ['Messages Copilot', $usage['copilot'], $limits['copilot'], null], ['Scans IA', $usage['scans'], $limits['scans'], null]] as [$label, $used, $limit])
                     @php $pct = $limit ? min(100, round($used / $limit * 100)) : 0; @endphp
                     <div class="rounded-xl bg-zinc-50 p-4">
                         <p class="text-xs font-medium text-zinc-500">{{ $label }}</p>

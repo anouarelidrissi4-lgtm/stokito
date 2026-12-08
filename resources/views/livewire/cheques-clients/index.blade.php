@@ -6,7 +6,10 @@
     @include('livewire.partials.cheques-tabs', ['tab' => 'clients'])
     <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets clients</h1>
+        <div class="flex flex-wrap gap-2">
+        <a href="{{ route('reglements-clients.index', ['scanner' => 1]) }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">Scanner un chèque reçu</a>
         <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer l’état (PDF)</a>
+        </div>
     </div>
     <p class="text-sm text-gray-500 mb-4">Les chèques et effets reçus de vos clients, les plus urgents en premier. Ils viennent des règlements enregistrés en chèque ou en effet.</p>
 
