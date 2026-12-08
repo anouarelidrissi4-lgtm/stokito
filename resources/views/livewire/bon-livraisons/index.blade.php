@@ -76,7 +76,7 @@
                         <td class="px-1 py-3 text-right tabular-nums whitespace-nowrap text-green-700 font-semibold">{{ \App\Support\Fmt::money($sit['paye']) }}</td>
                         <td class="px-1 py-3 text-right tabular-nums whitespace-nowrap">
                             @if ($sit['reste'] > 0.009)
-                                <span class="block font-bold text-red-600">{{ \App\Support\Fmt::money($sit['reste']) }}</span>
+                                <span class="block font-bold leading-[19px] text-red-600">{{ \App\Support\Fmt::money($sit['reste']) }}</span>
                                 @if ($regler)<a href="{{ $regler }}" wire:navigate data-sp="bl-regler" class="mt-1 inline-flex items-center gap-1 h-6 px-2 rounded-md bg-[#16a34a] text-white text-[11px] font-bold hover:bg-[#15803d]">Régler</a>@endif
                             @elseif ((float) $bl->total > 0)
                                 <span class="text-xs font-semibold text-green-700">Payé</span>
@@ -85,7 +85,7 @@
                         @if ($chargement)
                             <td class="px-1 py-3 text-center">
                                 @if ($lines && $lines->isNotEmpty())
-                                    <x-load-badge :done="(float) $lines->sum('quantite_chargee')" :total="(float) $lines->sum('quantite_commandee')" :href="auth()->user()->hasPermission('bons_chargement') ? route('bons-de-chargement.show', $bl->chargementAuto->id) : null" />
+                                    <x-load-badge bas :done="(float) $lines->sum('quantite_chargee')" :total="(float) $lines->sum('quantite_commandee')" :href="auth()->user()->hasPermission('bons_chargement') ? route('bons-de-chargement.show', $bl->chargementAuto->id) : null" />
                                 @else <span class="text-gray-400">—</span> @endif
                             </td>
                         @endif
