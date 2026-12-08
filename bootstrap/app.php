@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // before anything else: see the class
+        $middleware->prepend(\App\Http\Middleware\RestoreLivewireHeader::class);
         // PayPal posts without our CSRF token; the route verifies PayPal's own signature instead
         $middleware->validateCsrfTokens(except: ['webhooks/paypal']);
         $middleware->web(append: [
