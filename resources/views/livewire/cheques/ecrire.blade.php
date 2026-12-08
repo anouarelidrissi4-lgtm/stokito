@@ -11,13 +11,13 @@
     $chip = 'rounded-full border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-900';
     $chipOn = 'rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700';
 @endphp
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-7xl">
+<div class="py-6 pb-24 lg:pb-6 px-4 sm:px-6 lg:px-8 max-w-7xl">
     <h1 class="text-2xl font-bold text-gray-900 mb-1">Écrire un chèque</h1>
     <p class="text-sm text-gray-500 mb-4">Répondez à l’assistant : le chèque se remplit devant vous, le montant en lettres est calculé, puis vous imprimez.</p>
 
-    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_24rem] items-start">
+    <div class="grid gap-3 xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[auto_1fr] items-start">
         {{-- the cheque --}}
-        <div class="min-w-0 space-y-3">
+        <div class="min-w-0 xl:col-start-1 xl:row-start-1">
             <div class="bg-white shadow rounded-lg p-2 sm:p-3">
                 <div class="relative mx-auto w-full max-w-[880px] select-none overflow-hidden rounded-md border border-zinc-300 bg-white"
                      style="aspect-ratio: {{ $L }} / {{ $H }}; container-type: inline-size;"
@@ -67,6 +67,62 @@
                 </div>
             </div>
 
+        </div>
+
+        {{-- the assistant --}}
+        <div class="bg-white shadow rounded-xl overflow-hidden flex flex-col max-w-xl w-full xl:col-start-2 xl:row-start-1 xl:row-span-2" data-sp="cheque-assistant">
+            <div class="flex items-center justify-between gap-2 bg-zinc-900 px-4 py-3">
+                <div>
+                    <p class="text-sm font-bold text-white">Assistant chèque</p>
+                    <p class="text-xs text-[#ffcc00]">Il remplit le chèque avec vous</p>
+                </div>
+                <button type="button" wire:click="nouveau" title="Recommencer" class="h-8 px-3 rounded-md bg-white/10 text-xs font-semibold text-white hover:bg-white/20">Recommencer</button>
+            </div>
+            <div class="h-72 sm:h-[26rem] overflow-y-auto bg-zinc-50 px-3 py-3 space-y-2" role="log" aria-live="polite"
+                 x-data x-init="$el.scrollTop = $el.scrollHeight; new MutationObserver(() => $el.scrollTop = $el.scrollHeight).observe($el, { childList: true, subtree: true })">
+                @foreach ($fil as $i => $m)
+                    <div wire:key="msg-{{ $i }}-{{ md5($m['texte']) }}" class="flex {{ $m['qui'] === 'moi' ? 'justify-end' : '' }}">
+                        <div class="max-w-[88%] rounded-2xl px-3 py-2 text-sm {{ $m['qui'] === 'moi' ? 'bg-zinc-900 text-white' : 'bg-white border border-zinc-200 text-zinc-900' }}">
+                            <p>{{ $m['texte'] }}</p>
+                            @if (! empty($m['recap']))
+                                <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-amber-50 border border-amber-200 p-2 text-xs">
+                                    @foreach ($m['recap'] as $k => $v)<dt class="text-zinc-500">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd>@endforeach
+                                </dl>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+                <div wire:loading.delay wire:target="repondre,corriger,nouveau" class="text-xs text-zinc-400">…</div>
+            </div>
+            <div class="border-t border-zinc-200 p-3 space-y-2">
+                <div class="flex flex-wrap gap-1.5">
+                    @if ($etape === 'recap')
+                        @if (! $apercu['errors'] && $modele)
+                            <a href="{{ $printUrl }}" target="_blank" rel="noopener" x-on:click="$wire.imprime()" class="{{ $chipOn }}">Imprimer</a>
+                        @elseif (! $apercu['errors'])
+                            <a href="{{ $essaiUrl }}" target="_blank" rel="noopener" class="{{ $chipOn }}">Essai sur papier blanc</a>
+                            <button type="button" wire:click="$set('reglage', true)" class="{{ $chip }}">Régler les positions</button>
+                        @endif
+                        <button type="button" wire:click="corriger" class="{{ $chip }}">Modifier</button>
+                    @elseif ($etape === 'modifier')
+                        @foreach (\App\Livewire\Cheques\Ecrire::ETAPES as $k => $l)<button type="button" wire:click="corriger('{{ $k }}')" class="{{ $chip }}">{{ $l }}</button>@endforeach
+                    @elseif ($etape === 'fini')
+                        <button type="button" wire:click="nouveau" class="{{ $chipOn }}">+ Nouveau chèque</button>
+                        <button type="button" wire:click="nouveau(true)" class="{{ $chip }}">Même bénéficiaire</button>
+                    @else
+                        @foreach ($choix as $n => [$libelle, $valeur])
+                            <button type="button" wire:key="choix-{{ $etape }}-{{ $n }}" wire:click="repondre(@js($valeur))" class="{{ $n === 0 ? $chipOn : $chip }}">{{ $libelle }}</button>
+                        @endforeach
+                    @endif
+                </div>
+                <form wire:submit="repondre" class="flex gap-2">
+                    <input wire:model="reponse" maxlength="200" autocomplete="off" aria-label="Votre réponse" placeholder="Écrivez ici… (ex. attijari 15000 dh Atlas)" class="min-w-0 flex-1 rounded-full border-gray-300 text-sm">
+                    <button type="submit" aria-label="Envoyer" class="h-10 w-10 shrink-0 rounded-full bg-[#ffcc00] text-lg font-bold text-zinc-900 hover:bg-[#ffd633]">➤</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="min-w-0 space-y-3 xl:col-start-1 xl:row-start-2">
             <div class="flex flex-wrap items-center gap-2">
                 @if (! $apercu['errors'])
                     @if ($modele)
@@ -145,58 +201,6 @@
             @endif
         </div>
 
-        {{-- the assistant --}}
-        <div class="bg-white shadow rounded-xl overflow-hidden flex flex-col max-w-xl w-full" data-sp="cheque-assistant">
-            <div class="flex items-center justify-between gap-2 bg-zinc-900 px-4 py-3">
-                <div>
-                    <p class="text-sm font-bold text-white">Assistant chèque</p>
-                    <p class="text-xs text-[#ffcc00]">Il remplit le chèque avec vous</p>
-                </div>
-                <button type="button" wire:click="nouveau" title="Recommencer" class="h-8 px-3 rounded-md bg-white/10 text-xs font-semibold text-white hover:bg-white/20">Recommencer</button>
-            </div>
-            <div class="h-[26rem] overflow-y-auto bg-zinc-50 px-3 py-3 space-y-2" role="log" aria-live="polite"
-                 x-data x-init="$el.scrollTop = $el.scrollHeight; new MutationObserver(() => $el.scrollTop = $el.scrollHeight).observe($el, { childList: true, subtree: true })">
-                @foreach ($fil as $i => $m)
-                    <div wire:key="msg-{{ $i }}-{{ md5($m['texte']) }}" class="flex {{ $m['qui'] === 'moi' ? 'justify-end' : '' }}">
-                        <div class="max-w-[88%] rounded-2xl px-3 py-2 text-sm {{ $m['qui'] === 'moi' ? 'bg-zinc-900 text-white' : 'bg-white border border-zinc-200 text-zinc-900' }}">
-                            <p>{{ $m['texte'] }}</p>
-                            @if (! empty($m['recap']))
-                                <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg bg-amber-50 border border-amber-200 p-2 text-xs">
-                                    @foreach ($m['recap'] as $k => $v)<dt class="text-zinc-500">{{ $k }}</dt><dd class="font-semibold">{{ $v }}</dd>@endforeach
-                                </dl>
-                            @endif
-                        </div>
-                    </div>
-                @endforeach
-                <div wire:loading.delay wire:target="repondre,corriger,nouveau" class="text-xs text-zinc-400">…</div>
-            </div>
-            <div class="border-t border-zinc-200 p-3 space-y-2">
-                <div class="flex flex-wrap gap-1.5">
-                    @if ($etape === 'recap')
-                        @if (! $apercu['errors'] && $modele)
-                            <a href="{{ $printUrl }}" target="_blank" rel="noopener" x-on:click="$wire.imprime()" class="{{ $chipOn }}">Imprimer</a>
-                        @elseif (! $apercu['errors'])
-                            <a href="{{ $essaiUrl }}" target="_blank" rel="noopener" class="{{ $chipOn }}">Essai sur papier blanc</a>
-                            <button type="button" wire:click="$set('reglage', true)" class="{{ $chip }}">Régler les positions</button>
-                        @endif
-                        <button type="button" wire:click="corriger" class="{{ $chip }}">Modifier</button>
-                    @elseif ($etape === 'modifier')
-                        @foreach (\App\Livewire\Cheques\Ecrire::ETAPES as $k => $l)<button type="button" wire:click="corriger('{{ $k }}')" class="{{ $chip }}">{{ $l }}</button>@endforeach
-                    @elseif ($etape === 'fini')
-                        <button type="button" wire:click="nouveau" class="{{ $chipOn }}">+ Nouveau chèque</button>
-                        <button type="button" wire:click="nouveau(true)" class="{{ $chip }}">Même bénéficiaire</button>
-                    @else
-                        @foreach ($choix as $n => [$libelle, $valeur])
-                            <button type="button" wire:key="choix-{{ $etape }}-{{ $n }}" wire:click="repondre(@js($valeur))" class="{{ $n === 0 ? $chipOn : $chip }}">{{ $libelle }}</button>
-                        @endforeach
-                    @endif
-                </div>
-                <form wire:submit="repondre" class="flex gap-2">
-                    <input wire:model="reponse" maxlength="200" autocomplete="off" aria-label="Votre réponse" placeholder="Écrivez ici… (ex. attijari 15000 dh Atlas)" class="min-w-0 flex-1 rounded-full border-gray-300 text-sm">
-                    <button type="submit" aria-label="Envoyer" class="h-10 w-10 shrink-0 rounded-full bg-[#ffcc00] text-lg font-bold text-zinc-900 hover:bg-[#ffd633]">➤</button>
-                </form>
-            </div>
-        </div>
     </div>
 
     @if ($derniers->isNotEmpty())
