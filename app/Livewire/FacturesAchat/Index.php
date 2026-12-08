@@ -11,6 +11,7 @@ use Livewire\Component;
 class Index extends Component
 {
     use \App\Livewire\Concerns\DeletesSelection;
+    use \App\Livewire\Concerns\FiltresDocuments;
 
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
     use \App\Livewire\Concerns\TogglesDetails;
@@ -40,6 +41,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
+        $this->resetFiltresDocuments();
         $this->reset(['search', 'dateStart', 'statut']);
         $this->dateEnd = now()->format('Y-m-d');
         $this->resetPage();
@@ -68,8 +70,15 @@ class Index extends Component
                 ->orWhereHas('commandes', fn ($c) => $c->where('numero', 'like', "%{$s}%"))))
             ->when($d($this->dateStart), fn ($q, $v) => $q->whereDate('date', '>=', $v))
             ->when($d($this->dateEnd), fn ($q, $v) => $q->whereDate('date', '<=', $v))
+            ->when((int) $this->clientId, fn ($q, $id) => $q->where('fournisseur_id', $id))
+            ->when((int) $this->productId, fn ($q, $id) => $q->whereHas('items', fn ($i) => $i->where('product_id', $id)))
+            ->when(trim($this->numero), fn ($q, $n) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$n}%")->orWhere('numero_fournisseur', 'like', "%{$n}%")))
             ->when(in_array($this->statut, ['non_payee', 'partielle', 'payee'], true), fn ($q) => $q->where('status', $this->statut))
             ->when($this->statut === 'retard', fn ($q) => $q->where('status', '!=', 'payee')->whereNotNull('due_date')->whereDate('due_date', '<', today()));
+    }
+
+    protected function forgetSelection(): void
+    {
     }
 
     public function render()
@@ -78,7 +87,7 @@ class Index extends Component
         $ttc = (float) $all->sum('total_ttc');
         $paye = (float) $all->sum('montant_paye');
 
-        return view('livewire.factures-achat.index', ['details' => $this->detailsFor(\App\Models\FactureAchat::class, ['fournisseur', 'items.product', 'commandes']), 
+        return view('livewire.factures-achat.index', $this->optionsAchats() + ['details' => $this->detailsFor(\App\Models\FactureAchat::class, ['fournisseur', 'items.product', 'commandes']), 
             'factures' => $this->query()->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'totals' => ['Factures' => $all->count(), 'Total TTC' => Fmt::money($ttc), 'Payé' => Fmt::money($paye), 'Reste à payer' => Fmt::money(max(0, $ttc - $paye))],
         ])->layout('layouts.app');

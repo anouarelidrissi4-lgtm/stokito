@@ -9,12 +9,41 @@ use Livewire\Component;
 class Index extends Component
 {
     use \App\Livewire\Concerns\DeletesSelection;
+    use \App\Livewire\Concerns\FiltresDocuments;
 
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
+    use \App\Livewire\Concerns\TogglesDetails;
 
     public string $search = '';
 
     public string $statut = 'attente';
+
+    public string $dateStart = '';
+
+    public string $dateEnd = '';
+
+    public function resetFilters(): void
+    {
+        $this->resetFiltresDocuments();
+        $this->reset(['search', 'dateStart', 'dateEnd', 'statut']);
+        $this->resetPage();
+    }
+
+    protected function query()
+    {
+        $day = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null;
+        $s = trim($this->search);
+        $numero = trim($this->numero);
+
+        return CommandeClient::query()
+            ->when($this->statut !== 'toutes', fn ($q) => $q->where('status', $this->statut))
+            ->when($s !== '', fn ($q) => $q->where(fn ($w) => \App\Support\SalesLists::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
+            ->when((int) $this->clientId, fn ($q, $id) => $q->where('client_id', $id))
+            ->when((int) $this->productId, fn ($q, $id) => $q->whereHas('items', fn ($i) => $i->where('product_id', $id)))
+            ->when($numero !== '', fn ($q) => $q->where('numero', 'like', "%{$numero}%"))
+            ->when($day($this->dateStart), fn ($q, $d) => $q->whereDate('date', '>=', $d))
+            ->when($day($this->dateEnd), fn ($q, $d) => $q->whereDate('date', '<=', $d));
+    }
 
     public function mount(): void
     {
@@ -23,7 +52,7 @@ class Index extends Component
 
     public function updating($name): void
     {
-        if (in_array($name, ['search', 'statut'], true)) {
+        if (in_array($name, ['search', 'statut', 'dateStart', 'dateEnd'], true)) {
             $this->resetPage();
         }
     }
@@ -42,15 +71,16 @@ class Index extends Component
         session()->flash('success', 'Commande supprimée.');
     }
 
+    protected function forgetSelection(): void
+    {
+    }
+
     public function render()
     {
-        $s = trim($this->search);
-
-        return view('livewire.commandes-clients.index', [
-            'commandes' => CommandeClient::with(['client', 'bonLivraison'])
-                ->when($this->statut !== 'toutes', fn ($q) => $q->where('status', $this->statut))
-                ->when($s !== '', fn ($q) => $q->where(fn ($w) => \App\Support\SalesLists::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
-                ->latest('date')->latest('id')->paginate(...$this->scrollPage()),
+        return view('livewire.commandes-clients.index', $this->optionsFiltres() + [
+            'commandes' => $this->query()->with(['client', 'bonLivraison'])->latest('date')->latest('id')->paginate(...$this->scrollPage()),
+            'details' => $this->detailsFor(CommandeClient::class),
+            'totals' => [$this->query()->count(), \App\Support\Fmt::money($this->query()->sum('total'))],
         ])->layout('layouts.app');
     }
 }

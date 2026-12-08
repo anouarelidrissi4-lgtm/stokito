@@ -1,69 +1,88 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">{{ __('Bons de commande') }}</h1>
-        <a href="{{ route('commande-fournisseurs.create') }}" wire:navigate class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ {{ __('Ajouter un bon de commande') }}</a>
+<div class="py-6 px-4 sm:px-6" x-data="{ msg: '' }">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-200">
+        <h1 class="text-2xl font-bold text-gray-900">Bons de commande</h1>
+        <button type="button" onclick="window.print()" class="sp-dl inline-flex items-center gap-1.5 h-10 px-4 rounded-md border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900 print:hidden"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer</button>
     </div>
 
+    <div class="print:hidden"><x-doc-filters number-label="Num commande" party-label="Fournisseur" :client-options="$clientOptions" :product-options="$productOptions" :choix="\App\Livewire\CommandeFournisseurs\Index::FILTRES" /></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-sp="doc-cards">
+        <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm"><p class="text-sm text-zinc-600">Nombre de bons</p><p class="mt-1 text-2xl font-bold tabular-nums text-zinc-900">{{ $totals[0] }}</p></div>
+        <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm"><p class="text-sm text-zinc-600">Total des bons</p><p class="mt-1 text-2xl font-bold tabular-nums text-[#d92d20]">{{ $totals[1] }}</p></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 print:hidden" data-sp="bulk-bar">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" x-on:click="$store.rows.ids.length ? (msg = '', $store.rows.print()) : (msg = 'Cochez au moins une ligne.')" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Bons de commande</button>
+            <button type="button" x-on:click="if ($store.rows.ids.length !== 1) { msg = 'Cochez une seule ligne.'; return } const tr = $root.querySelector('tr[data-pick=&quot;' + $store.rows.ids[0] + '&quot;]'); if (! tr || ! tr.dataset.facturer) { msg = 'Seul un bon reçu et pas encore facturé peut être facturé.'; return } window.location = tr.dataset.facturer" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-800 bg-white text-zinc-900 hover:bg-zinc-100"><x-sp-icon name="doc" class="w-4 h-4" /> Générer facture</button>
+            <span x-show="msg" x-cloak x-text="msg" class="text-sm font-semibold text-red-600"></span>
+        </div>
+        <a href="{{ route('commande-fournisseurs.create') }}" wire:navigate class="inline-flex items-center h-10 px-4 rounded-md bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Nouveau bon de commande</a>
+    </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="sp-band p-4 border-b">
-            <x-search-input type="text" placeholder="Rechercher par numéro ou fournisseur..." class="w-full rounded-md border-gray-300 text-sm" />
-        </div>
-        <div class="overflow-x-auto">
-<table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+        <div class="hidden md:block overflow-x-auto">
+        <table class="sp-model min-w-full text-[13px]">
+            <thead>
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase"><x-row-check-all />Numéro</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fournisseur</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
-                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th class="ps-4 pe-1 py-3 w-8"><x-row-check-all /></th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">Date</th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">Fournisseurs</th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">N°</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Total (TTC)</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Réduction</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Réglé</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Reste à payer</th>
+                    <th class="px-3 py-3 text-center text-[13px] font-bold">Statut</th>
+                    <th class="px-3 py-3 text-center text-[13px] font-bold">Facture</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Actions</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="divide-y divide-gray-200">
                 @forelse ($commandes as $commande)
-                    <tr wire:key="cf-{{ $commande->id }}">
-                        <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$commande->id" />{{ $commande->numero }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-700">{{ $commande->fournisseur->name ?? '-' }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $commande->date->format('d/m/Y') }}</td>
-                        <td class="px-6 py-4 text-sm text-right text-gray-900 whitespace-nowrap">{{ \App\Support\Fmt::money($commande->total) }}</td>
-                        <td class="px-6 py-4 text-sm">
-                            <span @class([
-                                'px-2 py-1 rounded-full text-xs font-semibold',
-                                'bg-gray-100 text-gray-600' => $commande->status === 'draft',
-                                'bg-blue-100 text-blue-700' => $commande->status === 'ordered',
-                                'bg-green-100 text-green-700' => $commande->status === 'received',
-                            ])>{{ \App\Support\Fmt::status($commande->status) }}</span>
-                        </td>
-                        <td class="px-6 py-4 text-right text-sm whitespace-nowrap">
-                            <div class="inline-flex items-center gap-2">
-                            <button type="button" wire:click="toggleDetails({{ $commande->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border hover:bg-[#ffcc00] hover:border-[#ffcc00] hover:text-zinc-900', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($commande->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($commande->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
-                            <a href="{{ route('commande-fournisseurs.pdf', $commande->id) }}" target="_blank" title="Ouvrir le PDF" class="inline-flex items-center gap-1 border border-zinc-200 bg-[#d92d20] text-white px-2 py-1 text-xs font-bold hover:bg-[#b42318] rounded-lg"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h1.5a1.5 1.5 0 0 1 0 3H8v-3zm0 3v2M13 13v5h1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2h-1z" stroke-width="1.4"/></svg>PDF</a>
-                            <x-row-actions>
-                                <a href="{{ route('commande-fournisseurs.edit', $commande->id) }}" wire:navigate>Modifier</a>
-                                @if ($commande->status === 'received' && ! $commande->facture_achat_id)
-                                    <a href="{{ route('factures-achat.create', ['bc' => $commande->id]) }}" wire:navigate class="!font-bold">Facturer (facture d’achat)</a>
-                                @elseif ($commande->facture_achat_id)
-                                    <a href="{{ route('factures-achat.edit', $commande->facture_achat_id) }}" wire:navigate>Voir la facture d’achat {{ $commande->factureAchat->numero ?? '' }}</a>
-                                @endif
-                                @if ($commande->status !== 'received')
-                                    <button type="button" wire:click="markReceived({{ $commande->id }})" wire:confirm="Marquer cette commande comme reçue ? Le stock sera mis à jour." class="!font-bold">Marquer reçue</button>
-                                @endif
-                                <button type="button" wire:click="delete({{ $commande->id }})" wire:confirm="Supprimer cette commande ?" class="!text-[#b42318] border-t border-zinc-200">Supprimer</button>
-                            </x-row-actions>
-                            </div>
-                        </td>
+                    @php
+                        $paye = (float) $commande->reglements->sum('montant');
+                        $reste = max(0, round((float) $commande->total - $paye, 2));
+                        $remise = (float) $commande->montantRemise();
+                    @endphp
+                    <tr wire:key="cf-{{ $commande->id }}" data-pick="{{ $commande->id }}" data-facturer="{{ $commande->status === 'received' && ! $commande->facture_achat_id ? route('factures-achat.create', ['bc' => $commande->id]) : '' }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $commande->id }})" class="cursor-pointer {{ in_array($commande->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                        <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$commande->id" /></td>
+                        <x-doc-head :doc="$commande" :party="$commande->fournisseur" />
+                        <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $commande->numero }}@if ($commande->reference_fournisseur)<span class="block text-[11px] text-gray-400">Fourn. : {{ $commande->reference_fournisseur }}</span>@endif</td>
+                        <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap font-bold text-gray-900">{{ \App\Support\Fmt::money($commande->total) }}</td>
+                        <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap text-gray-500">{{ $remise > 0.009 ? \App\Support\Fmt::money($remise) : '—' }}</td>
+                        <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap font-bold text-green-700">{{ $commande->facture_achat_id ? '—' : \App\Support\Fmt::money($paye) }}</td>
+                        <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap font-bold {{ $reste > 0.009 ? 'text-red-600' : 'text-gray-400' }}">@if ($commande->facture_achat_id)<span class="text-xs font-normal text-gray-400">sur la facture</span>@else{{ \App\Support\Fmt::money($reste) }}@endif</td>
+                        <td class="px-3 py-3 text-center"><span @class(['rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap', 'bg-gray-100 text-gray-600' => $commande->status === 'draft', 'bg-blue-100 text-blue-700' => $commande->status === 'ordered', 'bg-green-100 text-green-700' => $commande->status === 'received'])>{{ \App\Support\Fmt::status($commande->status) }}</span></td>
+                        <td class="px-3 py-3 text-center">@if ($commande->factureAchat)<a href="{{ route('factures-achat.edit', $commande->facture_achat_id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $commande->factureAchat->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non facturé</span>@endif</td>
+                        <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.commande-fournisseurs._actions')</td>
                     </tr>
                 @if (isset($details[$commande->id]))
-                    <tr wire:key="cf-d-{{ $commande->id }}"><td colspan="6" class="p-0 bg-zinc-50 border-b border-zinc-200"><div class="sticky left-0 max-w-[calc(100vw-2.5rem)] md:max-w-none"><x-achat-details :doc="$details[$commande->id]" edit-route="commande-fournisseurs.edit" kind="cf" /></div></td></tr>
+                    <tr wire:key="cf-d-{{ $commande->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$commande->id]" /></td></tr>
                 @endif
                 @empty
-                    <tr><td colspan="6" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande.</td></tr>
+                    <tr><td colspan="11" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande.</td></tr>
                 @endforelse
             </tbody>
         </table>
-</div>
+        </div>
+
+        <div class="md:hidden divide-y divide-gray-100">
+            @forelse ($commandes as $commande)
+                <div class="p-4" wire:key="cf-m-{{ $commande->id }}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0"><x-row-check :id="$commande->id" /><span class="font-semibold text-gray-900">{{ $commande->numero }}</span>
+                            <div class="text-sm text-gray-700">{{ $commande->fournisseur->name ?? '—' }}</div><div class="text-xs text-gray-400">{{ $commande->date->format('d/m/Y') }} · {{ \App\Support\Fmt::status($commande->status) }}</div></div>
+                        <div class="text-end shrink-0"><div class="font-bold tabular-nums">{{ \App\Support\Fmt::money($commande->total) }}</div></div>
+                    </div>
+                    <div class="mt-2 flex justify-end">@include('livewire.commande-fournisseurs._actions')</div>
+                    @if (isset($details[$commande->id]))<div class="mt-3 border-t border-zinc-200 pt-3"><x-achat-details :doc="$details[$commande->id]" edit-route="commande-fournisseurs.edit" kind="cf" /></div>@endif
+                </div>
+            @empty
+                <p class="p-6 text-center text-sm text-gray-400">Aucune commande.</p>
+            @endforelse
+        </div>
+
         <x-scroll-more :list="$commandes" />
     </div>
 </div>

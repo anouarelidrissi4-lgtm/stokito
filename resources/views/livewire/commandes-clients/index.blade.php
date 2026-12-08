@@ -1,44 +1,79 @@
-@php $money = fn ($v) => \App\Support\Fmt::money($v); $me = auth()->user(); @endphp
-<div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+<div class="py-6 px-4 sm:px-6" x-data="{ msg: '' }">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-zinc-200">
         <h1 class="text-2xl font-bold text-gray-900">Commandes clients</h1>
-        @if ($me->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create') }}" wire:navigate class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter une commande</a>@endif
+        <button type="button" onclick="window.print()" class="sp-dl inline-flex items-center gap-1.5 h-10 px-4 rounded-md border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900 print:hidden"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer</button>
     </div>
-    <p class="text-sm text-gray-500 mb-5">Ce que vos clients ont commandé. Le stock et leur compte ne changent qu’à la livraison.</p>
+
+    <div class="print:hidden"><x-doc-filters number-label="Num commande" :client-options="$clientOptions" :product-options="$productOptions" :choix="\App\Models\CommandeClient::STATUTS + ['toutes' => 'Toutes']" /></div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-sp="doc-cards">
+        <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm"><p class="text-sm text-zinc-600">Nombre de commandes</p><p class="mt-1 text-2xl font-bold tabular-nums text-zinc-900">{{ $totals[0] }}</p></div>
+        <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm"><p class="text-sm text-zinc-600">Total des commandes</p><p class="mt-1 text-2xl font-bold tabular-nums text-[#d92d20]">{{ $totals[1] }}</p></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 print:hidden" data-sp="bulk-bar">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" x-on:click="$store.rows.ids.length ? (msg = '', $store.rows.print()) : (msg = 'Cochez au moins une ligne.')" class="sp-dl inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Commandes</button>
+            <button type="button" x-on:click="if ($store.rows.ids.length !== 1) { msg = 'Cochez une seule ligne.'; return } const tr = $root.querySelector('tr[data-pick=&quot;' + $store.rows.ids[0] + '&quot;]'); if (! tr || ! tr.dataset.livrer) { msg = 'Seule une commande en attente peut être livrée.'; return } window.location = tr.dataset.livrer" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-800 bg-white text-zinc-900 hover:bg-zinc-100"><x-sp-icon name="truck" class="w-4 h-4" /> Livrer</button>
+            <span x-show="msg" x-cloak x-text="msg" class="text-sm font-semibold text-red-600"></span>
+        </div>
+        @if (auth()->user()->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create') }}" wire:navigate class="inline-flex items-center h-10 px-4 rounded-md bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Nouvelle commande</a>@endif
+    </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="sp-band p-4 border-b flex flex-wrap items-center gap-3">
-            <div class="flex rounded-lg border border-zinc-300 overflow-hidden bg-white">
-                @foreach (\App\Models\CommandeClient::STATUTS + ['toutes' => 'Toutes'] as $key => $label)
-                    <button type="button" wire:click="$set('statut', '{{ $key }}')" class="px-3 h-9 text-sm font-semibold {{ $statut === $key ? 'bg-[#ffcc00] text-zinc-900' : 'text-zinc-600 hover:bg-zinc-100' }}">{{ $label }}</button>
-                @endforeach
-            </div>
-            <x-search-input type="text" placeholder="N° de commande, client…" class="flex-1 min-w-[12rem] rounded-md border-gray-300 text-sm" />
+        <div class="hidden md:block overflow-x-auto">
+        <table class="sp-model min-w-full text-[13px]">
+            <thead>
+                <tr>
+                    <th class="ps-4 pe-1 py-3 w-8"><x-row-check-all /></th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">Date</th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">Clients</th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">N°</th>
+                    <th class="px-3 py-3 text-start text-[13px] font-bold">À livrer le</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Total (TTC)</th>
+                    <th class="px-3 py-3 text-center text-[13px] font-bold">Statut</th>
+                    <th class="px-3 py-3 text-center text-[13px] font-bold">Bon de livraison</th>
+                    <th class="px-3 py-3 text-end text-[13px] font-bold">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                @forelse ($commandes as $c)
+                    <tr wire:key="cmd-{{ $c->id }}" data-pick="{{ $c->id }}" data-livrer="{{ $c->status === 'attente' && auth()->user()->hasPermission('bl_creer') ? route('bon-livraisons.create', ['commande' => $c->id]) : '' }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $c->id }})" class="cursor-pointer {{ in_array($c->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                        <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$c->id" /></td>
+                        <x-doc-head :doc="$c" />
+                        <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $c->numero }}</td>
+                        <td class="px-3 py-3 whitespace-nowrap text-gray-700">{{ $c->date_prevue?->format('d/m/Y') ?? '—' }}</td>
+                        <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap font-bold text-gray-900">{{ \App\Support\Fmt::money($c->total) }}</td>
+                        <td class="px-3 py-3 text-center"><span @class(['rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap', 'bg-amber-100 text-amber-700' => $c->status === 'attente', 'bg-green-100 text-green-700' => $c->status === 'livree', 'bg-red-100 text-red-700' => $c->status === 'annulee'])>{{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}</span></td>
+                        <td class="px-3 py-3 text-center">@if ($c->bonLivraison)<a href="{{ route('bon-livraisons.edit', $c->bonLivraison->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $c->bonLivraison->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non livrée</span>@endif</td>
+                        <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.commandes-clients._actions')</td>
+                    </tr>
+                @if (isset($details[$c->id]))
+                    <tr wire:key="cmd-d-{{ $c->id }}"><td colspan="9" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$c->id]" /></td></tr>
+                @endif
+                @empty
+                    <tr><td colspan="9" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande ici.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
         </div>
-        <div class="divide-y divide-gray-100">
+
+        <div class="md:hidden divide-y divide-gray-100">
             @forelse ($commandes as $c)
-                <div class="px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2" wire:key="cmd-{{ $c->id }}"><x-row-check :id="$c->id" />
-                    <div class="flex-1 min-w-[12rem]">
-                        <p class="text-sm font-semibold text-gray-900">{{ $c->numero }} · {{ \App\Support\SalesLists::clientLabel($c->client) }}</p>
-                        <p class="text-xs text-gray-500">{{ $c->date->format('d/m/Y') }}@if ($c->date_prevue) · à livrer le {{ $c->date_prevue->format('d/m/Y') }}@endif · {{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}@if ($c->bonLivraison) ({{ $c->bonLivraison->numero }})@endif</p>
+                <div class="p-4" wire:key="cmd-m-{{ $c->id }}">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0"><x-row-check :id="$c->id" /><span class="font-semibold text-gray-900">{{ $c->numero }}</span>
+                            <div class="text-sm text-gray-700">{{ \App\Support\SalesLists::clientLabel($c->client) }}</div><div class="text-xs text-gray-400">{{ $c->date->format('d/m/Y') }} · {{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}</div></div>
+                        <div class="text-end shrink-0"><div class="font-bold tabular-nums">{{ \App\Support\Fmt::money($c->total) }}</div></div>
                     </div>
-                    <p class="text-sm font-bold tabular-nums text-gray-900">{{ $money($c->total) }}</p>
-                    @if ($c->status === 'attente' && $me->hasPermission('bl_creer'))
-                        <a href="{{ route('bon-livraisons.create', ['commande' => $c->id]) }}" wire:navigate class="h-8 inline-flex items-center px-3 rounded-md bg-[#16a34a] text-white text-xs font-bold hover:bg-[#15803d]">Livrer</a>
-                        <a href="{{ route('commandes-clients.edit', $c->id) }}" wire:navigate class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</a>
-                        <button type="button" wire:click="changer({{ $c->id }}, 'annulee')" wire:confirm="Annuler cette commande ?" class="h-8 px-3 rounded-md border border-zinc-300 bg-white text-xs font-bold text-zinc-700">Annuler</button>
-                    @elseif ($c->status === 'annulee' && $me->hasPermission('bl_creer'))
-                        <button type="button" wire:click="changer({{ $c->id }}, 'attente')" class="h-8 px-3 rounded-md border border-zinc-300 bg-white text-xs font-bold text-zinc-700">Rouvrir</button>
-                    @endif
-                    <a href="{{ route('commandes-clients.pdf', $c->id) }}" target="_blank" rel="noopener" class="h-8 inline-flex items-center px-3 rounded-md bg-[#d92d20] text-white text-xs font-bold hover:bg-[#b42318]">PDF</a>
-                    @if ($me->hasPermission('bl_supprimer'))
-                        <button type="button" wire:click="supprimer({{ $c->id }})" wire:confirm="Supprimer cette commande ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /></button>
-                    @endif
+                    <div class="mt-2 flex justify-end">@include('livewire.commandes-clients._actions')</div>
+                    @if (isset($details[$c->id]))<div class="mt-3 border-t border-zinc-200 pt-3"><x-doc-lines :doc="$details[$c->id]" /></div>@endif
                 </div>
             @empty
-                <p class="px-4 py-10 text-center text-sm text-gray-400">Aucune commande ici.</p>
+                <p class="p-6 text-center text-sm text-gray-400">Aucune commande ici.</p>
             @endforelse
         </div>
+
         <x-scroll-more :list="$commandes" />
     </div>
 </div>

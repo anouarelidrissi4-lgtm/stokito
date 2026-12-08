@@ -34,6 +34,14 @@ trait FiltresDocuments
         $this->reset(['clientId', 'productId', 'numero', 'tarif']);
     }
 
+    /** the same pickers with suppliers in the first one */
+    protected function optionsAchats(): array
+    {
+        return ['clientOptions' => \App\Models\Fournisseur::orderBy('name')->get()->map(fn ($f) => ['id' => $f->id, 'label' => $f->name,
+            'sub' => implode(' · ', array_filter([$f->phone, $f->ice])), 'search' => trim($f->phone.' '.$f->ice)])->values()]
+            + ['productOptions' => $this->optionsFiltres()['productOptions']];
+    }
+
     protected function optionsFiltres(): array
     {
         return [
