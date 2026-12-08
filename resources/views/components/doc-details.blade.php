@@ -56,7 +56,7 @@
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($it->unit_price) }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ method_exists($it, 'remiseLabel') ? (str_replace('remise ', '', (string) $it->remiseLabel()) ?: '—') : '—' }}</td>
                         @unless ($sansTva)<td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ \App\Support\DocTotals::label($it->tva_rate ?? $doc->tva_rate ?? 0) }} %</td>@endunless
-                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-medium">{{ \App\Support\Fmt::money($it->total) }}</td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-medium">{{ \App\Support\Fmt::money((float) $it->total ?: round((float) $it->quantity * (float) $it->unit_price - (method_exists($it, 'remiseMontant') ? (float) $it->remiseMontant() : 0), 2)) }}</td>
                         @if ($charges !== null)<td class="px-3 py-2 text-right whitespace-nowrap"><x-load-badge :done="(float) ($charges[$loop->index] ?? 0)" :total="(float) $it->quantity" :unit="$it->product?->unit" /></td>@endif
                     </tr>
                 @empty

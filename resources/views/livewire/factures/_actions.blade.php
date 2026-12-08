@@ -1,4 +1,4 @@
-<x-row-actions>
+<x-row-actions :compact="$compact ?? false">
     @if ($facture->resteAPayer() > 0)
         <a href="{{ route('reglements-clients.create', ['factureId' => $facture->id]) }}" wire:navigate class="!font-semibold"><x-sp-icon name="coins" class="w-4 h-4 shrink-0 text-zinc-500" /> Encaisser</a>
     @endif

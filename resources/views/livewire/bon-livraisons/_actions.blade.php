@@ -1,4 +1,4 @@
-<x-row-actions>
+<x-row-actions :compact="$compact ?? false">
     @if ($bl->status === 'draft')
         <button type="button" wire:click="markDelivered({{ $bl->id }})" wire:confirm="Marquer ce bon comme livré ? Les quantités seront retirées du stock." class="!font-semibold"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-500" /> Marquer livré</button>
     @endif

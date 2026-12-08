@@ -1,4 +1,4 @@
-<x-row-actions>
+<x-row-actions :compact="$compact ?? false">
                                 @php $converti = $devis->bonLivraisons()->exists() || $devis->facturesDefinitives()->exists(); @endphp
                                 @if (! $converti && auth()->user()->hasPermission('devis_valider'))
                                     <button type="button" wire:click="convertToBonLivraison({{ $devis->id }})" wire:confirm="Valider ce devis et créer le bon de livraison ?" class="!font-semibold"><x-sp-icon name="truck" class="w-4 h-4 shrink-0 text-zinc-500" /> Valider en bon de livraison</button>

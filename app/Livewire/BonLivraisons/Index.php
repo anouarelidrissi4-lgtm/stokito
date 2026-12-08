@@ -53,6 +53,10 @@ class Index extends Component
     public function mount()
     {
         $this->requirePermission('bl_consulter');
+        // the « Chargement » column: older notes get their loading slip, as the loading page does
+        if (\App\Support\Chargement::enabled() && auth()->user()->hasPermission('bons_chargement')) {
+            \App\Support\Chargement::ensureForAll();
+        }
     }
 
     public function delete($id)

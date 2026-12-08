@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8"
+<div class="py-6 px-4 sm:px-6"
      x-data="{ sel: [], msg: '', url: @js(route('devis.pdf-selection')),
         toggle(id) { this.sel = this.sel.includes(id) ? this.sel.filter(x => x !== id) : [...this.sel, id] },
         all(ids, on) { this.sel = on ? [...new Set([...this.sel, ...ids])] : this.sel.filter(x => !ids.includes(x)) } }">
@@ -23,21 +23,21 @@
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <x-today-hint :start="$dateStart" :end="$dateEnd" today="Devis d’aujourd’hui" every="Tous les devis, toutes dates." see-all="Voir tous les devis" />
         <div class="hidden md:block overflow-x-auto">
-        <table class="min-w-full divide-y divide-gray-200 text-[13px]">
+        <table class="min-w-full divide-y divide-gray-200 text-[12.5px]">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="ps-4 pe-1 py-2.5 w-8"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" title="Tout sélectionner" aria-label="Tout sélectionner"
                         :checked="@js($devisList->pluck('id')->values()).length && @js($devisList->pluck('id')->values()).every(i => sel.includes(i))"
                         @change="all(@js($devisList->pluck('id')->values()), $event.target.checked)"></th>
-                    <th class="px-2 py-2.5 text-left text-xs font-semibold whitespace-nowrap">Date</th>
-                    <th class="px-2 py-2.5 text-left text-xs font-semibold whitespace-nowrap">Client</th>
-                    <th class="px-2 py-2.5 text-left text-xs font-semibold whitespace-nowrap">N°</th>
-                    <th class="px-2 py-2.5 text-left text-xs font-semibold whitespace-nowrap">Tarif</th>
-                    <th class="px-2 py-2.5 text-right text-xs font-semibold whitespace-nowrap">Total (TTC)</th>
-                    <th class="px-2 py-2.5 text-right text-xs font-semibold whitespace-nowrap">Réduction</th>
-                    <th class="px-2 py-2.5 text-center text-xs font-semibold whitespace-nowrap">Statut</th>
-                    <th class="px-2 py-2.5 text-center text-xs font-semibold whitespace-nowrap">BL / Facture</th>
-                    <th class="px-2 py-2.5 text-right text-xs font-semibold whitespace-nowrap">Actions</th>
+                    <th class="px-1.5 py-2.5 text-left text-xs font-semibold leading-tight">Date</th>
+                    <th class="px-1.5 py-2.5 text-left text-xs font-semibold leading-tight">Client</th>
+                    <th class="px-1.5 py-2.5 text-left text-xs font-semibold leading-tight">N°</th>
+                    <th class="px-1.5 py-2.5 text-left text-xs font-semibold leading-tight">Tarif</th>
+                    <th class="px-1.5 py-2.5 text-right text-xs font-semibold leading-tight">Total (TTC)</th>
+                    <th class="px-1.5 py-2.5 text-right text-xs font-semibold leading-tight">Réduction</th>
+                    <th class="px-1.5 py-2.5 text-center text-xs font-semibold leading-tight">Statut</th>
+                    <th class="px-1.5 py-2.5 text-center text-xs font-semibold leading-tight">BL / Facture</th>
+                    <th class="px-1.5 py-2.5 text-right text-xs font-semibold leading-tight">Actions</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -50,12 +50,12 @@
                     <tr wire:key="devis-{{ $devis->id }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $devis->id }})" class="cursor-pointer hover:bg-amber-50/60 {{ in_array($devis->id, $openDetails) ? 'bg-[#fff8d6]' : '' }}">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $devis->numero }}" :checked="sel.includes({{ $devis->id }})" @change="toggle({{ $devis->id }})"></td>
                         <x-doc-head :doc="$devis" />
-                        <td class="px-2 py-3 whitespace-nowrap font-semibold text-gray-900">{{ $devis->numero }}</td>
-                        <td class="px-2 py-3"><span class="rounded-md bg-zinc-700 px-1.5 py-0.5 text-[11px] font-bold text-white">{{ $devis->tarif_gros ? 'Gros' : 'Normal' }}</span></td>
-                        <td class="px-2 py-3 text-right tabular-nums whitespace-nowrap font-bold text-gray-900">{{ \App\Support\Fmt::money($devis->total_ttc) }}</td>
+                        <td class="px-1.5 py-3 whitespace-nowrap font-semibold text-gray-900">{{ $devis->numero }}</td>
+                        <td class="px-1.5 py-3"><span class="rounded-md bg-zinc-700 px-1.5 py-0.5 text-[11px] font-bold text-white">{{ $devis->tarif_gros ? 'Gros' : 'Normal' }}</span></td>
+                        <td class="px-1.5 py-3 text-right tabular-nums whitespace-nowrap font-bold text-gray-900">{{ \App\Support\Fmt::money($devis->total_ttc) }}</td>
                         @php $remise = (float) $devis->montantRemise(); @endphp
-                        <td class="px-2 py-3 text-right tabular-nums whitespace-nowrap text-gray-600">{{ $remise > 0.009 ? \App\Support\Fmt::money($remise) : '—' }}</td>
-                        <td class="px-2 py-3 text-center">
+                        <td class="px-1.5 py-3 text-right tabular-nums whitespace-nowrap text-gray-600">{{ $remise > 0.009 ? \App\Support\Fmt::money($remise) : '—' }}</td>
+                        <td class="px-1.5 py-3 text-center">
                             <span @class([
                                 'rounded-md px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap',
                                 'bg-gray-100 text-gray-600' => $devis->status === 'draft',
@@ -65,19 +65,19 @@
                             ])>{{ \App\Support\Fmt::status($devis->status) }}</span>
                             @if ($devis->isExpired())<span class="block mt-1 rounded-md bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-800">Expiré</span>@endif
                         </td>
-                        <td class="px-2 py-3 text-center whitespace-nowrap">
+                        <td class="px-1.5 py-3 text-center whitespace-nowrap">
                             @if ($bonDuDevis)<a href="{{ route('bon-livraisons.edit', $bonDuDevis->id) }}" wire:navigate class="rounded-md bg-green-100 px-1.5 py-0.5 text-[11px] font-bold text-green-700">{{ $bonDuDevis->numero }}</a>@endif
                             @if ($factureDuDevis)<a href="{{ route('factures.edit', $factureDuDevis->id) }}" wire:navigate class="rounded-md bg-green-100 px-1.5 py-0.5 text-[11px] font-bold text-green-700">{{ $factureDuDevis->numero }}</a>@endif
                             @unless ($converti)<span class="rounded-md bg-zinc-200 px-1.5 py-0.5 text-[11px] font-bold text-zinc-700">Pas encore</span>@endunless
                         </td>
-                        <td class="px-2 py-2" x-on:click.stop><div class="ms-auto flex w-[11.5rem] flex-wrap justify-end gap-1">
-                            @if (auth()->user()->hasPermission('devis_creer'))<button type="button" wire:click="duplicate({{ $devis->id }})"  title="Dupliquer" aria-label="Dupliquer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900"><x-sp-icon name="copy" class="w-4 h-4" /></button>@endif
-                            <a href="{{ route('devis.edit', $devis->id) }}" wire:navigate title="Modifier" aria-label="Modifier" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-4 h-4" /></a>
-                            @if (! $converti && auth()->user()->hasPermission('devis_valider'))<button type="button" wire:click="convertToFacture({{ $devis->id }})"  title="Facturer" aria-label="Facturer" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-zinc-800 text-white hover:bg-zinc-700"><x-sp-icon name="doc" class="w-4 h-4" /></button><button type="button" wire:click="convertToBonLivraison({{ $devis->id }})" wire:confirm="Valider ce devis et créer le bon de livraison ?" title="Valider en bon de livraison" aria-label="Valider en bon de livraison" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#16a34a] text-white hover:bg-[#15803d]"><x-sp-icon name="truck" class="w-4 h-4" /></button>@endif
-                            @if (auth()->user()->hasPermission('devis_supprimer'))<button type="button" wire:click="delete({{ $devis->id }})" wire:confirm="Supprimer ce devis ?" title="Supprimer" aria-label="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#d92d20] text-white hover:bg-[#b42318]"><x-sp-icon name="trash" class="w-4 h-4" /></button>@endif
-                            <a href="{{ route('devis.pdf', $devis->id) }}" target="_blank" rel="noopener" title="Imprimer (PDF)" aria-label="Imprimer (PDF)" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 bg-white text-[#d92d20] hover:border-[#d92d20]"><x-sp-icon name="printer" class="w-4 h-4" /></a>
-                            <button type="button" wire:click="toggleDetails({{ $devis->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-8 h-8 rounded-md border', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($devis->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($devis->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
-                            @include('livewire.devis._actions')
+                        <td class="px-1.5 py-2" x-on:click.stop><div class="ms-auto flex w-[7.75rem] flex-wrap justify-end gap-1">
+                            @if (auth()->user()->hasPermission('devis_creer'))<button type="button" wire:click="duplicate({{ $devis->id }})"  title="Dupliquer" aria-label="Dupliquer" class="inline-flex items-center justify-center w-7 h-7 rounded-md border border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900"><x-sp-icon name="copy" class="w-4 h-4" /></button>@endif
+                            <a href="{{ route('devis.edit', $devis->id) }}" wire:navigate title="Modifier" aria-label="Modifier" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-4 h-4" /></a>
+                            @if (! $converti && auth()->user()->hasPermission('devis_valider'))<button type="button" wire:click="convertToFacture({{ $devis->id }})"  title="Facturer" aria-label="Facturer" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-zinc-800 text-white hover:bg-zinc-700"><x-sp-icon name="doc" class="w-4 h-4" /></button><button type="button" wire:click="convertToBonLivraison({{ $devis->id }})" wire:confirm="Valider ce devis et créer le bon de livraison ?" title="Valider en bon de livraison" aria-label="Valider en bon de livraison" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#16a34a] text-white hover:bg-[#15803d]"><x-sp-icon name="truck" class="w-4 h-4" /></button>@endif
+                            @if (auth()->user()->hasPermission('devis_supprimer'))<button type="button" wire:click="delete({{ $devis->id }})" wire:confirm="Supprimer ce devis ?" title="Supprimer" aria-label="Supprimer" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-[#d92d20] text-white hover:bg-[#b42318]"><x-sp-icon name="trash" class="w-4 h-4" /></button>@endif
+                            <a href="{{ route('devis.pdf', $devis->id) }}" target="_blank" rel="noopener" title="Imprimer (PDF)" aria-label="Imprimer (PDF)" class="inline-flex items-center justify-center w-7 h-7 rounded-md border border-red-200 bg-white text-[#d92d20] hover:border-[#d92d20]"><x-sp-icon name="printer" class="w-4 h-4" /></a>
+                            <button type="button" wire:click="toggleDetails({{ $devis->id }})" title="Voir les détails" @class(['inline-flex items-center justify-center w-7 h-7 rounded-md border', 'border-zinc-300 bg-white text-zinc-700' => ! in_array($devis->id, $openDetails), 'border-[#ffcc00] bg-[#ffcc00] text-zinc-900' => in_array($devis->id, $openDetails)])><x-sp-icon name="eye" class="w-4 h-4" /><span class="sr-only">Voir les détails</span></button>
+                            @include('livewire.devis._actions', ['compact' => true])
                         </div></td>
                     </tr>
                 @if (isset($details[$devis->id]))
