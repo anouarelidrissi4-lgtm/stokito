@@ -54,6 +54,14 @@ class Prospect extends Model
 "
             ."Ila 7tajiti ay mosa3ada, mer7ba.
 "
+            ."Pages dyalna:
+"
+            ."Facebook: https://www.facebook.com/stokitoapp
+"
+            ."Instagram: https://www.instagram.com/sto.kito/
+"
+            ."YouTube: https://www.youtube.com/@sto-kito
+"
             .'Nsift lik video? Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
 
