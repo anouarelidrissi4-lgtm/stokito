@@ -780,6 +780,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('avoirs-fournisseurs/ajouter', \App\Livewire\AvoirsFournisseurs\Index::class)->name('avoirs-fournisseurs.create');
 
     Route::get('cheques-clients', \App\Livewire\ChequesClients\Index::class)->name('cheques-clients.index');
+    // état des chèques clients for a due-date range, same filters as the screen (2026-12-08)
+    Route::get('cheques-clients/pdf', function (\Illuminate\Http\Request $request) {
+        abort_unless(auth()->user()->hasPermission('gestion_reglements_clients'), 403);
+        $data = \App\Livewire\ChequesClients\Index::pdfData((string) $request->query('q', ''), (string) $request->query('du', ''), (string) $request->query('au', ''), (string) $request->query('voir', 'attente'));
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.cheques-clients', $data + ['societe' => \App\Models\Societe::current()])
+            ->setPaper('a4', 'landscape')->stream('etat-cheques-clients-'.now()->format('Ymd-Hi').'.pdf');
+    })->name('cheques-clients.pdf');
+
     Route::get('cheques-fournisseurs', \App\Livewire\ChequesFournisseurs\Index::class)->name('cheques-fournisseurs.index');
     // printable list, same filters as the screen (2026-11-27)
     Route::get('cheques-fournisseurs/pdf', function (\Illuminate\Http\Request $request) {

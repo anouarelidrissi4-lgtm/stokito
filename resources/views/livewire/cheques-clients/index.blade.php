@@ -4,18 +4,38 @@
 @endphp
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl">
     @include('livewire.partials.cheques-tabs', ['tab' => 'clients'])
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">Chèques / Effets clients</h1>
-    <p class="text-sm text-gray-500 mb-5">Les chèques et effets reçus de vos clients, les plus urgents en premier. Ils viennent des règlements enregistrés en chèque ou en effet.</p>
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
+        <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets clients</h1>
+        <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer l’état (PDF)</a>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">Les chèques et effets reçus de vos clients, les plus urgents en premier. Ils viennent des règlements enregistrés en chèque ou en effet.</p>
 
-    <div class="grid grid-cols-2 gap-3 mb-4">
-        <div class="bg-white shadow rounded-lg px-4 py-3">
-            <p class="text-xs text-gray-500">{{ \App\Livewire\ChequesClients\Index::FILTRES[$statut] ?? 'Total' }}</p>
-            <p class="mt-1 text-lg font-bold tabular-nums text-gray-900">{{ $money($total) }}</p>
+    <div class="sp-band-card bg-white shadow rounded-lg p-4 mb-3 flex flex-wrap items-end gap-3">
+        <div>
+            <label for="chq-du" class="block text-xs font-medium text-zinc-700 mb-1">Échéance du</label>
+            <input id="chq-du" wire:model.live="from" type="date" class="rounded-md border-gray-300 text-sm">
         </div>
-        <div class="bg-white shadow rounded-lg px-4 py-3">
-            <p class="text-xs text-gray-500">Échéance dépassée ({{ $nbRetard }})</p>
-            <p class="mt-1 text-lg font-bold tabular-nums {{ $nbRetard ? 'text-red-600' : 'text-gray-900' }}">{{ $money($totalRetard) }}</p>
+        <div>
+            <label for="chq-au" class="block text-xs font-medium text-zinc-700 mb-1">au</label>
+            <input id="chq-au" wire:model.live="to" type="date" class="rounded-md border-gray-300 text-sm">
         </div>
+        @if ($from || $to)
+            <button type="button" wire:click="resetDates" class="h-10 px-2 text-sm text-gray-600 underline">Toutes les dates</button>
+        @endif
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        @foreach ([
+            ['Total', $stats['tous'], 'text-gray-900'],
+            ['À encaisser', $stats['attente'], 'text-gray-900'],
+            ['Échéance dépassée', $stats['retard'], $stats['retard'][0] ? 'text-red-600' : 'text-gray-900'],
+            ['Encaissés', $stats['encaisses'], 'text-green-700'],
+        ] as [$label, $st, $color])
+            <div class="bg-white shadow rounded-lg px-4 py-3">
+                <p class="text-xs text-gray-500">{{ $label }} ({{ $st[0] }})</p>
+                <p class="mt-1 text-lg font-bold tabular-nums {{ $color }}">{{ $money($st[1]) }}</p>
+            </div>
+        @endforeach
     </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
