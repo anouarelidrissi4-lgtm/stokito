@@ -67,7 +67,7 @@ class ListesVentesFiltresTest extends TestCase
         Devis::create(['numero' => 'DEV-9001', 'client_id' => $c->id, 'date' => now()->toDateString(), 'status' => 'draft', 'total_ht' => 10, 'total_ttc' => 12, 'tva_rate' => 20]);
         Facture::create(['numero' => 'FAC-9001', 'client_id' => $c->id, 'date' => now()->toDateString(), 'status' => 'brouillon', 'total_ht' => 10, 'total_ttc' => 12, 'tva_rate' => 20, 'montant_paye' => 0]);
 
-        Livewire::test(DevisList::class)->assertSee('DEV-9001')->assertSee('Tarif')->assertSee('Pas encore')->set('clientId', $c->id)->assertSee('DEV-9001');
+        Livewire::test(DevisList::class)->assertSee('DEV-9001')->assertSee('Tarif')->assertSee('Pas de BL')->assertSee('Non facturé')->set('clientId', $c->id)->assertSee('DEV-9001');
         Livewire::test(Factures::class)->assertSee('FAC-9001')->assertSee('Reste à payer')->set('numero', 'zzz')->assertDontSee('FAC-9001');
     }
 }

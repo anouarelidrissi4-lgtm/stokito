@@ -1,4 +1,17 @@
 <x-row-actions :compact="$compact ?? false">
+    <button type="button" wire:click="toggleDetails({{ $bl->id }})"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($bl->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
+    @php
+        $duBl = $bl->situationPaiement()['reste'];
+        $regler = $bl->facture
+            ? (auth()->user()->hasPermission('gestion_reglements_clients') ? route('reglements-clients.create', $bl->facture->id) : null)
+            : (auth()->user()->hasPermission('bl_edition') ? route('bon-livraisons.edit', [$bl->id, 'regler' => 1]) : null);
+    @endphp
+    @if ($duBl > 0.009 && $regler)
+        <a href="{{ $regler }}" wire:navigate data-sp="bl-regler" class="!font-semibold"><x-sp-icon name="coins" class="w-4 h-4 shrink-0 text-zinc-500" /> Régler</a>
+    @endif
+    @if (\App\Support\Chargement::enabled() && $bl->chargementAuto && auth()->user()->hasPermission('bons_chargement'))
+        <a href="{{ route('bons-de-chargement.show', $bl->chargementAuto->id) }}" wire:navigate><x-sp-icon name="truck" class="w-4 h-4 shrink-0 text-zinc-500" /> Bon de chargement</a>
+    @endif
     @if ($bl->status === 'draft')
         <button type="button" wire:click="markDelivered({{ $bl->id }})" wire:confirm="Marquer ce bon comme livré ? Les quantités seront retirées du stock." class="!font-semibold"><x-sp-icon name="check" class="w-4 h-4 shrink-0 text-zinc-500" /> Marquer livré</button>
     @endif

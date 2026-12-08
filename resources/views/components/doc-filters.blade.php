@@ -2,13 +2,15 @@
 @props(['numberLabel', 'clientOptions', 'productOptions'])
 @php $f = 'w-full rounded-md border-gray-300 bg-white text-sm'; $l = 'block text-xs font-medium text-zinc-700 mb-1'; @endphp
 <div class="sp-band-card bg-white shadow rounded-lg p-4 mb-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1fr_1.3fr_10rem] gap-3" data-sp="doc-filters">
-    <div class="col-span-2 md:col-span-1" wire:ignore>
+    <div class="relative col-span-2 md:col-span-1" wire:ignore>
         <label class="{{ $l }}">Client</label>
         <x-search-select model="clientId" :options="$clientOptions" placeholder="Tous" empty="Aucun client trouvé." :live="true" />
+        <svg class="pointer-events-none absolute end-3 bottom-3 w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </div>
-    <div class="col-span-2 md:col-span-1" wire:ignore>
+    <div class="relative col-span-2 md:col-span-1" wire:ignore>
         <label class="{{ $l }}">Produit</label>
         <x-search-select model="productId" :options="$productOptions" placeholder="Tous" empty="Aucun produit trouvé." :live="true" />
+        <svg class="pointer-events-none absolute end-3 bottom-3 w-3.5 h-3.5 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </div>
     <div class="col-span-2 md:col-span-1">
         <label class="{{ $l }}">{{ $numberLabel }}</label>
