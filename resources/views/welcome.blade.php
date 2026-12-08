@@ -308,7 +308,7 @@
     <script type="application/ld+json">{"@@context":"https://schema.org","@type":"VideoObject","name":"Stokito en 50 secondes","description":"Présentation de Stokito : produits et stock, devis, factures, encaissements, caisse, scanner de factures fournisseurs et Copilot, sur de vraies captures de l’application.","thumbnailUrl":"https://stokito.com/images/video/stokito-presentation.jpg","uploadDate":"2026-11-26T12:00:00+01:00","duration":"PT49S","contentUrl":"https://stokito.com/videos/stokito-presentation.mp4","inLanguage":"fr"}</script>
 </section>
 
-<section id="parcours" class="py-20 sm:py-24 scroll-mt-20 bg-white">
+<section id="parcours" class="py-14 sm:py-16 scroll-mt-20 bg-white">
     @php
         $steps = [
             ['devis', __('Le devis'), __('Tapez le nom du produit, la quantité : le prix HT, la TVA et le total se calculent seuls. Tarif normal ou tarif de gros.'), 310, null, 'DEV-00042', null],
@@ -323,16 +323,16 @@
         <p class="mt-3 max-w-xl text-zinc-600">{{ __('Chaque document reprend le précédent : vous ne retapez jamais les mêmes lignes.') }}</p>
         <p class="mt-6 inline-block border-b-4 border-[#ffcc00] pb-1 font-semibold">{{ __('Suivez 50 barres de fer rond Ø10, du devis au paiement.') }}</p>
 
-        <ol class="mt-10">
+        <ol class="mt-8">
             @foreach ($steps as $i => [$doc, $title, $text, $stock, $move, $numero, $stamp])
-                <li class="grid items-center gap-6 border-t border-zinc-200 py-10 md:grid-cols-12 md:gap-8">
-                    <figure class="md:col-span-7 {{ $i % 2 ? 'md:ms-10' : '' }}">
+                <li class="grid items-center gap-6 border-t border-zinc-200 py-6 md:grid-cols-12 md:gap-8">
+                    <figure class="w-full max-w-[280px] sm:max-w-sm md:col-span-5">
                         <div class="relative border border-zinc-300 bg-white shadow-[6px_6px_0_#f4f4f5]" dir="ltr">
-                            <img src="/images/parcours/{{ $doc }}.jpg" alt="{{ $title }} {{ $numero }}" loading="lazy" class="block w-full h-auto">
-                            @if ($stamp)<span class="absolute right-6 bottom-6 -rotate-12 border-4 border-[#0a7a3e] px-4 py-1 text-3xl font-extrabold tracking-widest text-[#0a7a3e]">{{ $stamp }}</span>@endif
+                            <a href="/images/parcours/{{ $doc }}.jpg" target="_blank" rel="noopener"><img src="/images/parcours/{{ $doc }}.jpg" alt="{{ $title }} {{ $numero }}" loading="lazy" class="block w-full h-auto"></a>
+                            @if ($stamp)<span class="absolute right-3 bottom-3 -rotate-12 border-4 border-[#0a7a3e] px-3 py-0.5 text-xl font-extrabold tracking-widest text-[#0a7a3e]">{{ $stamp }}</span>@endif
                         </div>
                     </figure>
-                    <div class="md:col-span-3">
+                    <div class="md:col-span-5">
                         <p class="text-sm tabular-nums text-zinc-400" dir="ltr">{{ $i + 1 }} / 4 · {{ $numero }}</p>
                         <h3 class="mt-1 ind-h text-2xl">{{ $title }}</h3>
                         <p class="mt-2 leading-relaxed text-zinc-600">{{ $text }}</p>
