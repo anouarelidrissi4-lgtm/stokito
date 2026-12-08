@@ -11,6 +11,7 @@ class Index extends Component
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
     use \App\Livewire\Concerns\OpensOnToday;
+    use \App\Livewire\Concerns\FiltresDocuments;
 
     protected function sendModelClass(): string
     {
@@ -36,6 +37,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
+        $this->resetFiltresDocuments();
         $this->reset(['search']);
         $this->showToday();
         $this->forgetSelection();
@@ -102,7 +104,7 @@ class Index extends Component
 
     protected function filters(): array
     {
-        return ['search' => $this->search, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd];
+        return ['search' => $this->search, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd] + $this->filtresDocuments();
     }
 
     protected function filteredQuery()
@@ -131,7 +133,7 @@ class Index extends Component
 
     public function render()
     {
-        return view('livewire.factures.index', ['details' => $this->detailsFor(\App\Models\Facture::class), 'factures' => $this->filteredQuery()->paginate(...$this->scrollPage()), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
+        return view('livewire.factures.index', $this->optionsFiltres() + ['details' => $this->detailsFor(\App\Models\Facture::class), 'factures' => $this->filteredQuery()->paginate(...$this->scrollPage()), 'totals' => \App\Support\SalesLists::totals('factures', $this->filters()), 'printUrl' => route('factures.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

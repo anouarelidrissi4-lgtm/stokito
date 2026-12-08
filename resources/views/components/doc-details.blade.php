@@ -1,5 +1,5 @@
 {{-- Details of a delivery note / quote / invoice, opened under its row by the eye button (2026-11-28). --}}
-@props(['doc', 'editRoute'])
+@props(['doc', 'editRoute', 'compact' => false, 'charges' => null])
 @php
     $ttc = $doc->total_ttc ?? $doc->total ?? 0;
     $ht = $doc->total_ht ?? null;
@@ -12,7 +12,8 @@
         'Valable jusqu’au' => isset($doc->valid_until) ? $doc->valid_until?->format('d/m/Y') : null,
     ]);
 @endphp
-<div class="p-4 sm:p-5 text-sm text-zinc-800 space-y-4">
+<div class="p-4 sm:p-5 text-sm text-zinc-800 space-y-4" data-sp="doc-details">
+    @unless ($compact)
     <div class="flex flex-wrap gap-x-10 gap-y-3">
         <div class="min-w-[12rem]">
             <div class="text-xs font-medium text-zinc-500">Client</div>
@@ -29,6 +30,8 @@
         @endif
     </div>
 
+    @endunless
+
     <div class="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
         <table class="min-w-full text-sm">
             <thead>
@@ -39,6 +42,7 @@
                     <th class="px-3 py-2 font-medium text-right">Remise</th>
                     @unless ($sansTva)<th class="px-3 py-2 font-medium text-right">TVA</th>@endunless
                     <th class="px-3 py-2 font-medium text-right">{{ $sansTva ? 'Total' : 'Total HT' }}</th>
+                    @if ($charges !== null)<th class="px-3 py-2 font-medium text-right">Chargement</th>@endif
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
@@ -53,9 +57,10 @@
                         <td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ method_exists($it, 'remiseLabel') ? (str_replace('remise ', '', (string) $it->remiseLabel()) ?: '—') : '—' }}</td>
                         @unless ($sansTva)<td class="px-3 py-2 text-right whitespace-nowrap text-zinc-500">{{ \App\Support\DocTotals::label($it->tva_rate ?? $doc->tva_rate ?? 0) }} %</td>@endunless
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-medium">{{ \App\Support\Fmt::money($it->total) }}</td>
+                        @if ($charges !== null)<td class="px-3 py-2 text-right whitespace-nowrap"><x-load-badge :done="(float) ($charges[$loop->index] ?? 0)" :total="(float) $it->quantity" :unit="$it->product?->unit" /></td>@endif
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-3 py-4 text-center text-zinc-400">Aucune ligne.</td></tr>
+                    <tr><td colspan="7" class="px-3 py-4 text-center text-zinc-400">Aucune ligne.</td></tr>
                 @endforelse
             </tbody>
         </table>

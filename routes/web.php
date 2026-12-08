@@ -491,7 +491,7 @@ Route::middleware(['auth'])->group(function () {
               'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients']] as $prefix => [$listType, $perm]) {
         Route::get($prefix.'/imprimer', function (\Illuminate\Http\Request $request) use ($listType, $perm, $prefix) {
             abort_unless(auth()->user()->hasPermission($perm), 403);
-            $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd']);
+            $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd', 'clientId', 'productId', 'numero', 'tarif']);
             [$title, $cols, $rows] = \App\Support\SalesLists::printData($listType, $f);
             $totals = match ($listType) {
                 'soldes' => ['Total dû par les clients' => \App\Support\Fmt::money(\App\Support\SalesLists::totalSoldes((string) ($f['search'] ?? '')))],

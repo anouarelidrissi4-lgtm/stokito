@@ -24,6 +24,7 @@ class Facture extends Model
     }
 
     protected $fillable = [
+        'tarif_gros',
         'sans_tva',
         'type', 'client_id', 'bon_livraison_id', 'devis_id', 'caisse_ticket_id', 'numero', 'date', 'due_date',
         'total_ht', 'tva_rate', 'total_ttc', 'montant_paye', 'status', 'sent_at', 'relance_niveau', 'relance_at', 'notes', 'objet', 'adresse_livraison', 'nature_operation',
@@ -31,6 +32,7 @@ class Facture extends Model
     ];
 
     protected $casts = [
+        'tarif_gros' => 'boolean',
         'sans_tva' => 'boolean',
         'date' => 'date',
         'due_date' => 'date',

@@ -25,6 +25,7 @@ class BonLivraison extends Model
     }
 
     protected $fillable = [
+        'tarif_gros',
         'sans_tva',
         'client_id', 'devis_id', 'numero', 'date',
         'show_prices', 'status', 'total',
@@ -32,6 +33,7 @@ class BonLivraison extends Model
     ];
 
     protected $casts = [
+        'tarif_gros' => 'boolean',
         'sans_tva' => 'boolean',
         'date' => 'date',
         'show_prices' => 'boolean',

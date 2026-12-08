@@ -127,6 +127,7 @@ class Form extends Component
             $this->due_date = optional($this->facture->due_date)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->facture->tva_rate;
             $this->avecTva = ! $this->facture->sans_tva;
+            $this->tarif_gros = (bool) $this->facture->tarif_gros;
             $this->status = $this->facture->status;
             $this->notes = $this->facture->notes ?? '';
             $this->objet = $this->facture->objet ?? '';
@@ -156,6 +157,7 @@ class Form extends Component
             $this->client_id = $bl->client_id;
             $this->bon_livraison_id = $bl->id;
             $this->avecTva = ! $bl->sans_tva;
+            $this->tarif_gros = (bool) $bl->tarif_gros;
             // keep the delivery note's VAT and discount, so the invoice matches what was agreed
             $this->tva_rate = $bl->tva_rate !== null ? (float) $bl->tva_rate : $this->defaultVatRate();
             $this->remise_type = $bl->remise_type ?? 'percent';
@@ -216,6 +218,7 @@ class Form extends Component
             $devis = \App\Models\Devis::findOrFail($devisId);
             $this->devis_id = $devis->id;
             $this->avecTva = ! $devis->sans_tva;
+            $this->tarif_gros = (bool) $devis->tarif_gros;
             $this->devis_numero = $devis->numero;
             $this->objet = (string) ($devis->objet ?? '');
             $this->client_id = $devis->client_id;
@@ -585,6 +588,7 @@ class Form extends Component
         }
 
         $data = [
+            'tarif_gros' => $this->tarif_gros,
             'client_id' => $this->client_id,
             'bon_livraison_id' => $this->bon_livraison_id,
             'devis_id' => $this->devis_id,

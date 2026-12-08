@@ -14,6 +14,7 @@ class Devis extends Model
     protected $table = 'devis';
 
     protected $fillable = [
+        'tarif_gros',
         'sans_tva',
         'client_id', 'numero', 'date', 'valid_until', 'status', 'sent_at',
         'total_ht', 'tva_rate', 'total_ttc', 'notes', 'objet',
@@ -21,6 +22,7 @@ class Devis extends Model
     ];
 
     protected $casts = [
+        'tarif_gros' => 'boolean',
         'sans_tva' => 'boolean',
         'date' => 'date',
         'valid_until' => 'date',
@@ -174,6 +176,7 @@ class Devis extends Model
         $bl = BonLivraison::create([
             'client_id' => $this->client_id,
             'devis_id' => $this->id,
+            'tarif_gros' => (bool) $this->tarif_gros,
             'numero' => \App\Support\Tenant::nextNumero(BonLivraison::class, 'BL-'),
             'date' => now()->format('Y-m-d'),
             'show_prices' => true,

@@ -117,6 +117,7 @@ class Form extends Component
             $this->status = $this->bonLivraison->status;
             $this->tva_rate = $this->bonLivraison->tva_rate ?? 20;
             $this->avecTva = ! $this->bonLivraison->sans_tva;
+            $this->tarif_gros = (bool) $this->bonLivraison->tarif_gros;
             $this->remise_type = $this->bonLivraison->remise_type ?? 'percent';
             $this->remise_value = $this->bonLivraison->remise_value ?? 0;
             $this->items = $this->bonLivraison->items->map(fn ($i) => [
@@ -654,6 +655,7 @@ class Form extends Component
         }
 
         $data = [
+            'tarif_gros' => $this->tarif_gros,
             'client_id' => $this->client_id,
             'date' => $this->date,
             'show_prices' => $this->show_prices,

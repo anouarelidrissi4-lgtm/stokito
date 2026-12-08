@@ -111,6 +111,7 @@ class Form extends Component
             $this->valid_until = optional($this->devis->valid_until)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->devis->tva_rate;
             $this->avecTva = ! $this->devis->sans_tva;
+            $this->tarif_gros = (bool) $this->devis->tarif_gros;
             $this->status = $this->devis->status;
             $this->notes = $this->devis->notes ?? '';
             $this->objet = $this->devis->objet ?? '';
@@ -523,6 +524,7 @@ class Form extends Component
         ]);
 
         $data = [
+            'tarif_gros' => $this->tarif_gros,
             'client_id' => $this->client_id,
             'date' => $this->date,
             'valid_until' => $this->valid_until ?: null,

@@ -48,33 +48,45 @@ class SalesLists
             ->when($end, fn ($q, $d) => $q->whereDate('date', '<=', $d));
     }
 
+    /** one customer, one product, a number, a price list (2026-12-08) */
+    protected static function more(Builder $q, array $f): Builder
+    {
+        $numero = trim((string) ($f['numero'] ?? ''));
+        $tarif = (string) ($f['tarif'] ?? '');
+
+        return $q->when((int) ($f['clientId'] ?? 0), fn ($q, $id) => $q->where('client_id', $id))
+            ->when((int) ($f['productId'] ?? 0), fn ($q, $id) => $q->whereHas('items', fn ($i) => $i->where('product_id', $id)))
+            ->when($numero !== '', fn ($q) => $q->where('numero', 'like', "%{$numero}%"))
+            ->when(in_array($tarif, ['normal', 'gros'], true), fn ($q) => $q->where('tarif_gros', $tarif === 'gros'));
+    }
+
     public static function devis(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = Devis::query()->with('client')
+        $q = Devis::query()->with(['client', 'items'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
             ->when($f['numeroSearch'] ?? null, fn ($q, $n) => $q->where('numero', 'like', "%{$n}%"));
 
-        return self::dates($q, $f)->latest('date')->latest('id');
+        return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
     }
 
     public static function bonLivraisons(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = BonLivraison::query()->with(['client', 'facture', 'reglements', 'retours'])
+        $q = BonLivraison::query()->with(['client', 'facture', 'reglements', 'retours', 'items', 'chargementAuto.lignes'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)));
 
-        return self::dates($q, $f)->latest('date')->latest('id');
+        return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
     }
 
     public static function factures(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = Facture::query()->with(['client', 'bonLivraison', 'remplacement'])
+        $q = Facture::query()->with(['client', 'bonLivraison', 'remplacement', 'items'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)
                 ->orWhereHas('bonLivraison', fn ($b) => $b->where('numero', 'like', "%{$s}%"))));
 
-        return self::dates($q, $f)->latest('date')->latest('id');
+        return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
     }
 
     public static function reglements(array $f): Builder

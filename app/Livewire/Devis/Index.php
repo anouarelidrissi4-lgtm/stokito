@@ -11,6 +11,7 @@ class Index extends Component
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\SendsDocument;
     use \App\Livewire\Concerns\OpensOnToday;
+    use \App\Livewire\Concerns\FiltresDocuments;
 
     protected function sendModelClass(): string
     {
@@ -34,6 +35,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
+        $this->resetFiltresDocuments();
         $this->reset(['search', 'numeroSearch']);
         $this->showToday();
         $this->resetPage();
@@ -41,7 +43,7 @@ class Index extends Component
 
     protected function filters(): array
     {
-        return ['search' => $this->search, 'numeroSearch' => $this->numeroSearch, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd];
+        return ['search' => $this->search, 'numeroSearch' => $this->numeroSearch, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd] + $this->filtresDocuments();
     }
 
     public function mount()
@@ -183,7 +185,7 @@ class Index extends Component
 
         $acompteDevis = $this->acompteDevisId ? \App\Models\Devis::find($this->acompteDevisId) : null;
 
-        return view('livewire.devis.index', ['acompteDevis' => $acompteDevis, 'acompteDisponible' => $acompteDevis ? \App\Support\Acompte::disponible($acompteDevis) : 0, 'details' => $this->detailsFor(\App\Models\Devis::class), 'devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
+        return view('livewire.devis.index', $this->optionsFiltres() + ['acompteDevis' => $acompteDevis, 'acompteDisponible' => $acompteDevis ? \App\Support\Acompte::disponible($acompteDevis) : 0, 'details' => $this->detailsFor(\App\Models\Devis::class), 'devisList' => $devisList, 'totals' => \App\Support\SalesLists::totals('devis', $this->filters()), 'printUrl' => route('devis.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

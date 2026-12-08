@@ -10,6 +10,7 @@ class Index extends Component
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
     use \App\Livewire\Concerns\OpensOnToday;
+    use \App\Livewire\Concerns\FiltresDocuments;
 
     public string $search = '';
 
@@ -26,6 +27,7 @@ class Index extends Component
 
     public function resetFilters(): void
     {
+        $this->resetFiltresDocuments();
         $this->reset(['search']);
         $this->showToday();
         $this->resetPage();
@@ -33,7 +35,7 @@ class Index extends Component
 
     protected function filters(): array
     {
-        return ['search' => $this->search, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd];
+        return ['search' => $this->search, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd] + $this->filtresDocuments();
     }
 
     /** opens "Ajouter un bon de livraison" already filled with this BL's lines (nothing saved yet) */
@@ -74,7 +76,7 @@ class Index extends Component
     {
         $bonLivraisons = \App\Support\SalesLists::bonLivraisons($this->filters())->paginate(...$this->scrollPage());
 
-        return view('livewire.bon-livraisons.index', ['details' => $this->detailsFor(\App\Models\BonLivraison::class), 'bonLivraisons' => $bonLivraisons, 'totals' => \App\Support\SalesLists::totals('bl', $this->filters()), 'printUrl' => route('bon-livraisons.print', array_filter($this->filters()))])
+        return view('livewire.bon-livraisons.index', $this->optionsFiltres() + ['details' => $this->detailsFor(\App\Models\BonLivraison::class), 'bonLivraisons' => $bonLivraisons, 'totals' => \App\Support\SalesLists::totals('bl', $this->filters()), 'printUrl' => route('bon-livraisons.print', array_filter($this->filters()))])
             ->layout('layouts.app');
     }
 }

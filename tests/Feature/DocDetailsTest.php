@@ -24,11 +24,11 @@ class DocDetailsTest extends TestCase
         $bl->items()->create(['product_id' => $p->id, 'quantity' => 2, 'unit_price' => 50, 'tva_rate' => 20, 'total' => 100]);
 
         Livewire::test(\App\Livewire\BonLivraisons\Index::class)
-            ->assertDontSee('Cornière 25')                       // closed by default: no lines shown
+            ->assertDontSee('data-sp="doc-details"', false)   // closed by default: no lines shown (the product filter holds the names)
             ->call('toggleDetails', $bl->id)
             ->assertSee('Cornière 25')->assertSee('Total TTC')   // opened under the row, no page change
             ->call('toggleDetails', $bl->id)
-            ->assertDontSee('Cornière 25');
+            ->assertDontSee('data-sp="doc-details"', false);
     }
 
     public function test_details_of_another_company_are_never_loaded(): void
