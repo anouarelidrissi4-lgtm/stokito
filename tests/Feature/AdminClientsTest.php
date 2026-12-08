@@ -154,17 +154,17 @@ class AdminClientsTest extends TestCase
         Livewire::test(Index::class)->call('gerer', $project->id)->call('editerUser', $sa->id);
     }
 
-    public function test_only_the_superadmin_sees_the_page_and_its_sidebar_section(): void
+    public function test_only_the_superadmin_sees_the_page_and_its_header_badge(): void
     {
         $client = $this->companyUser('MA');
         $this->get(route('inscriptions.index'))->assertForbidden();
-        $this->get(route('dashboard'))->assertOk()->assertDontSee('sp-superadmin', false);
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('data-sp="superadmin-badge"', false);
 
         $client->forceFill(['is_superadmin' => true])->save();
         $this->actingAs($client->fresh());
         $html = $this->get(route('dashboard'))->assertOk()->getContent();
-        $this->assertSame(1, substr_count($html, 'sp-superadmin'));
-        $this->assertGreaterThan(strpos($html, 'data-stk-install'), strpos($html, 'sp-superadmin'));   // last block of the sidebar
+        $this->assertSame(1, substr_count($html, 'data-sp="superadmin-badge"'));
         $this->assertSame(1, substr_count($html, 'href="'.route('inscriptions.index').'"'));
+        $this->assertStringNotContainsString('sp-superadmin', $html);
     }
 }

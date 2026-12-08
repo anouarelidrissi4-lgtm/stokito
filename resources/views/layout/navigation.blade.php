@@ -72,9 +72,6 @@
 @if (! $user->project_id)
     <nav class="p-3 space-y-1">
         <a href="{{ route('profile') }}" wire:navigate class="{{ $linkClass(request()->routeIs('profile')) }}"><x-sp-icon name="user" class="w-4 h-4" /> {{ __('Profil') }}</a>
-        @if ($user->isSuperAdmin())
-            @include('layout.superadmin-nav')
-        @endif
     </nav>
 @else
     @php
@@ -166,9 +163,6 @@
                 <x-sp-icon name="user" class="w-[18px] h-[18px]" /> <span class="truncate">{{ $user->name }}</span>
             </a>
         </div>
-        @if ($user->isSuperAdmin())
-            @include('layout.superadmin-nav')
-        @endif
     </nav>
 @endif
 </aside>

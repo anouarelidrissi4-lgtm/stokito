@@ -36,8 +36,11 @@
                     @endif
                     <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2 min-w-0">
                         <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span>
-                        <span class="ind-h text-xl">{{ config('app.name', 'Stokito') }}</span>
+                        <span class="ind-h text-xl {{ auth()->user()->isSuperAdmin() ? 'hidden sm:inline' : '' }}">{{ config('app.name', 'Stokito') }}</span>
                     </a>
+                    @if (auth()->user()->isSuperAdmin())
+                        <x-superadmin-badge />
+                    @endif
                 </div>
 
                 <div class="flex items-center gap-1.5 sm:gap-2">
