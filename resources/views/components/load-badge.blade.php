@@ -1,7 +1,7 @@
 {{-- how much of a quantity is loaded (2026-12-08) --}}
 @props(['done' => 0, 'total' => 0, 'unit' => null, 'href' => null])
 @php
-    $q = fn ($v) => \App\Support\Fmt::qty($v);
+    $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
     [$label, $color] = $total > 0 && $done >= $total - 0.0001 ? ['Chargé', 'bg-green-100 text-green-700'] : ($done > 0 ? ['Partiel', 'bg-amber-100 text-amber-800'] : ['Non chargé', 'bg-red-100 text-red-700']);
 @endphp
 <{{ $href ? 'a' : 'span' }} @if ($href) href="{{ $href }}" wire:navigate @endif class="inline-flex flex-col items-center gap-0.5">
