@@ -30,7 +30,7 @@
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="hidden md:block overflow-x-auto">
-        <table class="min-w-full text-[13px]">
+        <table class="sp-model min-w-full text-[13px]">
             <thead>
                 <tr>
                     <th class="ps-4 pe-1 py-3 w-8"><input type="checkbox" wire:model.live="selectAll" aria-label="Tout sélectionner" class="h-4 w-4 rounded border-gray-300"></th>

@@ -242,3 +242,11 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
 .sp-actions > button { width: 1.75rem; }
 .sp-actions > div > button { padding-left: .45rem; padding-right: .35rem; gap: .15rem; }
 @media (max-width: 1535px) { .sp-actions > a > svg { display: none; } }
+
+/* sales lists: the twelve columns of the model fit a laptop screen (2026-12-08) */
+@media (max-width: 1599px) {
+    table.sp-model > thead > tr > th, table.sp-model > tbody > tr > td:not([colspan]) { padding-left: .3rem; padding-right: .3rem; }
+    table.sp-model > thead > tr > th:first-child, table.sp-model > tbody > tr > td:first-child:not([colspan]) { padding-left: .75rem; }
+    table.sp-model > thead > tr > th { line-height: 1.15; }
+    table.sp-model > tbody > tr > td { font-size: 12.5px; }
+}
