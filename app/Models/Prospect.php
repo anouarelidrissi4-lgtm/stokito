@@ -46,9 +46,14 @@ class Prospect extends Model
     {
         $found = $this->nom === 'Sans nom' ? 'L9it l-ma7al dyalek' : 'L9it '.$this->nom;
 
-        return "Salam, ana Anouar mn Stokito. {$found} f Google Maps.\n"
-            ."Stokito kay-3awnek f stock, devis w factures, w t-3ref ch7al kat-tsal 3nd kol klyan.\n"
-            ."Kayna version b fabor: https://stokito.com/maroc\n"
+        return "Salam, ana Anouar mn Stokito. {$found} f Google Maps.
+"
+            ."Stokito kay-3awnek f stock, devis w factures, w t-3ref ch7al credit 3nd kol client.
+"
+            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek. Dkhol chouf kifach kay-khdem: https://stokito.com/maroc
+"
+            ."Ila 7tajiti ay mosa3ada, mer7ba.
+"
             .'Nsift lik video? Ila ma mhtemch, golha liya w ma n-3awdch nsift.';
     }
 
