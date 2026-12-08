@@ -1,14 +1,13 @@
-@php
-    $chargement = \App\Support\Chargement::enabled();
-    $slips = $chargement ? $bonLivraisons->mapWithKeys(fn ($b) => [$b->id => $b->chargementAuto?->id])->filter() : collect();
-    $toInvoice = auth()->user()->hasPermission('bl_facturer') ? $bonLivraisons->filter(fn ($b) => ! $b->facture)->mapWithKeys(fn ($b) => [$b->id => route('factures.create', ['blId' => $b->id])]) : collect();
-@endphp
-<div class="py-6 px-4 sm:px-6 lg:px-8" wire:key="bl-page-{{ md5($bonLivraisons->pluck('id')->join(',')) }}"
-     x-data="{ sel: [], msg: '', url: @js(route('bon-livraisons.pdf-selection')), slipUrl: @js(Route::has('bons-de-chargement.pdf-selection') ? route('bons-de-chargement.pdf-selection') : null), slips: @js((object) $slips->all()), invoices: @js((object) $toInvoice->all()),
+@php $chargement = \App\Support\Chargement::enabled(); @endphp
+<div class="py-6 px-4 sm:px-6 lg:px-8"
+     x-data="{ sel: [], msg: '', url: @js(route('bon-livraisons.pdf-selection')), slipUrl: @js(route('bons-de-chargement.pdf-selection')),
         toggle(id) { this.sel = this.sel.includes(id) ? this.sel.filter(x => x !== id) : [...this.sel, id] },
         all(ids, on) { this.sel = on ? [...new Set([...this.sel, ...ids])] : this.sel.filter(x => !ids.includes(x)) },
-        invoice() { if (this.sel.length !== 1) { this.msg = 'Cochez un seul bon : une facture se fait à partir d’un bon de livraison.'; return } if (! this.invoices[this.sel[0]]) { this.msg = 'Ce bon a déjà sa facture.'; return } window.location = this.invoices[this.sel[0]] },
-        load() { const ids = this.sel.map(i => this.slips[i]).filter(Boolean); if (! ids.length) { this.msg = 'Cochez des bons qui ont un bon de chargement.'; return } this.msg = ''; window.open(this.slipUrl + '?ids=' + ids.join(','), '_blank') } }">
+        row(id) { return this.$root.querySelector('input[data-bl=&quot;' + id + '&quot;]') },
+        shown() { return this.sel.filter(i => this.row(i)) },
+        print(extra) { const ids = this.shown(); if (! ids.length) { this.msg = 'Cochez au moins une ligne.'; return } this.msg = ''; window.open(this.url + '?' + extra + 'ids=' + ids.join(','), '_blank') },
+        invoice() { const ids = this.shown(); if (ids.length !== 1) { this.msg = 'Cochez un seul bon : une facture se fait à partir d’un bon de livraison.'; return } const to = this.row(ids[0]).dataset.invoice; if (! to) { this.msg = 'Ce bon a déjà sa facture.'; return } window.location = to },
+        load() { const ids = this.shown().map(i => this.row(i).dataset.slip).filter(Boolean); if (! ids.length) { this.msg = 'Cochez des bons qui ont un bon de chargement.'; return } this.msg = ''; window.open(this.slipUrl + '?ids=' + ids.join(','), '_blank') } }">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="text-2xl font-bold text-gray-900">Bons de livraison</h1>
         <a href="{{ $printUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer</a>
@@ -20,8 +19,8 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3" data-sp="bulk-bar">
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" x-on:click="if (! sel.length) { msg = 'Cochez au moins une ligne.'; return } msg = ''; window.open(url + '?ids=' + sel.join(','), '_blank')" x-bind:class="sel.length ? '' : 'opacity-50'" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-700"><x-sp-icon name="printer" class="w-4 h-4" /> Bons livraison</button>
-            <button type="button" x-on:click="if (! sel.length) { msg = 'Cochez au moins une ligne.'; return } msg = ''; window.open(url + '?sans_prix=1&amp;ids=' + sel.join(','), '_blank')" x-bind:class="sel.length ? '' : 'opacity-50'" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900"><x-sp-icon name="printer" class="w-4 h-4" /> BL sans prix</button>
+            <button type="button" x-on:click="print('')" x-bind:class="sel.length ? '' : 'opacity-50'" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold bg-zinc-900 text-white hover:bg-zinc-700"><x-sp-icon name="printer" class="w-4 h-4" /> Bons livraison</button>
+            <button type="button" x-on:click="print('sans_prix=1&amp;')" x-bind:class="sel.length ? '' : 'opacity-50'" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900"><x-sp-icon name="printer" class="w-4 h-4" /> BL sans prix</button>
             @if (auth()->user()->hasPermission('bl_facturer'))
             <button type="button" x-on:click="invoice()" x-bind:class="sel.length === 1 ? '' : 'opacity-50'" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900"><x-sp-icon name="doc" class="w-4 h-4" /> Générer facture</button>
             @endif
@@ -66,7 +65,7 @@
                         $lines = $chargement ? $bl->chargementAuto?->lignes : null;
                     @endphp
                     <tr wire:key="bl-{{ $bl->id }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $bl->id }})" class="cursor-pointer hover:bg-amber-50/60 {{ in_array($bl->id, $openDetails) ? 'bg-[#fff8d6]' : '' }}">
-                        <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $bl->numero }}" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"></td>
+                        <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $bl->numero }}" data-bl="{{ $bl->id }}" data-slip="{{ $chargement ? $bl->chargementAuto?->id : '' }}" data-invoice="{{ ! $bl->facture && auth()->user()->hasPermission('bl_facturer') ? route('factures.create', ['blId' => $bl->id]) : '' }}" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"></td>
                         <x-doc-head :doc="$bl" />
                         <td class="px-2 py-3 whitespace-nowrap"><span class="font-semibold text-gray-900">{{ $bl->numero }}</span>
                             <span class="block text-[11px] {{ $bl->status === 'delivered' ? 'text-green-700' : 'text-gray-400' }}">{{ \App\Support\Fmt::status($bl->status) }}</span></td>

@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8" wire:key="devis-page-{{ md5($devisList->pluck('id')->join(',')) }}"
+<div class="py-6 px-4 sm:px-6 lg:px-8"
      x-data="{ sel: [], msg: '', url: @js(route('devis.pdf-selection')),
         toggle(id) { this.sel = this.sel.includes(id) ? this.sel.filter(x => x !== id) : [...this.sel, id] },
         all(ids, on) { this.sel = on ? [...new Set([...this.sel, ...ids])] : this.sel.filter(x => !ids.includes(x)) } }">
