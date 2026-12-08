@@ -6,6 +6,7 @@
     $groups = [
         'logiciel' => [__('Logiciel'), [
             [route('seo.logiciel-gratuit'), __('Logiciel de gestion de stock gratuit')],
+            [route('seo.logiciel-inventaire'), __('Logiciel d’inventaire gratuit')],
             [route('seo.logiciel-devis-facture'), __('Logiciel devis facture gratuit')],
             [route('seo.caisse'), __('Logiciel de caisse gratuit')],
             [route('seo.scanner-facture'), __('Scanner de factures fournisseurs')],

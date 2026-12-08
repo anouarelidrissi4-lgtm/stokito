@@ -135,6 +135,7 @@
         <p class="mb-5">Après l’inventaire, vérifiez aussi vos seuils : la <a href="{{ route('seo.stock-securite') }}" class="{{ $a }}">calculatrice de stock de sécurité</a> et le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a> ne valent que si le stock est juste.</p>
 
         <h2 id="stokito" class="{{ $h2 }}">Faire l’inventaire avec Stokito</h2>
+        <p class="mb-5">Stokito sert aussi de <a href="{{ route('seo.logiciel-inventaire') }}" class="{{ $a }}">logiciel d’inventaire gratuit</a> :</p>
         <ol class="mb-6 list-decimal ps-6 space-y-2">
             <li>Dans <strong class="text-zinc-900">Catalogue › Inventaire</strong>, ajoutez un inventaire.</li>
             <li>Filtrez par catégorie ou cherchez un produit par référence, nom ou code-barres, puis saisissez la quantité comptée. Les produits laissés vides ne changent pas : vous pouvez donc compter une famille à la fois.</li>
