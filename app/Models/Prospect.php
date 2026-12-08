@@ -48,7 +48,7 @@ class Prospect extends Model
 
         return "Salam, ana Anouar mn Stokito. {$found} f Google Maps.
 "
-            ."Stokito kay-3awnek f stock, devis w factures, t-3ref ch7al credit 3nd kol client, w t-geri l-khdma dyalek kamla ghir mn app wa7da. W fih bzzaf dyal l-7wayej mohimin.
+            ."Stokito kay-3awnek f stock, devis w factures, t-3ref ch7al credit 3nd kol client, w t-sayer l-khdma dyalek kamla ghir mn app wa7da. W fih bzzaf dyal l-7wayej mohimin.
 "
             ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek.
 "
