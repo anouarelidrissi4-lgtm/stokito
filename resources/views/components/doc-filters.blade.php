@@ -22,7 +22,7 @@
             <select wire:model.live="tarif" class="{{ $f }}"><option value="">Tous</option><option value="normal">Normal</option><option value="gros">Gros</option></select>
         </div>
         <div class="flex gap-2">
-            <button type="button" wire:click="$refresh" title="Rechercher" aria-label="Rechercher" class="h-[38px] w-14 inline-flex items-center justify-center rounded-md bg-zinc-900 text-white hover:bg-zinc-700">
+            <button type="button" wire:click="$refresh" title="Rechercher" aria-label="Rechercher" class="h-[38px] w-14 inline-flex items-center justify-center rounded-md bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             </button>
             {{-- the two pickers are not re-drawn by the server, so they follow the reset by themselves --}}

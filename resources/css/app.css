@@ -235,3 +235,9 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
 
 /* « Imprimer » on selected rows of a list (2026-12-05) */
 @media print { [data-sp-hide] { display: none !important; } }
+
+/* sales lists (2026-12-08): the grouped row actions on one line */
+.sp-actions > a, .sp-actions > button, .sp-actions > div > button { height: 1.75rem; font-size: 11px; white-space: nowrap; }
+.sp-actions > a { padding-left: .4rem; padding-right: .4rem; gap: .2rem; }
+.sp-actions > button { width: 1.75rem; }
+.sp-actions > div > button { padding-left: .45rem; padding-right: .35rem; gap: .15rem; }
