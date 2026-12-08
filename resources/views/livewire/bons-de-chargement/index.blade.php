@@ -68,8 +68,8 @@
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-sm text-gray-700">{{ $bc->chauffeur ?: '—' }}@if ($bc->vehicule)<span class="block text-xs font-mono text-gray-500 whitespace-nowrap">{{ $bc->vehicule }}</span>@endif @if ($bc->commercial)<span class="2xl:hidden block text-xs text-gray-500">Com. : {{ $bc->commercial }}</span>@endif</td>
                             <td class="hidden 2xl:table-cell px-2 xl:px-3 py-4 text-sm text-gray-700">{{ $bc->commercial ?: '—' }}</td>
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-sm text-gray-600 whitespace-nowrap">
-                                {{ $done }} / {{ $tot }} ligne{{ $tot > 1 ? 's' : '' }}
-                                <div class="mt-1 h-1.5 w-20 rounded-full bg-gray-200"><div class="h-1.5 rounded-full bg-[#ffcc00]" style="width: {{ $tot ? round($done / $tot * 100) : 0 }}%"></div></div>
+                                <span class="relative inline-block">{{ $done }} / {{ $tot }} ligne{{ $tot > 1 ? 's' : '' }}
+                                <span class="absolute start-0 top-full mt-0.5 block h-1.5 w-20 rounded-full bg-gray-200"><span class="block h-1.5 rounded-full bg-[#ffcc00]" style="width: {{ $tot ? round($done / $tot * 100) : 0 }}%"></span></span></span>
                             </td>
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-sm"><span class="whitespace-nowrap px-2 py-1 rounded-full text-xs font-semibold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span></td>
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-right text-sm whitespace-nowrap">
