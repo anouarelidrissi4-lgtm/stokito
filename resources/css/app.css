@@ -241,3 +241,4 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
 .sp-actions > a { padding-left: .4rem; padding-right: .4rem; gap: .2rem; }
 .sp-actions > button { width: 1.75rem; }
 .sp-actions > div > button { padding-left: .45rem; padding-right: .35rem; gap: .15rem; }
+@media (max-width: 1535px) { .sp-actions > a > svg { display: none; } }
