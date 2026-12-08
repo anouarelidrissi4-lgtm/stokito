@@ -24,12 +24,12 @@ class ChequeLayout
 
     /** a starting point only: each bank places its boxes differently */
     public const DEFAUT = [
-        'chiffres' => ['x' => 128, 'y' => 27, 'w' => 42],
-        'lettres1' => ['x' => 52, 'y' => 21, 'w' => 72],
-        'lettres2' => ['x' => 10, 'y' => 29, 'w' => 114],
-        'beneficiaire' => ['x' => 26, 'y' => 38, 'w' => 98],
-        'lieu' => ['x' => 128, 'y' => 40, 'w' => 42],
-        'date' => ['x' => 128, 'y' => 47, 'w' => 42],
+        'chiffres' => ['x' => 132, 'y' => 25, 'w' => 37],
+        'lettres1' => ['x' => 9, 'y' => 37, 'w' => 138],
+        'lettres2' => ['x' => 9, 'y' => 46, 'w' => 138],
+        'beneficiaire' => ['x' => 31, 'y' => 25, 'w' => 89],
+        'lieu' => ['x' => 23, 'y' => 59, 'w' => 60],
+        'date' => ['x' => 133, 'y' => 11, 'w' => 36],
     ];
 
     public const PAPIERS = [
@@ -64,6 +64,43 @@ class ChequeLayout
                 'w' => round(min($largeur, max(10, $n('w'))), 1),
             ];
         }
+
+        return $out;
+    }
+
+    /**
+     * A drawn cheque around the zones, for the screen and « Aperçu PDF » only (never printed on a real cheque).
+     * The labels follow the zones, so the picture stays right when they are moved.
+     */
+    public static function decor(array $c, float $largeur, float $hauteur, ?string $currency, string $banque): array
+    {
+        $out = [];
+        $bloc = function (float $x, float $y, float $w, float $h, string $fond = 'transparent', string $bord = '0') use (&$out) {
+            $out[] = ['type' => 'bloc', 'x' => round(max(0, $x), 1), 'y' => round(max(0, $y), 1), 'w' => round($w, 1), 'h' => round($h, 1), 'fond' => $fond, 'bord' => $bord];
+        };
+        $texte = function (float $x, float $y, string $t, float $taille = 2.4, string $couleur = '#52525b', bool $gras = false, array $plus = []) use (&$out) {
+            $out[] = ['type' => 'texte', 'x' => round(max(0, $x), 1), 'y' => round(max(0, $y), 1), 'texte' => $t, 'taille' => $taille, 'couleur' => $couleur, 'gras' => $gras] + $plus;
+        };
+
+        // frame, header and watermark
+        $bloc(0, 0, $largeur, 2.2, '#ffcc00');
+        $texte(8, 7, 'CHÈQUE', 5, '#18181b', true, ['espace' => 0.12]);
+        $texte(8, 14, mb_substr($banque, 0, 45), 2.8, '#3f3f46');
+        $texte($largeur * 0.27, $hauteur * 0.46, 'SPÉCIMEN', 15, '#f6d5d2', true, ['angle' => -11]);
+
+        // one dashed box per zone
+        foreach (['date', 'beneficiaire', 'lettres1', 'lettres2', 'lieu', 'chiffres'] as $k) {
+            $bloc($c[$k]['x'] - 1, $c[$k]['y'] - 1.4, $c[$k]['w'] + 2, 6.4, 'transparent', $k === 'chiffres' ? '1px solid #18181b' : '1px dashed #d4a900');
+        }
+        $texte($c['date']['x'] - 12, $c['date']['y'] + 0.6, 'DATE');
+        $texte($c['beneficiaire']['x'] - 23, $c['beneficiaire']['y'] - 1, 'PAYEZ À');
+        $texte($c['beneficiaire']['x'] - 23, $c['beneficiaire']['y'] + 2.4, 'L’ORDRE DE');
+        $short = ['MAD' => 'DH', 'EUR' => '€', 'CHF' => 'CHF', 'XOF' => 'F CFA', 'XAF' => 'F CFA', 'TND' => 'DT', 'DZD' => 'DA'][strtoupper((string) $currency)] ?? 'DH';
+        $texte($c['chiffres']['x'] - 9, $c['chiffres']['y'] + 0.3, $short, 3.2, '#18181b', true);
+        $texte($c['lettres1']['x'] + $c['lettres1']['w'] + 4, $c['lettres1']['y'] + 0.6, mb_strtoupper(Countries::words($currency ?: 'MAD')[1]));
+        $texte($c['lieu']['x'] - 15, $c['lieu']['y'] + 0.6, 'FAIT À');
+        $bloc($largeur - 55, $hauteur - 10, 46, 0.35, '#18181b');
+        $texte($largeur - 40, $hauteur - 7.5, 'Signature');
 
         return $out;
     }

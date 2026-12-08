@@ -790,10 +790,15 @@ Route::middleware(['auth'])->group(function () {
         $built = \App\Support\ChequeLayout::build(\App\Support\ChequeLayout::champs($m?->champs, $largeur, $hauteur), (float) $request->query('montant'),
             (string) $request->query('beneficiaire'), (string) $request->query('date'), (string) $request->query('lieu'), \App\Models\Societe::current()->currency);
         abort_if($built['errors'] !== [], 422, implode(' ', $built['errors']));
-        $ox = ($papier === 'a4c' ? (210 - $largeur) / 2 : 0) + ($m->decalage_x ?? 0);
-        $oy = $m->decalage_y ?? 0;
+        // « Aperçu PDF »: the drawn model around the texts, on a page of the cheque's size
+        $apercu = $request->boolean('apercu');
+        $papier = $apercu ? 'cheque' : $papier;
+        $ox = $apercu ? 0 : ($papier === 'a4c' ? (210 - $largeur) / 2 : 0) + ($m->decalage_x ?? 0);
+        $oy = $apercu ? 0 : ($m->decalage_y ?? 0);
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.cheque', ['texts' => $built['texts'], 'ox' => $ox, 'oy' => $oy,
-            'largeur' => $largeur, 'hauteur' => $hauteur, 'essai' => $request->boolean('essai')]);
+            'largeur' => $largeur, 'hauteur' => $hauteur, 'essai' => ! $apercu && $request->boolean('essai'),
+            'decor' => $apercu ? \App\Support\ChequeLayout::decor(\App\Support\ChequeLayout::champs($m?->champs, $largeur, $hauteur), $largeur, $hauteur,
+                \App\Models\Societe::current()->currency, trim((string) $request->query('banque'))) : []]);
         $papier === 'cheque' ? $pdf->setPaper([0, 0, $largeur * 72 / 25.4, $hauteur * 72 / 25.4]) : $pdf->setPaper('a4');
 
         return $pdf->stream('cheque-'.now()->format('Ymd-Hi').'.pdf');

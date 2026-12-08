@@ -52,7 +52,8 @@ class ChequeEcrireTest extends TestCase
             $this->assertSame(str_replace(' ', '', $b['words']), $joined);
         }
         // too long for the two lines: refused, never cut
-        $huge = ChequeLayout::build($champs, 479479479.79, 'Atlas Fer', '2026-12-08', 'Ouezzane', 'MAD');
+        $narrow = ChequeLayout::champs(['lettres1' => ['w' => 40], 'lettres2' => ['w' => 50]] + $champs);
+        $huge = ChequeLayout::build($narrow, 479479479.79, 'Atlas Fer', '2026-12-08', 'Ouezzane', 'MAD');
         $this->assertNotEmpty($huge['errors']);
         $this->assertArrayNotHasKey('lettres1', $huge['texts']);
         $this->assertNotEmpty(ChequeLayout::build($champs, 10, 'شركة', '2026-12-08', 'Fès', 'MAD')['errors']);
@@ -110,20 +111,48 @@ class ChequeEcrireTest extends TestCase
         $this->assertNotEmpty($p('Sonasid 100 dh 31/02')['problemes']);
     }
 
-    public function test_printed_cheque_is_kept_once_and_the_number_follows(): void
+    public function test_the_assistant_asks_one_question_at_a_time(): void
+    {
+        $this->companyUser('MA', ['city' => 'Ouezzane']);
+        Fournisseur::create(['name' => 'ATLAS TRANSPORT']);
+        $end = now()->endOfMonth()->toDateString();
+
+        $c = Livewire::test(Ecrire::class)->assertSet('etape', 'banque')->assertSee('Quelle banque ?')
+            ->call('repondre', 'attijari cheque')->assertSet('banque', 'Attijariwafa bank')->assertSet('etape', 'beneficiaire')
+            ->set('reponse', 'atlas transport')->call('repondre')->assertSet('beneficiaire', 'ATLAS TRANSPORT')->assertSet('etape', 'montant')
+            ->call('repondre', 'bzaf')->assertSet('etape', 'montant')->assertSee('Je n’ai pas compris')
+            ->call('repondre', '15k')->assertSet('montant', 15000.0)->assertSet('etape', 'date')->assertSee('Fin du mois')
+            ->call('repondre', 'fin du mois')->assertSet('date', $end)->assertSet('etape', 'echeance')
+            ->call('repondre', '=')->assertSet('echeance', $end)->assertSet('etape', 'lieu')
+            ->call('repondre', 'Casablanca')->assertSet('etape', 'motif')
+            ->call('repondre', 'Facture 2026-118')->assertSet('etape', 'numero')
+            ->call('repondre', '1')->assertSet('etape', 'recap')->assertSee('Voici le chèque')->assertSee('Quinze mille dirhams')
+            ->call('imprime')->assertSet('etape', 'fini')->assertSee('Prochain n° : 2');
+        $this->assertSame(1, ChequeEffetFournisseur::count());
+
+        // the same payee again: the bank and the name are kept, the number follows, the last amount is offered
+        $c->call('nouveau', true)->assertSet('beneficiaire', 'ATLAS TRANSPORT')->assertSet('numero', '2')->assertSet('etape', 'montant')
+            ->assertSee('Même montant que la dernière fois');
+        $c->call('corriger')->assertSet('etape', 'modifier')->call('corriger', 'beneficiaire')->assertSet('etape', 'beneficiaire');
+    }
+
+    public function test_one_line_fills_several_answers_and_the_model_pdf(): void
     {
         $this->companyUser('MA', ['city' => 'Ouezzane']);
         Fournisseur::create(['name' => 'Atlas Transport']);
 
-        $c = Livewire::test(Ecrire::class)->set('saisie', 'attijari 15k atlas transport demain n° 0099')->call('remplir')
-            ->assertSet('banque', 'Attijariwafa bank')->assertSet('beneficiaire', 'Atlas Transport')->assertSet('numero', '0099')
-            ->call('enregistrer')->call('enregistrer');
-        $this->assertSame(1, ChequeEffetFournisseur::count());
-        $this->assertEquals(15000, ChequeEffetFournisseur::first()->montant);
-        $c->call('nouveau')->assertSet('numero', '0100')->assertSet('beneficiaire', '');
-        // unknown supplier: printed, not recorded
-        $c->set('beneficiaire', 'Inconnu')->set('montant', 10)->call('enregistrer');
-        $this->assertSame(1, ChequeEffetFournisseur::count());
+        Livewire::test(Ecrire::class)->call('repondre', 'attijari 15000 dh atlas transport ghda')
+            ->assertSet('banque', 'Attijariwafa bank')->assertSet('montant', 15000.0)->assertSet('beneficiaire', 'Atlas Transport')
+            ->assertSet('date', now()->addDay()->toDateString())->assertSet('etape', 'echeance');
+        // a name with a number stays a name
+        Livewire::test(Ecrire::class)->call('repondre', 'cih')->call('repondre', 'Garage 2000')->assertSet('beneficiaire', 'Garage 2000')->assertSet('montant', '');
+
+        // an unknown payee is printed but not recorded
+        Livewire::test(Ecrire::class)->set('beneficiaire', 'Inconnu')->set('montant', 10)->set('numero', '7')->call('enregistrer');
+        $this->assertSame(0, ChequeEffetFournisseur::count());
+
+        $q = ['banque' => 'CIH Bank', 'montant' => 80000, 'beneficiaire' => 'Atlas Transport', 'date' => '2026-12-08', 'lieu' => 'Ouezzane', 'apercu' => 1];
+        $this->get(route('cheques.imprimer', $q))->assertOk()->assertHeader('content-type', 'application/pdf');
 
         [$res, $action] = \App\Support\CopilotTools::run('preparer_cheque', ['beneficiaire' => 'Atlas Transport', 'montant' => 80000, 'date' => '2026-12-31']);
         $this->assertSame('Quatre-vingt mille dirhams', $res['en_lettres']);

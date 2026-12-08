@@ -8,15 +8,28 @@ use App\Models\Fournisseur;
 use App\Models\Societe;
 use App\Support\Banks;
 use App\Support\ChequeLayout;
+use App\Support\ChequeSaisie;
+use App\Support\Fmt;
+use App\Support\MontantEnLettres;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-/** « Écrire un chèque » (2026-12-08): type the amount once, Stokito writes it out and prints on the bank's cheque. */
+/**
+ * « Écrire un chèque » (2026-12-08): an assistant asks one question at a time, the cheque fills as you answer,
+ * Stokito writes the amount in words and prints on the bank's own cheque. Plain rules, no AI call.
+ */
 class Ecrire extends Component
 {
     use WithFileUploads;
+
+    /** the questions, in order */
+    public const ETAPES = [
+        'banque' => 'Banque', 'beneficiaire' => 'À l’ordre de', 'montant' => 'Montant', 'date' => 'Date', 'echeance' => 'Échéance',
+        'lieu' => 'Fait à', 'motif' => 'Payé pour', 'numero' => 'N° du chèque',
+    ];
 
     #[Url(as: 'cheque')]
     public ?int $chequeId = null;
@@ -37,10 +50,16 @@ class Ecrire extends Component
 
     public string $motif = '';
 
-    /** the one-line entry */
-    public string $saisie = '';
+    // the conversation
+    public array $fil = [];
 
-    public array $problemes = [];
+    public array $faits = [];
+
+    public string $etape = 'banque';
+
+    public string $reponse = '';
+
+    public bool $manuel = false;
 
     // layout of the chosen bank
     public array $champs = [];
@@ -74,6 +93,7 @@ class Ecrire extends Component
             $this->numero = (string) $c->numero_cheque;
             $this->echeance = $c->date_echeance?->toDateString();
             $this->motif = (string) $c->notes;
+            $this->faits = array_keys(self::ETAPES);
         } else {
             $this->chequeId = null;
             $this->banque = $q('banque');
@@ -82,6 +102,7 @@ class Ecrire extends Component
             $this->date = $q('date') ?: $this->date;
             $this->echeance = $q('echeance') ?: null;
             $this->motif = $q('motif');
+            $this->faits = array_values(array_filter(['banque', 'beneficiaire', 'montant', 'date', 'echeance', 'motif'], fn ($k) => $q($k) !== ''));
         }
         if ($this->banque === '') {
             $this->banque = (string) (ChequeModele::orderByDesc('updated_at')->value('banque') ?? (Banks::for()[0] ?? 'Ma banque'));
@@ -90,7 +111,214 @@ class Ecrire extends Component
         if (! $c) {
             $this->numero = $this->numeroSuivant();
         }
+        $this->dire('Salam 👋 Je remplis le chèque avec vous. Répondez aux questions, ou écrivez tout d’un coup, par exemple « attijari 15000 dh Atlas Transport ».');
+        $this->demander();
     }
+
+    // ---------------------------------------------------------------- the assistant
+
+    protected function dire(string $texte, string $qui = 'bot', ?array $recap = null): void
+    {
+        $this->fil[] = array_filter(['qui' => $qui, 'texte' => $texte, 'recap' => $recap]);
+        $this->fil = array_slice($this->fil, -40);
+    }
+
+    protected function demander(): void
+    {
+        $this->etape = collect(array_keys(self::ETAPES))->first(fn ($k) => ! in_array($k, $this->faits, true) && ! ($k === 'numero' && $this->numero !== '')) ?? 'recap';
+        $question = match ($this->etape) {
+            'banque' => 'Quelle banque ?',
+            'beneficiaire' => 'À l’ordre de qui ?',
+            'montant' => 'Quel montant ? (15000, 15 000,50 ou 15k)',
+            'date' => 'Date du chèque ?',
+            'echeance' => 'Date d’échéance ?',
+            'lieu' => 'Fait à ?',
+            'motif' => 'Payé pour ? (facultatif)',
+            'numero' => 'N° du chèque ? (facultatif)',
+            default => null,
+        };
+        if ($question) {
+            $this->dire($question);
+        } else {
+            $this->recapituler();
+        }
+    }
+
+    protected function recapituler(): void
+    {
+        $apercu = $this->apercu();
+        if ($apercu['errors']) {
+            $this->dire(implode(' ', $apercu['errors']).' Touchez « Modifier ».');
+
+            return;
+        }
+        $d = fn (?string $v) => $v ? Carbon::parse($v)->format('d/m/Y') : '—';
+        $this->dire('Voici le chèque. Tout est correct ?', 'bot', array_filter([
+            'Banque' => $this->banque,
+            'À l’ordre de' => $this->beneficiaire,
+            'Montant' => $apercu['figures'],
+            'En lettres' => $apercu['words'],
+            'Date' => $d($this->date),
+            'Échéance' => $d($this->echeance ?: $this->date),
+            'Fait à' => $this->lieu,
+            'Payé pour' => $this->motif,
+            'N° du chèque' => $this->numero,
+        ]));
+    }
+
+    /** quick answers under the question: [label, value] */
+    public function choix(): array
+    {
+        $d = fn (Carbon $v) => $v->format('d/m/Y');
+
+        return match ($this->etape) {
+            'banque' => ChequeModele::orderByDesc('updated_at')->pluck('banque')->merge(Banks::for())->unique()->take(6)->map(fn ($b) => [$b, $b])->values()->all(),
+            'beneficiaire' => ChequeEffetFournisseur::with('fournisseur')->latest('id')->take(30)->get()->map(fn ($c) => $c->fournisseur?->name)->filter()->unique()->take(4)
+                ->map(fn ($n) => [$n, $n])->values()->all(),
+            'montant' => ($last = $this->dernierMontant()) ? [['Même montant que la dernière fois ('.Fmt::money($last).')', (string) $last]] : [],
+            'date' => [['Aujourd’hui ('.$d(now()).')', 'aujourd’hui'], ['Demain', 'demain'], ['Fin du mois ('.$d(now()->endOfMonth()).')', 'fin du mois']],
+            'echeance' => [['Même date'.($this->date ? ' ('.$d(Carbon::parse($this->date)).')' : ''), '='], ['Dans 30 jours', 'dans 30 jours'], ['Dans 60 jours', 'dans 60 jours'], ['Dans 90 jours', 'dans 90 jours']],
+            'lieu' => ($city = (string) Societe::current()->city) !== '' ? [[$city, $city]] : [],
+            'motif', 'numero' => [['Passer', '-']],
+            default => [],
+        };
+    }
+
+    protected function dernierMontant(): ?float
+    {
+        $f = $this->fournisseur();
+        $v = $f ? ChequeEffetFournisseur::where('fournisseur_id', $f->id)->latest('id')->value('montant') : null;
+
+        return $v ? (float) $v : null;
+    }
+
+    protected function banques(): array
+    {
+        return collect(Banks::for())->merge(ChequeModele::pluck('banque'))->unique()->values()->all();
+    }
+
+    public function repondre(?string $valeur = null): void
+    {
+        $texte = mb_substr(trim($valeur ?? $this->reponse), 0, 200);
+        $this->reponse = '';
+        if ($texte === '') {
+            return;
+        }
+        $this->dire($texte === '-' ? 'Passer' : ($texte === '=' ? 'Même date' : $texte), 'moi');
+        if ($this->etape === 'recap') {
+            $this->etape = 'banque';
+            $this->faits = [];
+        }
+        $etape = $this->etape;
+        $lu = ChequeSaisie::parse($texte, $this->banques(), Fournisseur::pluck('name')->all());
+        // « 15000 dh », « 15k » or « attijari 5000 Atlas » is a whole line, whatever the question was
+        $ligne = isset($lu['montant']) && (isset($lu['banque']) || preg_match('/\d\s*(?:k\b|dh|dirhams?|mad|€|eur)/iu', $texte));
+
+        $ok = match (true) {
+            $texte === '=' && $etape === 'echeance' => $this->noter('echeance', $this->date),
+            $texte === '-' && in_array($etape, ['motif', 'numero'], true) => $this->noter($etape, ''),
+            $etape === 'motif' => $this->noter('motif', mb_substr($texte, 0, 150)),
+            $etape === 'numero' => preg_match('/\d+/', $texte, $m) === 1 && $this->noter('numero', $m[0]),
+            $ligne && ! in_array($etape, ['lieu'], true) => $this->noterLigne($lu),
+            $etape === 'banque' => $this->noterBanque($lu['banque'] ?? null, $texte, $lu),
+            $etape === 'beneficiaire' => $this->noter('beneficiaire', $this->nomFournisseur($texte)),
+            $etape === 'montant' => isset($lu['montant']) && $this->noter('montant', $lu['montant']),
+            in_array($etape, ['date', 'echeance'], true) => ($v = $lu['date'] ?? $lu['echeance'] ?? null) !== null && $this->noter($etape, $v),
+            default => $this->noter($etape, mb_substr($texte, 0, 40)),
+        };
+        if (! $ok) {
+            $this->dire($lu['problemes'][0] ?? 'Je n’ai pas compris. Essayez autrement.');
+
+            return;
+        }
+        $this->chequeId = null;
+        $this->demander();
+    }
+
+    protected function noter(string $champ, mixed $valeur): bool
+    {
+        if ($champ === 'banque' && $valeur !== $this->banque) {
+            $this->banque = (string) $valeur;
+            $this->updatedBanque();
+        } else {
+            $this->{$champ} = $valeur;
+        }
+        if (! in_array($champ, $this->faits, true)) {
+            $this->faits[] = $champ;
+        }
+
+        return true;
+    }
+
+    protected function noterLigne(array $lu): bool
+    {
+        foreach (['banque', 'beneficiaire', 'montant', 'date', 'echeance', 'motif', 'numero'] as $k) {
+            if (isset($lu[$k])) {
+                $this->noter($k, $lu[$k]);
+            }
+        }
+
+        return true;
+    }
+
+    protected function noterBanque(?string $trouvee, string $texte, array $lu): bool
+    {
+        // a line without the currency (« atlas 5000 ») still fills what it says
+        if (isset($lu['montant'])) {
+            return $this->noterLigne($lu);
+        }
+
+        return $this->noter('banque', $trouvee ?? mb_substr($texte, 0, 100));
+    }
+
+    protected function nomFournisseur(string $texte): string
+    {
+        $norm = fn ($v) => \App\Support\InvoiceScanner::norm($v);
+
+        return Fournisseur::pluck('name')->first(fn ($n) => $norm($n) === $norm($texte)) ?? mb_substr($texte, 0, 80);
+    }
+
+    /** « Modifier » : ask one question again */
+    public function corriger(?string $champ = null): void
+    {
+        if ($champ === null) {
+            $this->etape = 'modifier';
+            $this->dire('Que voulez-vous changer ?');
+
+            return;
+        }
+        if (isset(self::ETAPES[$champ])) {
+            $this->faits = array_values(array_diff(array_keys(self::ETAPES), [$champ]));
+            if ($champ === 'numero') {
+                $this->numero = '';
+            }
+            $this->demander();
+        }
+    }
+
+    public function nouveau(bool $memeBeneficiaire = false): void
+    {
+        $garder = $memeBeneficiaire ? $this->beneficiaire : '';
+        $this->reset(['chequeId', 'montant', 'beneficiaire', 'echeance', 'motif', 'reponse', 'fil']);
+        $this->date = now()->toDateString();
+        $this->numero = $this->numeroSuivant();
+        $this->beneficiaire = $garder;
+        // the same cheque book: the bank is not asked again
+        $this->faits = $memeBeneficiaire ? ['banque', 'beneficiaire'] : ['banque'];
+        $this->dire('Nouveau chèque '.$this->banque.($this->numero !== '' ? ', n° '.$this->numero : '').'.');
+        $this->demander();
+    }
+
+    /** the print link was clicked */
+    public function imprime(): void
+    {
+        $this->enregistrer();
+        $suivant = $this->numeroSuivant();
+        $this->etape = 'fini';
+        $this->dire('✅ Chèque envoyé à l’impression.'.($suivant !== '' ? ' Prochain n° : '.$suivant.'.' : ''));
+    }
+
+    // ---------------------------------------------------------------- cheque register
 
     /** the number after the last one recorded for this bank, leading zeros kept */
     protected function numeroSuivant(): string
@@ -101,33 +329,6 @@ class Ecrire extends Component
         }
 
         return str_pad((string) ((int) $last + 1), strlen($last), '0', STR_PAD_LEFT);
-    }
-
-    /** « attijari 15k Atlas fin du mois » fills the fields; what is not in the line is left as it is */
-    public function remplir(): void
-    {
-        $r = \App\Support\ChequeSaisie::parse(mb_substr($this->saisie, 0, 200), collect(Banks::for())->merge(ChequeModele::pluck('banque'))->unique()->all(),
-            Fournisseur::pluck('name')->all());
-        $this->problemes = $r['problemes'];
-        if (isset($r['banque']) && $r['banque'] !== $this->banque) {
-            $this->banque = $r['banque'];
-            $this->updatedBanque();
-        }
-        foreach (['montant', 'beneficiaire', 'date', 'echeance', 'motif', 'numero'] as $k) {
-            if (isset($r[$k])) {
-                $this->{$k} = $r[$k];
-            }
-        }
-        if ($r !== ['problemes' => $r['problemes']]) {
-            $this->chequeId = null;
-        }
-    }
-
-    public function nouveau(): void
-    {
-        $this->reset(['chequeId', 'montant', 'beneficiaire', 'echeance', 'motif', 'saisie', 'problemes']);
-        $this->date = now()->toDateString();
-        $this->numero = $this->numeroSuivant();
     }
 
     protected function fournisseur(): ?Fournisseur
@@ -150,8 +351,7 @@ class Ecrire extends Component
     {
         $f = $this->fournisseur();
         $numero = trim($this->numero);
-        $apercu = ChequeLayout::build(ChequeLayout::champs($this->champs), (float) $this->montant, $this->beneficiaire, $this->date, $this->lieu, Societe::current()->currency);
-        if ($this->chequeId || ! $f || $numero === '' || $apercu['figures'] === '' || ! $this->date) {
+        if ($this->chequeId || ! $f || $numero === '' || $this->apercu()['figures'] === '' || ! $this->date) {
             return;
         }
         if (ChequeEffetFournisseur::where('numero_cheque', $numero)->where('banque', trim($this->banque))->exists()) {
@@ -167,6 +367,8 @@ class Ecrire extends Component
         $this->chequeId = $c->id;
         session()->flash('success', 'Chèque n° '.$numero.' ajouté aux chèques fournisseurs.');
     }
+
+    // ---------------------------------------------------------------- positions
 
     protected function modele(): ?ChequeModele
     {
@@ -192,14 +394,6 @@ class Ecrire extends Component
         }
     }
 
-    /** arrow keys on a zone */
-    public function pousser(string $champ, float $dx, float $dy): void
-    {
-        if (isset($this->champs[$champ])) {
-            $this->deplacer($champ, (float) $this->champs[$champ]['x'] + $dx, (float) $this->champs[$champ]['y'] + $dy);
-        }
-    }
-
     /** a field dragged on the preview */
     public function deplacer(string $champ, float $x, float $y): void
     {
@@ -207,6 +401,14 @@ class Ecrire extends Component
             $this->champs[$champ]['x'] = $x;
             $this->champs[$champ]['y'] = $y;
             $this->champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+        }
+    }
+
+    /** arrow keys on a zone */
+    public function pousser(string $champ, float $dx, float $dy): void
+    {
+        if (isset($this->champs[$champ])) {
+            $this->deplacer($champ, (float) $this->champs[$champ]['x'] + $dx, (float) $this->champs[$champ]['y'] + $dy);
         }
     }
 
@@ -267,24 +469,36 @@ class Ecrire extends Component
         }
     }
 
+    // ---------------------------------------------------------------- screen
+
+    protected function apercu(): array
+    {
+        $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+
+        return ChequeLayout::build($champs, (float) $this->montant, $this->beneficiaire, $this->date, $this->lieu, Societe::current()->currency);
+    }
+
     public function render()
     {
         $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
-        $apercu = ChequeLayout::build($champs, (float) $this->montant, $this->beneficiaire, $this->date, $this->lieu, Societe::current()->currency);
+        $societe = Societe::current();
         $m = $this->modele();
         $params = ['banque' => trim($this->banque), 'montant' => (float) $this->montant, 'beneficiaire' => trim($this->beneficiaire), 'date' => $this->date, 'lieu' => trim($this->lieu)];
 
         return view('livewire.cheques.ecrire', [
-            'apercu' => $apercu,
+            'apercu' => $this->apercu(),
             'zones' => $champs,
+            'decor' => ChequeLayout::decor($champs, (float) $this->largeur, (float) $this->hauteur, $societe->currency, trim($this->banque)),
             'modele' => $m,
             'photoUrl' => $m?->photo_path ? route('cheques.photo', $m->id).'?v='.$m->updated_at?->timestamp : null,
-            'banques' => collect(Banks::for())->merge(ChequeModele::pluck('banque'))->unique()->values(),
+            'banques' => $this->banques(),
             'beneficiaires' => Fournisseur::orderBy('name')->pluck('name'),
             'fournisseurConnu' => (bool) $this->fournisseur(),
-            'cur' => Societe::current()->currency ?: 'MAD',
+            'choix' => $this->choix(),
+            'derniers' => ChequeEffetFournisseur::with('fournisseur')->where('type', 'cheque')->latest('id')->take(5)->get(),
             'printUrl' => route('cheques.imprimer', $params),
             'essaiUrl' => route('cheques.imprimer', $params + ['essai' => 1]),
+            'modeleUrl' => route('cheques.imprimer', $params + ['apercu' => 1]),
         ])->layout('layouts.app');
     }
 }

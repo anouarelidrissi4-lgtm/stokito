@@ -19,7 +19,7 @@ class ChequeSaisie
         'bnp' => 'bnp', 'societe generale' => 'societe generale', 'credit mutuel' => 'credit mutuel', 'lcl' => 'lcl',
     ];
 
-    protected const DATE = '(aujourd[\'’ ]?hui|demain|fin\s+(?:du\s+|de\s+)?mois|dans\s+\d{1,3}\s*(?:jours?|j)|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?)';
+    protected const DATE = '(aujourd[\'’ ]?hui|lyouma?|demain|ghdd?a|ghedda|a[kq]h[ei]r\s+(?:ch?har|chhar)|fin\s+(?:du\s+|de\s+)?mois|dans\s+\d{1,3}\s*(?:jours?|j)|\d{1,2}[\/-]\d{1,2}(?:[\/-]\d{2,4})?)';
 
     /** @return array{banque?: string, montant?: float, beneficiaire?: string, date?: string, echeance?: string, numero?: string, motif?: string, problemes: string[]} */
     public static function parse(string $saisie, array $banques, array $beneficiaires, ?Carbon $today = null): array
@@ -117,13 +117,13 @@ class ChequeSaisie
     protected static function date(string $v, Carbon $today): ?string
     {
         $v = Str::lower($v);
-        if (str_starts_with($v, 'aujourd')) {
+        if (str_starts_with($v, 'aujourd') || str_starts_with($v, 'lyoum')) {
             return $today->toDateString();
         }
-        if ($v === 'demain') {
+        if ($v === 'demain' || str_starts_with($v, 'gh')) {
             return $today->copy()->addDay()->toDateString();
         }
-        if (str_starts_with($v, 'fin')) {
+        if (str_starts_with($v, 'fin') || preg_match('/^a[kq]h/', $v)) {
             return $today->copy()->endOfMonth()->toDateString();
         }
         if (str_starts_with($v, 'dans')) {
