@@ -17,7 +17,7 @@
     </div>
     <div x-show="open" x-cloak class="absolute start-0 mt-2 w-52 overflow-hidden rounded-xl border border-[#d4af37] bg-zinc-900 shadow-xl z-50 text-sm">
         <p class="px-4 py-2 text-xs font-bold text-[#f6d96b] border-b border-white/10 truncate">👑 {{ auth()->user()->name }}</p>
-        @foreach ([['inscriptions.index', 'inscriptions.index', 'Inscriptions'], ['projects.index', 'projects.index', 'Projets'], ['blog-admin.index', 'blog-admin.*', 'Blog (site public)']] as [$to, $on, $label])
+        @foreach ([['inscriptions.index', 'inscriptions.index', 'Inscriptions'], ['prospects.index', 'prospects.index', 'Prospects'], ['projects.index', 'projects.index', 'Projets'], ['blog-admin.index', 'blog-admin.*', 'Blog (site public)']] as [$to, $on, $label])
             <a href="{{ route($to) }}" wire:navigate class="block px-4 py-2.5 hover:bg-white/10 {{ request()->routeIs($on) ? 'font-bold text-[#f6d96b]' : 'text-white' }}">{{ __($label) }}</a>
         @endforeach
     </div>

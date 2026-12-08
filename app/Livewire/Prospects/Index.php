@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Livewire\Prospects;
+
+use App\Models\Prospect;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+
+/** Superadmin « Prospects » (2026-12-08): paste names and numbers, write on WhatsApp, note who answered. */
+class Index extends Component
+{
+    use \App\Livewire\Concerns\ScrollsList;
+
+    #[Url]
+    public string $search = '';
+
+    #[Url]
+    public string $statut = '';
+
+    public string $lignes = '';
+
+    public string $ville = 'Tanger';
+
+    public string $type = 'Droguerie';
+
+    /** lines of the last paste that could not be read */
+    public array $refusees = [];
+
+    public function boot(): void
+    {
+        abort_unless(auth()->user()?->isSuperAdmin(), 403);
+    }
+
+    public function updating($name): void
+    {
+        if (in_array($name, ['search', 'statut'])) {
+            $this->resetPage();
+        }
+    }
+
+    public function ajouter(): void
+    {
+        $this->validate(
+            ['lignes' => 'required|string|max:20000', 'ville' => 'nullable|string|max:80', 'type' => 'nullable|string|max:60'],
+            ['lignes.required' => 'Collez au moins un nom avec son numéro.']
+        );
+        $added = $doubles = 0;
+        $bad = [];
+        foreach (preg_split('/\R/u', $this->lignes) as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $read = Prospect::readLine($line);
+            if (! $read) {
+                $bad[] = trim($line);
+
+                continue;
+            }
+            $p = Prospect::firstOrCreate(['wa' => $read['wa']], $read + ['ville' => trim($this->ville) ?: null, 'type' => trim($this->type) ?: null]);
+            $p->wasRecentlyCreated ? $added++ : $doubles++;
+        }
+        // unreadable lines stay in the box to be corrected
+        $this->refusees = $bad;
+        $this->lignes = implode("\n", $bad);
+        if ($added || $doubles) {
+            session()->flash('success', $added.' ajouté(s)'.($doubles ? ', '.$doubles.' déjà dans la liste' : '').'.');
+        }
+        $this->resetPage();
+    }
+
+    public function changerStatut(int $id, string $statut): void
+    {
+        abort_unless(isset(Prospect::STATUTS[$statut]), 422);
+        $p = Prospect::findOrFail($id);
+        $p->update(['statut' => $statut, 'contacted_at' => $statut === 'a_contacter' ? null : ($p->contacted_at ?? now())]);
+    }
+
+    /** the WhatsApp button: the chat opens in the browser, the row is noted as sent */
+    public function envoyer(int $id): void
+    {
+        if (Prospect::findOrFail($id)->statut === 'a_contacter') {
+            $this->changerStatut($id, 'envoye');
+        }
+    }
+
+    public function noter(int $id, string $note): void
+    {
+        Prospect::findOrFail($id)->update(['note' => mb_substr(trim($note), 0, 500) ?: null]);
+    }
+
+    public function supprimer(int $id): void
+    {
+        Prospect::findOrFail($id)->delete();
+        session()->flash('success', 'Prospect supprimé.');
+    }
+
+    public function render()
+    {
+        $counts = Prospect::selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut');
+        $t = '%'.trim($this->search).'%';
+        $rows = Prospect::query()
+            ->when($this->statut !== '', fn ($q) => $q->where('statut', $this->statut))
+            ->when(trim($this->search) !== '', fn ($q) => $q->where(fn ($w) => $w->where('nom', 'like', $t)->orWhere('telephone', 'like', $t)->orWhere('ville', 'like', $t)->orWhere('note', 'like', $t)))
+            ->orderBy('id')->paginate(...$this->scrollPage());
+
+        return view('livewire.prospects.index', ['rows' => $rows, 'counts' => $counts])->layout('layouts.app');
+    }
+}

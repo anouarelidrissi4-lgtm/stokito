@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\Prospects\Index;
+use App\Models\Prospect;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** Superadmin « Prospects » (2026-12-08): pasted lines, WhatsApp, answers. */
+class ProspectsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function superadmin(): User
+    {
+        $sa = new User();
+        $sa->forceFill(['name' => 'SA', 'email' => uniqid('sa').'@example.test', 'password' => bcrypt('x-secret-123'), 'role' => 'admin', 'status' => 'active',
+            'is_superadmin' => true, 'project_id' => null, 'is_demo' => false, 'email_verified_at' => now()])->save();
+
+        return $sa;
+    }
+
+    public function test_only_the_superadmin_sees_the_page(): void
+    {
+        $this->actingAs($this->companyUser('MA'));
+        $this->get(route('prospects.index'))->assertForbidden();
+
+        $this->actingAs($this->superadmin());
+        $this->get(route('prospects.index'))->assertOk()->assertSee('Ajouter des numéros');
+    }
+
+    public function test_pasted_lines_are_read_once_and_bad_lines_stay(): void
+    {
+        $this->actingAs($this->superadmin());
+        $two = '06 25 59 19 87 A 06 70 81 01 92 B';
+        Livewire::test(Index::class)
+            ->set('lignes', "Droguerie TOKY 06 71 35 15 22\n06 25 59 19 87 IM-LUX droguerie en gros\nQuincaillerie 2000 +212 661-608304\nEncore TOKY 0671351522\n{$two}")
+            ->call('ajouter')->assertSet('lignes', $two);
+
+        $this->assertSame(['Droguerie TOKY', 'IM-LUX droguerie en gros', 'Quincaillerie 2000'], Prospect::orderBy('id')->pluck('nom')->all());
+        $this->assertSame(['212671351522', '212625591987', '212661608304'], Prospect::orderBy('id')->pluck('wa')->all());
+        $this->assertSame('Tanger', Prospect::first()->ville);
+    }
+
+    public function test_writing_marks_sent_and_the_answer_is_kept(): void
+    {
+        $this->actingAs($this->superadmin());
+        $p = Prospect::create(Prospect::readLine('Droguerie Saidi 06 61 60 83 04'));
+        $this->assertStringStartsWith('https://wa.me/212661608304?text=Salam', $p->whatsappUrl());
+
+        $c = Livewire::test(Index::class)->call('envoyer', $p->id);
+        $this->assertSame('envoye', $p->fresh()->statut);
+        $this->assertNotNull($p->fresh()->contacted_at);
+
+        $c->call('changerStatut', $p->id, 'interesse')->call('noter', $p->id, 'Rappeler lundi')->call('envoyer', $p->id);
+        $this->assertSame('interesse', $p->fresh()->statut);      // writing again does not go back to « Envoyé »
+        $this->assertSame('Rappeler lundi', $p->fresh()->note);
+
+        $c->call('supprimer', $p->id);
+        $this->assertSame(0, Prospect::count());
+    }
+}
