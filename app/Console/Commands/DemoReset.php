@@ -40,7 +40,7 @@ class DemoReset extends Command
         'employe_avances', 'employe_credits', 'employe_paies', 'employe_presences', 'employes',
         'caisse_attentes', 'bons_retour', 'commandes_clients', 'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
         'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
-        'cheques_effets_fournisseurs', 'mouvements_bancaires', 'bons_de_chargement',
+        'cheques_effets_fournisseurs', 'cheque_modeles', 'mouvements_bancaires', 'bons_de_chargement',
         'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'stock_movements',
         'rappels', 'documents_externes', 'inventaire_brouillons', 'inventaires', 'products', 'categories', 'brands', 'clients',
         'fournisseurs', 'tresorerie_comptes', 'societe',
