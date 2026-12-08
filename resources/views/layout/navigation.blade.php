@@ -105,7 +105,8 @@
                     <x-sp-icon :name="$icon" class="w-[18px] h-[18px]" /> {{ __($items[0]['label']) }}
                 </a>
             @else
-                <div x-data="{ open: {{ $hasActive ? 'true' : 'false' }} }">
+                {{-- the dashboard opens with every section closed (2026-12-08) --}}
+                <div x-data="{ open: {{ $hasActive && ! request()->routeIs('dashboard') ? 'true' : 'false' }} }">
                     <button type="button" @click="open = !open"
                         class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[14px] font-semibold {{ $hasActive ? 'text-zinc-900' : 'text-zinc-700' }} hover:bg-zinc-100">
                         <x-sp-icon :name="$icon" class="w-[18px] h-[18px]" />
