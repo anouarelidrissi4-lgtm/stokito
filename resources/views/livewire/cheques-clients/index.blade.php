@@ -7,7 +7,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets clients</h1>
         <div class="flex flex-wrap gap-2">
-        <a href="{{ route('reglements-clients.index', ['scanner' => 1]) }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">Scanner un chèque reçu</a>
+        @unless (auth()->user()->isDemo())<a href="{{ route('reglements-clients.index', ['scanner' => 1]) }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">Scanner un chèque reçu</a>@endunless
         <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer l’état (PDF)</a>
         </div>
     </div>

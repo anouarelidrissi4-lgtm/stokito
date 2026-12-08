@@ -43,7 +43,7 @@
                 <div class="flex items-center gap-1.5 sm:gap-2">
                     @if (auth()->user()->project_id)
                         <livewire:global-search />
-                        @if (auth()->user()?->hasPermission('copilot'))
+                        @if (auth()->user()?->hasPermission('copilot') && ! auth()->user()->isDemo())
                             <a href="{{ route('copilot') }}" wire:navigate title="Copilot IA" class="hidden lg:flex items-center gap-1.5 h-9 px-3 border border-zinc-200 text-zinc-800 hover:bg-zinc-50 text-sm font-medium {{ request()->routeIs('copilot') ? '!bg-zinc-900 !text-white !border-zinc-900' : '' }} rounded-lg">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
                                 Copilot
@@ -114,7 +114,7 @@
                     <main class="flex-1 min-w-0 {{ \App\Support\Impersonation::active() ? 'pb-28' : '' }}">
                         {{ $slot }}
                     </main>
-                    @if (auth()->user()?->hasPermission('copilot') && ! request()->routeIs('copilot', 'caisse.*'))
+                    @if (auth()->user()?->hasPermission('copilot') && ! auth()->user()->isDemo() && ! request()->routeIs('copilot', 'caisse.*'))
                         <a href="{{ route('copilot') }}" wire:navigate title="Copilot IA" class="lg:hidden fixed bottom-4 end-4 z-30 inline-flex items-center justify-center w-12 h-12 rounded-full bg-zinc-900 text-white shadow-lg hover:bg-zinc-700 print:hidden">
                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
                             <span class="sr-only">Copilot</span>

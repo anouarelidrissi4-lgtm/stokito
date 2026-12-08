@@ -32,7 +32,8 @@ class Plans
     {
         return match ($plan) {
             'premium' => ['factures' => null, 'copilot' => null, 'scans' => null],
-            'pro' => ['factures' => null, 'copilot' => (int) config('services.anthropic.copilot_per_month', 150), 'scans' => (int) config('services.anthropic.scans_per_month', 30)],
+            // 2026-12-08: the AI is Premium only
+            'pro' => ['factures' => null, 'copilot' => 0, 'scans' => 0],
             default => ['factures' => self::FREE_INVOICES_PER_MONTH, 'copilot' => 0, 'scans' => 0],
         };
     }
@@ -81,9 +82,15 @@ class Plans
         return 'Le plan Free comprend '.self::FREE_INVOICES_PER_MONTH.' factures par mois : elles sont toutes utilisées. Passez au plan Pro ou Premium pour des factures illimitées (Administration › Abonnement).';
     }
 
+    /** AI and cheque tools (writing, printing): Premium, a running trial included; never in the demo */
+    public static function premium(): bool
+    {
+        return self::current() === 'premium' && ! auth()->user()?->isDemo();
+    }
+
     public static function aiNotIncluded(string $what): string
     {
-        return $what.' n’est pas inclus dans le plan Free. Passez au plan Pro ou Premium (Administration › Abonnement).';
+        return $what.' est réservé au plan Premium (Administration › Abonnement).';
     }
 
     public static function usage(): array

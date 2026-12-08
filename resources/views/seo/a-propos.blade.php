@@ -80,7 +80,7 @@
             <li><strong>Caisse</strong> reliée au stock : tickets, clôtures Z.</li>
             <li><strong>Gestion</strong> : tableau de bord, trésorerie, dépenses, plusieurs utilisateurs avec des droits.</li>
             <li><strong>France</strong> : factures au format <a href="{{ route('seo.factur-x') }}">Factur-X</a>, plusieurs taux de TVA, mention 293 B, assurance professionnelle sur les documents.</li>
-            <li><strong>Offres payantes</strong> : module Personnel (pointage, avances, paie), Copilot IA ({{ $pro['copilot'] }} messages par mois avec Pro, illimité avec Premium) et scanner IA des factures fournisseurs ({{ $pro['scans'] }} par mois avec Pro, illimité avec Premium).</li>
+            <li><strong>Offres payantes</strong> : Pro ajoute les factures illimitées et le module Personnel (pointage, avances, paie) ; Premium ajoute le Copilot IA, le scanner IA et l’écriture des chèques.</li>
         </ul>
 
         <h2 id="plans">Les trois plans</h2>

@@ -155,7 +155,7 @@ class Index extends Component
         $limit = \App\Support\Plans::limit('scans');
 
         if (auth()->user()->isDemo()) {
-            $this->addError('chequePhoto', 'Le scanner IA est désactivé dans la démo. Créez votre compte gratuit pour l’essayer.');
+            $this->addError('chequePhoto', 'Le scanner IA est désactivé dans la démo. Il est inclus dans le plan Premium.');
         } elseif (! $scanner->isConfigured()) {
             $this->addError('chequePhoto', 'Le scanner IA n’est pas encore activé sur ce serveur.');
         } elseif ($limit === 0) {

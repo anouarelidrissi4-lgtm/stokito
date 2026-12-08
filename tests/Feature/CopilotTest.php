@@ -170,17 +170,17 @@ class CopilotTest extends TestCase
         $this->assertSame(0, \App\Models\CommandeFournisseur::count());
     }
 
-    public function test_demo_and_monthly_limit_block_the_copilot(): void
+    public function test_the_demo_has_no_copilot_and_it_is_premium_only(): void
     {
         $this->companyUser('FR', [], ['is_demo' => true]);
         $fake = $this->fake();
-        Livewire::test(Chat::class)->set('input', 'bonjour')->call('send')->assertSee('désactivé dans la démo');
-        $this->assertSame([], $fake->seen);
+        Livewire::test(Chat::class)->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Copilot')->assertDontSee('Scanner IA')->assertDontSee('Écrire un chèque')->assertDontSee('Scanner une facture');
+        $this->get(route('cheques.ecrire'))->assertRedirect(route('dashboard'));
 
-        config(['services.anthropic.copilot_per_month' => 1]);
-        $this->companyUser('FR');
-        AiScan::create(['kind' => 'copilot', 'status' => 'ok']);
-        Livewire::test(Chat::class)->set('input', 'bonjour')->call('send')->assertSee('messages Copilot de ce mois');
+        $u = $this->companyUser('FR');
+        $u->project->forceFill(['plan' => 'pro'])->save();
+        Livewire::test(Chat::class)->set('input', 'bonjour')->call('send')->assertSee('réservé au plan Premium');
         $this->assertSame([], $fake->seen);
     }
 }

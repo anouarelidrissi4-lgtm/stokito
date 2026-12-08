@@ -783,6 +783,7 @@ Route::middleware(['auth'])->group(function () {
     // écrire un chèque and print it on the bank's own cheque (2026-12-08)
     Route::get('cheques/ecrire', \App\Livewire\Cheques\Ecrire::class)->name('cheques.ecrire');
     Route::get('cheques/imprimer', function (\Illuminate\Http\Request $request) {
+        abort_unless(\App\Support\Plans::premium(), 403, 'Écrire et imprimer des chèques est réservé au plan Premium.');
         $m = \App\Models\ChequeModele::where('banque', trim((string) $request->query('banque')))->first();
         $largeur = $m->largeur ?? \App\Support\ChequeLayout::LARGEUR;
         $hauteur = $m->hauteur ?? \App\Support\ChequeLayout::HAUTEUR;

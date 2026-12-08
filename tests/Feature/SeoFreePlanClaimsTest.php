@@ -29,7 +29,7 @@ class SeoFreePlanClaimsTest extends TestCase
                 $this->assertMatchesRegularExpression('/'.$n.' factures par mois|'.$n.' par mois dans le plan gratuit/u', $html, $page.' does not state the limit');
             }
         }
-        $this->assertStringContainsString('offres payantes', $this->get('/scanner-facture-fournisseur')->getContent());
+        $this->assertStringContainsString('plan Premium', $this->get('/scanner-facture-fournisseur')->getContent());
         $this->assertSame(0, Plans::limits('free')['scans']);
     }
 }

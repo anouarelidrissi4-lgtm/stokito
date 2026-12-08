@@ -20,7 +20,7 @@
                     $u->hasPermission('factures_consulter') ? [route('factures.create'), __('Facture'), 'doc', null] : null,
                     $u->hasPermission('bl_creer') ? [route('bon-livraisons.create'), __('Bon de livraison'), 'truck', null] : null,
                     $u->hasPermission('gestion_commandes_fournisseurs') ? [route('commande-fournisseurs.create'), __('Bon de commande'), 'cart', null] : null,
-                    $u->hasPermission('gestion_commandes_fournisseurs') ? [route('commande-fournisseurs.create'), __('Scanner une facture fournisseur'), 'plus', 'IA'] : null,
+                    $u->hasPermission('gestion_commandes_fournisseurs') && ! $u->isDemo() ? [route('commande-fournisseurs.create'), __('Scanner une facture fournisseur'), 'plus', 'IA'] : null,
                 ]));
             @endphp
             @if ($creates)

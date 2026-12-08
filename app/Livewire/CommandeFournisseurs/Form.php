@@ -214,7 +214,7 @@ class Form extends Component
         $limit = \App\Support\Plans::limit('scans');
 
         if (auth()->user()->isDemo()) {
-            $this->addError('scanFile', 'Le scanner IA est désactivé dans la démo. Créez votre compte gratuit pour l’essayer sur vos factures.');
+            $this->addError('scanFile', 'Le scanner IA est désactivé dans la démo. Il est inclus dans le plan Premium.');
         } elseif (! $scanner->isConfigured()) {
             $this->addError('scanFile', 'Le scanner IA n’est pas encore activé sur ce serveur.');
         } elseif ($limit === 0) {

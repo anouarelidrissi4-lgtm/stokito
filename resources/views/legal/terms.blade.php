@@ -12,9 +12,9 @@
 
 <h2>2. Les plans</h2>
 <ul>
-    <li><strong>Free</strong> (gratuit, sans limite de durée) : toutes les fonctions de gestion, avec {{ $P::FREE_INVOICES_PER_MONTH }} factures par mois. Les fonctions d’intelligence artificielle (Copilot, scanner de factures fournisseurs) ne sont pas incluses.</li>
-    <li><strong>Pro</strong> : factures illimitées, Copilot ({{ $pro['copilot'] }} questions par mois) et scanner de factures ({{ $pro['scans'] }} scans par mois).</li>
-    <li><strong>Premium</strong> : tout est illimité.</li>
+    <li><strong>Free</strong> (gratuit, sans limite de durée) : les fonctions de gestion, avec {{ $P::FREE_INVOICES_PER_MONTH }} factures par mois. Le module Personnel, les fonctions d’intelligence artificielle (Copilot, scanner) et l’impression de chèques ne sont pas inclus.</li>
+    <li><strong>Pro</strong> : factures illimitées et module Personnel.</li>
+    <li><strong>Premium</strong> : tout le plan Pro, plus le Copilot et le scanner IA sans limite, et l’écriture des chèques.</li>
 </ul>
 <p>Les quotas sont comptés par société et par mois calendaire ; ils repartent à zéro le 1er de chaque mois. Le détail de votre plan et de votre consommation est affiché dans Administration › Abonnement.</p>
 

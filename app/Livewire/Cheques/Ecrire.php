@@ -78,8 +78,19 @@ class Ecrire extends Component
 
     public $photo = null;
 
+    /** a plan that ended while the page was open */
+    public function hydrate(): void
+    {
+        abort_unless(\App\Support\Plans::premium(), 403);
+    }
+
     public function mount(): void
     {
+        if (auth()->user()->isDemo()) {
+            $this->redirectRoute('dashboard');
+
+            return;
+        }
         $this->date = now()->toDateString();
         $this->lieu = (string) Societe::current()->city;
         $c = $this->chequeId ? ChequeEffetFournisseur::with('fournisseur')->find($this->chequeId) : null;
@@ -480,6 +491,10 @@ class Ecrire extends Component
 
     public function render()
     {
+        if (! \App\Support\Plans::premium()) {
+            // the demo is already on its way to the dashboard
+            return view('livewire.cheques.locked')->layout('layouts.app');
+        }
         $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
         $societe = Societe::current();
         $m = $this->modele();

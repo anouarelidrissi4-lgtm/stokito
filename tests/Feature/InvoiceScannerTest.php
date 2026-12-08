@@ -169,12 +169,9 @@ class InvoiceScannerTest extends TestCase
         $this->assertSame(0, AiScan::withoutGlobalScopes()->count());
     }
 
-    public function test_monthly_limit_blocks_the_scan(): void
+    public function test_the_scan_is_premium_only(): void
     {
-        config(['services.anthropic.scans_per_month' => 2]);
-        $this->companyUser('FR');
-        AiScan::create(['kind' => 'facture_fournisseur', 'status' => 'ok']);
-        AiScan::create(['kind' => 'facture_fournisseur', 'status' => 'ok']);
+        $this->companyUser('FR')->project->forceFill(['plan' => 'pro'])->save();
         $fake = $this->fakeScanner($this->invoice());
 
         Livewire::test(Form::class)

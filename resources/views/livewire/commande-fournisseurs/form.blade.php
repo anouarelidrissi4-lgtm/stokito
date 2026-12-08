@@ -19,7 +19,7 @@
     </div>
 
 
-    @if (! $commande)
+    @if (! $commande && ! auth()->user()->isDemo())
         {{-- Scanner IA d'une facture fournisseur (2026-11-24) --}}
         <div class="bg-[#fff3c4] border border-zinc-200 rounded-lg p-4 mb-4"
             x-data="{ uploading: false, progress: 0 }"
@@ -33,7 +33,7 @@
                     <p class="font-bold text-gray-900">Scanner une facture fournisseur
                         <span class="ml-1 align-middle text-[10px] font-bold uppercase tracking-wide bg-zinc-900 text-white px-1.5 py-0.5 rounded">IA</span></p>
                     <p class="text-sm text-gray-700 mt-0.5">Prenez la facture en photo ou choisissez un PDF : le fournisseur, la date et les lignes se remplissent. Vous vérifiez, puis vous enregistrez.</p>
-                    <p class="text-xs text-gray-500 mt-1">{{ auth()->user()->isDemo() ? 'Désactivé dans la démo : créez votre compte gratuit pour l’essayer sur vos factures.' : ($scansLeft === null ? 'Scans illimités.' : (\App\Support\Plans::limit('scans') === 0 ? 'Non inclus dans le plan Free.' : $scansLeft.' scan(s) restant(s) ce mois-ci.')) }}</p>
+                    <p class="text-xs text-gray-500 mt-1">{{ auth()->user()->isDemo() ? 'Désactivé dans la démo. Inclus dans le plan Premium.' : ($scansLeft === null ? 'Scans illimités.' : (\App\Support\Plans::limit('scans') === 0 ? 'Réservé au plan Premium.' : $scansLeft.' scan(s) restant(s) ce mois-ci.')) }}</p>
                 </div>
                 <label class="shrink-0 cursor-pointer inline-flex items-center justify-center gap-2 bg-zinc-900 text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-black"
                     wire:loading.class="opacity-50 pointer-events-none" wire:target="scanFile">

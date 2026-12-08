@@ -19,9 +19,9 @@
     // PayPal.me (2026-11-27): PayPal has no MAD, so PayPal amounts are always in euros
     $paypal = fn ($plan, $period) => 'https://paypal.me/'.\App\Support\Plans::PAYPAL_ME.'/'.\App\Support\Plans::PRICES[$plan][$period]['EUR'].'EUR';
     $features = [
-        'free' => [['Devis, bons de livraison, stock et caisse', true], [\App\Support\Plans::FREE_INVOICES_PER_MONTH.' factures par mois', true], ['Copilot IA', false], ['Scanner IA des factures', false]],
-        'pro' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], [config('services.anthropic.copilot_per_month', 150).' messages Copilot par mois', true], [config('services.anthropic.scans_per_month', 30).' scans IA par mois (factures et chèques)', true]],
-        'premium' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], ['Copilot IA illimité', true], ['Scanner IA illimité', true]],
+        'free' => [['Devis, bons de livraison, stock et caisse', true], [\App\Support\Plans::FREE_INVOICES_PER_MONTH.' factures par mois', true], ['Module Personnel', false], ['Copilot IA et scanner', false], ['Écrire et imprimer des chèques', false]],
+        'pro' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], ['Module Personnel (pointage, avances, paie)', true], ['Copilot IA et scanner', false], ['Écrire et imprimer des chèques', false]],
+        'premium' => [['Devis, bons de livraison, stock et caisse', true], ['Factures illimitées', true], ['Module Personnel (pointage, avances, paie)', true], ['Copilot IA et scanner illimités', true], ['Écrire et imprimer des chèques', true]],
     ];
 @endphp
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-6xl" x-data="{ period: 'annee' }">

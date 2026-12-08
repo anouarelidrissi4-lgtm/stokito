@@ -208,15 +208,15 @@
             <div class="grid g3">
                 <div class="card">
                     <h3>Gratuit</h3><p class="price">0 DH</p>
-                    <ul><li>Stock, devis, bons de livraison</li><li>{{ $free }} factures par mois</li><li>Sans scanner IA, Copilot ni module Personnel</li></ul>
+                    <ul><li>Stock, devis, bons de livraison</li><li>{{ $free }} factures par mois</li><li>Sans module Personnel, IA ni impression de chèques</li></ul>
                 </div>
                 <div class="card hl">
                     <h3>Pro</h3><p class="price">{{ $price('pro', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('pro', 'trimestre') }} pour 3 mois</p>
-                    <ul><li>Factures illimitées</li><li>{{ Plans::limits('pro')['scans'] }} factures fournisseurs scannées par mois</li><li>{{ Plans::limits('pro')['copilot'] }} messages au Copilot IA par mois</li></ul>
+                    <ul><li>Factures illimitées</li><li>Module Personnel : pointage, avances, paie</li></ul>
                 </div>
                 <div class="card">
                     <h3>Premium</h3><p class="price">{{ $price('premium', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('premium', 'trimestre') }} pour 3 mois</p>
-                    <ul><li>Tout illimité</li><li>Scanner IA et Copilot sans quota</li></ul>
+                    <ul><li>Tout le plan Pro</li><li>Scanner IA et Copilot sans quota</li><li>Écrire et imprimer vos chèques</li></ul>
                 </div>
             </div>
             <p class="note">Paiement par virement : écrivez-nous sur WhatsApp pour activer votre plan.</p>

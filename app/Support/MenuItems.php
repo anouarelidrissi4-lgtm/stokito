@@ -177,6 +177,11 @@ class MenuItems
      */
     public static function visibleFor(array $item, User $user, Societe $societe): bool
     {
+        // the demo shows nothing of the AI nor the cheque writing (2026-12-08)
+        if ($user->isDemo() && in_array($item['route'], ['copilot', 'scanner.facture', 'cheques.ecrire'], true)) {
+            return false;
+        }
+
         $allowed = $item['admin_override'] && $user->isAdmin();
 
         if (! $allowed) {

@@ -7,13 +7,13 @@
         ['Stokito fonctionne-t-il sur téléphone ?', "Oui. Stokito s'ouvre dans le navigateur de votre ordinateur, de votre tablette ou de votre téléphone. Il n'y a rien à installer."],
         ['Mes factures affichent-elles les identifiants de mon entreprise ?', 'Oui, selon votre pays : SIRET, N° TVA et RCS en France ; ICE, IF, RC, Taxe professionnelle et CNSS au Maroc. Les identifiants du client, la TVA détaillée et le montant en lettres sont aussi imprimés. Faites valider vos mentions par votre comptable.'],
         ['Comment le stock se met-il à jour ?', 'Le stock baisse quand un bon de livraison passe en « Livré » ou quand vous faites une facture directe. Il augmente quand vous marquez une commande fournisseur comme reçue. L’inventaire corrige les écarts.'],
-        ['Puis-je saisir une facture fournisseur en la prenant en photo ?', 'Oui. Dans « Nouveau bon de commande », touchez « Photo ou PDF » : Stokito lit le fournisseur, la date, le numéro et les lignes de la facture, puis retrouve vos produits. Vous vérifiez avant d’enregistrer. Inclus dans les plans Pro (30 factures par mois) et Premium (illimité).'],
-        ['Qu’est-ce que le Copilot IA ?', 'Un assistant dans Stokito : écrivez en français, en arabe ou en darija. Il répond avec vos chiffres (ventes, factures impayées, stock) et prépare vos devis, factures, bons de livraison et bons de commande. Il ne les enregistre jamais tout seul : le formulaire s’ouvre rempli, vous vérifiez puis vous enregistrez. Inclus dans les plans Pro (150 messages par mois) et Premium (illimité).'],
+        ['Puis-je saisir une facture fournisseur en la prenant en photo ?', 'Oui. Dans « Nouveau bon de commande », touchez « Photo ou PDF » : Stokito lit le fournisseur, la date, le numéro et les lignes de la facture, puis retrouve vos produits. Vous vérifiez avant d’enregistrer. Inclus dans le plan Premium.'],
+        ['Qu’est-ce que le Copilot IA ?', 'Un assistant dans Stokito : écrivez en français, en arabe ou en darija. Il répond avec vos chiffres (ventes, factures impayées, stock) et prépare vos devis, factures, bons de livraison et bons de commande. Il ne les enregistre jamais tout seul : le formulaire s’ouvre rempli, vous vérifiez puis vous enregistrez. Inclus dans le plan Premium.'],
         ['Stokito a-t-il une caisse pour vendre au comptoir ?', 'Oui. Activez la caisse dans « Ma Société » : vous scannez ou touchez les produits, encaissez en espèces, carte ou chèque, et le ticket s’imprime. Chaque ticket est numéroté, signé et ne peut plus être modifié ; une erreur se corrige par un ticket d’annulation. Les clôtures Z journalières, mensuelles et annuelles sont automatiques.'],
         ['Plusieurs employés peuvent-ils travailler en même temps ?', 'Oui. Chaque employé a son compte et vous choisissez ce qu’il peut voir : par exemple cacher les prix d’achat et les marges aux vendeurs.'],
         ['Puis-je importer mes produits depuis Excel ?', 'Oui. Exportez la liste pour obtenir le modèle, remplissez-le dans Excel puis importez-le : les catégories manquantes sont créées automatiquement.'],
         ['Mes données sont-elles sauvegardées ?', 'Oui. Une sauvegarde automatique est faite chaque nuit et chaque société ne voit que ses propres données.'],
-        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées, le Copilot (150 messages par mois) et le scanner (30 factures par mois) : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium rend tout illimité : 45 € les 3 mois ou 149 € par an (449 DH ou 1 000 DH).'],
+        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées et le module Personnel : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium ajoute le Copilot IA, le scanner IA et l’impression des chèques : 45 € les 3 mois ou 149 € par an (449 DH ou 1 000 DH).'],
         ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt. C’est gratuit, sans carte bancaire. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
     ];
     $screens = [
@@ -511,7 +511,7 @@
                 <a href="{{ route('register') }}" class="ind-btn bg-zinc-900 text-white">{{ __('Créer un compte gratuit') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
                 <a href="{{ route('seo.scanner-facture') }}" class="ind-btn bg-white text-zinc-900">{{ __('En savoir plus') }}</a>
             </div>
-            <p class="mt-4 ind-mono text-[11px] text-zinc-500">{{ __('Plans Pro et Premium · photo JPG, PNG ou PDF · 10 Mo max.') }}</p>
+            <p class="mt-4 ind-mono text-[11px] text-zinc-500">{{ __('Plan Premium · photo JPG, PNG ou PDF · 10 Mo max.') }}</p>
         </div>
 
         {{-- animation: the invoice is read, then the lines appear in the purchase order --}}
@@ -576,7 +576,7 @@
                     __('Devis, factures, bons de livraison et bons de commande préparés en une phrase'),
                     __('Vos ventes du jour ou du mois, les factures impayées, le stock bas'),
                     __('Rien n’est enregistré sans vous : le formulaire s’ouvre rempli, vous vérifiez'),
-                    __('Plans Pro (150 messages par mois) et Premium (illimité)'),
+                    __('Inclus dans le plan Premium'),
                 ] as $pt)
                     <li class="flex gap-3"><span class="mt-0.5 grid place-items-center w-5 h-5 shrink-0 rounded-full bg-[#ffcc00] text-zinc-900 text-[11px] font-bold">✓</span><span>{{ $pt }}</span></li>
                 @endforeach
@@ -707,9 +707,9 @@
     $eur = fn ($plan, $period) => $plansP[$plan][$period]['EUR'].' €';
     $dh = fn ($plan, $period) => number_format($plansP[$plan][$period]['MAD'], 0, ',', ' ').' DH';
     $tiers = [
-        'free' => ['Free', __('Pour démarrer'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('5 factures par mois'), true], [__('Copilot IA'), false], [__('Scanner IA des factures'), false]]],
-        'pro' => ['Pro', __('Pour facturer sans limite'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('150 messages Copilot par mois'), true], [__('30 scans de factures par mois'), true]]],
-        'premium' => ['Premium', __('Tout illimité'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('Copilot IA illimité'), true], [__('Scanner IA illimité'), true]]],
+        'free' => ['Free', __('Pour démarrer'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('5 factures par mois'), true], [__('Module Personnel'), false], [__('Copilot IA et scanner'), false], [__('Écrire et imprimer des chèques'), false]]],
+        'pro' => ['Pro', __('Pour facturer sans limite'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('Module Personnel (pointage, avances, paie)'), true], [__('Copilot IA et scanner'), false], [__('Écrire et imprimer des chèques'), false]]],
+        'premium' => ['Premium', __('Avec l’intelligence artificielle'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('Module Personnel (pointage, avances, paie)'), true], [__('Copilot IA et scanner illimités'), true], [__('Écrire et imprimer des chèques'), true]]],
     ];
 @endphp
 <section id="tarifs" class="py-20 sm:py-24 scroll-mt-20 bg-white border-y border-zinc-200" x-data="{ period: 'annee' }">

@@ -39,7 +39,7 @@ class Chat extends Component
         $limit = \App\Support\Plans::limit('scans');
         $block = match (true) {
             ! $u->hasPermission('gestion_commandes_fournisseurs') => 'Vous n’avez pas le droit de créer des bons de commande : demandez-le à votre administrateur.',
-            $u->isDemo() => 'La lecture de factures est désactivée dans la démo. Créez votre compte gratuit pour l’essayer sur vos factures.',
+            $u->isDemo() => 'La lecture de factures est désactivée dans la démo. Elle est incluse dans le plan Premium.',
             ! $scanner->isConfigured() => 'La lecture de factures n’est pas encore activée sur ce serveur.',
             $limit === 0 => \App\Support\Plans::aiNotIncluded('La lecture de factures'),
             $limit !== null && AiScan::usedThisMonth() >= $limit => "Vous avez utilisé vos {$limit} lectures de factures de ce mois.",
@@ -135,6 +135,11 @@ class Chat extends Component
     public function mount(): void
     {
         abort_unless(auth()->user()->hasPermission('copilot'), 403);
+        if (auth()->user()->isDemo()) {
+            $this->redirectRoute('dashboard');
+
+            return;
+        }
         $this->thread = session('copilot.thread', []);
     }
 
@@ -154,7 +159,7 @@ class Chat extends Component
         $copilot = app(Copilot::class);
         $limit = \App\Support\Plans::limit('copilot');
         $block = match (true) {
-            auth()->user()->isDemo() => 'Le Copilot est désactivé dans la démo. Créez votre compte gratuit pour l’essayer avec vos propres produits et clients.',
+            auth()->user()->isDemo() => 'Le Copilot est désactivé dans la démo. Il est inclus dans le plan Premium.',
             ! $copilot->isConfigured() => 'Le Copilot n’est pas encore activé sur ce serveur.',
             $limit === 0 => \App\Support\Plans::aiNotIncluded('Le Copilot'),
             $limit !== null && AiScan::usedThisMonth('copilot') >= $limit => "Vous avez utilisé les {$limit} messages Copilot de ce mois. Le compteur repart le 1er du mois prochain.",
