@@ -11,13 +11,13 @@
         ['Ce générateur de facture est-il gratuit ?', 'Oui : vous remplissez le formulaire et téléchargez le PDF sans inscription et sans limite de nombre. Le PDF gratuit porte une petite mention « Créée avec Stokito » en bas de page. Le logo et la couleur personnalisés sont réservés aux abonnés.'],
         ['Mes données sont-elles envoyées à Stokito ?', 'Non. Le PDF est fabriqué dans votre navigateur : ce que vous saisissez n’est pas envoyé à notre serveur. La saisie est seulement gardée dans ce navigateur pour la retrouver ; le bouton « Tout effacer » la supprime.'],
         ['Comment mettre mon logo sur la facture ?', 'Avec un abonnement : créez un compte, passez au plan Pro, puis revenez sur cette page et ajoutez votre logo et votre couleur. Le plan Pro coûte ' . $price . ' € par an.'],
-        ['Puis-je faire une facture en tant qu’auto-entrepreneur ?', 'Oui. Cochez « Franchise en base de TVA » : la TVA disparaît du document et la mention « TVA non applicable, art. 293 B du CGI » est ajoutée.'],
+        ['Puis-je faire une facture en tant qu’auto-entrepreneur ?', 'Oui. Cochez « Franchise en base de TVA » : la TVA disparaît du document et la mention « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » est ajoutée.'],
         ['Cette facture PDF est-elle une facture électronique ?', 'Non. Un PDF simple n’est pas une facture électronique au sens de la réforme. À partir du 1er septembre 2027, les TPE, PME et micro-entreprises devront émettre leurs factures entre professionnels dans un format structuré, via une plateforme agréée.'],
         ['Comment numéroter mes factures ?', 'Utilisez une série unique, chronologique et sans trou, par exemple F-2026-001, F-2026-002. Ce générateur ne tient pas le compte à votre place : un logiciel de facturation le fait automatiquement.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'WebApplication', 'name' => 'Générateur de facture PDF', 'url' => $url, 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Tous (navigateur web)', 'inLanguage' => 'fr-FR', 'isAccessibleForFree' => true,
-            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'featureList' => 'Facture, devis et pro forma en PDF, TVA par ligne, remises, franchise en base 293 B, montant en toutes lettres, sans inscription', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'], 'featureList' => 'Facture, devis et pro forma en PDF, TVA par ligne, remises, franchise en base de TVA, montant en toutes lettres, sans inscription', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => url('/')]],
         ['@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Générateur de facture PDF', 'item' => $url],
@@ -27,7 +27,7 @@
 @endphp
 @component('layouts.public', [
     'title' => 'Créer une facture PDF gratuite en ligne, sans inscription | Stokito',
-    'description' => 'Générateur de facture PDF gratuit : remplissez, téléchargez. TVA, remises, mention 293 B, montant en lettres. Devis et pro forma inclus. Vos données restent dans votre navigateur.',
+    'description' => 'Générateur de facture PDF gratuit : remplissez, téléchargez. TVA, remises, franchise de TVA, montant en lettres. Devis et pro forma inclus. Vos données restent dans votre navigateur.',
     'canonical' => $url,
     'jsonLd' => $jsonLd,
 ])
@@ -61,7 +61,7 @@
             <li>un numéro unique dans une série chronologique, et la date d’émission ;</li>
             <li>la date de la vente ou de la prestation ;</li>
             <li>la désignation, la quantité et le prix unitaire hors taxe de chaque produit ou service ;</li>
-            <li>le taux et le montant de la TVA, ou la mention « TVA non applicable, art. 293 B du CGI » ;</li>
+            <li>le taux et le montant de la TVA, ou la mention « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » (ancienne référence : art. 293 B du CGI) ;</li>
             <li>la date d’échéance, le taux des pénalités de retard et, pour les clients professionnels, l’indemnité forfaitaire de 40 € ;</li>
             <li>votre assurance professionnelle quand elle est obligatoire (par exemple la décennale).</li>
         </ul>

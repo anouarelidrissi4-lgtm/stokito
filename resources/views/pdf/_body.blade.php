@@ -11,7 +11,7 @@
         $franchise = $isFr && $societe->tva_franchise && in_array($title, ['Facture', 'Devis', 'Avoir'], true);
         // French invoice mentions (2026-11-24), printed only on invoices of French companies
         $mentions = [];
-        if ($franchise) { $mentions[] = 'TVA non applicable, art. 293 B du CGI.'; }
+        if ($franchise) { $mentions[] = \App\Support\MentionFranchise::pour($creeLe ?? null).'.'; }
         if ($isFr && $title === 'Facture') {
             $f = $facture ?? null;
             $nat = ['biens' => 'livraison de biens', 'services' => 'prestation de services', 'mixte' => 'livraison de biens et prestation de services'];

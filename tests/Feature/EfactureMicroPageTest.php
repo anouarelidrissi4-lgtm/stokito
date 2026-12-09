@@ -15,7 +15,7 @@ class EfactureMicroPageTest extends TestCase
 
         $this->get($url)->assertOk()
             ->assertSee('<link rel="canonical" href="'.$url.'"', false)
-            ->assertSee('art. L. 223 et s. du code des impositions sur les biens et services')
+            ->assertSee('article L. 223-3 du Code des impositions sur les biens et services')
             ->assertSee('href="'.route('seo.annuaire-efacture').'"', false);
 
         $this->get(route('sitemap.blog'))->assertSee($url, false);

@@ -109,7 +109,7 @@
             <p class="{{ $step }}">4. Les lignes</p>
             <label class="flex items-center gap-2 text-sm text-zinc-700 cursor-pointer">
                 <input id="fp-franchise" type="checkbox" class="{{ $check }}">
-                {{ $ma ? 'Facture sans TVA' : 'Franchise en base de TVA (293 B)' }}
+                {{ $ma ? 'Facture sans TVA' : 'Franchise en base de TVA (ex-art. 293 B)' }}
             </label>
         </div>
         <div class="mt-3 hidden sm:grid grid-cols-[minmax(0,1fr)_64px_70px_96px_64px_74px_36px] gap-2 text-xs font-semibold text-zinc-500" aria-hidden="true"><span>Désignation</span><span>Qté</span><span>Unité</span><span>Prix unit. HT</span><span>Remise %</span><span class="fp-vat">TVA %</span><span></span></div>
@@ -219,4 +219,4 @@
 <script>window.STK_FACTURE = @json($stkConfig);</script>
 <script src="/js/jspdf-4.2.1.min.js" defer></script>
 <script src="/js/jspdf-autotable-5.0.9.min.js" defer></script>
-<script src="/js/facture-pdf.js?v=20261203c" defer></script>
+<script src="/js/facture-pdf.js?v=20261208" defer></script>

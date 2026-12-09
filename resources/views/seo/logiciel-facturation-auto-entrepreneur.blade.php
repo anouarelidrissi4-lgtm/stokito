@@ -14,7 +14,7 @@
     $dgfip = 'https://www.impots.gouv.fr/professionnel/je-decouvre-la-facturation-electronique';
     $faqs = [
         ['Un auto-entrepreneur doit-il faire une facture ?', 'Entre professionnels, oui, systématiquement. Pour un particulier, la facture est remise à sa demande (et elle est obligatoire pour certaines prestations de services) : le plus simple est d’en faire une à chaque vente. Avec Stokito, elle se crée en quelques clics à partir d’un devis ou d’un bon de livraison.'],
-        ['Dois-je ajouter la TVA sur mes factures ?', 'Non, tant que vous bénéficiez de la franchise en base de TVA : vous n’ajoutez pas de TVA et vous écrivez sur la facture « TVA non applicable, art. 293 B du CGI ». Si votre chiffre d’affaires dépasse le seuil de la franchise, la TVA s’applique : dans Stokito, vous décochez la franchise en base dans « Ma Société » et choisissez votre taux.'],
+        ['Dois-je ajouter la TVA sur mes factures ?', 'Non, tant que vous bénéficiez de la franchise en base de TVA : vous n’ajoutez pas de TVA et vous écrivez sur la facture « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » (ancienne référence : art. 293 B du CGI). Si votre chiffre d’affaires dépasse le seuil de la franchise, la TVA s’applique : dans Stokito, vous décochez la franchise en base dans « Ma Société » et choisissez votre taux.'],
         ['Quels sont les seuils de la franchise en base de TVA en 2026 ?', 'Pour 2026, la franchise en base de TVA s’applique jusqu’à 85 000 € de chiffre d’affaires pour la vente de marchandises (seuil majoré : 93 500 €) et jusqu’à 37 500 € pour les prestations de services (seuil majoré : 41 250 €). Vérifiez toujours les montants à jour sur impots.gouv.fr avant de décider.'],
         ['Stokito est-il vraiment gratuit ?', 'Le plan Free est gratuit : devis, bons de livraison, stock et ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois, avec Factur-X. Au-delà de ' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois, il faut passer au plan Pro (79 € par an ou 25 € les 3 mois).'],
         ['Puis-je envoyer mes factures par email ou WhatsApp ?', 'Oui. Depuis la liste des factures, vous envoyez le PDF par email au client ou un lien par WhatsApp. Stokito peut aussi relancer automatiquement les factures impayées à J+7 et J+30 (option à activer dans « Ma Société »).'],
@@ -27,8 +27,8 @@
             'applicationCategory' => 'BusinessApplication',
             'operatingSystem' => 'Web, macOS, Windows, Android, iOS',
             'url' => url('/'),
-            'description' => 'Logiciel de facturation gratuit pour auto-entrepreneurs et micro-entreprises : devis, factures avec mention TVA non applicable art. 293 B, relances, envoi par email et WhatsApp, Factur-X.',
-            'featureList' => 'Devis, factures, bons de livraison, mention 293 B, franchise en base de TVA, relances automatiques, email et WhatsApp, Factur-X EN 16931, gestion de stock',
+            'description' => 'Logiciel de facturation gratuit pour auto-entrepreneurs et micro-entreprises : devis, factures avec mention TVA non applicable (art. L. 223-3 du CIBS, ex-293 B), relances, envoi par email et WhatsApp, Factur-X.',
+            'featureList' => 'Devis, factures, bons de livraison, mention de franchise de TVA, franchise en base, relances automatiques, email et WhatsApp, Factur-X EN 16931, gestion de stock',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         ],
         [
@@ -46,7 +46,7 @@
 @endphp
 @component('layouts.public', [
     'title' => 'Logiciel de facturation auto-entrepreneur gratuit | Stokito',
-    'description' => 'Facturation auto-entrepreneur : mention 293 B automatique, relances, email et WhatsApp, Factur-X. Offre gratuite (' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois).',
+    'description' => 'Facturation auto-entrepreneur : mention TVA non applicable automatique, relances, email et WhatsApp, Factur-X. Offre gratuite (' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois).',
     'canonical' => $url,
     'jsonLd' => $jsonLd,
 ])
@@ -60,7 +60,7 @@
                 </nav>
                 <p class="mt-8 ind-mono text-xs text-amber-300">AUTO-ENTREPRENEURS · MICRO-ENTREPRISES</p>
                 <h1 class="mt-3 ind-h text-5xl sm:text-6xl leading-[0.92]">Logiciel de facturation <span class="text-amber-300">auto-entrepreneur</span> gratuit</h1>
-                <p class="mt-5 text-lg text-zinc-300 leading-relaxed">Faites vos devis et vos factures en quelques clics, avec la mention « TVA non applicable, art. 293 B du CGI » ajoutée toute seule si vous êtes en franchise en base. Envoi par email ou WhatsApp, relances des impayés, et factures au format Factur-X.</p>
+                <p class="mt-5 text-lg text-zinc-300 leading-relaxed">Faites vos devis et vos factures en quelques clics, avec la mention « TVA non applicable » (art. L. 223-3 du CIBS, ex-293 B) ajoutée toute seule si vous êtes en franchise en base. Envoi par email ou WhatsApp, relances des impayés, et factures au format Factur-X.</p>
                 <div class="mt-7 flex flex-wrap gap-3">
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900">Tester la démo</a>
@@ -99,7 +99,7 @@
             <li>un <strong>numéro de facture</strong> unique, dans l’ordre chronologique ;</li>
             <li>la <strong>date d’émission</strong> et la date de la vente ou de la prestation ;</li>
             <li>la <strong>désignation</strong> de chaque produit ou service, la quantité et le <strong>prix unitaire hors taxe</strong> ;</li>
-            <li>la mention <strong>« TVA non applicable, art. 293 B du CGI »</strong> si vous êtes en franchise en base de TVA ;</li>
+            <li>la mention <strong>« TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) »</strong> si vous êtes en franchise en base de TVA (l’ancienne, « art. 293 B du CGI », reste acceptée jusqu’au 31 décembre 2027) ;</li>
             <li>les <strong>conditions de paiement</strong> : date d’échéance, <strong>taux des pénalités de retard</strong> et <strong>indemnité forfaitaire de 40 € pour frais de recouvrement</strong> (pour les clients professionnels) ;</li>
             <li>le cas échéant, votre <strong>assurance professionnelle</strong> (par exemple la garantie décennale dans le bâtiment).</li>
         </ul>
@@ -120,13 +120,13 @@
             </div>
         </div>
         <p>Si vous cumulez les deux activités, le chiffre d’affaires global ne doit pas dépasser 85 000 € et la part de services ne doit pas dépasser 37 500 €. Ces plafonds sont à vérifier chaque année sur <a href="https://www.impots.gouv.fr/professionnel/questions/en-tant-que-micro-entrepreneur-puis-je-etre-redevable-de-la-tva" target="_blank" rel="noopener">impots.gouv.fr</a> : ce guide ne remplace pas l’avis d’un expert-comptable.</p>
-        <p><strong>Dans Stokito</strong> : cochez « Franchise en base de TVA » dans « Ma Société ». Vos factures n’ajoutent plus de TVA, la mention « TVA non applicable, art. 293 B du CGI » s’imprime sur le PDF et elle est reprise dans le fichier Factur-X. Quand vous dépassez le seuil, vous décochez et choisissez votre taux de TVA.</p>
+        <p><strong>Dans Stokito</strong> : cochez « Franchise en base de TVA » dans « Ma Société ». Vos factures n’ajoutent plus de TVA, la mention « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » s’imprime sur le PDF et elle est reprise dans le fichier Factur-X. Quand vous dépassez le seuil, vous décochez et choisissez votre taux de TVA.</p>
 
         <h2 id="stokito">Ce que Stokito fait pour vous</h2>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
             @foreach ([
                 ['Devis → facture', 'Faites un devis, puis transformez-le en facture en un clic : les lignes, les remises et les prix sont repris, vous ne retapez rien.'],
-                ['Mentions légales', 'SIRET, 293 B, pénalités de retard, indemnité de 40 €, escompte, conditions de paiement, nature de l’opération : saisis une fois, imprimés sur chaque facture.'],
+                ['Mentions légales', 'SIRET, franchise de TVA, pénalités de retard, indemnité de 40 €, escompte, conditions de paiement, nature de l’opération : saisis une fois, imprimés sur chaque facture.'],
                 ['PDF à votre image', 'Votre logo, vos couleurs, le montant arrêté en toutes lettres : un PDF propre à envoyer à vos clients.'],
                 ['Email et WhatsApp', 'Envoyez la facture par email, ou un lien par WhatsApp, depuis la liste des factures.'],
                 ['Suivi des impayés', 'Règlements partiels, reste à encaisser, relances à J+7 et J+30 (option) : vous voyez qui vous doit quoi.'],
@@ -153,7 +153,7 @@
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">
                 <p class="!mb-2 ind-h text-xl leading-none text-white">Votre première facture d’auto-entrepreneur</p>
-                <p class="!mb-5 text-zinc-300">Créez votre compte, renseignez votre SIRET dans Ma Société, puis faites votre facture : la mention 293 B s’imprime toute seule.</p>
+                <p class="!mb-5 text-zinc-300">Créez votre compte, renseignez votre SIRET dans Ma Société, puis faites votre facture : la mention de franchise de TVA s’imprime toute seule.</p>
                 <div class="flex flex-wrap gap-3">
                     <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] !text-[#111] !no-underline">Créer un compte gratuit</a>
                     <a href="{{ route('demo.login') }}" class="ind-btn bg-white !text-[#111] !no-underline">Tester la démo</a>

@@ -53,7 +53,7 @@
         @foreach ($t->tva_detail as $d)
             <tr><td>{{ $rate($d['taux']) }} %</td><td class="r">{{ $money($d['ht']) }}</td><td class="r">{{ $money($d['tva']) }}</td><td class="r">{{ $money($d['ttc']) }}</td></tr>
         @endforeach
-        @if ($s->tva_franchise)<tr><td colspan="4">TVA non applicable, art. 293 B du CGI</td></tr>@endif
+        @if ($s->tva_franchise)<tr><td colspan="4">{{ \App\Support\MentionFranchise::pour($t->created_at) }}</td></tr>@endif
     </table>
     <div class="sep"></div>
     <table>

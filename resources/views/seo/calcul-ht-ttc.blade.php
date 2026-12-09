@@ -11,7 +11,7 @@
         ['Pourquoi ne pas retirer 20 % du prix TTC ?', 'Parce que les 20 % se calculent sur le HT, pas sur le TTC. 120 € moins 20 % donnent 96 €, alors que le prix HT est 100 €.'],
         ['Comment calculer le montant de la TVA dans un prix TTC ?', 'TVA = TTC − TTC ÷ (1 + taux). À 20 %, cela revient à diviser le TTC par 6 : 120 € TTC contiennent 20 € de TVA.'],
         ['Quel taux de TVA appliquer ?', 'Le taux normal est de 20 %. Des taux de 10 %, 5,5 % et 2,1 % s’appliquent à certains produits et services. La Corse et l’outre-mer ont des taux spécifiques. En cas de doute, vérifiez auprès de votre comptable ou de l’administration fiscale.'],
-        ['Que faire en franchise en base de TVA ?', 'Vous ne facturez pas de TVA : le prix n’a pas de version TTC différente du HT, et la facture porte la mention « TVA non applicable, art. 293 B du CGI ».'],
+        ['Que faire en franchise en base de TVA ?', 'Vous ne facturez pas de TVA : le prix n’a pas de version TTC différente du HT, et la facture porte la mention « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » (ancienne référence : art. 293 B du CGI).'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         [

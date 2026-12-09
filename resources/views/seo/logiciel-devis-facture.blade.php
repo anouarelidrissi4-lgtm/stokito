@@ -126,7 +126,7 @@
             <li>les totaux <strong>HT et TTC</strong>, les remises, la date d’échéance du paiement ;</li>
             <li>le taux des <strong>pénalités de retard</strong> et, pour un client professionnel, l’<strong>indemnité forfaitaire de 40 €</strong> pour frais de recouvrement.</li>
         </ul>
-        <p>Certaines situations demandent une mention en plus, par exemple « TVA non applicable, art. 293 B du CGI » pour une entreprise en franchise de TVA, ou « Autoliquidation ».</p>
+        <p>Certaines situations demandent une mention en plus, par exemple « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » pour une entreprise en franchise de TVA, ou « Autoliquidation ».</p>
         <h3>Les 4 nouvelles mentions de la réforme</h3>
         <p>Avec la facture électronique, quatre mentions s’ajoutent : le <strong>SIREN du client</strong> (s’il est une entreprise), l’<strong>adresse de livraison</strong> si elle est différente, la <strong>nature des opérations</strong> (biens, services ou les deux) et, le cas échéant, l’option pour le paiement de la TVA d’après les débits.</p>
         <p>Une mention oubliée ou fausse coûte <strong>15 € d’amende par erreur</strong>, dans la limite du quart du montant de la facture (<a href="{{ $sp }}F23208" target="_blank" rel="noopener">source</a>). Un logiciel qui remplit ces champs à votre place évite ces oublis.</p>
@@ -181,7 +181,7 @@
                 </div>
             @endforeach
         </div>
-        <p>Votre logo, votre adresse, votre SIREN et vos conditions de paiement se règlent une fois dans « Ma Société » et apparaissent sur chaque PDF. Une même facture peut mélanger <strong>plusieurs taux de TVA</strong> (20 %, 10 %, 5,5 %…) avec une ligne de TVA par taux. Pour une entreprise française, Stokito ajoute aussi les mentions que vous activez : « TVA non applicable, art. 293 B du CGI », pénalités de retard, indemnité forfaitaire de 40 €, escompte, adresse de livraison et nature des opérations. Les avoirs, les clients, le catalogue et l’import Excel sont inclus.</p>
+        <p>Votre logo, votre adresse, votre SIREN et vos conditions de paiement se règlent une fois dans « Ma Société » et apparaissent sur chaque PDF. Une même facture peut mélanger <strong>plusieurs taux de TVA</strong> (20 %, 10 %, 5,5 %…) avec une ligne de TVA par taux. Pour une entreprise française, Stokito ajoute aussi les mentions que vous activez : « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) », pénalités de retard, indemnité forfaitaire de 40 €, escompte, adresse de livraison et nature des opérations. Les avoirs, les clients, le catalogue et l’import Excel sont inclus.</p>
         <figure class="my-8 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
             <img src="/images/screens/screen-factures.webp?v=20261125m" width="1400" height="871" loading="lazy" alt="Liste des factures dans le logiciel devis facture Stokito : numéro, client, montant TTC, montant payé et statut" class="w-full">
             <figcaption class="px-4 py-2 border-t border-zinc-200 text-sm text-zinc-600">La liste des factures dans Stokito : le statut payé, partiel ou en retard se met à jour avec les règlements (démo, données fictives).</figcaption>

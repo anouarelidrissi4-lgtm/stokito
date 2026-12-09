@@ -78,7 +78,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
-        <p>Vous êtes en France ? Utilisez le <a href="{{ route('seo.generateur-facture') }}">générateur de facture France</a> (€, SIRET, 293 B).</p>
+        <p>Vous êtes en France ? Utilisez le <a href="{{ route('seo.generateur-facture') }}">générateur de facture France</a> (€, SIRET, franchise de TVA).</p>
         <p class="text-sm text-zinc-500">Source : <a href="{{ $cgi }}" target="_blank" rel="noopener">Code général des impôts 2026 (finances.gov.ma)</a>, articles 99 et 145, consulté le 3 décembre 2026. Ce générateur aide à mettre en forme votre document ; vous restez responsable de son contenu. Il ne remplace pas l’avis d’un comptable.</p>
     </article>
 </div>

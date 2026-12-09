@@ -13,7 +13,7 @@
         ['Un PDF Factur-X envoyé par email suffit-il ?', 'Pas une fois votre obligation d’émission commencée (le 1er septembre 2027 pour les PME et micro-entreprises) : vos factures à des entreprises établies en France devront alors passer par une plateforme agréée. D’ici là, un PDF Factur-X envoyé par email reste une facture PDF normale, que le logiciel de votre client peut en plus lire automatiquement.'],
         ['Comment vérifier qu’un PDF contient bien Factur-X ?', 'Ouvrez le PDF dans Adobe Acrobat Reader et cliquez sur le trombone (Pièces jointes) : un fichier factur-x.xml doit apparaître. Dans Stokito, le menu Actions de chaque facture propose aussi « XML Factur-X » pour télécharger ce fichier seul.'],
         ['Factur-X est-il payant dans Stokito ?', 'Non. Factur-X est inclus dans toutes les formules de Stokito, y compris l’offre gratuite (' . \App\Support\Plans::FREE_INVOICES_PER_MONTH . ' factures par mois), pour toutes les entreprises établies en France.'],
-        ['Je suis auto-entrepreneur sans TVA, ça marche ?', 'Oui. Si la franchise en base de TVA est cochée dans Ma Société, le XML indique la catégorie de TVA « exonérée » avec la mention « TVA non applicable, art. 293 B du CGI », et votre SIRET sert d’identifiant fiscal si vous n’avez pas de numéro de TVA.'],
+        ['Je suis auto-entrepreneur sans TVA, ça marche ?', 'Oui. Si la franchise en base de TVA est cochée dans Ma Société, le XML indique la catégorie de TVA « exonérée » avec la mention « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) », et votre SIRET sert d’identifiant fiscal si vous n’avez pas de numéro de TVA.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         [
@@ -23,7 +23,7 @@
             'operatingSystem' => 'Web, macOS, Windows, Android, iOS',
             'url' => url('/'),
             'description' => 'Logiciel de facturation en ligne qui produit des factures Factur-X (profil EN 16931) : PDF/A-3 avec le XML joint.',
-            'featureList' => 'Factur-X EN 16931, PDF/A-3, export XML, plusieurs taux de TVA, franchise en base 293 B, devis, bons de livraison, stock',
+            'featureList' => 'Factur-X EN 16931, PDF/A-3, export XML, plusieurs taux de TVA, franchise en base de TVA, devis, bons de livraison, stock',
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
         ],
         [
@@ -166,7 +166,7 @@
                     <tr><td class="font-semibold">Ma Société</td><td>Raison sociale, adresse, <strong>SIREN</strong> (tiré du SIRET), numéro de TVA intracommunautaire, téléphone, email, IBAN</td></tr>
                     <tr><td class="font-semibold">Fiche client</td><td>Nom, adresse, <strong>SIREN ou numéro de TVA</strong> du client (champ « SIRET / N° TVA »)</td></tr>
                     <tr><td class="font-semibold">Lignes</td><td>Désignation, référence, quantité avec son <strong>unité</strong> (kg, m², pièce, heure…), prix unitaire HT, remise de la ligne</td></tr>
-                    <tr><td class="font-semibold">TVA</td><td>Un détail par taux (20 %, 10 %, 5,5 %, 0 %), remise globale répartie par taux, ou exonération 293 B</td></tr>
+                    <tr><td class="font-semibold">TVA</td><td>Un détail par taux (20 %, 10 %, 5,5 %, 0 %), remise globale répartie par taux, ou exonération de la franchise en base</td></tr>
                     <tr><td class="font-semibold">Totaux</td><td>Total HT, TVA, TTC et montant à payer, au centime près comme sur le PDF</td></tr>
                     <tr><td class="font-semibold">Mentions</td><td>Échéance et conditions de paiement, adresse de livraison, nature des opérations, TVA sur les débits, pénalités de retard, indemnité de 40 €, escompte</td></tr>
                 </tbody>

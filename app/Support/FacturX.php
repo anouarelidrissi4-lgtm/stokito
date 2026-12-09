@@ -14,7 +14,7 @@ use horstoeko\zugferd\ZugferdXsdValidator;
  * (UN/CEFACT CII) embedded in the invoice PDF, ready for the e-invoicing reform (reception 1/9/2026, issuing for
  * SMEs and micro-companies 1/9/2027 through an approved platform).
  *  - seller: SIRET in societe.ice (SIREN = first 9 digits, scheme 0002), VAT number in identifiant_fiscal;
- *    "franchise en base" (art. 293 B CGI) → VAT category E with exemption reason;
+ *    "franchise en base" (art. L. 223-3 CIBS, ex-293 B CGI) → VAT category E with exemption reason;
  *  - buyer: the single "SIRET / N° TVA" field is read as SIRET/SIREN (digits) or intra-EU VAT number (FR + 11 characters);
  *  - lines: net unit price, line discount as a line allowance, VAT category per line;
  *  - document discount: one allowance per VAT rate, so every total matches the VAT breakdown (EN 16931 rules BR-CO-*).
@@ -104,7 +104,7 @@ class FacturX
         $franchise = (bool) $s->tva_franchise;
         $currency = strtoupper($s->currency ?: 'EUR');
         $cat = fn (float $rate) => $franchise ? 'E' : ($rate > 0 ? 'S' : 'Z');
-        $exemption = $franchise ? 'TVA non applicable, art. 293 B du CGI' : null;
+        $exemption = $franchise ? MentionFranchise::pour($f->created_at) : null;
         $exemptionCode = $franchise ? 'VATEX-FR-FRANCHISE' : null;
 
         $d = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_EN16931);

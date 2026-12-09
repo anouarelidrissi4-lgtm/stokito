@@ -58,7 +58,7 @@ trait HasLineVat
         }
     }
 
-    /** Default rate for a new document: 0 when the company is under the VAT franchise (art. 293 B CGI). */
+    /** Default rate for a new document: 0 when the company is under the VAT franchise (art. L. 223-3 CIBS, ex-293 B CGI). */
     protected function defaultVatRate(): float
     {
         $s = Societe::current();

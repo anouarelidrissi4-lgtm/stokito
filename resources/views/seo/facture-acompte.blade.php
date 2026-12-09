@@ -77,7 +77,7 @@
             <li>vos coordonnées et identifiants (SIREN, numéro de TVA), ceux du client ;</li>
             <li>la référence du <strong class="text-zinc-900">devis ou de la commande</strong> et le pourcentage ou le montant demandé ;</li>
             <li>le montant HT, le taux et le montant de TVA, le total TTC ;</li>
-            <li>en franchise en base : « TVA non applicable, art. 293 B du CGI » ;</li>
+            <li>en franchise en base : « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) » ;</li>
             <li>les conditions de paiement et les mentions propres à votre activité.</li>
         </ul>
 

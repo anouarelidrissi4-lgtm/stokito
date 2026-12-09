@@ -407,7 +407,7 @@
 
         /* mentions */
         var mentions = [];
-        if (s.franchise && !MA && c === 'EUR') mentions.push('TVA non applicable, art. 293 B du CGI.');
+        if (s.franchise && !MA && c === 'EUR') mentions.push('TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS).');
         if (s.nature) mentions.push('Nature de l’opération : ' + s.nature + '.');
         if (s.debits && !s.franchise) mentions.push('Option pour le paiement de la TVA d’après les débits.');
         if (s.payment_mode) mentions.push('Mode de paiement : ' + s.payment_mode + '.');

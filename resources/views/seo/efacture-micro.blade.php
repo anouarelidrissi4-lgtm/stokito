@@ -4,7 +4,7 @@
      Checked 2026-12-08: DGFiP fiches TPE 2, 4, 7, 8 (October 2026) and FAQ (free offers); BOFiP BOI-TVA-DECLA-20-30-50-30 and
      -20-30-60 of 30/09/2026 (franchise: every two calendar months, between the 25th and the end of the following month, nothing
      if no operation); Service-Public F23208 (penalties; new franchise wording since 1/9/2026, 293 B tolerated until 31/12/2027)
-     and F31808 (four new mentions). Stokito is not a plateforme agréée and does no e-reporting; its PDF still prints 293 B. --}}
+     and F31808 (four new mentions). Stokito is not a plateforme agréée and does no e-reporting; new documents print the CIBS wording (App\Support\MentionFranchise). --}}
 @php
     $url = route('seo.efacture-micro');
     $blog = route('blog.show', 'facture-electronique-obligatoire-2026-2027');
@@ -16,7 +16,8 @@
     $bofip = 'https://bofip.impots.gouv.fr/bofip/13900-PGP.html/identifiant=BOI-TVA-DECLA-20-30-50-30-20260930';
     $spRegles = 'https://entreprendre.service-public.gouv.fr/vosdroits/F23208';
     $spPlateformes = 'https://entreprendre.service-public.gouv.fr/vosdroits/R74145';
-    $mention = 'TVA non applicable, art. L. 223 et s. du code des impositions sur les biens et services (CIBS)';
+    $impotsMention = 'https://www.impots.gouv.fr/professionnel/les-regimes-dimposition-la-tva';
+    $mention = \App\Support\MentionFranchise::ACTUELLE;
     $faqs = [
         ['Je ne vends qu’à des particuliers : suis-je concerné ?', 'Oui. Vous devez pouvoir recevoir les factures électroniques de vos fournisseurs depuis le 1er septembre 2026, et transmettre à partir du 1er septembre 2027 les données de vos ventes (e-reporting). Vos factures aux particuliers, elles, ne passent pas par la facture électronique.'],
         ['Un PDF envoyé par e-mail suffit-il ?', 'Pas pour une facture à un professionnel établi en France à partir du 1er septembre 2027 : elle devra être électronique et passer par une plateforme agréée. Pour un particulier, vous pouvez continuer à remettre un PDF ou un papier.'],
@@ -126,7 +127,7 @@
         <h2 id="mention" class="{{ $h2 }}">La mention « TVA non applicable » a changé</h2>
         <p class="mb-5">Depuis le 1er septembre 2026, la référence à l’article 293 B du CGI est à remplacer par :</p>
         <p class="mb-5 rounded-xl border-2 border-zinc-900 px-5 py-4 font-semibold text-zinc-900">« {{ $mention }} »</p>
-        <p class="mb-5">Une tolérance est admise <strong class="text-zinc-900">jusqu’au 31 décembre 2027</strong> : l’ancienne mention « art. 293 B du CGI » reste acceptée d’ici là (<a href="{{ $spRegles }}" target="_blank" rel="noopener" class="{{ $a }}">Service-Public</a>).</p>
+        <p class="mb-5">Une tolérance est admise <strong class="text-zinc-900">jusqu’au 31 décembre 2027</strong> : l’ancienne mention « art. 293 B du CGI » reste acceptée d’ici là (<a href="{{ $spRegles }}" target="_blank" rel="noopener" class="{{ $a }}">Service-Public</a>). Le texte ci-dessus est celui d’<a href="{{ $impotsMention }}" target="_blank" rel="noopener" class="{{ $a }}">impots.gouv.fr</a> ; Service-Public écrit « art. L. 223 et s. ».</p>
         <p class="mb-5">À partir du 1er septembre 2027, les micro-entreprises ajoutent aussi <strong class="text-zinc-900">quatre mentions</strong> : le SIREN du client professionnel, la nature de l’opération (biens, services ou les deux), l’adresse de livraison si elle est différente, et l’option pour la TVA d’après les débits quand elle existe.</p>
 
         <h2 id="maintenant" class="{{ $h2 }}">Que faire maintenant : 5 étapes</h2>
@@ -154,7 +155,7 @@
         <h2 id="stokito" class="{{ $h2 }}">Et avec Stokito ?</h2>
         <ul class="mb-6 list-disc ps-6 space-y-2">
             <li>vos factures sont créées au format <a href="{{ route('seo.factur-x') }}" class="{{ $a }}">Factur-X</a>, avec le SIREN du client et la nature de l’opération ;</li>
-            <li>en franchise en base, la mention imprimée est encore « art. 293 B du CGI », acceptée jusqu’au 31 décembre 2027 ;</li>
+            <li>en franchise en base, la nouvelle mention (art. L. 223-3 du CIBS) s’imprime toute seule sur vos nouveaux documents ;</li>
             <li>Stokito <strong class="text-zinc-900">n’est pas une plateforme agréée</strong> et ne fait pas l’e-reporting : pour transmettre, vous passerez par la plateforme de votre choix.</li>
         </ul>
         <p class="mb-5">Pour les devis, les factures et les relances au quotidien, voyez la <a href="{{ route('seo.facturation-auto-entrepreneur') }}" class="{{ $a }}">facturation auto-entrepreneur</a>.</p>

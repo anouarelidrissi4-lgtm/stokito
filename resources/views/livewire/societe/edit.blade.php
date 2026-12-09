@@ -276,7 +276,7 @@
             <div class="space-y-3">
                 <label class="flex items-start gap-3 cursor-pointer">
                     <input wire:model="tva_franchise" type="checkbox" class="mt-1 rounded border-gray-300">
-                    <span class="text-sm text-gray-700"><strong>Franchise en base de TVA</strong> (micro-entreprise) : les nouveaux documents sont à 0 % et la facture porte « TVA non applicable, art. 293 B du CGI ».</span>
+                    <span class="text-sm text-gray-700"><strong>Franchise en base de TVA</strong> (micro-entreprise) : les nouveaux documents sont à 0 % et la facture porte « TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS) ».</span>
                 </label>
                 <label class="flex items-start gap-3 cursor-pointer">
                     <input wire:model="indemnite_40" type="checkbox" class="mt-1 rounded border-gray-300">

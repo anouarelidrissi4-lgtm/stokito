@@ -14,7 +14,7 @@ class AutoEntrepreneurPageTest extends TestCase
     {
         $html = $this->get('/logiciel-facturation-auto-entrepreneur')->assertOk()
             ->assertSee('Logiciel de facturation', false)
-            ->assertSee('TVA non applicable, art. 293 B du CGI', false)
+            ->assertSee('TVA non applicable, article L. 223-3 du Code des impositions sur les biens et services (CIBS)', false)
             ->assertSee('85 000', false)->assertSee('37 500', false)
             ->assertSee('1er septembre 2027', false)
             ->getContent();

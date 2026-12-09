@@ -135,7 +135,7 @@ class FacturXTest extends TestCase
         $this->assertSame([], FacturX::erreursXsd($f));
         $x = $this->xpath(FacturX::xml($f));
         $this->assertSame('E', trim($x->evaluate('string(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:CategoryCode)')));
-        $this->assertStringContainsString('293 B', $x->evaluate('string(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:ExemptionReason)'));
+        $this->assertStringContainsString('L. 223-3', $x->evaluate('string(//ram:ApplicableHeaderTradeSettlement/ram:ApplicableTradeTax/ram:ExemptionReason)'));
         $this->assertEquals(0.0, (float) $x->evaluate('string(//ram:TaxTotalAmount)'));
         $this->assertBusinessRules($x);
     }
