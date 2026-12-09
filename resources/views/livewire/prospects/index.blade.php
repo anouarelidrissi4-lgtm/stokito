@@ -37,12 +37,11 @@
             <thead class="bg-zinc-50 text-zinc-500 text-xs border-b border-zinc-200">
                 <tr>
                     <th class="text-start px-3 py-3">Magasin</th>
-                    <th class="text-start px-3 py-3">Numéro</th>
+                    <th class="text-start px-3 py-3">Numéro · Email</th>
                     <th class="text-start px-3 py-3">WhatsApp</th>
-                    <th class="text-start px-3 py-3">Email</th>
                     <th class="text-start px-3 py-3">Réponse</th>
                     <th class="text-start px-3 py-3">Envoyé le</th>
-                    <th class="text-start px-3 py-3 w-1/5">Note</th>
+                    <th class="text-start px-3 py-3 w-1/4">Note</th>
                     <th class="px-3 py-3"></th>
                 </tr>
             </thead>
@@ -50,9 +49,8 @@
                 @forelse ($rows as $p)
                     <tr wire:key="t-{{ $p->id }}">
                         <td class="px-3 py-2.5"><div class="font-semibold text-slate-900">{{ $p->nom }}</div><div class="text-xs text-slate-500">{{ collect([$p->type, $p->ville])->filter()->join(' · ') }}</div></td>
-                        <td class="px-3 py-2.5 whitespace-nowrap">{{ $p->telephone }}</td>
+                        <td class="px-3 py-2.5"><div class="whitespace-nowrap">{{ $p->telephone }}</div><input type="email" value="{{ $p->email }}" maxlength="150" wire:change="courriel({{ $p->id }}, $event.target.value)" placeholder="Email" class="mt-1 w-44 rounded-md border-gray-300 text-xs"></td>
                         <td class="px-3 py-2.5"><a href="{{ $p->whatsappUrl() }}" target="_blank" rel="noopener" wire:click="envoyer({{ $p->id }})" class="inline-flex h-8 px-3 items-center rounded-md bg-[#25d366] text-xs font-semibold !text-white whitespace-nowrap">Écrire</a></td>
-                        <td class="px-3 py-2.5"><input type="email" value="{{ $p->email }}" maxlength="150" wire:change="courriel({{ $p->id }}, $event.target.value)" placeholder="Email" class="w-48 rounded-md border-gray-300 text-sm"></td>
                         <td class="px-3 py-2.5">
                             <select wire:key="s-{{ $p->id }}-{{ $p->statut }}" wire:change="changerStatut({{ $p->id }}, $event.target.value)" class="rounded-md border-gray-300 text-sm">
                                 @foreach (\App\Models\Prospect::STATUTS as $key => $label)<option value="{{ $key }}" @selected($p->statut === $key)>{{ $label }}</option>@endforeach
@@ -63,7 +61,7 @@
                         <td class="px-3 py-2.5 text-end"><button type="button" wire:click="supprimer({{ $p->id }})" wire:confirm="Supprimer {{ $p->nom }} de la liste ?" class="h-8 px-3 rounded-md bg-[#d92d20] text-xs font-semibold text-white hover:bg-[#b42318]">Supprimer</button></td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Aucun prospect.</td></tr>
+                    <tr><td colspan="7" class="px-4 py-10 text-center text-slate-400">Aucun prospect.</td></tr>
                 @endforelse
             </tbody>
         </table>
