@@ -319,8 +319,8 @@
     $ytLd = [
         '@context' => 'https://schema.org',
         '@type' => 'VideoObject',
-        'name' => 'Gestion de stock et facturation au Maroc : tout Stokito en 6 min',
-        'description' => 'Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, règlements et chèques, caisse, achats, trésorerie, inventaire, statistiques et personnel. Tout en dirhams, sur téléphone comme sur ordinateur. Les écrans viennent de la démo (données fictives).',
+        'name' => 'Tout Stokito en 6 minutes : gestion de stock, devis, factures et caisse',
+        'description' => 'Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, règlements et chèques, caisse, achats, trésorerie, inventaire, statistiques et personnel. Sur téléphone comme sur ordinateur. Les écrans viennent de la démo (données fictives).',
         'thumbnailUrl' => 'https://stokito.com/images/video/stokito-tout.jpg',
         'uploadDate' => '2026-12-09T12:00:00+01:00',
         'duration' => 'PT5M46S',
@@ -337,7 +337,7 @@
         <div class="text-center max-w-2xl mx-auto">
             <p class="text-sm font-semibold text-zinc-500">{{ __('En vidéo') }}</p>
             <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Tout Stokito en 6 minutes') }}</h2>
-            <p class="mt-3 text-zinc-600">{{ __('Une visite guidée, écran par écran, de notre logiciel de gestion de stock et de facturation : produits, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques. La démo est celle du Maroc, en dirhams, et la vidéo est en français.') }}</p>
+            <p class="mt-3 text-zinc-600">{{ __('Une visite guidée, écran par écran, de notre logiciel de gestion de stock et de facturation : produits, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques. Les écrans viennent de la démo (données fictives) et la vidéo est en français.') }}</p>
         </div>
         <div class="mt-8" x-data="{ on: false, t: 0 }">
             <figure>
@@ -353,7 +353,7 @@
                 </template>
             </div>
             <figcaption class="mt-3 text-sm text-zinc-500 text-center">
-                {{ __('Vidéo : tout Stokito en 6 minutes, sur la démo du Maroc (données fictives).') }}
+                {{ __('Vidéo : tout Stokito en 6 minutes, sur la démo de Stokito (données fictives).') }}
                 <a href="https://www.youtube.com/watch?v={{ $ytId }}" target="_blank" rel="noopener" class="font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900">{{ __('Voir sur YouTube') }}</a>
             </figcaption>
             </figure>
@@ -371,7 +371,7 @@
                     @endforeach
                 </ol>
                 <p class="mt-6 text-center">
-                    <a href="/maroc" class="inline-flex items-center rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700">{{ __('Parcourir la démo sans inscription') }}</a>
+                    <a href="{{ route('demo.login') }}" class="inline-flex items-center rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700">{{ __('Parcourir la démo sans inscription') }}</a>
                 </p>
             </div>
         </div>
