@@ -17,7 +17,7 @@ class Prospect extends Model
         'refus' => 'Pas intéressé',
     ];
 
-    protected $fillable = ['nom', 'telephone', 'wa', 'ville', 'type', 'statut', 'note', 'contacted_at'];
+    protected $fillable = ['nom', 'telephone', 'wa', 'email', 'ville', 'type', 'statut', 'note', 'contacted_at'];
 
     protected $casts = ['contacted_at' => 'datetime'];
 
@@ -28,6 +28,11 @@ class Prospect extends Model
     public static function readLine(string $line): ?array
     {
         $line = trim(preg_replace('/\p{Cf}/u', '', $line));
+        $email = null;
+        if (preg_match('/[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+/u', $line, $em)) {   // an email on the line is kept, not read as a name
+            $email = mb_strtolower($em[0]);
+            $line = trim(str_replace($em[0], ' ', $line));
+        }
         if (preg_match_all(self::PHONE, $line, $m) !== 1) {
             return null;
         }
@@ -39,7 +44,7 @@ class Prospect extends Model
         $nom = preg_replace('/^[\s\-–—,;:|·]+|[\s\-–—,;:|·]+$/u', '', str_replace($m[0][0], ' ', $line));
         $nom = preg_replace('/\s{2,}/u', ' ', $nom);
 
-        return ['nom' => mb_substr($nom !== '' ? $nom : 'Sans nom', 0, 150), 'telephone' => $tel, 'wa' => $wa];
+        return ['nom' => mb_substr($nom !== '' ? $nom : 'Sans nom', 0, 150), 'telephone' => $tel, 'wa' => $wa] + ($email ? ['email' => $email] : []);
     }
 
     public function message(): string

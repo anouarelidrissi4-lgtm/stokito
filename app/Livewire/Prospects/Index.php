@@ -88,6 +88,17 @@ class Index extends Component
         Prospect::findOrFail($id)->update(['note' => mb_substr(trim($note), 0, 500) ?: null]);
     }
 
+    public function courriel(int $id, string $email): void
+    {
+        $email = mb_strtolower(trim($email));
+        if ($email !== '' && (mb_strlen($email) > 150 || ! filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            session()->flash('error', 'Email invalide.');
+
+            return;
+        }
+        Prospect::findOrFail($id)->update(['email' => $email ?: null]);
+    }
+
     public function supprimer(int $id): void
     {
         Prospect::findOrFail($id)->delete();
@@ -98,9 +109,18 @@ class Index extends Component
     {
         $counts = Prospect::selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut');
         $t = '%'.trim($this->search).'%';
+        // a search made only of digits finds the number in any writing: 0671351522, +212 671 35 15 22, 212671351522, 7135...
+        $digits = preg_match('/^[+\d\s.\-]+$/', trim($this->search)) ? ltrim(preg_replace('/\D/', '', $this->search), '0') : '';
         $rows = Prospect::query()
             ->when($this->statut !== '', fn ($q) => $q->where('statut', $this->statut))
-            ->when(trim($this->search) !== '', fn ($q) => $q->where(fn ($w) => $w->where('nom', 'like', $t)->orWhere('telephone', 'like', $t)->orWhere('ville', 'like', $t)->orWhere('note', 'like', $t)))
+            ->when(trim($this->search) !== '', function ($q) use ($t, $digits) {
+                $q->where(function ($w) use ($t, $digits) {
+                    $w->where('nom', 'like', $t)->orWhere('telephone', 'like', $t)->orWhere('email', 'like', $t)->orWhere('ville', 'like', $t)->orWhere('note', 'like', $t);
+                    if (strlen($digits) >= 3) {
+                        $w->orWhere('wa', 'like', '%'.$digits.'%');
+                    }
+                });
+            })
             ->orderBy('id')->paginate(...$this->scrollPage());
 
         return view('livewire.prospects.index', ['rows' => $rows, 'counts' => $counts])->layout('layouts.app');

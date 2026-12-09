@@ -6,7 +6,7 @@
 
     <form wire:submit="ajouter" class="bg-white border border-zinc-200 rounded-xl p-4 space-y-3">
         <div>
-            <label for="lignes" class="block text-sm font-semibold text-slate-800 mb-1">Ajouter des numéros <span class="font-normal text-slate-500">(un magasin par ligne : nom et numéro)</span></label>
+            <label for="lignes" class="block text-sm font-semibold text-slate-800 mb-1">Ajouter des numéros <span class="font-normal text-slate-500">(un magasin par ligne : nom et numéro, l’email si vous l’avez)</span></label>
             <textarea wire:model="lignes" id="lignes" rows="3" placeholder="Droguerie Saidi 06 61 60 83 04" class="w-full rounded-md border-gray-300 text-sm"></textarea>
             @error('lignes') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             @if ($refusees)
@@ -29,7 +29,7 @@
         @foreach (['' => 'Tous'] + \App\Models\Prospect::STATUTS as $key => $label)
             <button type="button" wire:key="f-{{ $key }}" wire:click="$set('statut', '{{ $key }}')" class="h-9 px-3 rounded-full text-sm font-semibold border {{ $statut === $key ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-slate-700 border-zinc-200 hover:border-zinc-900' }}">{{ $label }} · {{ $key === '' ? $counts->sum() : ($counts[$key] ?? 0) }}</button>
         @endforeach
-        <x-search-input type="search" placeholder="Nom, numéro, ville…" class="flex-1 min-w-[200px] rounded-md border-gray-300 text-sm" />
+        <x-search-input type="search" placeholder="Nom, numéro, email, ville…" class="flex-1 min-w-[200px] rounded-md border-gray-300 text-sm" />
     </div>
 
     <div class="hidden lg:block bg-white border border-zinc-200 rounded-lg overflow-x-auto">
@@ -39,9 +39,10 @@
                     <th class="text-start px-3 py-3">Magasin</th>
                     <th class="text-start px-3 py-3">Numéro</th>
                     <th class="text-start px-3 py-3">WhatsApp</th>
+                    <th class="text-start px-3 py-3">Email</th>
                     <th class="text-start px-3 py-3">Réponse</th>
                     <th class="text-start px-3 py-3">Envoyé le</th>
-                    <th class="text-start px-3 py-3 w-1/4">Note</th>
+                    <th class="text-start px-3 py-3 w-1/5">Note</th>
                     <th class="px-3 py-3"></th>
                 </tr>
             </thead>
@@ -51,6 +52,7 @@
                         <td class="px-3 py-2.5"><div class="font-semibold text-slate-900">{{ $p->nom }}</div><div class="text-xs text-slate-500">{{ collect([$p->type, $p->ville])->filter()->join(' · ') }}</div></td>
                         <td class="px-3 py-2.5 whitespace-nowrap">{{ $p->telephone }}</td>
                         <td class="px-3 py-2.5"><a href="{{ $p->whatsappUrl() }}" target="_blank" rel="noopener" wire:click="envoyer({{ $p->id }})" class="inline-flex h-8 px-3 items-center rounded-md bg-[#25d366] text-xs font-semibold !text-white whitespace-nowrap">Écrire</a></td>
+                        <td class="px-3 py-2.5"><input type="email" value="{{ $p->email }}" maxlength="150" wire:change="courriel({{ $p->id }}, $event.target.value)" placeholder="Email" class="w-48 rounded-md border-gray-300 text-sm"></td>
                         <td class="px-3 py-2.5">
                             <select wire:key="s-{{ $p->id }}-{{ $p->statut }}" wire:change="changerStatut({{ $p->id }}, $event.target.value)" class="rounded-md border-gray-300 text-sm">
                                 @foreach (\App\Models\Prospect::STATUTS as $key => $label)<option value="{{ $key }}" @selected($p->statut === $key)>{{ $label }}</option>@endforeach
@@ -61,7 +63,7 @@
                         <td class="px-3 py-2.5 text-end"><button type="button" wire:click="supprimer({{ $p->id }})" wire:confirm="Supprimer {{ $p->nom }} de la liste ?" class="h-8 px-3 rounded-md bg-[#d92d20] text-xs font-semibold text-white hover:bg-[#b42318]">Supprimer</button></td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-4 py-10 text-center text-slate-400">Aucun prospect.</td></tr>
+                    <tr><td colspan="8" class="px-4 py-10 text-center text-slate-400">Aucun prospect.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -84,6 +86,7 @@
                     </select>
                     <button type="button" wire:click="supprimer({{ $p->id }})" wire:confirm="Supprimer {{ $p->nom }} de la liste ?" class="h-10 px-3 rounded-md bg-[#d92d20] text-xs font-semibold text-white">Supprimer</button>
                 </div>
+                <input type="email" value="{{ $p->email }}" maxlength="150" wire:change="courriel({{ $p->id }}, $event.target.value)" placeholder="Email" class="w-full rounded-md border-gray-300 text-sm">
                 <input type="text" value="{{ $p->note }}" maxlength="500" wire:change="noter({{ $p->id }}, $event.target.value)" placeholder="Ce qu’il a dit…" class="w-full rounded-md border-gray-300 text-sm">
             </div>
         @empty

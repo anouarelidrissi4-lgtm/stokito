@@ -62,4 +62,29 @@ class ProspectsTest extends TestCase
         $c->call('supprimer', $p->id);
         $this->assertSame(0, Prospect::count());
     }
+
+    public function test_search_finds_a_shop_by_name_number_in_any_format_or_email(): void
+    {
+        $this->actingAs($this->superadmin());
+        Prospect::create(Prospect::readLine('Droguerie TOKY 06 71 35 15 22'));
+        Prospect::create(Prospect::readLine('Droguerie Rachidi 06 61 60 83 04 rachidi@example.com'));
+        $this->assertSame('rachidi@example.com', Prospect::where('nom', 'Droguerie Rachidi')->value('email'));
+
+        foreach (['toky', '0671351522', '+212 671 35 15 22', '212671351522', '71 35 15'] as $q) {
+            Livewire::test(Index::class)->set('search', $q)->assertSee('Droguerie TOKY')->assertDontSee('Droguerie Rachidi');
+        }
+        Livewire::test(Index::class)->set('search', 'rachidi@example')->assertSee('Droguerie Rachidi')->assertDontSee('Droguerie TOKY');
+    }
+
+    public function test_the_email_of_a_shop_is_saved_and_a_bad_one_refused(): void
+    {
+        $this->actingAs($this->superadmin());
+        $p = Prospect::create(Prospect::readLine('Droguerie Tarik 06 62 05 47 17'));
+        $c = Livewire::test(Index::class)->call('courriel', $p->id, ' Tarik@Example.com ');
+        $this->assertSame('tarik@example.com', $p->fresh()->email);
+        $c->call('courriel', $p->id, 'pas un email');
+        $this->assertSame('tarik@example.com', $p->fresh()->email);
+        $c->call('courriel', $p->id, '');
+        $this->assertNull($p->fresh()->email);
+    }
 }
