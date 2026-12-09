@@ -242,6 +242,14 @@ class Index extends Component
         }
     }
 
+    /** choosing a paid plan proposes 3 months from today when the date is today or already past (it was saved as « until today » and the client fell back to Free) */
+    public function updatedMPlan(): void
+    {
+        if ($this->mPlan !== 'free' && ! $this->mNoEnd && $this->dateSaisie()->lte(today())) {
+            $this->mUntil = today()->addMonthsNoOverflow(3)->format('Y-m-d');
+        }
+    }
+
     /** + / - months, counted from the date in the field; adding to a date already past starts from today */
     public function duree(int $months): void
     {
@@ -272,6 +280,12 @@ class Index extends Component
         }
         $this->validate($rules, ['mUntil.required' => 'Choisissez jusqu’à quelle date.', 'mUntil.after' => 'Date trop ancienne.', 'mUntil.before' => 'Date trop lointaine.'],
             ['mUntil' => 'date de fin']);
+        if ($dated && Carbon::parse($this->mUntil)->endOfDay()->isPast()) {
+            // « Free » is chosen with the Free button, not with a past date
+            $this->addError('mUntil', 'Cette date est déjà passée : le client resterait en Free. Choisissez +1 mois, +3 mois ou +1 an.');
+
+            return;
+        }
         $p = Project::findOrFail($this->gererId);
 
         if ($this->mPlan === 'free') {
@@ -285,7 +299,7 @@ class Index extends Component
             $until = Carbon::parse($this->mUntil)->endOfDay();
             $p->forceFill(['plan' => $this->mPlan, 'plan_ends_at' => $until, 'plan_trial' => $this->mTrial,
                 'plan_period' => now()->diffInMonths($until) >= 11 ? 'annee' : 'trimestre'])->save();
-            $detail = ($this->mTrial ? ' (essai)' : '').' jusqu’au '.$until->format('d/m/Y').($until->isPast() ? ' : date passée, le client est en Free' : '');
+            $detail = ($this->mTrial ? ' (essai)' : '').' jusqu’au '.$until->format('d/m/Y');
         }
         $this->journal('plan', ['plan' => $p->plan, 'jusqu_au' => $p->plan_ends_at?->toDateString(), 'essai' => (bool) $p->plan_trial]);
         session()->flash('success', $p->name.' : plan '.Plans::LABELS[$this->mPlan].$detail.'.');

@@ -43,9 +43,12 @@ class AdminClientsTest extends TestCase
         // +3 months from the current end date
         $c->call('duree', 3)->assertSet('mUntil', Carbon::parse($until)->addMonths(3)->toDateString());
 
-        // a past date is accepted: the plan is expired
-        $c->set('mUntil', now()->subDay()->toDateString())->call('enregistrerPlan')->assertHasNoErrors();
+        // a past date is refused (the client would fall back to Free by mistake); « Expirer » is the button for that
+        $c->set('mUntil', now()->subDay()->toDateString())->call('enregistrerPlan')->assertHasErrors('mUntil');
+        $this->assertSame('premium', \App\Support\Plans::effective($project->fresh()));
+        $c->call('expirer');
         $this->assertSame('free', \App\Support\Plans::effective($project->fresh()));
+        $c->set('mUntil', $until)->set('mPlan', 'free');
 
         // back to Free
         $c->set('mPlan', 'free')->call('enregistrerPlan')->assertHasNoErrors();
