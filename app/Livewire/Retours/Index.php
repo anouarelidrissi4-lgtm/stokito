@@ -95,7 +95,7 @@ class Index extends Component
         $bl = $this->blId ? BonLivraison::with(['client', 'items.product'])->find($this->blId) : null;
 
         return view('livewire.retours.index', [
-            'retours' => BonRetour::with(['client', 'bonLivraison'])
+            'retours' => BonRetour::with(['client', 'bonLivraison', 'items.product'])
                 ->when($s !== '', fn ($q) => $q->where(fn ($w) => \App\Support\SalesLists::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
                 ->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'bl' => $bl,

@@ -48,7 +48,8 @@
         <div class="sp-band p-4 border-b"><x-search-input type="text" placeholder="N° de retour, client…" class="w-full rounded-md border-gray-300 text-sm" /></div>
         <div class="divide-y divide-gray-100">
             @forelse ($retours as $r)
-                <div class="px-4 py-3 flex flex-wrap items-center gap-3" wire:key="ret-{{ $r->id }}"><x-row-check :id="$r->id" />
+                <div wire:key="ret-{{ $r->id }}">
+                <div class="px-4 py-3 flex flex-wrap items-center gap-3 bg-[#fff8d6]"><x-row-check :id="$r->id" />
                     <div class="flex-1 min-w-[12rem]">
                         <p class="text-sm font-semibold text-gray-900">{{ $r->numero }} · {{ \App\Support\SalesLists::clientLabel($r->client) }}</p>
                         <p class="text-xs text-gray-500">{{ $r->date->format('d/m/Y') }} · {{ $r->bonLivraison?->numero }}@if ($r->motif) · {{ $r->motif }}@endif</p>
@@ -58,6 +59,8 @@
                     @if (auth()->user()->hasPermission('bl_supprimer'))
                         <button type="button" wire:click="supprimer({{ $r->id }})" wire:confirm="Supprimer ce retour ? La marchandise ressort du stock." title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                     @endif
+                </div>
+                <x-doc-lines :doc="$r" />
                 </div>
             @empty
                 <p class="px-4 py-10 text-center text-sm text-gray-400">Aucun retour.</p>

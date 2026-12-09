@@ -20,17 +20,14 @@ class ChargementDetailsTest extends TestCase
         return $bc;
     }
 
-    public function test_eye_opens_and_closes_the_slip_details_in_place(): void
+    public function test_slip_lines_are_shown_by_default_under_the_row(): void
     {
         $this->companyUser('FR', ['bons_chargement_enabled' => true]);
         $bc = $this->slip('BC-00001', 'Cornière 40x40');
 
         Livewire::test(\App\Livewire\BonsDeChargement\Index::class)
-            ->assertDontSee('Cornière 40x40')
-            ->call('toggleDetails', $bc->id)
-            ->assertSee('Cornière 40x40')->assertSee('Partiel')->assertSee('Karim')
-            ->call('toggleDetails', $bc->id)
-            ->assertDontSee('Cornière 40x40');
+            ->assertSee('Cornière 40x40')->assertSee('Partiel')->assertSee('Karim')   // lines shown by default, no eye
+            ->assertSee('data-sp="doc-details"', false);
     }
 
     public function test_details_of_another_company_are_never_loaded(): void
