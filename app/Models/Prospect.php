@@ -56,7 +56,7 @@ class Prospect extends Model
 "
             ."Site: https://stokito.com
 "
-            .'Nsift lik video? Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
+            .'Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
 
     public function whatsappUrl(): string
