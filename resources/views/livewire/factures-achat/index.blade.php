@@ -40,7 +40,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($factures as $f)
                     @php $reste = (float) $f->resteAPayer(); $remise = (float) $f->montantRemise(); @endphp
-                    <tr wire:key="fa-{{ $f->id }}" data-pick="{{ $f->id }}"  class="bg-[#fff8d6]">
+                    <tr wire:key="fa-{{ $f->id }}" data-pick="{{ $f->id }}"  class="bg-[#ffefa8]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$f->id" /></td>
                         <x-doc-head :doc="$f" :party="$f->fournisseur" :sous-date="$f->due_date ? 'éch. '.$f->due_date->format('d/m/Y') : null" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $f->numero }}@if ($f->numero_fournisseur)<span class="block text-[11px] text-gray-400">Fourn. : {{ $f->numero_fournisseur }}</span>@endif</td>

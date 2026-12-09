@@ -49,7 +49,7 @@
         <div class="divide-y divide-gray-100">
             @forelse ($retours as $r)
                 <div wire:key="ret-{{ $r->id }}">
-                <div class="px-4 py-3 flex flex-wrap items-center gap-3 bg-[#fff8d6]"><x-row-check :id="$r->id" />
+                <div class="px-4 py-3 flex flex-wrap items-center gap-3 bg-[#ffefa8]"><x-row-check :id="$r->id" />
                     <div class="flex-1 min-w-[12rem]">
                         <p class="text-sm font-semibold text-gray-900">{{ $r->numero }} · {{ \App\Support\SalesLists::clientLabel($r->client) }}</p>
                         <p class="text-xs text-gray-500">{{ $r->date->format('d/m/Y') }} · {{ $r->bonLivraison?->numero }}@if ($r->motif) · {{ $r->motif }}@endif</p>

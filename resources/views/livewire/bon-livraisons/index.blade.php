@@ -66,7 +66,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($bonLivraisons as $bl)
                     @php $sit = $bl->situationPaiement(); $lines = $chargement ? $bl->chargementAuto?->lignes : null; @endphp
-                    <tr wire:key="bl-{{ $bl->id }}" class="bg-[#fff8d6]">
+                    <tr wire:key="bl-{{ $bl->id }}" class="bg-[#ffefa8]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $bl->numero }}" data-bl="{{ $bl->id }}" data-slip="{{ $chargement ? $bl->chargementAuto?->id : '' }}" data-invoice="{{ ! $bl->facture && auth()->user()->hasPermission('bl_facturer') ? route('factures.create', ['blId' => $bl->id]) : '' }}" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"></td>
                         <x-doc-head :doc="$bl" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $bl->numero }}@if ($bl->status === 'draft')<span class="block text-[11px] font-semibold text-amber-700">Brouillon</span>@endif</td>

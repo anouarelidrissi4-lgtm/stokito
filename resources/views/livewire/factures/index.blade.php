@@ -50,7 +50,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($factures as $facture)
                     @php $reste = (float) $facture->resteAPayer(); @endphp
-                    <tr wire:key="fac-{{ $facture->id }}" class="bg-[#fff8d6]">
+                    <tr wire:key="fac-{{ $facture->id }}" class="bg-[#ffefa8]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" wire:model.live="selected" value="{{ $facture->id }}" aria-label="Sélectionner {{ $facture->numero }}" class="h-4 w-4 rounded border-gray-300"></td>
                         <x-doc-head :doc="$facture" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $facture->numero }}@if ($facture->remplacement)<span class="block text-[11px] text-gray-400">Refaite : {{ $facture->remplacement->numero }}</span>@endif</td>

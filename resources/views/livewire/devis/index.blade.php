@@ -56,7 +56,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($devisList as $devis)
                     @php $bonDuDevis = $devis->bonLivraisons()->orderByDesc('id')->first(); $factureDuDevis = $devis->facturesDefinitives()->orderByDesc('id')->first(); @endphp
-                    <tr wire:key="devis-{{ $devis->id }}" class="bg-[#fff8d6]">
+                    <tr wire:key="devis-{{ $devis->id }}" class="bg-[#ffefa8]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $devis->numero }}" :checked="sel.includes({{ $devis->id }})" @change="toggle({{ $devis->id }})"></td>
                         <x-doc-head :doc="$devis" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $devis->numero }}</td>
