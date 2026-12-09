@@ -2,7 +2,10 @@
 @props(['done' => 0, 'total' => 0, 'unit' => null, 'href' => null, 'bas' => false])
 @php
     $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
-    [$label, $color] = $total > 0 && $done >= $total - 0.0001 ? ['Chargé', 'bg-green-100 text-green-700'] : ($done > 0 ? ['Partiel', 'bg-amber-100 text-amber-800'] : ['Non chargé', 'bg-red-100 text-red-700']);
+    // same four states as the loading slips (owner, 2026-12-09): Non chargé / Incomplet / Complet / Surchargé
+    $etat = \App\Models\BonChargementLigne::statutPour((float) $done, (float) $total);
+    $label = \App\Models\BonChargementLigne::STATUTS[$etat];
+    $color = ['a_charger' => 'bg-red-100 text-red-700', 'partiel' => 'bg-amber-100 text-amber-800', 'charge' => 'bg-green-100 text-green-700', 'surcharge' => 'bg-red-600 text-white'][$etat];
 @endphp
 <{{ $href ? 'a' : 'span' }} @if ($href) href="{{ $href }}" wire:navigate @endif class="inline-flex flex-col items-center {{ $bas ? 'relative' : 'gap-0.5' }}">
 @if ($bas)
