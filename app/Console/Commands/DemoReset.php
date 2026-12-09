@@ -112,6 +112,25 @@ class DemoReset extends Command
         \App\Models\EmployeAvance::create(['employe_id' => $karim->id, 'date' => $today->toDateString(), 'montant' => 200, 'mode_paiement' => 'especes', 'notes' => 'Avance demandée en fin de semaine']);
     }
 
+    /**
+     * The demo products have pictures (2026-12-09), so the till on /caisse shows them and a visitor sees that products can have photos.
+     * The files live in the repository (database/demo-images, named after the reference) and are copied to the public disk at each reset.
+     */
+    protected function demoImage(string $ref): ?string
+    {
+        $src = database_path('demo-images/'.Str::slug($ref).'.webp');
+        if (! is_file($src)) {
+            return null;
+        }
+        $path = 'products/demo/'.basename($src);
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if (! $disk->exists($path) || $disk->size($path) !== filesize($src)) {
+            $disk->put($path, (string) file_get_contents($src));
+        }
+
+        return $path;
+    }
+
     protected function wipe(int $projectId): void
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
@@ -199,7 +218,7 @@ class DemoReset extends Command
             'reference' => $r[0], 'barcode' => null, 'name' => $r[1], 'unit' => $r[2],
             'category_id' => $cats[$r[3]]->id, 'brand_id' => $brands[$r[4]]->id, 'fournisseur_id' => $fours[$r[5]]->id,
             'purchase_price' => $m($r[6]), 'sale_price' => $m($r[7]), 'wholesale_price' => $m($r[8]),
-            'stock_qty' => $r[9], 'stock_alert_threshold' => $r[10],
+            'stock_qty' => $r[9], 'stock_alert_threshold' => $r[10], 'image_path' => $this->demoImage($r[0]),
         ])]);
 
         $clients = collect($fr ? [

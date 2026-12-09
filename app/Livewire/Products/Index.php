@@ -239,7 +239,8 @@ class Index extends Component
         } elseif ($this->removeImage) {
             $newPath = null;
         }
-        if ($old && $old !== $newPath) {
+        // the demo pictures are shared files (database/demo-images): never deleted from the demo
+        if ($old && $old !== $newPath && ! str_starts_with($old, 'products/demo/')) {
             \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
 
