@@ -14,13 +14,27 @@ class BonChargementLigne extends Model
 
     protected $casts = ['quantite_commandee' => 'float', 'quantite_chargee' => 'float'];
 
-    public const STATUTS = ['a_charger' => 'À charger', 'partiel' => 'Partiel', 'charge' => 'Chargé'];
+    /** 0 loaded = non chargé · less than asked = incomplet · exactly = complet · more = surchargé (owner, 2026-12-09) */
+    public const STATUTS = ['a_charger' => 'Non chargé', 'partiel' => 'Incomplet', 'charge' => 'Complet', 'surcharge' => 'Surchargé'];
+
+    public static function statutPour(float $charge, float $demande): string
+    {
+        if ($charge <= 0) {
+            return 'a_charger';
+        }
+
+        return $charge + 0.0001 < $demande ? 'partiel' : ($charge > $demande + 0.0001 ? 'surcharge' : 'charge');
+    }
 
     public function statut(): string
     {
-        $c = (float) $this->quantite_chargee;
+        return self::statutPour((float) $this->quantite_chargee, (float) $this->quantite_commandee);
+    }
 
-        return $c <= 0 ? 'a_charger' : ($c + 0.0001 < (float) $this->quantite_commandee ? 'partiel' : 'charge');
+    /** the line has what was asked (exactly or more) */
+    public function estComplete(): bool
+    {
+        return in_array($this->statut(), ['charge', 'surcharge'], true);
     }
 
     public function bonDeChargement(): BelongsTo

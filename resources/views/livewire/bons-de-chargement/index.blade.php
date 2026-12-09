@@ -57,7 +57,7 @@
                     @forelse ($chargements as $bc)
                         @php
                             $bl = $bc->bonLivraison ?? $bc->bonLivraisons->first();
-                            $tot = $bc->lignes->count(); $done = $bc->lignes->filter(fn ($l) => $l->statut() === 'charge')->count();
+                            $tot = $bc->lignes->count(); $done = $bc->lignes->filter(fn ($l) => $l->estComplete())->count();
                         @endphp
                         <tr wire:key="bc-{{ $bc->id }}" :class="sel.includes({{ $bc->id }}) ? 'bg-[#ffcc00]/10' : ''">
                             <td class="ps-4 pe-1 xl:ps-6 xl:pe-2 py-4"><input type="checkbox" class="{{ $cb }}" aria-label="Sélectionner {{ $bc->numero }}" :checked="sel.includes({{ $bc->id }})" @change="toggle({{ $bc->id }})"></td>
@@ -91,7 +91,7 @@
         {{-- phone --}}
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($chargements as $bc)
-                @php $bl = $bc->bonLivraison ?? $bc->bonLivraisons->first(); $tot = $bc->lignes->count(); $done = $bc->lignes->filter(fn ($l) => $l->statut() === 'charge')->count(); @endphp
+                @php $bl = $bc->bonLivraison ?? $bc->bonLivraisons->first(); $tot = $bc->lignes->count(); $done = $bc->lignes->filter(fn ($l) => $l->estComplete())->count(); @endphp
                 <div class="p-4" wire:key="bc-m-{{ $bc->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <label class="flex items-center gap-3"><input type="checkbox" class="{{ $cb }}" :checked="sel.includes({{ $bc->id }})" @change="toggle({{ $bc->id }})"><span class="font-semibold text-gray-900">{{ $bc->numero }}</span></label>

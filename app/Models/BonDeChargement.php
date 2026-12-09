@@ -37,7 +37,7 @@ class BonDeChargement extends Model
             return;
         }
         $st = $this->lignes()->get()->map->statut();
-        $this->status = $st->isEmpty() || $st->every(fn ($s) => $s === 'a_charger') ? 'preparation' : ($st->every(fn ($s) => $s === 'charge') ? 'charge' : 'partiel');
+        $this->status = $st->isEmpty() || $st->every(fn ($s) => $s === 'a_charger') ? 'preparation' : ($st->every(fn ($s) => in_array($s, ['charge', 'surcharge'], true)) ? 'charge' : 'partiel');
         $this->save();
     }
 

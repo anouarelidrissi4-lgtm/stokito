@@ -21,4 +21,24 @@ class ChargementPartielStatusTest extends TestCase
 
         $this->assertSame('partiel', $bc->fresh()->status);
     }
+
+    public function test_line_states_follow_the_quantity_asked(): void
+    {
+        $this->assertSame(
+            ['a_charger', 'partiel', 'charge', 'surcharge'],
+            array_map(fn ($c) => \App\Models\BonChargementLigne::statutPour($c, 2), [0, 1, 2, 3])
+        );
+        $this->assertSame(['Non chargé', 'Incomplet', 'Complet', 'Surchargé'], array_values(\App\Models\BonChargementLigne::STATUTS));
+    }
+
+    public function test_an_overloaded_slip_counts_as_loaded(): void
+    {
+        $this->companyUser('FR', ['bons_chargement_enabled' => true]);
+        $bc = BonDeChargement::create(['numero' => 'BC-00002', 'date' => now(), 'status' => 'preparation']);
+        $bc->lignes()->create(['designation' => 'Cornière', 'unite' => 'barre', 'quantite_commandee' => 2, 'quantite_chargee' => 3, 'position' => 1]);
+
+        $bc->refreshStatus();
+
+        $this->assertSame('charge', $bc->fresh()->status);
+    }
 }

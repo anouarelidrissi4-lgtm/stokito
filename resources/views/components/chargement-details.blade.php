@@ -3,7 +3,7 @@
 @php
     $bls = $bc->bonLivraisons->isNotEmpty() ? $bc->bonLivraisons : collect([$bc->bonLivraison])->filter();
     $clients = $bls->map(fn ($b) => $b->client ? \App\Support\SalesLists::clientLabel($b->client) : null)->filter()->unique()->values();
-    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-amber-100 text-amber-800', 'charge' => 'bg-green-100 text-green-700'];
+    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-amber-100 text-amber-800', 'charge' => 'bg-green-100 text-green-700', 'surcharge' => 'bg-red-100 text-red-700'];
     $lineLabel = \App\Models\BonChargementLigne::STATUTS;
     $statutLabel = \App\Models\BonDeChargement::STATUTS[$bc->status] ?? $bc->status;
 @endphp

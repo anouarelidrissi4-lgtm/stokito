@@ -5,7 +5,7 @@
     $clients = $bls->map(fn ($b) => $b->client ? \App\Support\SalesLists::clientLabel($b->client) : null)->filter()->unique()->implode(', ');
     $labels = \App\Models\BonDeChargement::STATUTS;
     $badge = ['preparation' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700', 'livre' => 'bg-zinc-900 text-white'];
-    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700'];
+    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700', 'surcharge' => 'bg-red-100 text-red-700'];
     $lineLabel = \App\Models\BonChargementLigne::STATUTS;
     $field = 'w-full rounded-md border-gray-300 text-sm';
 @endphp
@@ -70,7 +70,7 @@
                     @foreach ($bc->lignes as $l)
                         @php
                             $v = $charge[$l->id] ?? '';
-                            $st = ($v === '' || (float) $v <= 0) ? 'a_charger' : ((float) $v + 0.0001 < (float) $l->quantite_commandee ? 'partiel' : 'charge');
+                            $st = \App\Models\BonChargementLigne::statutPour((float) $v, (float) $l->quantite_commandee);
                         @endphp
                         <tr wire:key="l-{{ $l->id }}">
                             <td class="px-4 py-3 font-medium text-gray-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-gray-500">{{ $l->detail }}</span>@endif</td>

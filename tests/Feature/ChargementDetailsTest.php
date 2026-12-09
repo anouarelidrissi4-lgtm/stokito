@@ -26,7 +26,7 @@ class ChargementDetailsTest extends TestCase
         $bc = $this->slip('BC-00001', 'Cornière 40x40');
 
         Livewire::test(\App\Livewire\BonsDeChargement\Index::class)
-            ->assertSee('Cornière 40x40')->assertSee('Partiel')->assertSee('Karim')   // lines shown by default, no eye
+            ->assertSee('Cornière 40x40')->assertSee('Incomplet')->assertSee('Karim')   // lines shown by default, no eye
             ->assertSee('data-sp="doc-details"', false);
     }
 
