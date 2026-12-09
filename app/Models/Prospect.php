@@ -54,6 +54,8 @@ class Prospect extends Model
 "
             ."Ila 7tajiti ay mosa3ada, mer7ba.
 "
+            ."Site: https://stokito.com
+"
             .'Nsift lik video? Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
 
