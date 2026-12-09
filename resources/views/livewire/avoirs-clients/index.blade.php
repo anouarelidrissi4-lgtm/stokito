@@ -29,12 +29,14 @@
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $avoir->motif }}@if ($avoir->facture)<span class="block text-xs text-gray-400">Facture {{ $avoir->facture->numero }}</span>@endif @if (isset($enStock[$avoir->id]))<span class="block text-xs font-semibold text-emerald-700">Marchandise remise en stock</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold text-red-600 whitespace-nowrap">-{{ \App\Support\Fmt::money($avoir->montant) }}</td>
-                        <td class="px-6 py-4 text-right text-sm space-x-2">
+                        <td class="px-6 py-4 text-right text-sm whitespace-nowrap">
+                            <div class="inline-flex items-center justify-end gap-2">
                             @if ($avoir->facture_id)
-                                <a href="{{ route('avoirs-clients.pdf', $avoir->id) }}" target="_blank" rel="noopener" class="inline-flex items-center h-8 px-3 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 align-middle">PDF</a>
+                                <a href="{{ route('avoirs-clients.pdf', $avoir->id) }}" target="_blank" rel="noopener" class="inline-flex items-center h-8 px-3 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700">PDF</a>
                             @endif
-                            <button wire:click="edit({{ $avoir->id }})" class="inline-flex items-center gap-1 h-8 px-3 me-2 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
-                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="{{ isset($enStock[$avoir->id]) ? 'Supprimer cet avoir ? La marchandise remise en stock en sera retirée.' : 'Supprimer cet avoir ?' }}" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50 align-middle"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
+                            <button wire:click="edit({{ $avoir->id }})" class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
+                            <button wire:click="delete({{ $avoir->id }})" wire:confirm="{{ isset($enStock[$avoir->id]) ? 'Supprimer cet avoir ? La marchandise remise en stock en sera retirée.' : 'Supprimer cet avoir ?' }}" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
+                            </div>
                         </td>
                     </tr>
                 @empty

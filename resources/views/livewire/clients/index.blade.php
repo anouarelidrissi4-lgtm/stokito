@@ -39,10 +39,12 @@
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $client->ice ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ $client->phone ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $client->email ?? '-' }}</td>
-                            <td class="px-4 py-3 text-right text-sm space-x-2 whitespace-nowrap">
+                            <td class="px-4 py-3 text-right text-sm whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-2">
                                 @if (auth()->user()->hasPermission('dossier_client'))<a href="{{ route('dossier-clients.show', $client->id) }}" wire:navigate class="inline-flex items-center h-8 px-3 rounded-md border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:border-zinc-900">Dossier</a>@endif
                                 <button wire:click="edit({{ $client->id }})" class="inline-flex items-center gap-1 h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
                                 <button wire:click="delete({{ $client->id }})" wire:confirm="Supprimer ce client ?" title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /><span class="sr-only">Supprimer</span></button>
+                                </div>
                             </td>
                         </tr>
                     @empty
