@@ -101,7 +101,7 @@ Route::get('docs/guide-stockpilot-{lang}.pdf', fn (string $lang) => redirect('/d
 
 $sitemapXml = function () {
     $urls = collect([
-        ['loc' => url('/'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'weekly', 'priority' => '1.0'],
+        ['loc' => url('/'), 'lastmod' => now()->format('Y-m-d'), 'changefreq' => 'weekly', 'priority' => '1.0', 'video' => true],
         ['loc' => route('seo.logiciel-gratuit'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.logiciel-devis-facture'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.scanner-facture'), 'lastmod' => '2026-11-24', 'changefreq' => 'monthly', 'priority' => '0.9'],
@@ -146,13 +146,24 @@ $sitemapXml = function () {
     }
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">'."\n";
     foreach ($urls as $entry) {
         $xml .= '    <url>'."\n";
         $xml .= '        <loc>'.e($entry['loc']).'</loc>'."\n";
         $xml .= '        <lastmod>'.e($entry['lastmod']).'</lastmod>'."\n";
         $xml .= '        <changefreq>'.e($entry['changefreq']).'</changefreq>'."\n";
         $xml .= '        <priority>'.e($entry['priority']).'</priority>'."\n";
+        if (! empty($entry['video'])) {
+            $xml .= '        <video:video>'."\n";
+            $xml .= '            <video:thumbnail_loc>https://stokito.com/images/video/stokito-tout.jpg</video:thumbnail_loc>'."\n";
+            $xml .= '            <video:title>Gestion de stock et facturation au Maroc : tout Stokito en 6 min</video:title>'."\n";
+            $xml .= '            <video:description>Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques, en dirhams.</video:description>'."\n";
+            $xml .= '            <video:player_loc>https://www.youtube.com/embed/ZQi_ZbLlp-o</video:player_loc>'."\n";
+            $xml .= '            <video:duration>346</video:duration>'."\n";
+            $xml .= '            <video:publication_date>2026-12-09T12:00:00+01:00</video:publication_date>'."\n";
+            $xml .= '            <video:family_friendly>yes</video:family_friendly>'."\n";
+            $xml .= '        </video:video>'."\n";
+        }
         $xml .= '    </url>'."\n";
     }
     $xml .= '</urlset>';

@@ -288,24 +288,95 @@
 </section>
 
 {{-- ============ HOW IT WORKS: 4 stations ============ --}}
-{{-- Presentation video (2026-11-26): real screenshots + French voice-over, loads only on click --}}
+{{-- Video "Tout Stokito en 6 minutes" (YouTube, 2026-12-09): thumbnail first, the player loads only on click --}}
+@php
+    $ytId = 'ZQi_ZbLlp-o';
+    $ytChapters = [
+        [0, "Le problème : cahier, Excel, impayés"],
+        [27, "Le tableau de bord"],
+        [62, "Ma société et les utilisateurs"],
+        [92, "Les produits, l'import Excel et les étiquettes"],
+        [131, "Les clients, plafonds de crédit et dossier client"],
+        [154, "Du devis à la facture : BL, retours et avoirs"],
+        [196, "Règlements, chèques et soldes clients"],
+        [223, "La caisse, les tickets, la clôture Z et les dépenses"],
+        [259, "Les achats : fournisseurs et bons de commande"],
+        [284, "Inventaire, trésorerie, statistiques et personnel"],
+        [317, "Pour finir : la démo"],
+    ];
+    $ytTotal = 346;
+    $ytParts = [];
+    foreach ($ytChapters as $i => [$sec, $label]) {
+        $end = $ytChapters[$i + 1][0] ?? $ytTotal;
+        $ytParts[] = [
+            '@type' => 'Clip',
+            'name' => $label,
+            'startOffset' => $sec,
+            'endOffset' => $end,
+            'url' => 'https://www.youtube.com/watch?v='.$ytId.'&t='.$sec.'s',
+        ];
+    }
+    $ytLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'VideoObject',
+        'name' => 'Gestion de stock et facturation au Maroc : tout Stokito en 6 min',
+        'description' => 'Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, règlements et chèques, caisse, achats, trésorerie, inventaire, statistiques et personnel. Tout en dirhams, sur téléphone comme sur ordinateur. Les écrans viennent de la démo (données fictives).',
+        'thumbnailUrl' => 'https://stokito.com/images/video/stokito-tout.jpg',
+        'uploadDate' => '2026-12-09T12:00:00+01:00',
+        'duration' => 'PT5M46S',
+        'embedUrl' => 'https://www.youtube.com/embed/'.$ytId,
+        'contentUrl' => 'https://www.youtube.com/watch?v='.$ytId,
+        'inLanguage' => 'fr',
+        'isFamilyFriendly' => true,
+        'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => 'https://stokito.com/'],
+        'hasPart' => $ytParts,
+    ];
+@endphp
 <section id="video" class="py-16 sm:py-20 scroll-mt-20 bg-white border-b border-zinc-200">
     <div class="max-w-5xl mx-auto px-4 sm:px-6">
         <div class="text-center max-w-2xl mx-auto">
             <p class="text-sm font-semibold text-zinc-500">{{ __('En vidéo') }}</p>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Stokito en 50 secondes') }}</h2>
-            <p class="mt-3 text-zinc-600">{{ __('Produits, devis, factures, caisse, scanner de factures et Copilot : le tour complet, sur de vraies captures de l’application.') }}</p>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Tout Stokito en 6 minutes') }}</h2>
+            <p class="mt-3 text-zinc-600">{{ __('Une visite guidée, écran par écran, de notre logiciel de gestion de stock et de facturation : produits, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques. La démo est celle du Maroc, en dirhams, et la vidéo est en français.') }}</p>
         </div>
-        <div class="relative mt-8 rounded-2xl overflow-hidden shadow-2xl ring-1 ring-zinc-200 bg-zinc-900" x-data="{ on: false }">
-            <video x-ref="v" class="block w-full aspect-video" src="/videos/stokito-presentation.mp4?v=20261126" poster="/images/video/stokito-presentation.jpg" preload="none" playsinline :controls="on"></video>
-            <button type="button" x-show="!on" @click="on = true; $nextTick(() => $refs.v.play())" class="group absolute inset-0 grid place-items-center bg-black/10 hover:bg-black/0 transition" aria-label="{{ __('Lire la vidéo') }}">
-                <span class="grid place-items-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ffcc00] text-zinc-900 shadow-2xl ring-8 ring-white/30 group-hover:scale-105 transition">
-                    <svg class="w-9 h-9 sm:w-10 sm:h-10 ms-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-                </span>
-            </button>
+        <div class="mt-8" x-data="{ on: false, t: 0 }">
+            <figure>
+            <div x-ref="box" class="relative rounded-2xl overflow-hidden shadow-2xl ring-1 ring-zinc-200 bg-zinc-900 aspect-video">
+                <img src="/images/video/stokito-tout.jpg?v=20261209" width="1280" height="720" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="{{ __('Aperçu de la vidéo « Tout Stokito en 6 minutes » : tableau de bord, devis, factures et caisse de Stokito') }}">
+                <button type="button" x-show="!on" @click="on = true" class="group absolute inset-0 grid place-items-center bg-black/10 hover:bg-black/0 transition" aria-label="{{ __('Lire la vidéo') }}">
+                    <span class="grid place-items-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ffcc00] text-zinc-900 shadow-2xl ring-8 ring-white/30 group-hover:scale-105 transition">
+                        <svg class="w-9 h-9 sm:w-10 sm:h-10 ms-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                    </span>
+                </button>
+                <template x-if="on">
+                    <iframe class="absolute inset-0 w-full h-full" :src="'https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=1&rel=0&start=' + t" title="{{ __('Tout Stokito en 6 minutes') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </template>
+            </div>
+            <figcaption class="mt-3 text-sm text-zinc-500 text-center">
+                {{ __('Vidéo : tout Stokito en 6 minutes, sur la démo du Maroc (données fictives).') }}
+                <a href="https://www.youtube.com/watch?v={{ $ytId }}" target="_blank" rel="noopener" class="font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900">{{ __('Voir sur YouTube') }}</a>
+            </figcaption>
+            </figure>
+
+            <div class="mt-10">
+                <h3 class="text-lg font-bold text-zinc-900">{{ __('Ce que vous allez voir') }}</h3>
+                <ol class="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+                    @foreach ($ytChapters as [$sec, $label])
+                        <li>
+                            <a href="https://www.youtube.com/watch?v={{ $ytId }}&amp;t={{ $sec }}s" @click.prevent="t = {{ $sec }}; on = true; $nextTick(() => $refs.box.scrollIntoView({ block: 'center', behavior: 'smooth' }))" class="flex items-baseline gap-3 rounded-lg px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900">
+                                <span class="shrink-0 w-11 font-mono text-xs font-semibold text-zinc-500" dir="ltr">{{ intdiv($sec, 60) }}:{{ str_pad((string) ($sec % 60), 2, '0', STR_PAD_LEFT) }}</span>
+                                <span>{{ __($label) }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ol>
+                <p class="mt-6 text-center">
+                    <a href="/maroc" class="inline-flex items-center rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700">{{ __('Parcourir la démo sans inscription') }}</a>
+                </p>
+            </div>
         </div>
     </div>
-    <script type="application/ld+json">{"@@context":"https://schema.org","@type":"VideoObject","name":"Stokito en 50 secondes","description":"Présentation de Stokito : produits et stock, devis, factures, encaissements, caisse, scanner de factures fournisseurs et Copilot, sur de vraies captures de l’application.","thumbnailUrl":"https://stokito.com/images/video/stokito-presentation.jpg","uploadDate":"2026-11-26T12:00:00+01:00","duration":"PT49S","contentUrl":"https://stokito.com/videos/stokito-presentation.mp4","inLanguage":"fr"}</script>
+    <script type="application/ld+json">{!! json_encode($ytLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 </section>
 
 <section id="parcours" class="py-14 sm:py-16 scroll-mt-20 bg-white">
