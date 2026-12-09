@@ -244,6 +244,13 @@ Route::get('d/{type}/{id}', function (string $type, int $id) {
 })->where('type', 'devis|facture')->whereNumber('id')->middleware(['signed', 'throttle:30,1'])->name('documents.public');
 
 Route::get('demo', function () {
+    // Visitors from Morocco get the Moroccan demo (DH); everybody else the French one (EUR).
+    // ?pays=ma / ?pays=fr forces one of them (2026-12-09).
+    $pays = strtolower((string) request()->query('pays'));
+    if ($pays === 'ma' || ($pays !== 'fr' && \App\Support\Geo::isMorocco(request()->ip()))) {
+        return redirect()->route('demo.maroc');
+    }
+
     $demo = \App\Models\User::where('email', 'demo@stockpilot.cloud')->where('is_demo', true)->first();
 
     if (! $demo) {
