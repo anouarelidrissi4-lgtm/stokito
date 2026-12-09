@@ -290,21 +290,21 @@
 {{-- ============ HOW IT WORKS: 4 stations ============ --}}
 {{-- Video "Tout Stokito en 6 minutes" (YouTube, 2026-12-09): thumbnail first, the player loads only on click --}}
 @php
-    $ytId = 'ZQi_ZbLlp-o';
+    $ytId = 'mwzFTrqzuJ0';
     $ytChapters = [
         [0, "Le problème : cahier, Excel, impayés"],
         [27, "Le tableau de bord"],
         [62, "Ma société et les utilisateurs"],
-        [92, "Les produits, l'import Excel et les étiquettes"],
-        [131, "Les clients, plafonds de crédit et dossier client"],
-        [154, "Du devis à la facture : BL, retours et avoirs"],
-        [196, "Règlements, chèques et soldes clients"],
-        [223, "La caisse, les tickets, la clôture Z et les dépenses"],
-        [259, "Les achats : fournisseurs et bons de commande"],
-        [284, "Inventaire, trésorerie, statistiques et personnel"],
-        [317, "Pour finir : la démo"],
+        [89, "Les produits, l'import Excel et les étiquettes"],
+        [128, "Les clients, plafonds de crédit et dossier client"],
+        [152, "Du devis à la facture : BL, retours et avoirs"],
+        [194, "Règlements, chèques et soldes clients"],
+        [221, "La caisse, les tickets, la clôture Z et les dépenses"],
+        [257, "Les achats : fournisseurs et bons de commande"],
+        [282, "Inventaire, trésorerie, statistiques et personnel"],
+        [315, "Pour finir : la démo"],
     ];
-    $ytTotal = 346;
+    $ytTotal = 342;
     $ytParts = [];
     foreach ($ytChapters as $i => [$sec, $label]) {
         $end = $ytChapters[$i + 1][0] ?? $ytTotal;
@@ -319,11 +319,11 @@
     $ytLd = [
         '@context' => 'https://schema.org',
         '@type' => 'VideoObject',
-        'name' => 'Tout Stokito en 6 minutes : gestion de stock, devis, factures et caisse',
+        'name' => 'Logiciel de gestion de stock et de facturation : visite complète de Stokito (6 min)',
         'description' => 'Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, règlements et chèques, caisse, achats, trésorerie, inventaire, statistiques et personnel. Sur téléphone comme sur ordinateur. Les écrans viennent de la démo (données fictives).',
-        'thumbnailUrl' => 'https://stokito.com/images/video/stokito-tout.jpg',
+        'thumbnailUrl' => 'https://stokito.com/images/video/stokito-tout-general.jpg',
         'uploadDate' => '2026-12-09T12:00:00+01:00',
-        'duration' => 'PT5M46S',
+        'duration' => 'PT5M42S',
         'embedUrl' => 'https://www.youtube.com/embed/'.$ytId,
         'contentUrl' => 'https://www.youtube.com/watch?v='.$ytId,
         'inLanguage' => 'fr',
@@ -342,7 +342,7 @@
         <div class="mt-8" x-data="{ on: false, t: 0 }">
             <figure>
             <div x-ref="box" class="relative rounded-2xl overflow-hidden shadow-2xl ring-1 ring-zinc-200 bg-zinc-900 aspect-video">
-                <img src="/images/video/stokito-tout.jpg?v=20261209" width="1280" height="720" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="{{ __('Aperçu de la vidéo « Tout Stokito en 6 minutes » : tableau de bord, devis, factures et caisse de Stokito') }}">
+                <img src="/images/video/stokito-tout-general.jpg?v=20261209" width="1280" height="720" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="{{ __('Aperçu de la vidéo « Tout Stokito en 6 minutes » : tableau de bord, devis, factures et caisse de Stokito') }}">
                 <button type="button" x-show="!on" @click="on = true" class="group absolute inset-0 grid place-items-center bg-black/10 hover:bg-black/0 transition" aria-label="{{ __('Lire la vidéo') }}">
                     <span class="grid place-items-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ffcc00] text-zinc-900 shadow-2xl ring-8 ring-white/30 group-hover:scale-105 transition">
                         <svg class="w-9 h-9 sm:w-10 sm:h-10 ms-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>

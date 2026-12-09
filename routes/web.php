@@ -155,11 +155,11 @@ $sitemapXml = function () {
         $xml .= '        <priority>'.e($entry['priority']).'</priority>'."\n";
         if (! empty($entry['video'])) {
             $xml .= '        <video:video>'."\n";
-            $xml .= '            <video:thumbnail_loc>https://stokito.com/images/video/stokito-tout.jpg</video:thumbnail_loc>'."\n";
-            $xml .= '            <video:title>Tout Stokito en 6 minutes : gestion de stock, devis, factures et caisse</video:title>'."\n";
+            $xml .= '            <video:thumbnail_loc>https://stokito.com/images/video/stokito-tout-general.jpg</video:thumbnail_loc>'."\n";
+            $xml .= '            <video:title>Logiciel de gestion de stock et de facturation : visite complète de Stokito (6 min)</video:title>'."\n";
             $xml .= '            <video:description>Visite guidée de Stokito, écran par écran : produits et stock, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques.</video:description>'."\n";
-            $xml .= '            <video:player_loc>https://www.youtube.com/embed/ZQi_ZbLlp-o</video:player_loc>'."\n";
-            $xml .= '            <video:duration>346</video:duration>'."\n";
+            $xml .= '            <video:player_loc>https://www.youtube.com/embed/mwzFTrqzuJ0</video:player_loc>'."\n";
+            $xml .= '            <video:duration>342</video:duration>'."\n";
             $xml .= '            <video:publication_date>2026-12-09T12:00:00+01:00</video:publication_date>'."\n";
             $xml .= '            <video:family_friendly>yes</video:family_friendly>'."\n";
             $xml .= '        </video:video>'."\n";
