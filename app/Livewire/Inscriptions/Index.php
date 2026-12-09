@@ -62,6 +62,11 @@ class Index extends Component
 
     public string $sPhone = '';
 
+    /** email of the company's first administrator, and the superadmin's private notes (2026-12-09) */
+    public string $sEmail = '';
+
+    public string $sNotes = '';
+
     /** user being edited in the panel */
     public ?int $uId = null;
 
@@ -133,6 +138,8 @@ class Index extends Component
         $this->sName = (string) $p->name;
         $this->sSociete = (string) DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->value('name');
         $this->sPhone = (string) $p->contact_phone;
+        $this->sEmail = (string) $this->contactUser()?->email;
+        $this->sNotes = (string) $p->notes;
         $this->resetValidation();
     }
 
@@ -330,13 +337,25 @@ class Index extends Component
 
     public function enregistrerSociete(): void
     {
+        $cu = $this->contactUser();
+        $this->sEmail = trim($this->sEmail);
         $this->validate([
+            'sEmail' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($cu?->id)],
+            'sNotes' => 'nullable|string|max:2000',
             'sName' => 'required|string|max:255',
             'sSociete' => 'required|string|max:255',
             'sPhone' => 'nullable|string|max:30',
-        ], [], ['sName' => 'nom du projet', 'sSociete' => 'nom de la société', 'sPhone' => 'téléphone']);
+        ], [], ['sName' => 'nom du projet', 'sSociete' => 'nom de la société', 'sPhone' => 'téléphone', 'sEmail' => 'email', 'sNotes' => 'notes']);
+        if ($cu && $this->sEmail === '' && ! $cu->phone) {
+            $this->addError('sEmail', 'Il faut au moins un email ou un numéro pour se connecter.');
+
+            return;
+        }
         $p = Project::findOrFail($this->gererId);
-        $p->forceFill(['name' => trim($this->sName), 'contact_phone' => trim($this->sPhone) ?: null])->save();
+        $p->forceFill(['name' => trim($this->sName), 'contact_phone' => trim($this->sPhone) ?: null, 'notes' => trim($this->sNotes) ?: null])->save();
+        if ($cu && $this->sEmail !== (string) $cu->email) {
+            $cu->forceFill(['email' => $this->sEmail ?: null])->save();
+        }
         DB::table('societe')->where('project_id', $p->id)->where('is_demo', false)->update(['name' => trim($this->sSociete), 'updated_at' => now()]);
         $this->journal('societe');
         session()->flash('success', 'Informations de '.$p->name.' enregistrées.');
@@ -424,6 +443,14 @@ class Index extends Component
         $this->journal('utilisateur', ['user' => $u->id, 'modifie' => $changed]);
         $this->annulerUser();
         session()->flash('success', $u->name.' enregistré'.($password !== '' ? ' avec son nouveau mot de passe' : '').'.');
+    }
+
+    /** whose email the « Société » tab edits: the first administrator of the opened company (never the platform account) */
+    protected function contactUser(): ?User
+    {
+        return $this->gererId
+            ? User::where('project_id', $this->gererId)->where('is_demo', false)->where('is_superadmin', false)->orderByRaw("role = 'admin' desc")->orderBy('id')->first()
+            : null;
     }
 
     protected function paysDuClient(): string
@@ -573,7 +600,7 @@ class Index extends Component
         return DB::table('projects as p')
             ->where('p.name', '!=', 'Demo')
             ->whereNotExists(fn ($q) => $q->from('users')->whereColumn('users.project_id', 'p.id')->where('users.is_demo', true))
-            ->select('p.id', 'p.name', 'p.country_code', 'p.contact_phone', 'p.signup_source', 'p.is_active', 'p.created_at', 'p.plan', 'p.plan_ends_at', 'p.plan_trial')
+            ->select('p.id', 'p.name', 'p.country_code', 'p.contact_phone', 'p.signup_source', 'p.is_active', 'p.created_at', 'p.plan', 'p.plan_ends_at', 'p.plan_trial', 'p.notes')
             ->selectSub(DB::table('societe')->whereColumn('societe.project_id', 'p.id')->where('societe.is_demo', false)->limit(1)->select('societe.name'), 'societe')
             ->selectSub($first('name'), 'admin_name')
             ->selectSub($first('email'), 'admin_email')
@@ -607,6 +634,7 @@ class Index extends Component
             'refus' => CompanyRemoval::refusal($p),
             'societe' => $of('societe')->value('name'),
             'users' => $users,
+            'contact' => $this->contactUser(),
             'effectif' => Plans::effective($p),
             'counts' => ['Produits' => $n('products'), 'Clients' => $n('clients'), 'Devis' => $n('devis'), 'Bons de livraison' => $n('bon_livraisons'),
                 'Factures' => $n('factures'), 'Bons de commande' => $n('commande_fournisseurs'), 'Tickets de caisse' => $n('caisse_tickets')],
@@ -634,7 +662,7 @@ class Index extends Component
             ->when($this->actifs, fn ($q) => $q->whereRaw('nb_devis + nb_factures > 0'))
             ->when(trim($this->search) !== '', function ($q) {
                 $t = '%'.trim($this->search).'%';
-                $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t)->orWhere('contact_phone', 'like', $t));
+                $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t)->orWhere('contact_phone', 'like', $t)->orWhere('notes', 'like', $t));
             })
             ->orderByDesc('created_at')->paginate(...$this->scrollPage());
 

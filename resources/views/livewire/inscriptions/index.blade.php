@@ -78,6 +78,7 @@
                         <td class="px-2.5 py-3">
                             <div class="font-semibold text-slate-900">{{ $r->societe ?: $r->name }}</div>
                             <div class="text-xs text-slate-500">{{ $flags[$r->country_code ?: 'MA']['name'] ?? '—' }} · {{ $r->signup_source === 'self' ? 'libre-service' : 'créé par admin' }}@if (! $r->is_active) · désactivé @endif</div>
+                            @if ($r->notes)<div class="mt-0.5 max-w-[18rem] truncate text-xs text-slate-600" title="{{ $r->notes }}">{{ $r->notes }}</div>@endif
                         </td>
                         <td class="px-2.5 py-3">
                             <div class="text-slate-800">{{ $r->admin_name ?: '—' }}</div>
@@ -308,6 +309,18 @@
                                 <input wire:model="sPhone" type="text" class="{{ $inp }}">
                                 @error('sPhone') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
+                        </div>
+                        @if ($g['contact'])
+                            <div>
+                                <label class="{{ $lbl }}">Email de {{ $g['contact']->name }} (pour se connecter)</label>
+                                <input wire:model="sEmail" type="email" class="{{ $inp }}" autocomplete="off" placeholder="nom@exemple.com">
+                                @error('sEmail') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            </div>
+                        @endif
+                        <div>
+                            <label class="{{ $lbl }}">Notes (privées : vous seul les voyez)</label>
+                            <textarea wire:model="sNotes" rows="3" class="{{ $inp }}" placeholder="Ville, ce qu’il vend, ce qu’il a demandé…"></textarea>
+                            @error('sNotes') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                         <button type="button" wire:click="enregistrerSociete" class="w-full h-11 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
 
