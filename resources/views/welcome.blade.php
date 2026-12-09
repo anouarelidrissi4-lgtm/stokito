@@ -328,7 +328,7 @@
         'contentUrl' => 'https://www.youtube.com/watch?v='.$ytId,
         'inLanguage' => 'fr',
         'isFamilyFriendly' => true,
-        'publisher' => ['@type' => 'Organization', 'name' => 'Stokito', 'url' => 'https://stokito.com/'],
+        'publisher' => ['@id' => 'https://stokito.com/#org'],
         'hasPart' => $ytParts,
     ];
 @endphp
