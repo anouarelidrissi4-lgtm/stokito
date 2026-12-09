@@ -50,7 +50,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($factures as $facture)
                     @php $reste = (float) $facture->resteAPayer(); @endphp
-                    <tr wire:key="fac-{{ $facture->id }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $facture->id }})" class="cursor-pointer {{ in_array($facture->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="fac-{{ $facture->id }}" class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" wire:model.live="selected" value="{{ $facture->id }}" aria-label="Sélectionner {{ $facture->numero }}" class="h-4 w-4 rounded border-gray-300"></td>
                         <x-doc-head :doc="$facture" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $facture->numero }}@if ($facture->remplacement)<span class="block text-[11px] text-gray-400">Refaite : {{ $facture->remplacement->numero }}</span>@endif</td>
@@ -64,9 +64,7 @@
                         <td class="px-3 py-3 text-center">@if ($facture->bonLivraison)<a href="{{ route('bon-livraisons.edit', $facture->bonLivraison->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $facture->bonLivraison->numero }}</a>@else<span class="text-gray-400">—</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.factures._actions')</td>
                     </tr>
-                @if (isset($details[$facture->id]))
-                    <tr wire:key="fac-d-{{ $facture->id }}"><td colspan="12" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$facture->id]" /></td></tr>
-                @endif
+                                    <tr wire:key="fac-d-{{ $facture->id }}"><td colspan="12" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$facture" /></td></tr>
                 @empty
                     <tr><td colspan="12" class="px-6 py-8 text-center text-sm text-gray-400">Aucune facture trouvée.</td></tr>
                 @endforelse

@@ -66,7 +66,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($bonLivraisons as $bl)
                     @php $sit = $bl->situationPaiement(); $lines = $chargement ? $bl->chargementAuto?->lignes : null; @endphp
-                    <tr wire:key="bl-{{ $bl->id }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $bl->id }})" class="cursor-pointer {{ in_array($bl->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="bl-{{ $bl->id }}" class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $bl->numero }}" data-bl="{{ $bl->id }}" data-slip="{{ $chargement ? $bl->chargementAuto?->id : '' }}" data-invoice="{{ ! $bl->facture && auth()->user()->hasPermission('bl_facturer') ? route('factures.create', ['blId' => $bl->id]) : '' }}" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"></td>
                         <x-doc-head :doc="$bl" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $bl->numero }}@if ($bl->status === 'draft')<span class="block text-[11px] font-semibold text-amber-700">Brouillon</span>@endif</td>
@@ -80,9 +80,7 @@
                         <td class="px-3 py-3 text-center">@if ($bl->facture)<a href="{{ route('factures.edit', $bl->facture->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $bl->facture->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non facturé</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.bon-livraisons._actions')</td>
                     </tr>
-                @if (isset($details[$bl->id]))
-                    <tr wire:key="bl-d-{{ $bl->id }}"><td colspan="{{ $chargement ? 12 : 11 }}" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$bl->id]" :charges="$lines ? $lines->pluck('quantite_chargee')->values()->all() : null" /></td></tr>
-                @endif
+                                    <tr wire:key="bl-d-{{ $bl->id }}"><td colspan="{{ $chargement ? 12 : 11 }}" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$bl" :charges="$lines ? $lines->pluck('quantite_chargee')->values()->all() : null" /></td></tr>
                 @empty
                     <tr><td colspan="{{ $chargement ? 12 : 11 }}" class="px-6 py-8 text-center text-sm text-gray-400">Aucun bon de livraison.</td></tr>
                 @endforelse

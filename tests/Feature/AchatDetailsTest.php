@@ -22,11 +22,11 @@ class AchatDetailsTest extends TestCase
         $cf->items()->create(['product_id' => $this->product('Cornière 40x40')->id, 'quantity' => 10, 'unit_price' => 10, 'total' => 100]);
 
         Livewire::test(\App\Livewire\CommandeFournisseurs\Index::class)
-            ->assertDontSee('data-sp="doc-details"', false)
+            ->assertSee('data-sp="doc-details"', false)
             ->call('toggleDetails', $cf->id)
             ->assertSee('Cornière 40x40')->assertSee('0199002010')->assertSee('Total TTC')
             ->call('toggleDetails', $cf->id)
-            ->assertDontSee('data-sp="doc-details"', false);
+            ->assertSee('data-sp="doc-details"', false);
     }
 
     public function test_purchase_invoice_eye_shows_paid_and_remaining(): void

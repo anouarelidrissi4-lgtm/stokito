@@ -5,9 +5,9 @@
     $q = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
 @endphp
 <div class="bg-white px-3 sm:px-5 py-1 overflow-x-auto" data-sp="doc-details">
-    <table class="min-w-full text-[13px] text-zinc-800">
-        <thead>
-            <tr class="border-b border-zinc-200 text-zinc-500">
+    <table class="sp-keep min-w-full text-[13px] text-zinc-800">
+        <thead class="bg-white">
+            <tr class="border-b border-zinc-200 text-zinc-500 bg-white">
                 <th class="py-2.5 pe-3 text-start font-medium !bg-transparent !text-zinc-500">Article</th>
                 <th class="px-3 py-2.5 text-end font-medium !bg-transparent !text-zinc-500">Qté</th>
                 <th class="px-3 py-2.5 text-end font-medium !bg-transparent !text-zinc-500">Prix</th>

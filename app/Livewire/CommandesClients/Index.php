@@ -78,7 +78,7 @@ class Index extends Component
     public function render()
     {
         return view('livewire.commandes-clients.index', $this->optionsFiltres() + [
-            'commandes' => $this->query()->with(['client', 'bonLivraison'])->latest('date')->latest('id')->paginate(...$this->scrollPage()),
+            'commandes' => $this->query()->with(['client', 'bonLivraison', 'items.product'])->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'details' => $this->detailsFor(CommandeClient::class),
             'totals' => [$this->query()->count(), \App\Support\Fmt::money($this->query()->sum('total'))],
         ])->layout('layouts.app');

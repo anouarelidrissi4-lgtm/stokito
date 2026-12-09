@@ -64,7 +64,7 @@ class Index extends Component
         $d = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null;
         $s = trim($this->search);
 
-        return FactureAchat::query()->with(['fournisseur', 'commandes'])
+        return FactureAchat::query()->with(['fournisseur', 'commandes', 'items.product'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$s}%")->orWhere('numero_fournisseur', 'like', "%{$s}%")
                 ->orWhereHas('fournisseur', fn ($f) => $f->where('name', 'like', "%{$s}%"))
                 ->orWhereHas('commandes', fn ($c) => $c->where('numero', 'like', "%{$s}%"))))

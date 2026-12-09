@@ -56,7 +56,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($devisList as $devis)
                     @php $bonDuDevis = $devis->bonLivraisons()->orderByDesc('id')->first(); $factureDuDevis = $devis->facturesDefinitives()->orderByDesc('id')->first(); @endphp
-                    <tr wire:key="devis-{{ $devis->id }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $devis->id }})" class="cursor-pointer {{ in_array($devis->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="devis-{{ $devis->id }}" class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" aria-label="Sélectionner {{ $devis->numero }}" :checked="sel.includes({{ $devis->id }})" @change="toggle({{ $devis->id }})"></td>
                         <x-doc-head :doc="$devis" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $devis->numero }}</td>
@@ -69,9 +69,7 @@
                         <td class="px-3 py-3 text-center">@if ($factureDuDevis)<a href="{{ route('factures.edit', $factureDuDevis->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $factureDuDevis->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non facturé</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.devis._actions')</td>
                     </tr>
-                @if (isset($details[$devis->id]))
-                    <tr wire:key="devis-d-{{ $devis->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$devis->id]" /></td></tr>
-                @endif
+                                    <tr wire:key="devis-d-{{ $devis->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$devis" /></td></tr>
                 @empty
                     <tr><td colspan="11" class="px-6 py-8 text-center text-sm text-gray-400">Aucun devis.</td></tr>
                 @endforelse

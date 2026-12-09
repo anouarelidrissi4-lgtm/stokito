@@ -1,5 +1,5 @@
 <x-row-actions :compact="$compact ?? false">
-    <button type="button" wire:click="toggleDetails({{ $bl->id }})"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($bl->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
+    <button type="button" wire:click="toggleDetails({{ $bl->id }})" class="md:!hidden"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($bl->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
     @php
         $duBl = $bl->situationPaiement()['reste'];
         $regler = $bl->facture

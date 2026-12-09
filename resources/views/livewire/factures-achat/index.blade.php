@@ -40,7 +40,7 @@
             <tbody class="divide-y divide-gray-200">
                 @forelse ($factures as $f)
                     @php $reste = (float) $f->resteAPayer(); $remise = (float) $f->montantRemise(); @endphp
-                    <tr wire:key="fa-{{ $f->id }}" data-pick="{{ $f->id }}"  x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $f->id }})" class="cursor-pointer {{ in_array($f->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="fa-{{ $f->id }}" data-pick="{{ $f->id }}"  class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$f->id" /></td>
                         <x-doc-head :doc="$f" :party="$f->fournisseur" :sous-date="$f->due_date ? 'éch. '.$f->due_date->format('d/m/Y') : null" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $f->numero }}@if ($f->numero_fournisseur)<span class="block text-[11px] text-gray-400">Fourn. : {{ $f->numero_fournisseur }}</span>@endif</td>
@@ -52,9 +52,7 @@
                         <td class="px-3 py-3 text-center">@forelse ($f->commandes as $cf)<span class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $cf->numero }}</span>@empty<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-200 text-zinc-700">Directe</span>@endforelse</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.factures-achat._actions')</td>
                     </tr>
-                @if (isset($details[$f->id]))
-                    <tr wire:key="fa-d-{{ $f->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$f->id]" /></td></tr>
-                @endif
+                                    <tr wire:key="fa-d-{{ $f->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$f" /></td></tr>
                 @empty
                     <tr><td colspan="11" class="px-6 py-8 text-center text-sm text-gray-400">Aucune facture d’achat. Créez-la depuis un bon de commande reçu (« Facturer ») ou avec « + Nouvelle facture d’achat ».</td></tr>
                 @endforelse

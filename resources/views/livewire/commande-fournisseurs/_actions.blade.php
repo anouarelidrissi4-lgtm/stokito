@@ -1,5 +1,5 @@
 <x-row-actions>
-    <button type="button" wire:click="toggleDetails({{ $commande->id }})"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($commande->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
+    <button type="button" wire:click="toggleDetails({{ $commande->id }})" class="md:!hidden"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($commande->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
     <a href="{{ route('commande-fournisseurs.pdf', $commande->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
     <a href="{{ route('commande-fournisseurs.edit', $commande->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
     @if ($commande->status === 'received' && ! $commande->facture_achat_id)

@@ -78,7 +78,7 @@ class Index extends Component
 
     public function render()
     {
-        $commandes = $this->query()->with(['fournisseur', 'factureAchat', 'reglements'])->latest('date')->latest('id')->paginate(...$this->scrollPage());
+        $commandes = $this->query()->with(['fournisseur', 'factureAchat', 'reglements', 'items.product'])->latest('date')->latest('id')->paginate(...$this->scrollPage());
         $totals = [$this->query()->count(), \App\Support\Fmt::money($this->query()->sum('total'))];
 
         return view('livewire.commande-fournisseurs.index', $this->optionsAchats() + ['totals' => $totals, 'details' => $this->detailsFor(\App\Models\CommandeFournisseur::class, ['fournisseur', 'items.product', 'factureAchat']), 'commandes' => $commandes])

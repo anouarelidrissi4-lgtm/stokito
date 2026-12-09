@@ -1,5 +1,5 @@
 <x-row-actions :compact="$compact ?? false">
-    <button type="button" wire:click="toggleDetails({{ $facture->id }})"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($facture->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
+    <button type="button" wire:click="toggleDetails({{ $facture->id }})" class="md:!hidden"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($facture->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
     @if ($facture->resteAPayer() > 0)
         <a href="{{ route('reglements-clients.create', ['factureId' => $facture->id]) }}" wire:navigate class="!font-semibold"><x-sp-icon name="coins" class="w-4 h-4 shrink-0 text-zinc-500" /> Encaisser</a>
     @endif

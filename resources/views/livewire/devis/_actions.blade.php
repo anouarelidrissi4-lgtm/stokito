@@ -1,5 +1,5 @@
 <x-row-actions :compact="$compact ?? false">
-    <button type="button" wire:click="toggleDetails({{ $devis->id }})"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($devis->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
+    <button type="button" wire:click="toggleDetails({{ $devis->id }})" class="md:!hidden"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($devis->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
                                 @php $converti = $devis->bonLivraisons()->exists() || $devis->facturesDefinitives()->exists(); @endphp
                                 @if (! $converti && auth()->user()->hasPermission('devis_valider'))
                                     <button type="button" wire:click="convertToBonLivraison({{ $devis->id }})" wire:confirm="Valider ce devis et créer le bon de livraison ?" class="!font-semibold"><x-sp-icon name="truck" class="w-4 h-4 shrink-0 text-zinc-500" /> Valider en bon de livraison</button>

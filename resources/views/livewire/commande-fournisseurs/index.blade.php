@@ -45,7 +45,7 @@
                         $reste = max(0, round((float) $commande->total - $paye, 2));
                         $remise = (float) $commande->montantRemise();
                     @endphp
-                    <tr wire:key="cf-{{ $commande->id }}" data-pick="{{ $commande->id }}" data-facturer="{{ $commande->status === 'received' && ! $commande->facture_achat_id ? route('factures-achat.create', ['bc' => $commande->id]) : '' }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $commande->id }})" class="cursor-pointer {{ in_array($commande->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="cf-{{ $commande->id }}" data-pick="{{ $commande->id }}" data-facturer="{{ $commande->status === 'received' && ! $commande->facture_achat_id ? route('factures-achat.create', ['bc' => $commande->id]) : '' }}" class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$commande->id" /></td>
                         <x-doc-head :doc="$commande" :party="$commande->fournisseur" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $commande->numero }}@if ($commande->reference_fournisseur)<span class="block text-[11px] text-gray-400">Fourn. : {{ $commande->reference_fournisseur }}</span>@endif</td>
@@ -57,9 +57,7 @@
                         <td class="px-3 py-3 text-center">@if ($commande->factureAchat)<a href="{{ route('factures-achat.edit', $commande->facture_achat_id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $commande->factureAchat->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non facturé</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.commande-fournisseurs._actions')</td>
                     </tr>
-                @if (isset($details[$commande->id]))
-                    <tr wire:key="cf-d-{{ $commande->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$commande->id]" /></td></tr>
-                @endif
+                                    <tr wire:key="cf-d-{{ $commande->id }}"><td colspan="11" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$commande" /></td></tr>
                 @empty
                     <tr><td colspan="11" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande.</td></tr>
                 @endforelse

@@ -63,7 +63,7 @@ class SalesLists
     public static function devis(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = Devis::query()->with(['client', 'items'])
+        $q = Devis::query()->with(['client', 'items.product'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
             ->when($f['numeroSearch'] ?? null, fn ($q, $n) => $q->where('numero', 'like', "%{$n}%"));
 
@@ -73,7 +73,7 @@ class SalesLists
     public static function bonLivraisons(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = BonLivraison::query()->with(['client', 'facture', 'reglements', 'retours', 'items', 'chargementAuto.lignes'])
+        $q = BonLivraison::query()->with(['client', 'facture', 'reglements', 'retours', 'items.product', 'chargementAuto.lignes'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)));
 
         return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
@@ -82,7 +82,7 @@ class SalesLists
     public static function factures(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
-        $q = Facture::query()->with(['client', 'bonLivraison', 'remplacement', 'items'])
+        $q = Facture::query()->with(['client', 'bonLivraison', 'remplacement', 'items.product'])
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)
                 ->orWhereHas('bonLivraison', fn ($b) => $b->where('numero', 'like', "%{$s}%"))));
 

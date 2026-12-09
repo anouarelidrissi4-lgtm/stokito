@@ -38,7 +38,7 @@
             </thead>
             <tbody class="divide-y divide-gray-200">
                 @forelse ($commandes as $c)
-                    <tr wire:key="cmd-{{ $c->id }}" data-pick="{{ $c->id }}" data-livrer="{{ $c->status === 'attente' && auth()->user()->hasPermission('bl_creer') ? route('bon-livraisons.create', ['commande' => $c->id]) : '' }}" x-on:click="if (! $event.target.closest('a,button,input,label')) $wire.toggleDetails({{ $c->id }})" class="cursor-pointer {{ in_array($c->id, $openDetails) ? 'bg-[#fff8d6]' : 'hover:bg-amber-50/60' }}">
+                    <tr wire:key="cmd-{{ $c->id }}" data-pick="{{ $c->id }}" data-livrer="{{ $c->status === 'attente' && auth()->user()->hasPermission('bl_creer') ? route('bon-livraisons.create', ['commande' => $c->id]) : '' }}" class="bg-[#fff8d6]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$c->id" /></td>
                         <x-doc-head :doc="$c" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $c->numero }}</td>
@@ -48,9 +48,7 @@
                         <td class="px-3 py-3 text-center">@if ($c->bonLivraison)<a href="{{ route('bon-livraisons.edit', $c->bonLivraison->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $c->bonLivraison->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non livrée</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.commandes-clients._actions')</td>
                     </tr>
-                @if (isset($details[$c->id]))
-                    <tr wire:key="cmd-d-{{ $c->id }}"><td colspan="9" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$details[$c->id]" /></td></tr>
-                @endif
+                                    <tr wire:key="cmd-d-{{ $c->id }}"><td colspan="9" class="p-0 border-b border-zinc-200"><x-doc-lines :doc="$c" /></td></tr>
                 @empty
                     <tr><td colspan="9" class="px-6 py-8 text-center text-sm text-gray-400">Aucune commande ici.</td></tr>
                 @endforelse
