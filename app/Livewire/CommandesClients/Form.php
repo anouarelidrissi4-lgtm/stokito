@@ -13,7 +13,7 @@ use Livewire\Component;
 
 class Form extends Component
 {
-    use RequiresPermission;
+    use RequiresPermission, \App\Livewire\Concerns\HasLineDimensions;
 
     public ?CommandeClient $commande = null;
 
@@ -39,7 +39,7 @@ class Form extends Component
             $this->date_prevue = $this->commande->date_prevue?->format('Y-m-d') ?? '';
             $this->notes = (string) $this->commande->notes;
             $this->items = $this->commande->items->map(fn ($i) => ['uid' => Str::random(6), 'product_id' => $i->product_id,
-                'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price, 'tva_rate' => (float) $i->tva_rate])->all();
+                'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price, 'tva_rate' => (float) $i->tva_rate] + $this->dimensionsOf($i))->all();
         } else {
             if (($cid = (int) request()->query('client')) && Client::find($cid)) {
                 $this->client_id = $cid;
@@ -50,7 +50,7 @@ class Form extends Component
 
     public function addItem(): void
     {
-        $this->items[] = ['uid' => Str::random(6), 'product_id' => '', 'quantity' => 1, 'unit_price' => 0, 'tva_rate' => 0];
+        $this->items[] = ['uid' => Str::random(6), 'product_id' => '', 'quantity' => 1, 'unit_price' => 0, 'tva_rate' => 0, 'nombre' => '', 'longueur' => '', 'largeur' => ''];
     }
 
     public function removeItem(int $i): void
@@ -63,6 +63,7 @@ class Form extends Component
     public function updatedItems($value, $key): void
     {
         [$i, $field] = array_pad(explode('.', (string) $key), 2, '');
+        $this->updatedDimension($i, $field);   // pieces x length (x width) give the quantity (2026-12-10)
         if ($field !== 'product_id' || ! ($p = Product::find($value))) {
             return;
         }
@@ -70,6 +71,7 @@ class Form extends Component
         $rate = $s->tva_franchise ? 0.0 : (float) ($p->tva_rate ?? $s->tva_rate_default ?? 0);
         $this->items[$i]['tva_rate'] = $rate;
         $this->items[$i]['unit_price'] = round((float) $p->sale_price / (1 + $rate / 100), 2);
+        $this->fillDimensions($i);
     }
 
     public function totals(): array
@@ -105,7 +107,7 @@ class Form extends Component
             foreach ($this->items as $l) {
                 abort_unless(Product::whereKey($l['product_id'])->exists(), 404);
                 $this->commande->items()->create(['product_id' => $l['product_id'], 'quantity' => $l['quantity'], 'unit_price' => $l['unit_price'],
-                    'tva_rate' => $l['tva_rate'], 'total' => round((float) $l['quantity'] * (float) $l['unit_price'], 2)]);
+                    'tva_rate' => $l['tva_rate'], 'total' => round((float) $l['quantity'] * (float) $l['unit_price'], 2)] + $this->dimensionsForSave($l));
             }
         });
         session()->flash('success', 'Commande enregistrée.');
@@ -118,7 +120,7 @@ class Form extends Component
     {
         return view('livewire.commandes-clients.form', [
             'clients' => Client::orderBy('name')->get(),
-            'products' => Product::orderBy('name')->get(['id', 'name', 'reference', 'stock_qty', 'unit']),
+            'products' => Product::orderBy('name')->get(['id', 'name', 'reference', 'stock_qty', 'unit', 'longueur', 'largeur']),
             't' => $this->totals(),
         ])->layout('layouts.app');
     }

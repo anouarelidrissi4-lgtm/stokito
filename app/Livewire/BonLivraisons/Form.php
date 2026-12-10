@@ -138,7 +138,7 @@ class Form extends Component
             $this->client_id = $cmd->client_id;
             $this->avecTva = true;
             $this->items = $cmd->items->map(fn ($i) => ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity,
-                'unit_price' => (float) $i->unit_price, 'remise_type' => 'percent', 'remise_value' => 0, 'tva_rate' => (float) $i->tva_rate])->all();
+                'unit_price' => (float) $i->unit_price, 'remise_type' => 'percent', 'remise_value' => 0, 'tva_rate' => (float) $i->tva_rate] + $this->dimensionsOf($i))->all();
         }
         // « + document » from the customer's file (2026-12-04)
         if (! $bonLivraisonId && ($cid = (int) request()->query('client')) && \App\Models\Client::find($cid)) {
