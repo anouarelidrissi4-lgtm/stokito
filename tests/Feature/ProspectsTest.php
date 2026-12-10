@@ -87,4 +87,13 @@ class ProspectsTest extends TestCase
         $c->call('courriel', $p->id, '');
         $this->assertNull($p->fresh()->email);
     }
+
+    public function test_shops_not_written_to_yet_come_first(): void
+    {
+        $this->actingAs($this->superadmin());
+        $deja = Prospect::create(['nom' => 'Deja ecrit', 'telephone' => '06 11 11 11 11', 'wa' => '212611111111', 'statut' => 'envoye']);
+        $neuf = Prospect::create(['nom' => 'Pas encore', 'telephone' => '06 22 22 22 22', 'wa' => '212622222222']);
+
+        Livewire::test(Index::class)->assertSeeInOrder(['Pas encore', 'Deja ecrit']);
+    }
 }

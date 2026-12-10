@@ -121,7 +121,8 @@ class Index extends Component
                     }
                 });
             })
-            ->orderBy('id')->paginate(...$this->scrollPage());
+            // shops not written to yet come first, then the others in the order they were added (2026-12-10)
+            ->orderByRaw("CASE WHEN statut = 'a_contacter' OR statut IS NULL THEN 0 ELSE 1 END")->orderBy('id')->paginate(...$this->scrollPage());
 
         return view('livewire.prospects.index', ['rows' => $rows, 'counts' => $counts])->layout('layouts.app');
     }
