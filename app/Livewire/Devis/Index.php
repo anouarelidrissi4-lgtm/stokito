@@ -132,6 +132,17 @@ class Index extends Component
         return $this->redirect(route('factures.create').'?devis='.$devis->id, navigate: true);
     }
 
+    /** « Valider le devis » without a delivery note (2026-12-10): the quote is accepted and stays in the list. */
+    public function accepter($id)
+    {
+        $this->requirePermission('devis_valider');
+        $devis = Devis::findOrFail($id);
+        if (in_array($devis->status, ['draft', 'sent'], true)) {
+            $devis->update(['status' => 'accepted']);
+            session()->flash('success', 'Devis '.$devis->numero.' validé.');
+        }
+    }
+
     public function convertToBonLivraison($id)
     {
         $this->requirePermission('devis_valider');
