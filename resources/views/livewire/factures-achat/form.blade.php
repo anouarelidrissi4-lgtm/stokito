@@ -84,7 +84,7 @@
             <div class="border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
 @php $useLength = $products->contains(fn ($p) => \App\Support\Units::dimensions($p->unit) > 0); @endphp
-<table class="min-w-full divide-y divide-gray-200">
+<table class="sp-head-cream min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
                             <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase w-full min-w-[13rem] md:min-w-[15rem]">Produit</th>
