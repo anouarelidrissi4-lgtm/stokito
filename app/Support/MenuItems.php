@@ -57,7 +57,7 @@ class MenuItems
         'devis.create' => ['label' => 'Ajouter un devis', 'route' => 'devis.create', 'active' => 'devis.create', 'permission' => 'devis_creer', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 20],
         'commandes-clients.create' => ['label' => 'Ajouter une commande client', 'route' => 'commandes-clients.create', 'active' => 'commandes-clients.create', 'permission' => 'bl_creer', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 34],
         'commandes-clients.index' => ['label' => 'Liste des commandes clients', 'route' => 'commandes-clients.index', 'active' => ['commandes-clients.index', 'commandes-clients.edit'], 'permission' => 'bl_consulter', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 35],
-        'retours-clients.index' => ['label' => 'Bons de retour', 'route' => 'retours-clients.index', 'active' => 'retours-clients.*', 'permission' => 'bl_consulter', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 55],
+        'retours-clients.index' => ['label' => 'Bons de retour', 'route' => 'retours-clients.index', 'active' => 'retours-clients.*', 'permission' => 'bl_consulter', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 55, 'masque' => true],
         'bon-livraisons.index' => ['label' => 'Liste des bons de livraison', 'route' => 'bon-livraisons.index', 'active' => ['bon-livraisons.index', 'bon-livraisons.edit'], 'permission' => 'bl_consulter', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 50],
         'bon-livraisons.create' => ['label' => 'Ajouter un bon de livraison', 'route' => 'bon-livraisons.create', 'active' => 'bon-livraisons.create', 'permission' => 'bl_creer', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 40],
         'factures.index' => ['label' => 'Liste des factures', 'route' => 'factures.index', 'active' => ['factures.index', 'factures.edit'], 'permission' => 'factures_consulter', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 61],
@@ -179,6 +179,11 @@ class MenuItems
     {
         // the demo shows nothing of the AI nor the cheque writing (2026-12-08)
         if ($user->isDemo() && in_array($item['route'], ['copilot', 'scanner.facture', 'cheques.ecrire'], true)) {
+            return false;
+        }
+
+        // hidden from the sidebar (2026-12-10): Bons de retour is reached from the delivery note (« Retour de marchandise »)
+        if (! empty($item['masque'])) {
             return false;
         }
 

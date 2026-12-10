@@ -169,6 +169,8 @@ class ConcurrentGapsTest extends TestCase
         $this->get(route('reglements-clients.create', ['client' => $client->id]))->assertOk();
         $this->get(route('clients.index'))->assertOk()->assertSee('Dossier');
         $this->get(route('retours-clients.index'))->assertOk();
+        // the page stays reachable but is no longer in the sidebar
+        $this->get(route('dashboard'))->assertOk()->assertDontSee(route('retours-clients.index'), false);
         $this->get(route('commandes-clients.create'))->assertOk();
     }
 
