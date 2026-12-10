@@ -13,7 +13,7 @@ class LoginSceneTest extends TestCase
     public function test_login_and_register_show_the_animated_tour(): void
     {
         foreach (['/login', '/register'] as $url) {
-            $this->get($url)->assertOk()->assertSee('class="ls"', false)->assertSee('FER-RD-10');
+            $this->get($url)->assertOk()->assertSee('class="ls"', false)->assertSee('FER-10');
         }
     }
 
