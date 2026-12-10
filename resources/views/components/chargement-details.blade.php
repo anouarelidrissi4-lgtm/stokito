@@ -32,18 +32,27 @@
             <thead class="bg-white">
                 <tr class="text-xs text-zinc-500 text-left bg-white">
                     <th class="px-3 py-2 font-medium !bg-transparent !text-zinc-500">Produit</th>
-                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap !bg-transparent !text-zinc-500">Chargé / à charger</th>
+                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap !bg-transparent !text-zinc-500">Qté commandée</th>
+                    <th class="px-3 py-2 font-medium text-center whitespace-nowrap !bg-transparent !text-zinc-500">Unité</th>
+                    <th class="px-3 py-2 font-medium text-right whitespace-nowrap !bg-transparent !text-zinc-500">Qté chargée</th>
+                    <th class="px-3 py-2 font-medium text-center whitespace-nowrap !bg-transparent !text-zinc-500">Statut</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-100">
                 @forelse ($bc->lignes as $l)
                     @php $st = $l->statut(); @endphp
                     <tr>
-                        <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-zinc-500">{{ $l->detail }}</span>@endif<span class="mt-1 block"><span class="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></span></td>
-                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums"><b>{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</b> / {{ \App\Support\Fmt::qty($l->quantite_commandee) }} <span class="text-xs text-zinc-400">{{ $l->unite }}</span></td>
+                        <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-zinc-500">{{ $l->detail }}</span>@endif</td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_commandee) }}</td>
+                        <td class="px-3 py-2 text-center whitespace-nowrap text-zinc-600">{{ $l->unite ?: '—' }}</td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</td>
+                        <td class="px-3 py-2 text-center whitespace-nowrap">
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span>
+                            <span class="block mt-0.5 text-xs text-zinc-500 tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_chargee) }} / {{ \App\Support\Fmt::qty($l->quantite_commandee) }}</span>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="2" class="px-3 py-4 text-center text-zinc-400">Aucune ligne.</td></tr>
+                    <tr><td colspan="5" class="px-3 py-4 text-center text-zinc-400">Aucune ligne.</td></tr>
                 @endforelse
             </tbody>
         </table>
