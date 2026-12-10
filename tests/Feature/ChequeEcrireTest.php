@@ -164,9 +164,9 @@ class ChequeEcrireTest extends TestCase
         $bp = ChequeLayout::champs(null, 175, 80, 'Banque Populaire (BCP)');
         $autre = ChequeLayout::champs(null, 175, 80, 'Attijariwafa bank');
 
-        $this->assertSame(9.0, $bp['chiffres']['y']);   // figures top right, like the Chaabi model
+        $this->assertSame(2.0, $bp['chiffres']['y']);   // figures top right, like the Chaabi model
         $this->assertSame(25.0, $autre['chiffres']['y']);
-        $this->assertSame(43.0, $bp['date']['y']);
+        $this->assertSame(37.0, $bp['date']['y']);
         // what the owner saved for the bank always wins
         $this->assertSame(50.0, ChequeLayout::champs(['chiffres' => ['x' => 50]], 175, 80, 'Banque Populaire (BCP)')['chiffres']['x']);
     }

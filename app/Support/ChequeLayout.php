@@ -33,16 +33,17 @@ class ChequeLayout
     ];
 
     /**
-     * Banque Populaire (Chaabi): figures top right, the two lines of words, « à l'ordre de », then « à ... le ... » on the last line.
-     * Measured on a photo of the model (2026-12-10), so a first test on plain paper is still needed.
+     * Banque Populaire (Chaabi), 173 x 79 mm: figures top right, the words on two lines (the first one starts after
+     * « la somme de »), « à l'ordre de », then « à ... le ... » on the last line. Taken from the positions of the
+     * FastCheque model (2026-12-10), so a first test on plain paper is still worth it.
      */
     public const DEFAUT_BP = [
-        'chiffres' => ['x' => 131, 'y' => 9, 'w' => 33],
-        'lettres1' => ['x' => 41, 'y' => 23, 'w' => 98],
-        'lettres2' => ['x' => 8, 'y' => 30, 'w' => 132],
-        'beneficiaire' => ['x' => 25, 'y' => 36, 'w' => 114],
-        'lieu' => ['x' => 66, 'y' => 43, 'w' => 40],
-        'date' => ['x' => 131, 'y' => 43, 'w' => 30],
+        'chiffres' => ['x' => 129.5, 'y' => 2, 'w' => 32],
+        'lettres1' => ['x' => 41.4, 'y' => 15, 'w' => 96.6],
+        'lettres2' => ['x' => 11, 'y' => 21.5, 'w' => 127],
+        'beneficiaire' => ['x' => 22, 'y' => 30, 'w' => 138],
+        'lieu' => ['x' => 68, 'y' => 37, 'w' => 40],
+        'date' => ['x' => 118, 'y' => 37, 'w' => 36],
     ];
 
     /** the starting positions of a bank's cheque */
