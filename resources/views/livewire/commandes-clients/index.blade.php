@@ -17,7 +17,7 @@
             <button type="button" x-on:click="if ($store.rows.ids.length !== 1) { msg = 'Cochez une seule ligne.'; return } const tr = $root.querySelector('tr[data-pick=&quot;' + $store.rows.ids[0] + '&quot;]'); if (! tr || ! tr.dataset.livrer) { msg = 'Seule une commande en attente peut être livrée.'; return } window.location = tr.dataset.livrer" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-sm font-semibold border border-zinc-800 bg-white text-zinc-900 hover:bg-zinc-100"><x-sp-icon name="truck" class="w-4 h-4" /> Livrer</button>
             <span x-show="msg" x-cloak x-text="msg" class="text-sm font-semibold text-red-600"></span>
         </div>
-        @if (auth()->user()->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create') }}" wire:navigate class="inline-flex items-center h-10 px-4 rounded-md bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Nouvelle commande</a>@endif
+        @if (auth()->user()->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create') }}" wire:navigate class="inline-flex items-center h-10 px-4 rounded-md bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Ajouter une commande client</a>@endif
     </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">

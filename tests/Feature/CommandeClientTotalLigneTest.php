@@ -19,6 +19,16 @@ class CommandeClientTotalLigneTest extends TestCase
             ->set('items.0.quantity', 7)->set('items.0.unit_price', 12.5)->assertSee('87,50');
     }
 
+    public function test_customer_orders_leave_the_sidebar_for_a_header_icon(): void
+    {
+        $this->companyUser('MA');
+        $html = $this->get(route('dashboard'))->assertOk()->assertSee('data-sp="header-commandes"', false)->getContent();
+        $this->assertStringContainsString(route('commandes-clients.index'), $html);
+        $this->assertStringNotContainsString('Liste des commandes clients', $html);
+        $this->assertStringNotContainsString('Ajouter une commande client', $html);
+        $this->get(route('commandes-clients.index'))->assertOk()->assertSee('Ajouter une commande client');
+    }
+
     public function test_pieces_by_length_give_the_quantity_the_unit_is_shown_and_the_delivery_note_keeps_them(): void
     {
         $this->companyUser('MA');
