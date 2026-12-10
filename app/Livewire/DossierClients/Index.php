@@ -36,6 +36,6 @@ class Index extends Component
             return $c;
         });
 
-        return view('livewire.dossier-clients.index', ['clients' => $clients])->layout('layouts.app');
+        return view('livewire.dossier-clients.index', ['clients' => $clients, 'printUrl' => route('dossier-clients.print', array_filter(['search' => $s]))])->layout('layouts.app');
     }
 }

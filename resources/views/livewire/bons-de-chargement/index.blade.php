@@ -1,6 +1,6 @@
 {{-- Bons de chargement (2026-11-27): one per delivery note, created automatically; select and print --}}
 @php
-    $badge = ['preparation' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700', 'livre' => 'bg-zinc-900 text-white'];
+    $badge = ['preparation' => 'bg-[#c62828] text-white', 'partiel' => 'bg-[#f5b301] text-zinc-900', 'charge' => 'bg-[#168a5b] text-white', 'livre' => 'bg-zinc-900 text-white'];
     $labels = \App\Models\BonDeChargement::STATUTS;
     $cb = 'h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900';
     $ids = $chargements->pluck('id')->values();
@@ -75,7 +75,7 @@
                                 <span class="relative inline-block">{{ $done }} / {{ $tot }} ligne{{ $tot > 1 ? 's' : '' }}
                                 <span class="absolute start-0 top-full mt-0.5 block h-1.5 w-20 rounded-full bg-gray-200"><span class="block h-1.5 rounded-full bg-[#ffcc00]" style="width: {{ $tot ? round($done / $tot * 100) : 0 }}%"></span></span></span>
                             </td>
-                            <td class="px-2 xl:px-2 xl:px-3 py-4 text-sm"><span class="whitespace-nowrap px-2 py-1 rounded-full text-xs font-semibold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span></td>
+                            <td class="px-2 xl:px-2 xl:px-3 py-4 text-sm"><span class="whitespace-nowrap px-2 py-1 rounded-md text-xs font-bold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span></td>
                             <td class="px-2 xl:px-2 xl:px-3 py-4 text-right text-sm whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <button type="button" wire:click="delete({{ $bc->id }})" wire:confirm="Supprimer {{ $bc->numero }} ?{{ $bc->bon_livraison_id ? ' Il ne sera pas recréé pour ce bon de livraison.' : '' }}" class="p-1 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
@@ -99,7 +99,7 @@
                 <div class="p-4 bg-[#ffe680]" wire:key="bc-m-{{ $bc->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <label class="flex items-center gap-3"><input type="checkbox" class="{{ $cb }}" :checked="sel.includes({{ $bc->id }})" @change="toggle({{ $bc->id }})"><span class="font-semibold text-gray-900">{{ $bc->numero }}</span></label>
-                        <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span>
+                        <span class="px-2 py-1 rounded-md text-xs font-bold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span>
                     </div>
                     <div class="mt-1 text-sm text-gray-600">{{ $bl?->numero }} · {{ $bl?->client ? \App\Support\SalesLists::clientLabel($bl->client) : '' }} <span class="text-xs text-gray-400">{{ $bc->date?->format('d/m/Y') }} · {{ $done }}/{{ $tot }} chargée(s)</span>
                         @if ($bc->chauffeur || $bc->vehicule || $bc->commercial)<span class="block text-xs text-gray-500">{{ implode(' · ', array_filter([$bc->chauffeur, $bc->vehicule, $bc->commercial ? 'Commercial : '.$bc->commercial : null])) }}</span>@endif</div>

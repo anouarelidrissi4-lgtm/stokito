@@ -148,6 +148,18 @@ class SalesListsTest extends TestCase
         $this->get(route('bons-de-chargement.pdf-periode', ['dateStart' => '2020-01-01', 'dateEnd' => '2020-01-02']))->assertNotFound();
     }
 
+    public function test_dossier_clients_can_be_printed_with_the_search(): void
+    {
+        $this->companyUser('MA');
+        $this->client('Durand');
+        $this->client('Martin');
+        $this->facture(160, '2026-11-02', 'FAC-00001');
+
+        Livewire::test(\App\Livewire\DossierClients\Index::class)->assertSee('dossier-clients/imprimer', false)->assertSee('Imprimer');
+        $this->get(route('dossier-clients.print'))->assertOk()->assertSee('Dossier clients')->assertSee('Durand')->assertSee('Martin');
+        $this->get(route('dossier-clients.print', ['search' => 'Martin']))->assertOk()->assertSee('Martin')->assertDontSee('Durand');
+    }
+
     public function test_edit_and_delete_payment_keep_treasury_and_invoice_right(): void
     {
         $this->companyUser('FR');

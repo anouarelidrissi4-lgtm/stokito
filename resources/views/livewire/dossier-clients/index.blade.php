@@ -6,9 +6,7 @@
     </div>
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="sp-band p-4 border-b border-gray-200">
-            <x-search-input type="search" placeholder="Nom, prénom, code client ou téléphone…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm" />
-        </div>
+        <x-list-toolbar :print-url="$printUrl" :dates="false" placeholder="Nom, prénom, code client ou téléphone…" />
         <div class="divide-y divide-gray-100">
             @forelse ($clients as $client)
                 <a href="{{ route('dossier-clients.show', $client->id) }}" wire:navigate wire:key="dc-{{ $client->id }}" class="flex items-center justify-between gap-4 px-4 sm:px-6 py-3.5 hover:bg-gray-50">

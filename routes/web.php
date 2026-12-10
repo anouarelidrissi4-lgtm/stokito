@@ -507,7 +507,7 @@ Route::middleware(['auth'])->group(function () {
     // printable sales lists (2026-11-26), same filters as the screen
     foreach (['devis' => ['devis', 'devis_consulter'], 'bon-livraisons' => ['bl', 'bl_consulter'], 'factures' => ['factures', 'factures_consulter'],
               'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients'],
-              'bons-de-chargement' => ['chargements', 'bons_chargement']] as $prefix => [$listType, $perm]) {
+              'bons-de-chargement' => ['chargements', 'bons_chargement'], 'dossier-clients' => ['dossiers', 'dossier_client']] as $prefix => [$listType, $perm]) {
         Route::get($prefix.'/imprimer', function (\Illuminate\Http\Request $request) use ($listType, $perm, $prefix) {
             abort_unless(auth()->user()->hasPermission($perm), 403);
             abort_if($listType === 'chargements' && ! \App\Models\Societe::current()->bons_chargement_enabled, 403);

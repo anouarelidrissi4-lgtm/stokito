@@ -4,8 +4,8 @@
     $bls = $bl ? collect([$bl]) : $bc->bonLivraisons;      // manual slip: several delivery notes
     $clients = $bls->map(fn ($b) => $b->client ? \App\Support\SalesLists::clientLabel($b->client) : null)->filter()->unique()->implode(', ');
     $labels = \App\Models\BonDeChargement::STATUTS;
-    $badge = ['preparation' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700', 'livre' => 'bg-zinc-900 text-white'];
-    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-[#ffcc00]/30 text-zinc-900', 'charge' => 'bg-green-100 text-green-700', 'surcharge' => 'bg-red-100 text-red-700'];
+    $badge = ['preparation' => 'bg-[#c62828] text-white', 'partiel' => 'bg-[#f5b301] text-zinc-900', 'charge' => 'bg-[#168a5b] text-white', 'livre' => 'bg-zinc-900 text-white'];
+    $lineBadge = ['a_charger' => 'bg-[#c62828] text-white', 'partiel' => 'bg-[#f5b301] text-zinc-900', 'charge' => 'bg-[#168a5b] text-white', 'surcharge' => 'bg-[#d92d20] text-white'];
     $lineLabel = \App\Models\BonChargementLigne::STATUTS;
     $field = 'w-full rounded-md border-gray-300 text-sm';
 @endphp
@@ -14,7 +14,7 @@
     <div class="mt-1 mb-5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
             <h1 class="text-2xl font-bold text-gray-900">{{ $bc->numero }}</h1>
-            <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span>
+            <span class="px-2 py-1 rounded-md text-xs font-bold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('bons-de-chargement.pdf', $bc->id) }}" target="_blank" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-gray-800 hover:border-zinc-900"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer</a>
@@ -80,7 +80,7 @@
                                 <input wire:model.blur="charge.{{ $l->id }}" type="number" step="0.001" min="0" inputmode="decimal" class="w-32 rounded-md border-gray-300 text-sm text-end">
                                 @error('charge.'.$l->id) <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </td>
-                            <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-semibold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></td>
+                            <td class="px-4 py-3"><span class="px-2 py-1 rounded-md text-xs font-bold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span></td>
                         </tr>
                     @endforeach
                 </tbody>

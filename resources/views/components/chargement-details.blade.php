@@ -3,7 +3,7 @@
 @php
     $bls = $bc->bonLivraisons->isNotEmpty() ? $bc->bonLivraisons : collect([$bc->bonLivraison])->filter();
     $clients = $bls->map(fn ($b) => $b->client ? \App\Support\SalesLists::clientLabel($b->client) : null)->filter()->unique()->values();
-    $lineBadge = ['a_charger' => 'bg-gray-100 text-gray-600', 'partiel' => 'bg-amber-100 text-amber-800', 'charge' => 'bg-green-100 text-green-700', 'surcharge' => 'bg-red-100 text-red-700'];
+    $lineBadge = ['a_charger' => 'bg-[#c62828] text-white', 'partiel' => 'bg-[#f5b301] text-zinc-900', 'charge' => 'bg-[#168a5b] text-white', 'surcharge' => 'bg-[#d92d20] text-white'];
     $lineLabel = \App\Models\BonChargementLigne::STATUTS;
     $statutLabel = \App\Models\BonDeChargement::STATUTS[$bc->status] ?? $bc->status;
 @endphp
@@ -47,7 +47,7 @@
                         <td class="px-3 py-2 text-center whitespace-nowrap text-zinc-600">{{ $l->unite ?: '—' }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</td>
                         <td class="px-3 py-2 text-center whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span>
+                            <span class="px-2 py-0.5 rounded-md text-xs font-bold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span>
                             <span class="block mt-0.5 text-xs text-zinc-500 tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_chargee) }} / {{ \App\Support\Fmt::qty($l->quantite_commandee) }}</span>
                         </td>
                     </tr>

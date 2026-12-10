@@ -137,6 +137,11 @@ class SalesLists
 
                 return ['Factures' => (string) (clone $q)->count(), 'Total TTC' => Fmt::money($ttc), 'Encaissé' => Fmt::money($paye), 'Reste à encaisser' => Fmt::money(max(0, $ttc - $paye - $avoirs))];
             })(),
+            'dossiers' => (function () use ($f) {
+                $soldes = self::dossiersClients((string) ($f['search'] ?? ''))->map(fn ($c) => $c->solde());
+
+                return ['Clients' => (string) $soldes->count(), 'Total dû par les clients' => Fmt::money($soldes->filter(fn ($v) => $v > 0)->sum())];
+            })(),
             'chargements' => (function () use ($f) {
                 $q = self::chargements($f)->reorder();
 
@@ -180,6 +185,8 @@ class SalesLists
                 self::devis($f)->get()->map(fn ($d) => [$d->numero, $client($d->client), $d->date?->format('d/m/Y'), $d->valid_until?->format('d/m/Y') ?? '—', Fmt::status($d->status), $money($d->total_ttc)])->all()],
             'bl' => ['Liste des bons de livraison', ['N°', 'Client', 'Date', 'Statut', 'Facture', ['Total', 'r']],
                 self::bonLivraisons($f)->get()->map(fn ($b) => [$b->numero, $client($b->client), $b->date?->format('d/m/Y'), Fmt::status($b->status), $b->facture?->numero ?? '—', $money($b->total)])->all()],
+            'dossiers' => ['Dossier clients', ['Code', 'Client', 'Téléphone', ['Solde', 'r']],
+                self::dossiersClients((string) ($f['search'] ?? ''))->map(fn ($c) => [$c->code ?? '—', self::clientLabel($c), $c->phone ?: '—', $money($c->solde())])->all()],
             'chargements' => ['Liste des bons de chargement', ['N°', 'BL', 'Client', 'Date', 'Chauffeur', 'Véhicule', 'Commercial', 'Chargement', 'Statut'],
                 self::chargements($f)->get()->map(function ($b) {
                     $bl = $b->bonLivraison ?? $b->bonLivraisons->first();
@@ -225,6 +232,15 @@ class SalesLists
                     ['Encours total', 'r'], ['Solde disponible', 'r'], 'Statut'], $rows];
             })(),
         };
+    }
+
+    /** the clients of « Dossier clients » (search also reads the phone), with their balance */
+    public static function dossiersClients(string $search = '')
+    {
+        $s = trim($search);
+
+        return Client::query()->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")
+            ->orWhere('code', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))->orderBy('name')->get();
     }
 
     public static function soldesClients(string $search = '')
