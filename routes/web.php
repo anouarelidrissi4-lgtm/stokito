@@ -873,6 +873,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('projets', \App\Livewire\Projects\Index::class)->name('projects.index');
     Route::get('inscriptions', \App\Livewire\Inscriptions\Index::class)->name('inscriptions.index');
     Route::get('prospects', \App\Livewire\Prospects\Index::class)->name('prospects.index');
+    Route::get('cheques-formats', \App\Livewire\Cheques\Formats::class)->name('cheques.formats');
 
     Route::get('blog-admin', \App\Livewire\BlogAdmin\Index::class)->name('blog-admin.index');
     Route::get('blog-admin/create', \App\Livewire\BlogAdmin\Form::class)->name('blog-admin.create');

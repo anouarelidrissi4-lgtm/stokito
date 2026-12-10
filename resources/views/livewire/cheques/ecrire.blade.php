@@ -162,6 +162,17 @@
                 </div>
             @endif
 
+            @if ($formatStatut)
+                <p class="mt-2 text-xs {{ ['perso' => 'text-green-700', 'verifie' => 'text-green-700', 'approximatif' => 'text-amber-700', 'generique' => 'text-zinc-500'][$formatStatut] }}" data-sp="format-statut">
+                    @switch ($formatStatut)
+                        @case ('perso') ✓ Votre réglage enregistré pour cette banque est utilisé. @break
+                        @case ('verifie') ✓ Format vérifié par Stokito pour cette banque. @break
+                        @case ('approximatif') Format approximatif pour cette banque : faites un essai sur une feuille blanche avant d’imprimer sur le vrai chèque, puis ajustez dans « Réglage ». @break
+                        @default Format générique : réglez les zones dans « Réglage » avec un chèque vierge de votre banque.
+                    @endswitch
+                </p>
+            @endif
+
             @if ($reglage)
                 <div class="bg-white shadow rounded-lg p-4 space-y-4">
                     <p class="text-sm text-gray-600">Glissez les zones sur le chèque ci-dessus (ou flèches du clavier : 0,5 mm). Pour voir les vraies cases de votre banque, ajoutez une photo ou un scan d’un chèque vierge, recadré exactement aux bords.</p>
@@ -194,6 +205,9 @@
                         </div>
                     @endunless
                     <div class="flex flex-wrap justify-end gap-2">
+                        @if ($modele)
+                            <button type="button" @if (! $dejaPartage) wire:click="partager" wire:confirm="Envoyer vos positions (sans la photo) à Stokito ? Si elles sont validées, elles serviront de point de départ à tous les clients de cette banque." @else disabled @endif class="h-10 px-4 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-700 disabled:opacity-60" title="Envoie le dernier réglage enregistré">{{ $dejaPartage ? 'Réglage envoyé, en attente' : 'Partager mon réglage' }}</button>
+                        @endif
                         <button type="button" wire:click="positionsParDefaut" class="h-10 px-4 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-700">Positions de départ</button>
                         <button type="button" wire:click="enregistrerModele" wire:loading.attr="disabled" wire:target="photo,enregistrerModele" class="h-10 px-5 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer le réglage</button>
                     </div>

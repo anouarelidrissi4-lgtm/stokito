@@ -480,6 +480,23 @@ class Ecrire extends Component
         }
     }
 
+    /** sends the saved layout (positions only, never the photo) to the owner, who validates it for every client */
+    public function partager(): void
+    {
+        $m = $this->modele();
+        if (! $m || trim($this->banque) === '') {
+            session()->flash('error', 'Enregistrez d’abord votre réglage pour cette banque, puis partagez-le.');
+
+            return;
+        }
+        $user = auth()->user();
+        \App\Models\ChequeFormat::updateOrCreate(
+            ['projet_source' => $user->project_id, 'banque' => $m->banque, 'statut' => 'en_attente'],
+            ['largeur' => $m->largeur, 'hauteur' => $m->hauteur, 'champs' => $m->champs, 'user_id' => $user->id]
+        );
+        session()->flash('success', 'Merci ! Votre réglage pour '.$m->banque.' a été envoyé pour vérification (la photo n’est jamais envoyée).');
+    }
+
     // ---------------------------------------------------------------- screen
 
     protected function apercu(): array
@@ -505,6 +522,8 @@ class Ecrire extends Component
             'zones' => $champs,
             'decor' => ChequeLayout::decor($champs, (float) $this->largeur, (float) $this->hauteur, $societe->currency, trim($this->banque)),
             'modele' => $m,
+            'formatStatut' => trim($this->banque) === '' ? '' : ($m ? 'perso' : ChequeLayout::statutFormat(trim($this->banque))),
+            'dejaPartage' => $m && \App\Models\ChequeFormat::where('projet_source', auth()->user()->project_id)->where('banque', $m->banque)->where('statut', 'en_attente')->exists(),
             'photoUrl' => $m?->photo_path ? route('cheques.photo', $m->id).'?v='.$m->updated_at?->timestamp : null,
             'banques' => $this->banques(),
             'beneficiaires' => Fournisseur::orderBy('name')->pluck('name'),

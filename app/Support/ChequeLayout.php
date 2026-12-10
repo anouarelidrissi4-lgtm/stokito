@@ -137,6 +137,9 @@ class ChequeLayout
         if ($banque === '') {
             return null;
         }
+        if ($partage = self::formatPartage($banque)) {
+            return $partage;
+        }
         foreach (self::MODELES_MA as $m) {
             if (preg_match($m['re'], $banque)) {
                 return $m;
@@ -144,6 +147,26 @@ class ChequeLayout
         }
 
         return preg_match('/(^|[^a-z])bp([^a-z]|$)/iu', $banque) ? self::MODELES_MA[0] : null;
+    }
+
+    /** the layout the owner validated for this bank (sent by a client), if any */
+    protected static function formatPartage(string $banque): ?array
+    {
+        try {
+            $f = \App\Models\ChequeFormat::where('statut', 'valide')->whereRaw('lower(banque) = ?', [mb_strtolower($banque)])->latest('valide_at')->first();
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $f ? ['largeur' => (float) $f->largeur, 'hauteur' => (float) $f->hauteur, 'champs' => $f->champs, 'verifie' => true] : null;
+    }
+
+    /** verifie (validated by the owner), approximatif (FastCheque numbers) or generique (nothing known about this bank) */
+    public static function statutFormat(string $banque): string
+    {
+        $m = self::modele($banque);
+
+        return $m === null ? 'generique' : (($m['verifie'] ?? false) ? 'verifie' : 'approximatif');
     }
 
     /** the starting positions of a bank's cheque */
