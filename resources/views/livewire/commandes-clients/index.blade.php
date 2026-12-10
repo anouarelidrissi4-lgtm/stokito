@@ -74,4 +74,8 @@
 
         <x-scroll-more :list="$commandes" />
     </div>
+
+    <div class="mt-3 rounded-lg overflow-hidden bg-white shadow print:hidden">
+        <x-today-hint :start="$dateStart" :end="$dateEnd" today="Commandes d’aujourd’hui" every="Toutes les commandes, toutes dates." see-all="Voir toutes les commandes" />
+    </div>
 </div>

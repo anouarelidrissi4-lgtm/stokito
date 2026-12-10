@@ -10,6 +10,7 @@ class Index extends Component
 {
     use \App\Livewire\Concerns\DeletesSelection;
     use \App\Livewire\Concerns\FiltresDocuments;
+    use \App\Livewire\Concerns\OpensOnToday;   // opens on today's orders, other days with Du / Au (2026-12-10)
 
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
     use \App\Livewire\Concerns\TogglesDetails;
@@ -25,7 +26,8 @@ class Index extends Component
     public function resetFilters(): void
     {
         $this->resetFiltresDocuments();
-        $this->reset(['search', 'dateStart', 'dateEnd', 'statut']);
+        $this->reset(['search', 'statut']);
+        $this->showToday();
         $this->resetPage();
     }
 

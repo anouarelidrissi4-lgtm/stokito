@@ -109,6 +109,7 @@ class Form extends Component
             }
         });
         session()->flash('success', 'Commande enregistrée.');
+        session()->flash('list_day', \Illuminate\Support\Carbon::parse($this->date)->format('Y-m-d'));   // the list opens on that day
 
         return $this->redirect(route('commandes-clients.index'), navigate: true);
     }
