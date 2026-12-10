@@ -70,7 +70,7 @@ class CommandeFournisseurPaymentsTest extends TestCase
         $p = Product::create(['name' => 'Fer 12', 'reference' => 'F12', 'purchase_price' => 5, 'sale_price' => 10, 'stock_qty' => 100, 'unit' => 'piece']);
 
         $lw = Livewire::test(\App\Livewire\BonLivraisons\Form::class)
-            ->assertSee('Ajouter un règlement')
+            ->assertSee('Chèque / Effet')->assertSee('Espèces / Virement / Versement / Transfert cash')
             ->call('openPayment', 'versement')->assertSet('payGroup', 'cash')->assertSet('payMode', 'versement')
             ->set('payMontant', 40)->call('addPayment')
             ->call('editPayment', 0)->assertSet('payMontant', 40.0)->set('payMontant', 55)->set('payNotes', 'au dépôt')->call('addPayment')

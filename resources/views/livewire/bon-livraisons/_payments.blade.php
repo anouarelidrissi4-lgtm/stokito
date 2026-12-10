@@ -16,27 +16,21 @@
     if ($payMode && ! isset($modes[$payMode])) {
         $modes[$payMode] = \App\Support\SalesLists::MODES[$payMode] ?? $payMode;   // an older payment edited here keeps its mode
     }
-    // 2026-11-27: one small button; the payment types show only after a click
-    $choices = ['especes' => 'Espèces', 'virement' => 'Virement', 'versement' => 'Versement', 'transfert' => 'Transfert cash', 'cheque' => 'Chèque', 'effet' => 'Effet'];
     $editing = $payEditKey !== null;
 @endphp
-<div id="reglements" class="rounded-xl border border-gray-200 bg-white" x-data="{ choose: false }" @if (request()->query('regler')) x-init="setTimeout(() => $el.scrollIntoView({ block: 'start' }), 200)" @endif>
+<div id="reglements" class="rounded-xl border border-gray-200 bg-white" @if (request()->query('regler')) x-init="setTimeout(() => $el.scrollIntoView({ block: 'start' }), 200)" @endif>
     <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
         <div>
             <h3 class="font-semibold text-gray-900">Règlements</h3>
             <p class="text-xs text-gray-500">{{ $payments ? 'Chaque règlement est enregistré tout de suite.' : ($payLater ?? 'Ils seront enregistrés avec le bon de livraison.') }}</p>
         </div>
-        <button type="button" @click="choose = ! choose" :aria-expanded="choose" data-sp="pay-add" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">
-            <x-sp-icon name="plus" class="w-4 h-4" /> Ajouter un règlement
-        </button>
-    </div>
-    <div x-show="choose" x-cloak class="px-4 py-3 border-b border-gray-200 bg-gray-50">
-        <p class="text-xs font-medium text-gray-500 mb-2">Type de règlement</p>
-        <div class="flex flex-wrap gap-2">
-            @foreach ($choices as $k => $l)
-                <button type="button" wire:click="openPayment('{{ $k }}')" @click="choose = false"
-                    class="h-9 px-3 rounded-lg text-sm font-semibold border {{ in_array($k, ['cheque', 'effet'], true) ? 'border-[#e6b800] bg-[#ffcc00]/25 text-zinc-900 hover:bg-[#ffcc00]/50' : 'border-[#16a34a]/40 bg-white text-[#15803d] hover:bg-green-50' }}">{{ $l }}</button>
-            @endforeach
+        <div class="flex w-full sm:w-auto flex-col sm:flex-row gap-2">
+            <button type="button" wire:click="openPayment('cash')" data-sp="pay-add" class="inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg bg-[#16a34a] text-white text-sm font-semibold text-center hover:bg-[#15803d]">
+                <x-sp-icon name="plus" class="w-4 h-4 shrink-0" /> Espèces / Virement / Versement / Transfert cash
+            </button>
+            <button type="button" wire:click="openPayment('papier')" data-sp="pay-add-papier" class="inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">
+                <x-sp-icon name="plus" class="w-4 h-4 shrink-0" /> Chèque / Effet
+            </button>
         </div>
     </div>
 
@@ -117,7 +111,7 @@
                         </td>
                         <td class="px-2 sm:px-4 py-2.5 text-end font-semibold tabular-nums whitespace-nowrap">{{ $money($r['montant']) }}</td>
                         <td class="ps-0 pe-1 sm:px-2 py-2.5 text-end whitespace-nowrap">
-                            <button type="button" wire:click="editPayment({{ $r['key'] }})" data-sp="pay-edit" class="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633] align-middle" title="Modifier"><x-sp-icon name="pencil" class="w-3.5 h-3.5" />Modifier</button>
+                            <button type="button" wire:click="editPayment({{ $r['key'] }})" data-sp="pay-edit" class="p-1 sm:p-1.5 rounded text-[#16a34a] hover:bg-green-50 align-middle" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
                             <button type="button" wire:click="removePayment({{ $r['key'] }})" wire:confirm="Supprimer ce règlement ?" class="p-1 sm:p-1.5 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                         </td>
                     </tr>
