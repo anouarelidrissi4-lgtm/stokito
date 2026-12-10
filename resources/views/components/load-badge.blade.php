@@ -11,9 +11,9 @@
 @if ($bas)
     {{-- in the delivery note list: the badge on the row's line, level with the invoice badge; the quantity hangs under it (2026-12-08) --}}
     <span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap {{ $color }}">{{ $label }}</span>
-    <span class="absolute start-1/2 top-full mt-0.5 -translate-x-1/2 rtl:translate-x-1/2 text-[11px] text-zinc-500 tabular-nums whitespace-nowrap">{{ $q($done) }} / {{ $q($total) }}{{ $unit ? ' '.$unit : '' }}</span>
+    <span class="absolute start-1/2 top-full mt-0.5 -translate-x-1/2 rtl:translate-x-1/2 text-[11px] text-zinc-500 tabular-nums whitespace-nowrap">{{ $q($done) }} / {{ $q($total) }}{{ $unit ? ' '.\App\Support\Units::short($unit) : '' }}</span>
 @else
     <span class="rounded-md px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap {{ $color }}">{{ $label }}</span>
-    <span class="text-[11px] text-zinc-500 tabular-nums whitespace-nowrap">{{ $q($done) }} / {{ $q($total) }}{{ $unit ? ' '.$unit : '' }}</span>
+    <span class="text-[11px] text-zinc-500 tabular-nums whitespace-nowrap">{{ $q($done) }} / {{ $q($total) }}{{ $unit ? ' '.\App\Support\Units::short($unit) : '' }}</span>
 @endif
 </{{ $href ? 'a' : 'span' }}>

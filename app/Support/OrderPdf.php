@@ -24,7 +24,7 @@ class OrderPdf
             'status' => null,
             'partyLabel' => 'Client',
             'party' => $doc->client,
-            'items' => $doc->items->map(fn ($i) => ['name' => $i->product->name ?? '-', 'unit' => $i->product->unit ?? '', 'quantity' => $i->quantity,
+            'items' => $doc->items->map(fn ($i) => ['name' => $i->product->name ?? '-', 'unit' => \App\Support\Units::short($i->product->unit ?? ''), 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price, 'tva_rate' => $i->tva_rate, 'total' => $i->total]),
             'showPrices' => true,
             'totals' => ['brut' => $doc->total_ht, 'remise' => 0, 'ht' => $doc->total_ht, 'tva_rate' => $groups[0]['rate'] ?? 0, 'groups' => $groups, 'ttc' => $doc->total],

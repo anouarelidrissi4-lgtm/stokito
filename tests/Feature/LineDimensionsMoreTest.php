@@ -52,6 +52,23 @@ class LineDimensionsMoreTest extends TestCase
         $this->get(route('factures-achat.pdf', $fa->id))->assertOk();
     }
 
+    public function test_lists_show_pieces_by_length_with_the_short_unit(): void
+    {
+        $this->assertSame(['ml', 'm²', 'm³', 'Unité', 'kg'], array_map([Units::class, 'short'], ['Mètre Linéaire', 'Mètre Carré', 'Mètre Cube', 'Unité', 'kg']));
+        $this->assertSame('10 × 6 m = 60 ml', Units::qtyText((object) ['quantity' => 60, 'nombre' => 10, 'longueur' => 6, 'largeur' => null], 'Mètre Linéaire'));
+        $this->assertSame('4 × 3 m × 1,25 m = 15 m²', Units::qtyText((object) ['quantity' => 15, 'nombre' => 4, 'longueur' => 3, 'largeur' => 1.25], 'Mètre Carré'));
+        $this->assertSame('12,5 ml', Units::qtyText((object) ['quantity' => 12.5, 'nombre' => null, 'longueur' => null, 'largeur' => null], 'Mètre Linéaire'));
+
+        $this->companyUser('MA');
+        $c = $this->client('Martin');
+        $p = $this->tube();
+        Livewire::test(\App\Livewire\BonLivraisons\Form::class)->set('client_id', $c->id)
+            ->set('items.0.product_id', $p->id)->set('items.0.nombre', 10)->call('save')->assertHasNoErrors();
+        Livewire::test(\App\Livewire\BonLivraisons\Index::class)->assertSee('10 × 6 m = 60 ml')->assertDontSee('Mètre Linéaire');
+        $bl = \App\Models\BonLivraison::sole();
+        $this->get(route('bon-livraisons.pdf', ['bonLivraisonId' => $bl->id, 'voir' => 1]))->assertOk();
+    }
+
     public function test_loading_slip_shows_the_pieces(): void
     {
         $this->companyUser('MA');

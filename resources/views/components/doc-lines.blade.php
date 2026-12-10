@@ -24,7 +24,7 @@
                 @endphp
                 <tr>
                     <td class="py-3 pe-3">{{ $it->product?->name ?? $it->designation ?? '—' }}</td>
-                    <td class="px-3 py-3 text-end whitespace-nowrap tabular-nums">{{ $q($it->quantity) }} {{ $it->product?->unit }}</td>
+                    <td class="px-3 py-3 text-end whitespace-nowrap tabular-nums">{{ \App\Support\Units::qtyText($it, $it->product?->unit) }}</td>
                     <td class="px-3 py-3 text-end whitespace-nowrap tabular-nums">{{ $money($it->unit_price) }}</td>
                     <td class="px-3 py-3 text-center whitespace-nowrap text-zinc-500">{{ $discount !== '' ? $discount : '—' }}</td>
                     <td class="px-3 py-3 text-end whitespace-nowrap tabular-nums font-semibold">{{ $money($total) }}</td>

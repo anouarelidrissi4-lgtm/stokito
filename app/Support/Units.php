@@ -56,6 +56,27 @@ class Units
         return ['nombre' => $f($m[1]), 'longueur' => $f($m[2]), 'largeur' => isset($m[3]) ? $f($m[3]) : ''];
     }
 
+    /** Short form shown in lists and on documents (2026-12-10): « Mètre Linéaire » -> ml; the other units stay as they are. */
+    public static function short(?string $unit): string
+    {
+        return match (self::key($unit)) {
+            'metre lineaire' => 'ml',
+            'metre carre' => 'm²',
+            'metre cube' => 'm³',
+            default => trim((string) $unit),
+        };
+    }
+
+    /** « 10 × 6 m = 60 ml » for a line typed as pieces x length, « 60 ml » for a plain quantity. */
+    public static function qtyText(object $line, ?string $unit): string
+    {
+        $q = rtrim(rtrim(number_format((float) $line->quantity, 3, ',', ' '), '0'), ',');
+        $u = trim($q.' '.self::short($unit));
+        $d = self::detail($line);
+
+        return $d ? $d.' = '.$u : $u;
+    }
+
     /** same key = same unit */
     public static function key(?string $u): string
     {

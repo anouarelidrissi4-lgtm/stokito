@@ -41,7 +41,7 @@
             @if ($prices)
                 <tr><td>&nbsp;&nbsp;{{ \App\Support\Fmt::qty($i->quantity) }} x {{ $money($i->unit_price) }}@if ($i->remiseLabel()) ({{ $i->remiseLabel() }})@endif</td><td class="r">{{ $money($i->net()) }}</td></tr>
             @else
-                <tr><td colspan="2">&nbsp;&nbsp;Quantité : {{ \App\Support\Fmt::qty($i->quantity) }} {{ $i->product->unit ?? '' }}</td></tr>
+                <tr><td colspan="2">&nbsp;&nbsp;Quantité : {{ \App\Support\Fmt::qty($i->quantity) }} {{ \App\Support\Units::short($i->product->unit ?? '') }}</td></tr>
             @endif
         @endforeach
     </table>

@@ -75,7 +75,7 @@
                         <tr wire:key="l-{{ $l->id }}">
                             <td class="px-4 py-3 font-medium text-gray-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-gray-500">{{ $l->detail }}</span>@endif</td>
                             <td class="px-4 py-3 text-end tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_commandee) }}</td>
-                            <td class="px-4 py-3 text-gray-500">{{ $l->unite ?: '—' }}</td>
+                            <td class="px-4 py-3 text-gray-500">{{ \App\Support\Units::short($l->unite) ?: '—' }}</td>
                             <td class="px-4 py-3">
                                 <input wire:model.blur="charge.{{ $l->id }}" type="number" step="0.001" min="0" inputmode="decimal" class="w-32 rounded-md border-gray-300 text-sm text-end">
                                 @error('charge.'.$l->id) <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror

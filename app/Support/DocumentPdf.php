@@ -26,7 +26,7 @@ class DocumentPdf
             'party' => $devis->client,
             'items' => $devis->items->map(fn ($i) => [
                 'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
-                'unit' => $i->product->unit ?? '',
+                'unit' => \App\Support\Units::short($i->product->unit ?? ''),
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'tva_rate' => $i->tva_rate ?? $devis->tva_rate,
@@ -71,7 +71,7 @@ class DocumentPdf
             'party' => $facture->client,
             'items' => $facture->items->map(fn ($i) => [
                 'name' => (($i->product->name ?? $i->designation ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
-                'unit' => $i->product->unit ?? '',
+                'unit' => \App\Support\Units::short($i->product->unit ?? ''),
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'tva_rate' => $i->tva_rate ?? $facture->tva_rate,
@@ -169,7 +169,7 @@ class DocumentPdf
             'party' => $commande->fournisseur,
             'items' => $commande->items->map(fn ($i) => [
                 'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
-                'unit' => $i->product->unit ?? '',
+                'unit' => \App\Support\Units::short($i->product->unit ?? ''),
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'total' => $i->total,
@@ -204,7 +204,7 @@ class DocumentPdf
             'party' => $bl->client,
             'items' => $bl->items->map(fn ($i) => [
                 'name' => (($i->product->name ?? '-').($societe->show_ref_bl && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($prices && $i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
-                'unit' => $i->product->unit ?? '',
+                'unit' => \App\Support\Units::short($i->product->unit ?? ''),
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'tva_rate' => $i->tva_rate ?? $bl->tva_rate,

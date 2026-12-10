@@ -44,7 +44,7 @@
                     <tr>
                         <td class="px-3 py-2 font-medium text-zinc-900">{{ $l->designation }}@if ($l->detail)<span class="block text-xs font-normal text-zinc-500">{{ $l->detail }}</span>@endif</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::qty($l->quantite_commandee) }}</td>
-                        <td class="px-3 py-2 text-center whitespace-nowrap text-zinc-600">{{ $l->unite ?: '—' }}</td>
+                        <td class="px-3 py-2 text-center whitespace-nowrap text-zinc-600">{{ \App\Support\Units::short($l->unite) ?: '—' }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-semibold">{{ \App\Support\Fmt::qty($l->quantite_chargee) }}</td>
                         <td class="px-3 py-2 text-center whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded-md text-xs font-bold {{ $lineBadge[$st] }}">{{ $lineLabel[$st] }}</span>

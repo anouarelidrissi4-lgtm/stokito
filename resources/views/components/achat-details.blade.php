@@ -48,7 +48,7 @@
                             <span class="font-medium text-zinc-900">{{ $it->product?->name ?? '—' }}</span>
                             @if ($it->product?->reference)<span class="block text-xs text-zinc-400">{{ $it->product->reference }}</span>@endif
                         </td>
-                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ rtrim(rtrim(number_format((float) $it->quantity, 3, ',', ' '), '0'), ',') }} {{ $it->product?->unit }}</td>
+                        <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Units::qtyText($it, $it->product?->unit) }}</td>
                         <td class="hidden sm:table-cell px-3 py-2 text-right whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($it->unit_price) }}</td>
                         <td class="px-3 py-2 text-right whitespace-nowrap tabular-nums font-medium">{{ \App\Support\Fmt::money($it->total) }}</td>
                     </tr>

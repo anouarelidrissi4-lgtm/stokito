@@ -69,7 +69,7 @@
                 <td class="c">{{ $loop->iteration }}</td>
                 <td>{{ $l->designation }}@if ($l->detail)<br><small>{{ $l->detail }}</small>@endif</td>
                 <td class="c">{{ $qty($l->quantite_commandee) }}</td>
-                <td class="c">{{ $l->unite ?: '-' }}</td>
+                <td class="c">{{ \App\Support\Units::short($l->unite) ?: '-' }}</td>
                 <td class="c"><b>{{ $qty($l->quantite_chargee) }}</b></td>
             </tr>
         @endforeach
