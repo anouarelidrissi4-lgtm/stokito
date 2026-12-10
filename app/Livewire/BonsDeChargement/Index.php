@@ -13,8 +13,33 @@ class Index extends Component
 
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
+    use \App\Livewire\Concerns\OpensOnToday;
 
     public string $search = '';
+
+    // opens on today's slips, other days with Du / Au (2026-12-10)
+    public string $dateStart = '';
+
+    public string $dateEnd = '';
+
+    public function updating($name): void
+    {
+        if (in_array($name, ['search', 'dateStart', 'dateEnd'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['search']);
+        $this->showToday();
+        $this->resetPage();
+    }
+
+    protected function filters(): array
+    {
+        return ['search' => $this->search, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd];
+    }
 
     public bool $showModal = false;
 
@@ -119,18 +144,13 @@ class Index extends Component
 
     public function render()
     {
-        $s = trim($this->search);
-        $chargements = BonDeChargement::query()
-            ->with(['bonLivraison.client', 'lignes', 'bonLivraisons.client'])
-            ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$s}%")
-                ->orWhereHas('bonLivraison', fn ($b) => $b->where('numero', 'like', "%{$s}%")
-                    ->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))))
-            ->latest('date')->latest('id')
-            ->paginate(...$this->scrollPage());
+        $chargements = \App\Support\SalesLists::chargements($this->filters())->paginate(...$this->scrollPage());
 
         return view('livewire.bons-de-chargement.index', [
             'details' => $this->detailsFor(BonDeChargement::class, ['bonLivraison.client', 'bonLivraisons.client', 'lignes']),
             'chargements' => $chargements,
+            'printUrl' => route('bons-de-chargement.print', array_filter($this->filters())),
+            'pdfUrl' => route('bons-de-chargement.pdf-periode', array_filter($this->filters())),
             'availableBonLivraisons' => $this->showModal ? BonLivraison::with('client')->orderByDesc('date')->orderByDesc('id')->limit(300)->get() : collect(),
         ])->layout('layouts.app');
     }

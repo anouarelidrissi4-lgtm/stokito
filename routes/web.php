@@ -506,9 +506,11 @@ Route::middleware(['auth'])->group(function () {
     Route::get('depenses/recurrentes/ajouter', \App\Livewire\DepensesRecurrentes\Index::class)->name('depenses.recurrentes.create');
     // printable sales lists (2026-11-26), same filters as the screen
     foreach (['devis' => ['devis', 'devis_consulter'], 'bon-livraisons' => ['bl', 'bl_consulter'], 'factures' => ['factures', 'factures_consulter'],
-              'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients']] as $prefix => [$listType, $perm]) {
+              'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients'],
+              'bons-de-chargement' => ['chargements', 'bons_chargement']] as $prefix => [$listType, $perm]) {
         Route::get($prefix.'/imprimer', function (\Illuminate\Http\Request $request) use ($listType, $perm, $prefix) {
             abort_unless(auth()->user()->hasPermission($perm), 403);
+            abort_if($listType === 'chargements' && ! \App\Models\Societe::current()->bons_chargement_enabled, 403);
             $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd', 'clientId', 'productId', 'numero', 'tarif', 'transferes']);
             [$title, $cols, $rows] = \App\Support\SalesLists::printData($listType, $f);
             $totals = match ($listType) {
@@ -856,6 +858,15 @@ Route::middleware(['auth'])->group(function () {
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.chargements', ['societe' => \App\Models\Societe::current(), 'bcs' => $bcs])
             ->stream('bons-de-chargement-'.now()->format('Y-m-d').'.pdf');
     })->name('bons-de-chargement.pdf-selection');
+    // the loading slips of the period / search shown in the list, one per page (2026-12-10)
+    Route::get('bons-de-chargement/pdf-periode', function (\Illuminate\Http\Request $request) {
+        abort_unless(auth()->user()->hasPermission('bons_chargement') && \App\Models\Societe::current()->bons_chargement_enabled, 403);
+        $bcs = \App\Support\SalesLists::chargements($request->only(['search', 'dateStart', 'dateEnd']))->reorder()->with(['lignes', 'bonLivraison.client'])->orderBy('date')->orderBy('numero')->limit(200)->get();
+        abort_if($bcs->isEmpty(), 404);
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.chargements', ['societe' => \App\Models\Societe::current(), 'bcs' => $bcs])
+            ->stream('bons-de-chargement-'.now()->format('Y-m-d').'.pdf');
+    })->name('bons-de-chargement.pdf-periode');
     Route::get('bons-de-chargement/{id}/pdf', function ($id) {
         abort_unless(auth()->user()->hasPermission('bons_chargement'), 403);
         $bc = \App\Models\BonDeChargement::with(['lignes', 'bonLivraison.client'])->findOrFail($id);

@@ -128,6 +128,26 @@ class SalesListsTest extends TestCase
         Livewire::test(\App\Livewire\ClientReports\Index::class, ['mode' => 'soldes'])->assertSee('Total avoirs')->assertSee('Bendib Test');
     }
 
+    public function test_loading_slips_open_on_today_are_filtered_by_date_and_can_be_printed(): void
+    {
+        $this->companyUser('FR');
+        \App\Models\Societe::current()->forceFill(['bons_chargement_enabled' => true])->save();
+        $today = now()->toDateString();
+        $old = now()->subDays(3)->toDateString();
+        \App\Models\BonDeChargement::create(['numero' => 'BC-AUJ', 'date' => $today, 'status' => 'preparation', 'chauffeur' => 'Hassan']);
+        \App\Models\BonDeChargement::create(['numero' => 'BC-ANC', 'date' => $old, 'status' => 'preparation', 'chauffeur' => 'Karim']);
+
+        Livewire::test(\App\Livewire\BonsDeChargement\Index::class)->assertSee('BC-AUJ')->assertDontSee('BC-ANC')
+            ->set('dateStart', '')->set('dateEnd', '')->assertSee('BC-ANC')->assertSee('BC-AUJ')
+            ->set('dateStart', $old)->set('dateEnd', $old)->assertSee('BC-ANC')->assertDontSee('BC-AUJ')
+            ->call('resetFilters')->assertSee('BC-AUJ')->assertDontSee('BC-ANC')
+            ->assertSee('Imprimer les bons')->assertSee('bons-de-chargement/imprimer', false);
+
+        $this->get(route('bons-de-chargement.print', ['dateStart' => $old, 'dateEnd' => $old]))->assertOk()->assertSee('Liste des bons de chargement')->assertSee('BC-ANC')->assertSee('Karim')->assertDontSee('BC-AUJ');
+        $this->get(route('bons-de-chargement.pdf-periode', ['dateStart' => $today, 'dateEnd' => $today]))->assertOk();
+        $this->get(route('bons-de-chargement.pdf-periode', ['dateStart' => '2020-01-01', 'dateEnd' => '2020-01-02']))->assertNotFound();
+    }
+
     public function test_edit_and_delete_payment_keep_treasury_and_invoice_right(): void
     {
         $this->companyUser('FR');

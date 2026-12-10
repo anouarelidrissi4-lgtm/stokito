@@ -15,16 +15,20 @@
             <h1 class="text-2xl font-bold text-gray-900">Bons de chargement</h1>
             <p class="mt-1 text-sm text-gray-500">Un bon de chargement est créé automatiquement avec chaque bon de livraison. Vous pouvez aussi en créer un pour plusieurs BL (un camion).</p>
         </div>
-        <button type="button" wire:click="create" data-sp="bc-add" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">
-            <x-sp-icon name="plus" class="w-4 h-4" /> Ajouter un bon de chargement
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" data-sp="bc-print-slips" title="Un bon par page, pour la période et la recherche affichées" class="sp-dl inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900">
+                <x-sp-icon name="printer" class="w-4 h-4" /> Imprimer les bons
+            </a>
+            <button type="button" wire:click="create" data-sp="bc-add" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">
+                <x-sp-icon name="plus" class="w-4 h-4" /> Ajouter un bon de chargement
+            </button>
+        </div>
     </div>
 
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="sp-band p-4 border-b border-gray-200">
-            <x-search-input type="search" placeholder="N° de chargement, N° de BL, client, code client…" class="w-full md:max-w-md rounded-md border-gray-300 text-sm" />
-        </div>
+        <x-list-toolbar :print-url="$printUrl" placeholder="N° de chargement, N° de BL, client, code client…" />
+        <x-today-hint :start="$dateStart" :end="$dateEnd" today="Bons d’aujourd’hui" every="Tous les bons, toutes dates." see-all="Voir tous les bons" />
         <div x-show="sel.length" x-cloak class="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#ffcc00]/20 border-b border-amber-300">
             <span class="text-sm font-semibold text-zinc-900" x-text="sel.length + (sel.length > 1 ? ' bons de chargement sélectionnés' : ' bon de chargement sélectionné')"></span>
             <a :href="url + '?ids=' + sel.join(',')" target="_blank" rel="noopener" class="sp-dl inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-sm font-semibold hover:bg-zinc-700">

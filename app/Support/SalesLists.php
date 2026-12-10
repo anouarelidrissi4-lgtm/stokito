@@ -85,6 +85,17 @@ class SalesLists
         return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
     }
 
+    /** loading slips (2026-12-10): number, delivery note(s), client; same Du / Au dates as the other lists */
+    public static function chargements(array $f): Builder
+    {
+        $s = trim((string) ($f['search'] ?? ''));
+        $bl = fn ($b) => $b->where('numero', 'like', "%{$s}%")->orWhereHas('client', fn ($c) => $c->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%"));
+        $q = \App\Models\BonDeChargement::query()->with(['bonLivraison.client', 'bonLivraisons.client', 'lignes'])
+            ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$s}%")->orWhereHas('bonLivraison', $bl)->orWhereHas('bonLivraisons', $bl)));
+
+        return self::dates($q, $f)->latest('date')->latest('id');
+    }
+
     public static function factures(array $f): Builder
     {
         $s = trim((string) ($f['search'] ?? ''));
@@ -126,6 +137,11 @@ class SalesLists
 
                 return ['Factures' => (string) (clone $q)->count(), 'Total TTC' => Fmt::money($ttc), 'Encaissé' => Fmt::money($paye), 'Reste à encaisser' => Fmt::money(max(0, $ttc - $paye - $avoirs))];
             })(),
+            'chargements' => (function () use ($f) {
+                $q = self::chargements($f)->reorder();
+
+                return ['Bons de chargement' => (string) (clone $q)->count(), 'À charger' => (string) (clone $q)->where('status', 'preparation')->count(), 'Chargés' => (string) (clone $q)->whereIn('status', ['charge', 'livre'])->count()];
+            })(),
             'reglements' => (function () use ($f) {
                 $q = self::reglements($f)->reorder();
 
@@ -164,6 +180,15 @@ class SalesLists
                 self::devis($f)->get()->map(fn ($d) => [$d->numero, $client($d->client), $d->date?->format('d/m/Y'), $d->valid_until?->format('d/m/Y') ?? '—', Fmt::status($d->status), $money($d->total_ttc)])->all()],
             'bl' => ['Liste des bons de livraison', ['N°', 'Client', 'Date', 'Statut', 'Facture', ['Total', 'r']],
                 self::bonLivraisons($f)->get()->map(fn ($b) => [$b->numero, $client($b->client), $b->date?->format('d/m/Y'), Fmt::status($b->status), $b->facture?->numero ?? '—', $money($b->total)])->all()],
+            'chargements' => ['Liste des bons de chargement', ['N°', 'BL', 'Client', 'Date', 'Chauffeur', 'Véhicule', 'Commercial', 'Chargement', 'Statut'],
+                self::chargements($f)->get()->map(function ($b) {
+                    $bl = $b->bonLivraison ?? $b->bonLivraisons->first();
+                    $n = $b->lignes->count();
+
+                    return [$b->numero, ($bl?->numero ?? '—').($b->bonLivraisons->count() > 1 ? ' +'.($b->bonLivraisons->count() - 1) : ''), $bl?->client ? self::clientLabel($bl->client) : '—', $b->date?->format('d/m/Y'),
+                        $b->chauffeur ?: '—', $b->vehicule ?: '—', $b->commercial ?: '—', $b->lignes->filter(fn ($l) => $l->estComplete())->count().' / '.$n.' ligne'.($n > 1 ? 's' : ''),
+                        \App\Models\BonDeChargement::STATUTS[$b->status] ?? $b->status];
+                })->all()],
             'factures' => ['Liste des factures', ['N°', 'BL', 'Client', 'Date', 'Échéance', 'Statut', ['Total TTC', 'r'], ['Reste', 'r']],
                 self::factures($f)->get()->map(fn ($x) => [$x->numero, $x->bonLivraison?->numero ?? '—', $client($x->client), $x->date?->format('d/m/Y'), $x->due_date?->format('d/m/Y') ?? '—', Fmt::status($x->status), $money($x->total_ttc), $money($x->resteAPayer())])->all()],
             'reglements' => ['Liste des règlements clients', ['Date', 'Client', 'Facture', 'Mode', 'N° chèque', ['Montant', 'r']],
