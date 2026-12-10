@@ -49,7 +49,7 @@ class ChequeLayout
     /** the starting positions of a bank's cheque */
     public static function defaut(string $banque = ''): array
     {
-        return preg_match('/populaire|chaabi|BCP|BP/iu', $banque) ? self::DEFAUT_BP : self::DEFAUT;
+        return preg_match('/populaire|chaabi|bcp/iu', $banque) || preg_match('/(^|[^a-z])bp([^a-z]|$)/iu', $banque) ? self::DEFAUT_BP : self::DEFAUT;
     }
 
     public const PAPIERS = [
