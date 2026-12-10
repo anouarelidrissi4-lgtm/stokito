@@ -15,13 +15,15 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @include('partials.analytics')
         <style>@media (max-width: 767px){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea{font-size:16px!important}}</style>
+        {{-- brand panel: full height and sticky only when the window is tall enough, otherwise the tour was shrunk until unreadable (2026-12-10) --}}
+        <style>.sp-brandpanel{position:relative;min-height:100vh}@media (min-height:840px){.sp-brandpanel{position:sticky;top:0;height:100vh}}</style>
 </head>
     {{-- industrial / dépôt style, same as the landing page (2026-11-23) --}}
     <body class="sp-guest text-zinc-900 antialiased bg-zinc-50">
         <div class="min-h-screen grid lg:grid-cols-2">
 
             {{-- left: brand panel (hidden on phones) --}}
-            <div class="hidden lg:block bg-zinc-900"><div class="flex sticky top-0 h-screen min-h-[560px] flex-col text-white p-12 overflow-hidden" style="background-image:radial-gradient(circle at 70% 62%,rgba(255,204,0,.13),transparent 55%),radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:auto,26px 26px">
+            <div class="hidden lg:block bg-zinc-900"><div class="sp-brandpanel flex flex-col text-white p-12 overflow-hidden" style="background-image:radial-gradient(circle at 70% 62%,rgba(255,204,0,.13),transparent 55%),radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:auto,26px 26px">
                 <a href="{{ url('/') }}" class="flex items-center gap-3 mt-4">
                     <span class="grid place-items-center w-10 h-10 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-6 h-6" /></span>
                     <span class="ind-h text-xl">Stokito</span>

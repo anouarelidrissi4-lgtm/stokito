@@ -43,7 +43,7 @@
 }
 </style>
 
-<svg class="ls" viewBox="0 0 560 336" role="img" aria-label="{{ __('Produit') }} → {{ __('Devis') }} → {{ __('Facture') }} → {{ __('Paiement') }}">
+<svg class="ls" viewBox="0 0 560 382" role="img" aria-label="{{ __('Produit') }} → {{ __('Devis') }} → {{ __('Facture') }} → {{ __('Paiement') }}">
     {{-- the road: dashed track, yellow progress, and a dot that runs through the four steps --}}
     <path class="road" d="M60 40H500"/>
     <path class="prog" pathLength="100" d="M60 40H500"/>
@@ -56,83 +56,83 @@
     <g class="nd" style="--d:0s" transform="translate(60 40)">
         <circle class="c" r="28"/>
         <g class="i" transform="translate(-14 -14) scale(1.1667)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></g>
-        <text y="54" text-anchor="middle" font-size="13" font-weight="600" fill="#a1a1aa">{{ __('Produit') }}</text>
+        <text y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#d4d4d8">{{ __('Produit') }}</text>
     </g>
     {{-- 2 quote --}}
     <g class="nd" style="--d:2s" transform="translate(207 40)">
         <circle class="c" r="28"/>
         <g class="i" transform="translate(-14 -14) scale(1.1667)"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5"/></g>
-        <text y="54" text-anchor="middle" font-size="13" font-weight="600" fill="#a1a1aa">{{ __('Devis') }}</text>
+        <text y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#d4d4d8">{{ __('Devis') }}</text>
     </g>
     {{-- 3 invoice --}}
     <g class="nd" style="--d:4s" transform="translate(353 40)">
         <circle class="c" r="28"/>
         <g class="i" transform="translate(-14 -14) scale(1.1667)"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></g>
-        <text y="54" text-anchor="middle" font-size="13" font-weight="600" fill="#a1a1aa">{{ __('Facture') }}</text>
+        <text y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#d4d4d8">{{ __('Facture') }}</text>
     </g>
     {{-- 4 payment --}}
     <g class="nd" style="--d:6s" transform="translate(500 40)">
         <circle class="c" r="28"/>
         <g class="i" transform="translate(-14 -14) scale(1.1667)"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z M8 12.5l2.7 2.7L16 9.5"/></g>
-        <text y="54" text-anchor="middle" font-size="13" font-weight="600" fill="#a1a1aa">{{ __('Paiement') }}</text>
+        <text y="60" text-anchor="middle" font-size="16" font-weight="700" fill="#d4d4d8">{{ __('Paiement') }}</text>
     </g>
 
     {{-- stock card --}}
     <g transform="translate(0 124)"><g class="bob" style="--b:0s">
-        <rect class="card" width="176" height="170" rx="14"/>
-        <rect x="14" y="14" width="22" height="22" rx="7" fill="#ffcc00"/>
-        <g class="k" transform="translate(17.5 17.5) scale(.625)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></g>
-        <text x="46" y="29.5" font-size="11.5" fill="#a1a1aa">{{ __('Stock') }} · FER-RD-10</text>
+        <rect class="card" width="176" height="204" rx="14"/>
+        <rect x="14" y="14" width="26" height="26" rx="8" fill="#ffcc00"/>
+        <g class="k" transform="translate(18 18) scale(.7)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></g>
+        <text x="48" y="32" font-size="13" font-weight="600" fill="#d4d4d8">{{ __('Stock') }} · FER-10</text>
         @foreach ([260, 248, 231, 219] as $n => $qty)
             <g class="sv {{ $n === 0 ? 'sv1' : '' }}" style="--d:{{ $n * 3 }}s">
-                <text x="14" y="68" font-size="30" font-weight="800" fill="#fff">{{ $qty }}</text>
-                <text x="72" y="68" font-size="13" fill="#a1a1aa">{{ __('barres') }}</text>
+                <text x="14" y="82" font-size="40" font-weight="800" fill="#fff">{{ $qty }}</text>
+                <text x="94" y="82" font-size="16" fill="#d4d4d8">{{ __('barres') }}</text>
             </g>
         @endforeach
-        <rect x="14" y="80" width="148" height="8" rx="4" fill="#3f3f46"/>
-        <rect class="sbar" x="14" y="80" width="148" height="8" rx="4" fill="#ffcc00"/>
-        <path d="M14 100H162" stroke="#3f3f46" opacity=".7"/>
-        <text x="14" y="118" font-size="11.5" fill="#d4d4d8">Fer rond 12</text><text x="162" y="118" font-size="11.5" font-weight="700" fill="#fff" text-anchor="end">84</text>
-        <text x="14" y="138" font-size="11.5" fill="#d4d4d8">Ciment CPJ 35</text><text x="162" y="138" font-size="11.5" font-weight="700" fill="#fff" text-anchor="end">140</text>
-        <text x="14" y="158" font-size="11.5" fill="#d4d4d8">Peinture 25 L</text>
-        <g class="low"><rect x="98" y="146" width="64" height="16" rx="8" fill="#ffcc00" fill-opacity=".16" stroke="#ffcc00" stroke-opacity=".6"/><text x="130" y="157.2" font-size="9.5" font-weight="700" fill="#ffcc00" text-anchor="middle">{{ __('Stock bas') }}</text></g>
+        <rect x="14" y="96" width="148" height="9" rx="4.5" fill="#3f3f46"/>
+        <rect class="sbar" x="14" y="96" width="148" height="9" rx="4.5" fill="#ffcc00"/>
+        <path d="M14 120H162" stroke="#3f3f46" opacity=".7"/>
+        <text x="14" y="144" font-size="14" fill="#e4e4e7">Fer rond 12</text><text x="162" y="144" font-size="14" font-weight="700" fill="#fff" text-anchor="end">84</text>
+        <text x="14" y="168" font-size="14" fill="#e4e4e7">Ciment CPJ 35</text><text x="162" y="168" font-size="14" font-weight="700" fill="#fff" text-anchor="end">140</text>
+        <text x="14" y="192" font-size="14" fill="#e4e4e7">Peinture</text>
+        <g class="low"><rect x="104" y="178" width="58" height="20" rx="10" fill="#ffcc00" fill-opacity=".16" stroke="#ffcc00" stroke-opacity=".6"/><text x="133" y="192" font-size="11" font-weight="700" fill="#ffcc00" text-anchor="middle">{{ __('Stock bas') }}</text></g>
     </g></g>
 
     {{-- invoice card --}}
     <g transform="translate(192 124)"><g class="bob" style="--b:-2s">
-        <rect class="card" width="176" height="170" rx="14"/>
-        <rect x="14" y="14" width="22" height="22" rx="7" fill="#ffcc00"/>
-        <g class="k" transform="translate(17.5 17.5) scale(.625)"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></g>
-        <text x="46" y="29.5" font-size="11.5" fill="#a1a1aa">{{ __('Facture') }} FAC-0042</text>
-        @foreach ([[54, 96, 36, 3.7], [72, 76, 36, 4.1], [90, 88, 36, 4.5]] as [$y, $w, $w2, $d])
-            <rect class="ln" style="--d:{{ $d }}s" x="14" y="{{ $y }}" width="{{ $w }}" height="7" rx="3.5" fill="#52525b"/>
-            <rect class="ln" style="--d:{{ $d + .15 }}s" x="{{ 162 - $w2 }}" y="{{ $y }}" width="{{ $w2 }}" height="7" rx="3.5" fill="#71717a"/>
+        <rect class="card" width="176" height="204" rx="14"/>
+        <rect x="14" y="14" width="26" height="26" rx="8" fill="#ffcc00"/>
+        <g class="k" transform="translate(18 18) scale(.7)"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6"/></g>
+        <text x="48" y="32" font-size="13" font-weight="600" fill="#d4d4d8">{{ __('Facture') }} FAC-0042</text>
+        @foreach ([[62, 96, 36, 3.7], [84, 76, 36, 4.1], [106, 88, 36, 4.5]] as [$y, $w, $w2, $d])
+            <rect class="ln" style="--d:{{ $d }}s" x="14" y="{{ $y }}" width="{{ $w }}" height="9" rx="4.5" fill="#52525b"/>
+            <rect class="ln" style="--d:{{ $d + .15 }}s" x="{{ 162 - $w2 }}" y="{{ $y }}" width="{{ $w2 }}" height="9" rx="4.5" fill="#71717a"/>
         @endforeach
-        <path class="tot" style="--d:4.8s" d="M14 106H162" stroke="#3f3f46"/>
-        <text class="tot" style="--d:4.8s" x="14" y="127" font-size="11.5" fill="#a1a1aa">{{ __('Total') }}</text>
-        <text class="tot" style="--d:4.8s" x="162" y="129" font-size="17" font-weight="800" fill="#fff" text-anchor="end">1 240,00</text>
-        <g class="pending"><rect x="14" y="140" width="92" height="22" rx="11" fill="none" stroke="#52525b"/><text x="60" y="155" font-size="10.5" font-weight="600" fill="#a1a1aa" text-anchor="middle">{{ __('En attente') }}</text></g>
-        <g class="paid"><rect x="14" y="140" width="84" height="22" rx="11" fill="#ffcc00"/><path class="k" d="M25 151.5l3.5 3.5 6.5-7"/><text x="42" y="155" font-size="10.5" font-weight="800" fill="#18181b">{{ __('Payée') }}</text></g>
+        <path class="tot" style="--d:4.8s" d="M14 132H162" stroke="#3f3f46"/>
+        <text class="tot" style="--d:4.8s" x="14" y="160" font-size="14" fill="#d4d4d8">{{ __('Total') }}</text>
+        <text class="tot" style="--d:4.8s" x="162" y="162" font-size="21" font-weight="800" fill="#fff" text-anchor="end">1 240,00</text>
+        <g class="pending"><rect x="14" y="172" width="112" height="26" rx="13" fill="none" stroke="#71717a"/><text x="70" y="189.5" font-size="13" font-weight="600" fill="#d4d4d8" text-anchor="middle">{{ __('En attente') }}</text></g>
+        <g class="paid"><rect x="14" y="172" width="104" height="26" rx="13" fill="#ffcc00"/><path class="k" d="M26 185l3.5 3.5 6.5-7"/><text x="44" y="190" font-size="13" font-weight="800" fill="#18181b">{{ __('Payée') }}</text></g>
     </g></g>
 
     {{-- sales card --}}
     <g transform="translate(384 124)"><g class="bob" style="--b:-4s">
-        <rect class="card" width="176" height="170" rx="14"/>
-        <rect x="14" y="14" width="22" height="22" rx="7" fill="#ffcc00"/>
-        <g class="k" transform="translate(17.5 17.5) scale(.625)"><path d="M5 20V11 M12 20V4 M19 20v-7"/></g>
-        <text x="46" y="29.5" font-size="11.5" fill="#a1a1aa">{{ __('Ventes du mois') }}</text>
-        <text class="tot" style="--d:5.2s" x="14" y="62" font-size="24" font-weight="800" fill="#ffcc00">+18 %</text>
-        @foreach ([24, 34, 30, 46, 42, 58, 76] as $n => $h)
-            <rect class="bar" style="--d:{{ 4.6 + $n * .12 }}s" x="{{ 14 + $n * 22.6 }}" y="{{ 156 - $h }}" width="14" height="{{ $h }}" rx="3" fill="{{ $n === 6 ? '#ffcc00' : '#52525b' }}"/>
+        <rect class="card" width="176" height="204" rx="14"/>
+        <rect x="14" y="14" width="26" height="26" rx="8" fill="#ffcc00"/>
+        <g class="k" transform="translate(18 18) scale(.7)"><path d="M5 20V11 M12 20V4 M19 20v-7"/></g>
+        <text x="48" y="32" font-size="13" font-weight="600" fill="#d4d4d8">{{ __('Ventes du mois') }}</text>
+        <text class="tot" style="--d:5.2s" x="14" y="76" font-size="30" font-weight="800" fill="#ffcc00">+18 %</text>
+        @foreach ([30, 42, 38, 58, 54, 74, 96] as $n => $h)
+            <rect class="bar" style="--d:{{ 4.6 + $n * .12 }}s" x="{{ 14 + $n * 22.6 }}" y="{{ 192 - $h }}" width="14" height="{{ $h }}" rx="3" fill="{{ $n === 6 ? '#ffcc00' : '#52525b' }}"/>
         @endforeach
-        <path d="M14 157H162" stroke="#3f3f46"/>
+        <path d="M14 193H162" stroke="#3f3f46"/>
     </g></g>
 
     {{-- sent on WhatsApp --}}
-    <g transform="translate(145 298)"><g class="wa">
-        <rect width="270" height="32" rx="16" fill="#ffcc00"/>
-        <g class="k" transform="translate(13 8) scale(.6667)"><path d="M4 5h16v11H9l-5 4z"/></g>
-        <text x="38" y="20.5" font-size="12" font-weight="700" fill="#18181b">{{ __('Facture envoyée sur WhatsApp') }}</text>
-        <path class="k" d="M236 16.5l3 3 6.5-7.5 M245 16.5l3 3 6.5-7.5"/>
+    <g transform="translate(95 336)"><g class="wa">
+        <rect width="370" height="40" rx="20" fill="#ffcc00"/>
+        <g class="k" transform="translate(16 9) scale(.9)"><path d="M4 5h16v11H9l-5 4z"/></g>
+        <text x="46" y="25.5" font-size="15" font-weight="700" fill="#18181b">{{ __('Facture envoyée sur WhatsApp') }}</text>
+        <path class="k" d="M326 20.5l3.5 3.5 7-8 M337 20.5l3.5 3.5 7-8"/>
     </g></g>
 </svg>
