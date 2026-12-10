@@ -32,6 +32,25 @@ class ChequeLayout
         'date' => ['x' => 133, 'y' => 11, 'w' => 36],
     ];
 
+    /**
+     * Banque Populaire (Chaabi): figures top right, the two lines of words, « à l'ordre de », then « à ... le ... » on the last line.
+     * Measured on a photo of the model (2026-12-10), so a first test on plain paper is still needed.
+     */
+    public const DEFAUT_BP = [
+        'chiffres' => ['x' => 131, 'y' => 9, 'w' => 33],
+        'lettres1' => ['x' => 41, 'y' => 23, 'w' => 98],
+        'lettres2' => ['x' => 8, 'y' => 30, 'w' => 132],
+        'beneficiaire' => ['x' => 25, 'y' => 36, 'w' => 114],
+        'lieu' => ['x' => 66, 'y' => 43, 'w' => 40],
+        'date' => ['x' => 131, 'y' => 43, 'w' => 30],
+    ];
+
+    /** the starting positions of a bank's cheque */
+    public static function defaut(string $banque = ''): array
+    {
+        return preg_match('/populaire|chaabi|BCP|BP/iu', $banque) ? self::DEFAUT_BP : self::DEFAUT;
+    }
+
     public const PAPIERS = [
         'cheque' => 'Page à la taille du chèque',
         'a4' => 'Feuille A4, chèque en haut à gauche',
@@ -52,10 +71,10 @@ class ChequeLayout
     }
 
     /** saved positions completed with the defaults, numbers only, kept inside the cheque */
-    public static function champs(?array $saved, float $largeur = self::LARGEUR, float $hauteur = self::HAUTEUR): array
+    public static function champs(?array $saved, float $largeur = self::LARGEUR, float $hauteur = self::HAUTEUR, string $banque = ''): array
     {
         $out = [];
-        foreach (self::DEFAUT as $k => $d) {
+        foreach (self::defaut($banque) as $k => $d) {
             $c = $saved[$k] ?? [];
             $n = fn ($key) => is_numeric($c[$key] ?? null) ? (float) $c[$key] : (float) $d[$key];
             $out[$k] = [

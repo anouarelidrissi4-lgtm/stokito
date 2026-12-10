@@ -394,7 +394,7 @@ class Ecrire extends Component
         $this->papier = $m->papier ?? 'cheque';
         $this->decalage_x = $m->decalage_x ?? 0;
         $this->decalage_y = $m->decalage_y ?? 0;
-        $this->champs = ChequeLayout::champs($m?->champs, (float) $this->largeur, (float) $this->hauteur);
+        $this->champs = ChequeLayout::champs($m?->champs, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
     }
 
     public function updatedBanque(): void
@@ -411,7 +411,7 @@ class Ecrire extends Component
         if (isset(ChequeLayout::DEFAUT[$champ])) {
             $this->champs[$champ]['x'] = $x;
             $this->champs[$champ]['y'] = $y;
-            $this->champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+            $this->champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
         }
     }
 
@@ -425,7 +425,7 @@ class Ecrire extends Component
 
     public function positionsParDefaut(): void
     {
-        $this->champs = ChequeLayout::champs(null, (float) $this->largeur, (float) $this->hauteur);
+        $this->champs = ChequeLayout::champs(null, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
     }
 
     public function enregistrerModele(): void
@@ -441,7 +441,7 @@ class Ecrire extends Component
             'photo' => 'nullable|image|max:8192',
         ], [], ['banque' => 'banque', 'largeur' => 'largeur', 'hauteur' => 'hauteur', 'decalage_x' => 'décalage horizontal', 'decalage_y' => 'décalage vertical']);
 
-        $this->champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+        $this->champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
         $m = $this->modele() ?? new ChequeModele(['banque' => $this->banque]);
         $m->fill(['champs' => $this->champs, 'largeur' => $this->largeur, 'hauteur' => $this->hauteur, 'papier' => $this->papier,
             'decalage_x' => $this->decalage_x, 'decalage_y' => $this->decalage_y])->save();
@@ -484,7 +484,7 @@ class Ecrire extends Component
 
     protected function apercu(): array
     {
-        $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+        $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
 
         return ChequeLayout::build($champs, (float) $this->montant, $this->beneficiaire, $this->date, $this->lieu, Societe::current()->currency);
     }
@@ -495,7 +495,7 @@ class Ecrire extends Component
             // the demo is already on its way to the dashboard
             return view('livewire.cheques.locked')->layout('layouts.app');
         }
-        $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur);
+        $champs = ChequeLayout::champs($this->champs, (float) $this->largeur, (float) $this->hauteur, trim($this->banque));
         $societe = Societe::current();
         $m = $this->modele();
         $params = ['banque' => trim($this->banque), 'montant' => (float) $this->montant, 'beneficiaire' => trim($this->beneficiaire), 'date' => $this->date, 'lieu' => trim($this->lieu)];
