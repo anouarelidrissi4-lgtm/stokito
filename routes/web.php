@@ -208,7 +208,7 @@ Route::post('webhooks/paypal', function (\Illuminate\Http\Request $request) {
 // « Payer maintenant » of the homepage (2026-11-29): keeps the chosen plan through sign-up / sign-in.
 Route::get('payer/{plan}/{period}', function (string $plan, string $period) {
     abort_unless(\App\Support\Checkout::shownPublicly()
-        && in_array($plan, \App\Support\Checkout::PLANS, true) && isset(\App\Support\Plans::PERIODS[$period]), 404);
+        && in_array($plan, \App\Support\Checkout::PLANS, true) && in_array($period, \App\Support\Plans::SELLABLE, true), 404);
     $checkout = route('abonnement.checkout', ['plan' => $plan, 'period' => $period], false);
     if (auth()->check()) {
         return redirect($checkout);

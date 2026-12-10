@@ -32,7 +32,7 @@
         ['Quel logiciel gratuit fait à la fois les devis, les bons de livraison et le stock ?', 'En ligne, le plan Free de Stokito réunit les devis, les bons de livraison et le stock, avec une limite de ' . $free . ' factures par mois. Dolibarr couvre aussi ces besoins en open source, à condition de l’installer ou de le faire héberger.'],
         ['Existe-t-il un logiciel gratuit avec factures illimitées ?', 'Henrri annonce des factures et des devis illimités gratuitement. Ses pages ne mentionnent pas les bons de livraison ni la gestion de stock dans cette formule. Le plan Free de Stokito est limité à ' . $free . ' factures par mois.'],
         ['Le stock se met-il à jour avec le bon de livraison ?', 'Dans Stokito, oui : quand le bon de livraison passe à « Livré », les quantités sortent du stock. La facture faite ensuite à partir de ce bon ne les retire pas une deuxième fois.'],
-        ['Combien coûte Stokito au-delà du plan gratuit ?', 'Pro : ' . $P['pro']['trimestre']['EUR'] . ' € pour 3 mois ou ' . $P['pro']['annee']['EUR'] . ' € par an, avec des factures illimitées. Premium : ' . $P['premium']['annee']['EUR'] . ' € par an.'],
+        ['Combien coûte Stokito au-delà du plan gratuit ?', 'Pro : ' . $P['pro']['annee']['EUR'] . ' € par an, avec des factures illimitées. Premium : ' . $P['premium']['annee']['EUR'] . ' € par an.'],
         ['Ces logiciels sont-ils conformes à la facture électronique ?', 'Créer un fichier Factur-X ne suffit pas : la transmission obligatoire passe par une plateforme agréée. Stokito crée des factures Factur-X mais n’est pas une plateforme agréée. Pour les autres outils, vérifiez la situation actuelle auprès de l’éditeur.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [

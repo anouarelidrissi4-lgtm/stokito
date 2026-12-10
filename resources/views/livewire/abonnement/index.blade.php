@@ -9,7 +9,7 @@
     $fmtLimit = fn ($used, $limit, $none = 'Non inclus') => $limit === null ? $used.' · illimité' : ($limit === 0 ? $none : $used.' / '.$limit);
     $prices = [];
     foreach (['pro', 'premium'] as $p) {
-        foreach (\App\Support\Plans::PERIODS as $k => $per) {
+        foreach (\App\Support\Plans::SELLABLE as $k) {
             $prices[$p][$k] = \App\Support\Plans::price($p, $k, $currency);
         }
     }
@@ -63,10 +63,7 @@
     {{-- period switch --}}
     <div class="mt-10 flex flex-col items-center gap-3 text-center">
         <h2 class="text-xl font-bold text-zinc-900">Choisir un plan</h2>
-        <div class="inline-flex rounded-xl bg-zinc-100 p-1" role="radiogroup" aria-label="Durée">
-            <button type="button" @click="period = 'trimestre'" :class="period === 'trimestre' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-9 px-4 rounded-lg text-sm font-semibold">3 mois</button>
-            <button type="button" @click="period = 'annee'" :class="period === 'annee' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-9 px-4 rounded-lg text-sm font-semibold">1 an <span class="ms-1 rounded-full bg-[#ffcc00] px-2 py-0.5 text-[11px] font-bold text-zinc-900">économique</span></button>
-        </div>
+        <p class="text-sm text-zinc-500">Paiement annuel : 1 an d’accès, sans renouvellement automatique.</p>
     </div>
 
     <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -79,8 +76,8 @@
                     @if ($p === 'free')
                         <span class="text-3xl font-extrabold text-zinc-900">0</span> <span class="text-sm text-zinc-500">pour toujours</span>
                     @else
-                        <span class="text-3xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}" x-text="period === 'annee' ? @js($prices[$p]['annee']) : @js($prices[$p]['trimestre'])"></span>
-                        <span class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}" x-text="period === 'annee' ? '/ an' : '/ 3 mois'"></span>
+                        <span class="text-3xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}" x-text="@js($prices[$p]['annee'])"></span>
+                        <span class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}" x-text="'/ an'"></span>
                     @endif
                 </p>
                 <ul class="mt-4 space-y-2 text-sm flex-1">
@@ -97,23 +94,23 @@
                     @else
                         @if ($renew)<p class="mb-2 text-center text-xs font-semibold {{ $top ? 'text-[#d4af37]' : 'text-zinc-500' }}">Votre plan actuel</p>@endif
                         @if ($online)
-                            <a :href="period === 'annee' ? @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'annee'])) : @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'trimestre']))"
+                            <a :href="period === 'annee' ? @js(route('abonnement.checkout', ['plan' => $p, 'period' => 'annee'])) : ''"
                                class="flex h-12 items-center justify-center gap-2 rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
                                 {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
                             </a>
-                            <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
+                            <a :href="@js($wa($p, 'annee'))" target="_blank" rel="noopener"
                                class="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium underline {{ $top ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900' }}">
                                 <x-sp-icon name="whatsapp" class="w-3.5 h-3.5" /> ou payer par virement
                             </a>
                         @else
-                        <a :href="period === 'annee' ? @js($wa($p, 'annee')) : @js($wa($p, 'trimestre'))" target="_blank" rel="noopener"
+                        <a :href="@js($wa($p, 'annee'))" target="_blank" rel="noopener"
                            class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 font-bold shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
                             <x-sp-icon name="whatsapp" class="w-4 h-4" /> {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
                         </a>
                         @if (! $ma)
-                        <a :href="period === 'annee' ? @js($paypal($p, 'annee')) : @js($paypal($p, 'trimestre'))" target="_blank" rel="noopener"
+                        <a :href="@js($paypal($p, 'annee'))" target="_blank" rel="noopener"
                            class="mt-2 flex h-11 items-center justify-center gap-1.5 rounded-lg border text-sm font-semibold {{ $top ? 'border-[#d4af37]/60 bg-transparent text-[#e9cf6a] hover:border-[#d4af37]' : 'border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900' }}">
-                            Payer avec PayPal · <span x-text="period === 'annee' ? @js(\App\Support\Plans::PRICES[$p]['annee']['EUR'].' €') : @js(\App\Support\Plans::PRICES[$p]['trimestre']['EUR'].' €')"></span>
+                            Payer avec PayPal · <span x-text="@js(\App\Support\Plans::PRICES[$p]['annee']['EUR'].' €')"></span>
                         </a>
                         @endif
                         @endif

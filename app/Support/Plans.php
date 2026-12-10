@@ -22,9 +22,12 @@ class Plans
 
     /** price per period, in DH for Moroccan companies, in € otherwise */
     public const PRICES = [
-        'pro' => ['trimestre' => ['MAD' => 249, 'EUR' => 25], 'annee' => ['MAD' => 799, 'EUR' => 79]],
-        'premium' => ['trimestre' => ['MAD' => 449, 'EUR' => 45], 'annee' => ['MAD' => 1000, 'EUR' => 149]],
+        'pro' => ['annee' => ['MAD' => 999, 'EUR' => 99]],
+        'premium' => ['annee' => ['MAD' => 1499, 'EUR' => 149]],
     ];
+
+    /** periods on sale (2026-12-10: yearly only; 'trimestre' stays in PERIODS for old payments and manual grants) */
+    public const SELLABLE = ['annee'];
 
     public const PERIODS = ['trimestre' => ['label' => '3 mois', 'months' => 3], 'annee' => ['label' => '1 an', 'months' => 12]];
 

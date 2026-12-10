@@ -44,7 +44,7 @@ class Checkout
     /** price of a plan for a period, decided here and nowhere else */
     public static function amount(string $plan, string $period): int
     {
-        abort_unless(in_array($plan, self::PLANS, true) && isset(Plans::PERIODS[$period]), 422);
+        abort_unless(in_array($plan, self::PLANS, true) && in_array($period, Plans::SELLABLE, true), 422);
 
         return Plans::PRICES[$plan][$period][self::CURRENCY];
     }

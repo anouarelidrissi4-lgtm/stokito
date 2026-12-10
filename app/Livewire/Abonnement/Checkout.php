@@ -31,12 +31,12 @@ class Checkout extends Component
         $plan = (string) request()->query('plan', 'pro');
         $period = (string) request()->query('period', 'annee');
         $this->plan = in_array($plan, CheckoutRules::PLANS, true) ? $plan : 'pro';
-        $this->period = isset(Plans::PERIODS[$period]) ? $period : 'annee';
+        $this->period = in_array($period, Plans::SELLABLE, true) ? $period : 'annee';
     }
 
     public function choose(string $plan, string $period): void
     {
-        if (in_array($plan, CheckoutRules::PLANS, true) && isset(Plans::PERIODS[$period])) {
+        if (in_array($plan, CheckoutRules::PLANS, true) && in_array($period, Plans::SELLABLE, true)) {
             [$this->plan, $this->period] = [$plan, $period];
         }
         $this->problem = null;

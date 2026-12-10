@@ -66,7 +66,7 @@ class CheckoutTest extends TestCase
 
         Livewire::test(Checkout::class)
             ->call('choose', 'pro', 'annee')->assertSee('https://pay.stokito.com/payer/pro-1an?ref=P'.$u->project_id, false)
-            ->call('choose', 'premium', 'trimestre')->assertSee('https://pay.stokito.com/payer/premium?ref=P'.$u->project_id, false)
+            ->call('choose', 'premium', 'annee')->assertSee('https://pay.stokito.com/payer/premium-1an?ref=P'.$u->project_id, false)
             ->assertDontSee('Whop');
     }
 
@@ -91,7 +91,7 @@ class CheckoutTest extends TestCase
         $u->forceFill(['is_superadmin' => true])->save();
 
         $this->get('/abonnement')->assertOk()->assertSee('payer?plan', false);
-        $this->get('/abonnement/payer')->assertOk()->assertSee('Aperçu superadmin')->assertSee('79,00');
+        $this->get('/abonnement/payer')->assertOk()->assertSee('Aperçu superadmin')->assertSee('99,00');
     }
 
     public function test_test_mode_is_hidden_from_customers(): void
@@ -135,10 +135,10 @@ class CheckoutTest extends TestCase
         $end = now()->addDays(40);
         $u->project->forceFill(['plan' => 'pro', 'plan_ends_at' => $end, 'plan_trial' => false])->save();
 
-        $page = Livewire::test(Checkout::class)->call('choose', 'pro', 'trimestre')->call('createOrder');
+        $page = Livewire::test(Checkout::class)->call('choose', 'pro', 'annee')->call('createOrder');
         $page->call('capture', SubscriptionPayment::first()->paypal_order_id);
 
-        $this->assertSame($end->copy()->addMonthsNoOverflow(3)->format('Y-m-d'), $u->project->fresh()->plan_ends_at->format('Y-m-d'));
+        $this->assertSame($end->copy()->addMonthsNoOverflow(12)->format('Y-m-d'), $u->project->fresh()->plan_ends_at->format('Y-m-d'));
     }
 
     public function test_a_wrong_amount_or_a_pending_payment_never_activates(): void
@@ -213,6 +213,7 @@ class CheckoutTest extends TestCase
         $this->get('/payer/free/annee')->assertNotFound();
 
         $this->companyUser('FR');
-        $this->get('/payer/premium/trimestre')->assertRedirect('/abonnement/payer?plan=premium&period=trimestre');
+        $this->get('/payer/premium/annee')->assertRedirect('/abonnement/payer?plan=premium&period=annee');
+        $this->get('/payer/premium/trimestre')->assertNotFound();
     }
 }

@@ -167,7 +167,7 @@
         <p>Si vous vendez aussi de la marchandise, ajoutez un septième critère : le lien avec le stock. Voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a>.</p>
 
         <h2 id="stokito">Du devis à la facture avec Stokito</h2>
-        <p>Stokito est un logiciel en ligne de devis, factures et gestion de stock pour les commerces, grossistes et PME. Le plan Free est <strong>gratuit</strong>, sans carte bancaire : devis, bons de livraison, stock, caisse et <strong>{{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</strong>. Pour facturer sans limite, le plan Pro coûte {{ \App\Support\Plans::PRICES['pro']['annee']['EUR'] }} € par an (ou {{ \App\Support\Plans::PRICES['pro']['trimestre']['EUR'] }} € les 3 mois). Voir nos <a href="{{ route('legal.terms') }}">conditions</a>.</p>
+        <p>Stokito est un logiciel en ligne de devis, factures et gestion de stock pour les commerces, grossistes et PME. Le plan Free est <strong>gratuit</strong>, sans carte bancaire : devis, bons de livraison, stock, caisse et <strong>{{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois</strong>. Pour facturer sans limite, le plan Pro coûte {{ \App\Support\Plans::PRICES['pro']['annee']['EUR'] }} € par an. Voir nos <a href="{{ route('legal.terms') }}">conditions</a>.</p>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
             @foreach ([
                 ['1. Devis', 'Choisissez le client, ajoutez vos produits ou prestations, une remise par ligne ou sur le total. Le devis passe de « Brouillon » à « Envoyé » puis « Accepté ».'],

@@ -211,11 +211,11 @@
                     <ul><li>Stock, devis, bons de livraison</li><li>{{ $free }} factures par mois</li><li>Sans module Personnel, IA ni impression de chèques</li></ul>
                 </div>
                 <div class="card hl">
-                    <h3>Pro</h3><p class="price">{{ $price('pro', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('pro', 'trimestre') }} pour 3 mois</p>
+                    <h3>Pro</h3><p class="price">{{ $price('pro', 'annee') }} <span>/ 1 an</span></p>
                     <ul><li>Factures illimitées</li><li>Module Personnel : pointage, avances, paie</li></ul>
                 </div>
                 <div class="card">
-                    <h3>Premium</h3><p class="price">{{ $price('premium', 'annee') }} <span>/ 1 an</span></p><p>ou {{ $price('premium', 'trimestre') }} pour 3 mois</p>
+                    <h3>Premium</h3><p class="price">{{ $price('premium', 'annee') }} <span>/ 1 an</span></p>
                     <ul><li>Tout le plan Pro</li><li>Scanner IA et Copilot sans quota</li><li>Écrire et imprimer vos chèques</li></ul>
                 </div>
             </div>

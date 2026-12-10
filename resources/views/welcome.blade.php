@@ -13,7 +13,7 @@
         ['Plusieurs employés peuvent-ils travailler en même temps ?', 'Oui. Chaque employé a son compte et vous choisissez ce qu’il peut voir : par exemple cacher les prix d’achat et les marges aux vendeurs.'],
         ['Puis-je importer mes produits depuis Excel ?', 'Oui. Exportez la liste pour obtenir le modèle, remplissez-le dans Excel puis importez-le : les catégories manquantes sont créées automatiquement.'],
         ['Mes données sont-elles sauvegardées ?', 'Oui. Une sauvegarde automatique est faite chaque nuit et chaque société ne voit que ses propres données.'],
-        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées et le module Personnel : 25 € les 3 mois ou 79 € par an (249 DH ou 799 DH au Maroc). Le plan Premium ajoute le Copilot IA, le scanner IA et l’impression des chèques : 45 € les 3 mois ou 149 € par an (449 DH ou 1 000 DH).'],
+        ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées et le module Personnel : 99 € par an (999 DH au Maroc). Le plan Premium ajoute le Copilot IA, le scanner IA et l’impression des chèques : 149 € par an (1 499 DH au Maroc).'],
         ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt. C’est gratuit, sans carte bancaire. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
     ];
     $screens = [
@@ -789,10 +789,6 @@
             <p class="text-sm text-zinc-500">{{ __('Tarifs') }}</p>
             <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Commencez gratuitement, passez à Pro quand vous grandissez') }}</h2>
             <p class="mt-3 text-zinc-600">{{ __('Le plan Free est gratuit pour toujours, sans carte bancaire.') }}</p>
-            <div class="mt-6 inline-flex rounded-xl bg-zinc-100 p-1" role="radiogroup" aria-label="{{ __('Durée') }}">
-                <button type="button" @click="period = 'trimestre'" :class="period === 'trimestre' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-10 px-5 rounded-lg text-sm font-semibold">{{ __('3 mois') }}</button>
-                <button type="button" @click="period = 'annee'" :class="period === 'annee' ? 'bg-white shadow text-zinc-900' : 'text-zinc-500'" class="h-10 px-5 rounded-lg text-sm font-semibold">{{ __('1 an') }} <span class="ms-1 rounded-full bg-[#ffcc00] px-2 py-0.5 text-[11px] font-bold text-zinc-900">{{ __('économique') }}</span></button>
-            </div>
         </div>
         <div class="mt-10 grid md:grid-cols-3 gap-5 items-stretch">
             @foreach ($tiers as $key => [$name, $tag, $feats])
@@ -804,9 +800,9 @@
                         @if ($key === 'free')
                             <p><span class="text-4xl font-extrabold text-zinc-900">0 €</span> <span class="text-sm text-zinc-500">{{ __('pour toujours') }}</span></p>
                         @else
-                            <p><span class="text-4xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}" x-text="period === 'annee' ? @js($eur($key, 'annee')) : @js($eur($key, 'trimestre'))"></span>
-                               <span class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}" x-text="period === 'annee' ? @js(__('/ an')) : @js(__('/ 3 mois'))"></span></p>
-                            <p class="mt-1 text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}">{{ __('ou') }} <span x-text="period === 'annee' ? @js($dh($key, 'annee')) : @js($dh($key, 'trimestre'))"></span> {{ __('au Maroc') }}</p>
+                            <p><span class="text-4xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}" x-text="@js($eur($key, 'annee'))"></span>
+                               <span class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}" x-text="@js(__('/ an'))"></span></p>
+                            <p class="mt-1 text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}">{{ __('ou') }} <span x-text="@js($dh($key, 'annee'))"></span> {{ __('au Maroc') }}</p>
                         @endif
                     </div>
                     @if ($top)<div class="mt-5 h-px bg-gradient-to-r from-transparent via-[#d4af37]/60 to-transparent"></div>@endif
@@ -818,8 +814,8 @@
                         @endforeach
                     </ul>
                     @php $payNow = $key !== 'free' && \App\Support\Checkout::shownPublicly(); @endphp
-                    <a href="{{ $payNow ? route('pay.start', [$key, 'trimestre']) : (auth()->check() ? route('abonnement') : route('register')) }}"
-                       @if ($payNow) :href="period === 'annee' ? @js(route('pay.start', [$key, 'annee'])) : @js(route('pay.start', [$key, 'trimestre']))" rel="nofollow" @endif
+                    <a href="{{ $payNow ? route('pay.start', [$key, 'annee']) : (auth()->check() ? route('abonnement') : route('register')) }}"
+                       @if ($payNow) rel="nofollow" @endif
                        class="mt-7 flex h-12 items-center justify-center rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : ($key === 'pro' ? 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' : 'border border-zinc-300 text-zinc-900 hover:border-zinc-900') }}">
                         {{ $payNow ? __('Payer maintenant') : __('Créer un compte gratuit') }}
                     </a>

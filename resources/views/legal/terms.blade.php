@@ -23,8 +23,8 @@
 
 <h2>4. Prix</h2>
 <ul>
-    <li>Pro : {{ $prix('pro', 'trimestre') }} pour 3 mois, {{ $prix('pro', 'annee') }} pour 1 an.</li>
-    <li>Premium : {{ $prix('premium', 'trimestre') }} pour 3 mois, {{ $prix('premium', 'annee') }} pour 1 an.</li>
+    <li>Pro : {{ $prix('pro', 'annee') }} pour 1 an.</li>
+    <li>Premium : {{ $prix('premium', 'annee') }} pour 1 an.</li>
 </ul>
 <p>Les prix en dirhams s’appliquent aux sociétés établies au Maroc, les prix en euros aux autres. Le prix à payer est celui affiché le jour de votre commande. Si nos prix changent, nous l’annonçons au moins 30 jours à l’avance ; le changement ne s’applique jamais à une période déjà payée.</p>
 
@@ -35,7 +35,7 @@
     @endif
     <li>Choisissez votre plan dans Administration › Abonnement. Votre demande nous parvient sur WhatsApp et nous vous envoyons les coordonnées pour payer par virement ou versement bancaire.</li>
     <li>Les sociétés établies hors du Maroc peuvent aussi payer avec PayPal (montant en euros), en choisissant « Biens et services », puis nous envoyer la confirmation sur WhatsApp.</li>
-    <li>Le plan est activé dès réception du paiement, en général dans la journée. Sa durée (3 mois ou 1 an) court à partir de l’activation ; si vous renouvelez le même plan avant sa fin, la nouvelle période s’ajoute à la fin de la période en cours.</li>
+    <li>Le plan est activé dès réception du paiement, en général dans la journée. Sa durée (1 an) court à partir de l’activation ; si vous renouvelez le même plan avant sa fin, la nouvelle période s’ajoute à la fin de la période en cours.</li>
     <li>Un reçu de paiement vous est envoyé sur demande.</li>
 </ul>
 

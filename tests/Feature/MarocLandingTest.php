@@ -19,8 +19,9 @@ class MarocLandingTest extends TestCase
             ->assertSee(route('demo.maroc'), false)
             ->assertSee('wa.me/212676035777', false)
             ->assertSee(Plans::price('pro', 'annee', 'MAD'))
-            ->assertSee(Plans::price('premium', 'trimestre', 'MAD'))
-            ->assertSee('1 000 DH <span>/ 1 an</span>', false)
+            ->assertSee('999 DH <span>/ 1 an</span>', false)
+            ->assertSee('1 499 DH <span>/ 1 an</span>', false)
+            ->assertDontSee('pour 3 mois')
             ->assertSee(Plans::FREE_INVOICES_PER_MONTH.' factures par mois')
             ->assertSee('videos/stokito-facturation-maroc.mp4', false);
     }
