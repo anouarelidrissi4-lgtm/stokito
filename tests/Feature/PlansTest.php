@@ -19,12 +19,12 @@ class PlansTest extends TestCase
         auth()->user()->unsetRelation('project');
     }
 
-    public function test_new_company_starts_on_free_without_trial(): void
+    public function test_new_company_gets_a_15_day_premium_trial(): void
     {
         $p = Project::create(['name' => 'Nouvelle', 'is_active' => true])->fresh();
-        $this->assertSame('free', $p->plan);
-        $this->assertFalse((bool) $p->plan_trial);
-        $this->assertNull($p->plan_ends_at);
+        $this->assertSame('premium', $p->plan);
+        $this->assertTrue((bool) $p->plan_trial);
+        $this->assertTrue($p->plan_ends_at->between(now()->addDays(14), now()->addDays(16)));
     }
 
     public function test_free_plan_allows_five_invoices_a_month_and_no_ai(): void

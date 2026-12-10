@@ -135,7 +135,7 @@
                     <a class="btn wa" href="{{ $wa }}" data-ev="whatsapp">{!! $waIcon !!} Une question ? WhatsApp</a>
                     <a class="btn o" href="{{ route('register') }}" data-ev="register">Créer mon compte gratuit</a>
                 </div>
-                <p class="small">Gratuit jusqu’à {{ $free }} factures par mois, sans carte bancaire.</p>
+                <p class="small">{{ Plans::TRIAL_DAYS }} jours d’essai Premium, sans carte bancaire. Ensuite, gratuit jusqu’à {{ $free }} factures par mois.</p>
             </div>
         </div>
     </div>

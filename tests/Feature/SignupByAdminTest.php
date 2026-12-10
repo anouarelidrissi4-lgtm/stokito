@@ -44,7 +44,8 @@ class SignupByAdminTest extends TestCase
         $this->assertTrue(Hash::check($password, $u->password));
         $this->assertSame('admin', $u->role);
         $p = Project::find($u->project_id);
-        $this->assertSame(['Karim Alami', 'MA', '06 12 34 56 78', 'admin', 'free'], [$p->name, $p->country_code, $p->contact_phone, $p->signup_source, $p->plan]);
+        $this->assertSame(['Karim Alami', 'MA', '06 12 34 56 78', 'admin', 'premium'], [$p->name, $p->country_code, $p->contact_phone, $p->signup_source, $p->plan]);
+        $this->assertTrue((bool) $p->plan_trial);
         $this->assertSame('MAD', DB::table('societe')->where('project_id', $p->id)->value('currency'));
         $this->assertStringContainsString($password, $c->get('cree')['message']);
         $this->assertSame($sa->id, auth()->id());           // the superadmin stays logged in as themselves

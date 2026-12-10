@@ -17,6 +17,8 @@ class Plans
 
     public const FREE_INVOICES_PER_MONTH = 5;
 
+    public const TRIAL_DAYS = 15;
+
     /** PayPal.me account that receives the payments (manual activation afterwards) */
     public const PAYPAL_ME = 'AimaneAdri';
 

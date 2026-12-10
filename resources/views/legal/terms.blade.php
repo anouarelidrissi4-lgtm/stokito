@@ -19,7 +19,7 @@
 <p>Les quotas sont comptés par société et par mois calendaire ; ils repartent à zéro le 1er de chaque mois. Le détail de votre plan et de votre consommation est affiché dans Administration › Abonnement.</p>
 
 <h2>3. Plan gratuit et périodes offertes</h2>
-<p>Chaque nouvelle société démarre sur le plan Free, gratuit et sans carte bancaire. Stokito peut offrir à une société une période d’un plan payant : à son terme, le compte repasse au plan Free, rien n’est facturé et les données sont conservées. Les sociétés créées avant le 8 décembre 2026 gardent l’essai Premium reçu à leur inscription jusqu’à sa date de fin.</p>
+<p>Chaque nouvelle société essaie le plan Premium pendant {{ $P::TRIAL_DAYS }} jours, sans carte bancaire et sans engagement. Stokito peut aussi offrir à une société une période d’un plan payant : au terme de l’essai ou de la période offerte, le compte repasse au plan Free, rien n’est facturé et les données sont conservées. Les sociétés créées avant le 8 décembre 2026 gardent l’essai Premium reçu à leur inscription jusqu’à sa date de fin.</p>
 
 <h2>4. Prix</h2>
 <ul>
