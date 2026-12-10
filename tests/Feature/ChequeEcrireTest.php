@@ -171,6 +171,27 @@ class ChequeEcrireTest extends TestCase
         $this->assertSame(50.0, ChequeLayout::champs(['chiffres' => ['x' => 50]], 175, 80, 'Banque Populaire (BCP)')['chiffres']['x']);
     }
 
+    public function test_french_companies_get_the_french_standard_not_the_moroccan_models(): void
+    {
+        $this->companyUser('FR');
+        // « Banque Populaire » and « Société Générale » exist in both countries: France must not get the Moroccan figures
+        $this->assertSame('norme', ChequeLayout::statutFormat('Banque Populaire'));
+        $this->assertSame('norme', ChequeLayout::statutFormat('BNP Paribas'));
+        $this->assertSame([175.0, 80.0], ChequeLayout::taille('Banque Populaire'));
+        $this->assertSame(25.0, ChequeLayout::champs(null, 175, 80, 'Banque Populaire')['chiffres']['y']);
+
+        // a layout validated for one French bank is the start of the other French banks, but never marked « vérifié » for them
+        \App\Models\ChequeFormat::create(['banque' => 'LCL', 'largeur' => 175, 'hauteur' => 80, 'statut' => 'valide', 'valide_at' => now(),
+            'champs' => ChequeLayout::champs(['beneficiaire' => ['x' => 40]], 175, 80, 'LCL')]);
+        $this->assertSame('verifie', ChequeLayout::statutFormat('LCL'));
+        $this->assertSame('norme', ChequeLayout::statutFormat('CIC'));
+        $this->assertEquals(40, ChequeLayout::champs(null, 175, 80, 'CIC')['beneficiaire']['x']);
+        // a Moroccan company still gets its own model for the same name
+        $this->companyUser('MA');
+        $this->assertSame('approximatif', ChequeLayout::statutFormat('Banque Populaire (BCP)'));
+        $this->assertSame('generique', ChequeLayout::statutFormat('CIC'));
+    }
+
     public function test_each_moroccan_bank_has_its_own_size_and_positions(): void
     {
         $this->assertSame([173.0, 79.0], ChequeLayout::taille('Banque Populaire (BCP)'));

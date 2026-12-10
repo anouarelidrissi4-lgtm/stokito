@@ -13,11 +13,11 @@
     <div class="bg-white border border-zinc-200 rounded-xl overflow-hidden">
         <h2 class="px-4 py-3 text-sm font-bold text-zinc-900 border-b border-zinc-200">À vérifier ({{ $attente->count() }})</h2>
         @forelse ($attente as $f)
-            @php $cur = \App\Support\ChequeLayout::champs(null, $f->largeur, $f->hauteur, $f->banque); @endphp
+            @php $fr = \App\Models\Project::find($f->projet_source)?->country_code === 'FR'; $cur = \App\Support\ChequeLayout::champs(null, $f->largeur, $f->hauteur, $fr ? '' : $f->banque); @endphp
             <div wire:key="att-{{ $f->id }}" class="p-4 border-b border-zinc-100 last:border-0 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p class="font-semibold text-zinc-900">{{ $f->banque }} <span class="font-normal text-zinc-500">· {{ rtrim(rtrim(number_format($f->largeur, 1, '.', ''), '0'), '.') }} × {{ rtrim(rtrim(number_format($f->hauteur, 1, '.', ''), '0'), '.') }} mm</span></p>
+                        <p class="font-semibold text-zinc-900">{{ $f->banque }} <span class="font-normal text-zinc-500">· {{ rtrim(rtrim(number_format($f->largeur, 1, '.', ''), '0'), '.') }} × {{ rtrim(rtrim(number_format($f->hauteur, 1, '.', ''), '0'), '.') }} mm{{ $fr ? ' · France' : '' }}</span></p>
                         <p class="text-xs text-zinc-500">Envoyé le {{ $f->created_at?->format('d/m/Y H:i') }} par {{ $projets[$f->projet_source] ?? 'un client' }}</p>
                     </div>
                     <div class="flex gap-2">

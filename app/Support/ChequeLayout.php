@@ -130,6 +130,38 @@ class ChequeLayout
         ]],
     ];
 
+    /**
+     * French cheques (2026-12-10): one form for every bank, standard NF K11-111 (175 x 80 mm, CMC7 line at the bottom).
+     * The size is the one given for the standard; the positions are only a starting point (the paid text of the norm and
+     * the CFONB sheet were not readable), so they stay « approximatives » until a French client shares a real one.
+     */
+    public const MODELE_FR = ['largeur' => 175, 'hauteur' => 80, 'champs' => self::DEFAUT, 'norme' => true];
+
+    /** is the company of the signed-in user French? (the Moroccan bank models must not apply to its banks) */
+    protected static function france(): bool
+    {
+        try {
+            return strtoupper((string) \App\Models\Societe::current()->country_code) === 'FR';
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /** French cheques look the same whatever the bank: the layout validated for any French bank serves the others */
+    protected static function modeleFrance(): array
+    {
+        $banques = array_map('mb_strtolower', Banks::LIST['FR']);
+        try {
+            $f = \App\Models\ChequeFormat::where('statut', 'valide')
+                ->whereRaw('lower(banque) in ('.implode(',', array_fill(0, count($banques), '?')).')', $banques)
+                ->latest('valide_at')->first();
+        } catch (\Throwable) {
+            $f = null;
+        }
+
+        return $f ? ['largeur' => (float) $f->largeur, 'hauteur' => (float) $f->hauteur, 'champs' => $f->champs, 'norme' => true] : self::MODELE_FR;
+    }
+
     /** the model of a bank (size + positions), or null when we do not know it */
     public static function modele(string $banque = ''): ?array
     {
@@ -139,6 +171,9 @@ class ChequeLayout
         }
         if ($partage = self::formatPartage($banque)) {
             return $partage;
+        }
+        if (self::france()) {
+            return self::modeleFrance();
         }
         foreach (self::MODELES_MA as $m) {
             if (preg_match($m['re'], $banque)) {
@@ -161,12 +196,15 @@ class ChequeLayout
         return $f ? ['largeur' => (float) $f->largeur, 'hauteur' => (float) $f->hauteur, 'champs' => $f->champs, 'verifie' => true] : null;
     }
 
-    /** verifie (validated by the owner), approximatif (FastCheque numbers) or generique (nothing known about this bank) */
+    /** verifie (validated by the owner), norme (French standard, size sure), approximatif (FastCheque numbers) or generique (nothing known) */
     public static function statutFormat(string $banque): string
     {
         $m = self::modele($banque);
+        if ($m === null) {
+            return 'generique';
+        }
 
-        return $m === null ? 'generique' : (($m['verifie'] ?? false) ? 'verifie' : 'approximatif');
+        return ($m['verifie'] ?? false) ? 'verifie' : (($m['norme'] ?? false) ? 'norme' : 'approximatif');
     }
 
     /** the starting positions of a bank's cheque */

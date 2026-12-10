@@ -163,10 +163,11 @@
             @endif
 
             @if ($formatStatut)
-                <p class="mt-2 text-xs {{ ['perso' => 'text-green-700', 'verifie' => 'text-green-700', 'approximatif' => 'text-amber-700', 'generique' => 'text-zinc-500'][$formatStatut] }}" data-sp="format-statut">
+                <p class="mt-2 text-xs {{ ['perso' => 'text-green-700', 'verifie' => 'text-green-700', 'approximatif' => 'text-amber-700', 'norme' => 'text-amber-700', 'generique' => 'text-zinc-500'][$formatStatut] }}" data-sp="format-statut">
                     @switch ($formatStatut)
                         @case ('perso') ✓ Votre réglage enregistré pour cette banque est utilisé. @break
                         @case ('verifie') ✓ Format vérifié par Stokito pour cette banque. @break
+                        @case ('norme') Chèque français (norme NF K11-111, 175 × 80 mm) : le format est le même pour toutes les banques, mais les positions sont approximatives. Faites un essai sur une feuille blanche, ajustez dans « Réglage », puis « Partager mon réglage ». @break
                         @case ('approximatif') Format approximatif pour cette banque : faites un essai sur une feuille blanche avant d’imprimer sur le vrai chèque, puis ajustez dans « Réglage ». @break
                         @default Format générique : réglez les zones dans « Réglage » avec un chèque vierge de votre banque.
                     @endswitch
