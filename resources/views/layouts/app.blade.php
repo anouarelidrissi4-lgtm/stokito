@@ -84,14 +84,6 @@
                         <livewire:changer-compte />
                     @endif
 
-                    {{-- customer orders leave the sidebar: one icon before « Déconnexion » (2026-12-10) --}}
-                    @if (auth()->user()->project_id && auth()->user()->hasPermission('bl_consulter'))
-                        <a href="{{ route('commandes-clients.index') }}" wire:navigate title="{{ __('Commandes clients') }}" data-sp="header-commandes"
-                           class="h-9 w-9 flex items-center justify-center rounded-lg hover:bg-zinc-100 hover:text-zinc-900 {{ request()->routeIs('commandes-clients.*') ? 'bg-[#fff3c4] text-zinc-900' : 'text-zinc-500' }}">
-                            <x-sp-icon name="cart" class="w-5 h-5" /><span class="sr-only">{{ __('Commandes clients') }}</span>
-                        </a>
-                    @endif
-
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="h-9 w-9 sm:w-auto sm:px-3 flex items-center justify-center gap-1.5 rounded-lg text-zinc-500 text-sm font-medium hover:bg-zinc-100 hover:text-zinc-900" title="{{ __('Deconnexion') }}">
