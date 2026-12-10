@@ -389,8 +389,8 @@ class Ecrire extends Component
     protected function loadModele(): void
     {
         $m = $this->modele();
-        $this->largeur = $m->largeur ?? ChequeLayout::LARGEUR;
-        $this->hauteur = $m->hauteur ?? ChequeLayout::HAUTEUR;
+        $this->largeur = $m->largeur ?? ChequeLayout::taille(trim($this->banque))[0];
+        $this->hauteur = $m->hauteur ?? ChequeLayout::taille(trim($this->banque))[1];
         $this->papier = $m->papier ?? 'cheque';
         $this->decalage_x = $m->decalage_x ?? 0;
         $this->decalage_y = $m->decalage_y ?? 0;

@@ -162,12 +162,25 @@ class ChequeEcrireTest extends TestCase
     public function test_banque_populaire_has_its_own_starting_positions(): void
     {
         $bp = ChequeLayout::champs(null, 175, 80, 'Banque Populaire (BCP)');
-        $autre = ChequeLayout::champs(null, 175, 80, 'Attijariwafa bank');
+        $autre = ChequeLayout::champs(null, 175, 80, 'Umnia Bank');
 
         $this->assertSame(2.0, $bp['chiffres']['y']);   // figures top right, like the Chaabi model
         $this->assertSame(25.0, $autre['chiffres']['y']);
         $this->assertSame(37.0, $bp['date']['y']);
         // what the owner saved for the bank always wins
         $this->assertSame(50.0, ChequeLayout::champs(['chiffres' => ['x' => 50]], 175, 80, 'Banque Populaire (BCP)')['chiffres']['x']);
+    }
+
+    public function test_each_moroccan_bank_has_its_own_size_and_positions(): void
+    {
+        $this->assertSame([173.0, 79.0], ChequeLayout::taille('Banque Populaire (BCP)'));
+        $this->assertSame([172.0, 77.0], ChequeLayout::taille('Bank of Africa (BMCE)'));
+        $this->assertSame([176.0, 80.0], ChequeLayout::taille('BMCI'));
+        $this->assertSame([ChequeLayout::LARGEUR, ChequeLayout::HAUTEUR], ChequeLayout::taille('Umnia Bank'));
+        $this->assertNotSame(ChequeLayout::champs(null, 176, 80, 'BMCI'), ChequeLayout::champs(null, 172, 77, 'Bank of Africa (BMCE)'));
+        $this->assertSame(ChequeLayout::champs(null, 175, 80, 'Umnia Bank'), ChequeLayout::champs(null, 175, 80));
+        foreach (['Attijariwafa bank', 'CIH Bank', 'Crédit Agricole du Maroc', 'Saham Bank (ex-Société Générale Maroc)', 'Crédit du Maroc', 'Al Barid Bank', 'Bank Assafa'] as $b) {
+            $this->assertNotNull(ChequeLayout::modele($b), $b);
+        }
     }
 }

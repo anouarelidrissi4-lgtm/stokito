@@ -33,23 +33,131 @@ class ChequeLayout
     ];
 
     /**
-     * Banque Populaire (Chaabi), 173 x 79 mm: figures top right, the words on two lines (the first one starts after
-     * « la somme de »), « à l'ordre de », then « à ... le ... » on the last line. Taken from the positions of the
-     * FastCheque model (2026-12-10), so a first test on plain paper is still worth it.
+     * Moroccan cheques (2026-12-10): size and starting positions of each bank, taken from the FastCheque models
+     * (figures top right, the words on two lines with the first one after « la somme de », « à l'ordre de »,
+     * then « à ... le ... » on the last line). Banks not listed keep DEFAUT. A first test on plain paper is still worth it.
      */
-    public const DEFAUT_BP = [
-        'chiffres' => ['x' => 129.5, 'y' => 2, 'w' => 32],
-        'lettres1' => ['x' => 41.4, 'y' => 15, 'w' => 96.6],
-        'lettres2' => ['x' => 11, 'y' => 21.5, 'w' => 127],
-        'beneficiaire' => ['x' => 22, 'y' => 30, 'w' => 138],
-        'lieu' => ['x' => 68, 'y' => 37, 'w' => 40],
-        'date' => ['x' => 118, 'y' => 37, 'w' => 36],
+    public const MODELES_MA = [
+        // Banque Populaire
+        ['re' => '/populaire|chaabi|bcp/iu', 'largeur' => 173, 'hauteur' => 79, 'champs' => [
+            'chiffres' => ['x' => 129.5, 'y' => 2, 'w' => 31.8],
+            'lettres1' => ['x' => 41.4, 'y' => 15, 'w' => 96.6],
+            'lettres2' => ['x' => 11, 'y' => 21.4, 'w' => 127],
+            'beneficiaire' => ['x' => 22, 'y' => 30, 'w' => 137.6],
+            'lieu' => ['x' => 68, 'y' => 37, 'w' => 39.7],
+            'date' => ['x' => 118, 'y' => 37, 'w' => 36],
+        ]],
+        // Attijariwafa bank
+        ['re' => '/attijari|wafa/iu', 'largeur' => 176, 'hauteur' => 80, 'champs' => [
+            'chiffres' => ['x' => 116, 'y' => 9, 'w' => 47.6],
+            'lettres1' => ['x' => 41.4, 'y' => 12, 'w' => 95.2],
+            'lettres2' => ['x' => 11, 'y' => 18.4, 'w' => 125.7],
+            'beneficiaire' => ['x' => 25, 'y' => 28.5, 'w' => 137.6],
+            'lieu' => ['x' => 73, 'y' => 36.5, 'w' => 39.7],
+            'date' => ['x' => 119, 'y' => 36.5, 'w' => 36],
+        ]],
+        // Bank of Africa (BMCE)
+        ['re' => '/bmce|africa/iu', 'largeur' => 172, 'hauteur' => 77, 'champs' => [
+            'chiffres' => ['x' => 120, 'y' => 5.5, 'w' => 37],
+            'lettres1' => ['x' => 41.4, 'y' => 12, 'w' => 91.3],
+            'lettres2' => ['x' => 11, 'y' => 18.4, 'w' => 121.7],
+            'beneficiaire' => ['x' => 25, 'y' => 27, 'w' => 132.3],
+            'lieu' => ['x' => 84, 'y' => 32.5, 'w' => 34.4],
+            'date' => ['x' => 120, 'y' => 32.5, 'w' => 36],
+        ]],
+        // CIH Bank
+        ['re' => '/cih/iu', 'largeur' => 175, 'hauteur' => 79, 'champs' => [
+            'chiffres' => ['x' => 124, 'y' => 0.2, 'w' => 45],
+            'lettres1' => ['x' => 39.4, 'y' => 9, 'w' => 99.2],
+            'lettres2' => ['x' => 9, 'y' => 15.3, 'w' => 129.6],
+            'beneficiaire' => ['x' => 22, 'y' => 24, 'w' => 137.6],
+            'lieu' => ['x' => 89, 'y' => 33, 'w' => 39.7],
+            'date' => ['x' => 137, 'y' => 33, 'w' => 36],
+        ]],
+        // Credit Agricole du Maroc
+        ['re' => '/agricole/iu', 'largeur' => 175, 'hauteur' => 80, 'champs' => [
+            'chiffres' => ['x' => 129, 'y' => 5, 'w' => 45],
+            'lettres1' => ['x' => 44.4, 'y' => 13, 'w' => 97.9],
+            'lettres2' => ['x' => 14, 'y' => 18.9, 'w' => 128.3],
+            'beneficiaire' => ['x' => 27, 'y' => 27.5, 'w' => 137.6],
+            'lieu' => ['x' => 77.5, 'y' => 33, 'w' => 39.7],
+            'date' => ['x' => 132, 'y' => 33, 'w' => 36],
+        ]],
+        // Saham Bank
+        ['re' => '/saham|soci[eé]t[eé] g/iu', 'largeur' => 172, 'hauteur' => 81, 'champs' => [
+            'chiffres' => ['x' => 120, 'y' => 5.5, 'w' => 37],
+            'lettres1' => ['x' => 41.4, 'y' => 10, 'w' => 91.3],
+            'lettres2' => ['x' => 11, 'y' => 16.4, 'w' => 121.7],
+            'beneficiaire' => ['x' => 22, 'y' => 25.5, 'w' => 132.3],
+            'lieu' => ['x' => 68, 'y' => 32.5, 'w' => 37],
+            'date' => ['x' => 118, 'y' => 32.5, 'w' => 36],
+        ]],
+        // BMCI
+        ['re' => '/bmci/iu', 'largeur' => 176, 'hauteur' => 80, 'champs' => [
+            'chiffres' => ['x' => 120, 'y' => 9, 'w' => 47.6],
+            'lettres1' => ['x' => 35.4, 'y' => 12, 'w' => 95.2],
+            'lettres2' => ['x' => 5, 'y' => 18.4, 'w' => 125.7],
+            'beneficiaire' => ['x' => 25, 'y' => 28.5, 'w' => 137.6],
+            'lieu' => ['x' => 73, 'y' => 36.5, 'w' => 39.7],
+            'date' => ['x' => 119, 'y' => 36.5, 'w' => 36],
+        ]],
+        // Credit du Maroc
+        ['re' => '/cr[eé]dit du maroc/iu', 'largeur' => 174, 'hauteur' => 80, 'champs' => [
+            'chiffres' => ['x' => 130, 'y' => 4, 'w' => 31.8],
+            'lettres1' => ['x' => 53.3, 'y' => 14, 'w' => 86],
+            'lettres2' => ['x' => 11, 'y' => 20.8, 'w' => 128.3],
+            'beneficiaire' => ['x' => 32.5, 'y' => 30.5, 'w' => 129.6],
+            'lieu' => ['x' => 106, 'y' => 37, 'w' => 34.4],
+            'date' => ['x' => 130.5, 'y' => 37, 'w' => 36],
+        ]],
+        // Al Barid Bank
+        ['re' => '/barid/iu', 'largeur' => 173, 'hauteur' => 79, 'champs' => [
+            'chiffres' => ['x' => 119, 'y' => 7, 'w' => 45],
+            'lettres1' => ['x' => 40.4, 'y' => 15, 'w' => 96.6],
+            'lettres2' => ['x' => 10, 'y' => 21.4, 'w' => 127],
+            'beneficiaire' => ['x' => 22, 'y' => 30, 'w' => 137.6],
+            'lieu' => ['x' => 89, 'y' => 37, 'w' => 39.7],
+            'date' => ['x' => 134, 'y' => 37, 'w' => 36],
+        ]],
+        // Bank Assafa
+        ['re' => '/assafa|safa/iu', 'largeur' => 176, 'hauteur' => 80, 'champs' => [
+            'chiffres' => ['x' => 116, 'y' => 8, 'w' => 47.6],
+            'lettres1' => ['x' => 41.4, 'y' => 12, 'w' => 95.2],
+            'lettres2' => ['x' => 11, 'y' => 18.4, 'w' => 125.7],
+            'beneficiaire' => ['x' => 25, 'y' => 28.5, 'w' => 137.6],
+            'lieu' => ['x' => 73, 'y' => 35.5, 'w' => 39.7],
+            'date' => ['x' => 119, 'y' => 35.5, 'w' => 36],
+        ]],
     ];
+
+    /** the model of a bank (size + positions), or null when we do not know it */
+    public static function modele(string $banque = ''): ?array
+    {
+        $banque = trim($banque);
+        if ($banque === '') {
+            return null;
+        }
+        foreach (self::MODELES_MA as $m) {
+            if (preg_match($m['re'], $banque)) {
+                return $m;
+            }
+        }
+
+        return preg_match('/(^|[^a-z])bp([^a-z]|$)/iu', $banque) ? self::MODELES_MA[0] : null;
+    }
 
     /** the starting positions of a bank's cheque */
     public static function defaut(string $banque = ''): array
     {
-        return preg_match('/populaire|chaabi|bcp/iu', $banque) || preg_match('/(^|[^a-z])bp([^a-z]|$)/iu', $banque) ? self::DEFAUT_BP : self::DEFAUT;
+        return self::modele($banque)['champs'] ?? self::DEFAUT;
+    }
+
+    /** width and height of a bank's cheque */
+    public static function taille(string $banque = ''): array
+    {
+        $m = self::modele($banque);
+
+        return $m ? [(float) $m['largeur'], (float) $m['hauteur']] : [self::LARGEUR, self::HAUTEUR];
     }
 
     public const PAPIERS = [

@@ -780,8 +780,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('cheques/imprimer', function (\Illuminate\Http\Request $request) {
         abort_unless(\App\Support\Plans::premium(), 403, 'Écrire et imprimer des chèques est réservé au plan Premium.');
         $m = \App\Models\ChequeModele::where('banque', trim((string) $request->query('banque')))->first();
-        $largeur = $m->largeur ?? \App\Support\ChequeLayout::LARGEUR;
-        $hauteur = $m->hauteur ?? \App\Support\ChequeLayout::HAUTEUR;
+        $largeur = $m->largeur ?? \App\Support\ChequeLayout::taille(trim((string) $request->query('banque')))[0];
+        $hauteur = $m->hauteur ?? \App\Support\ChequeLayout::taille(trim((string) $request->query('banque')))[1];
         $papier = $m->papier ?? 'cheque';
         $built = \App\Support\ChequeLayout::build(\App\Support\ChequeLayout::champs($m?->champs, $largeur, $hauteur, trim((string) $request->query('banque'))), (float) $request->query('montant'),
             (string) $request->query('beneficiaire'), (string) $request->query('date'), (string) $request->query('lieu'), \App\Models\Societe::current()->currency);
