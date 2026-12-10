@@ -22,7 +22,7 @@
             <div><label class="block text-sm font-medium text-gray-700 mb-1">À livrer le <span class="font-normal text-gray-400">(facultatif)</span></label><input type="date" wire:model="date_prevue" class="w-full rounded-md border-gray-300 text-sm"></div>
         </div>
         <div class="sp-lines-head hidden sm:grid {{ $useLength ? 'sm:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem_8rem_2.5rem]' : 'sm:grid-cols-[minmax(0,1fr)_6rem_7rem_8rem_2.5rem]' }} gap-2 px-4 py-2 text-xs font-semibold">
-            <span>Produit</span><span class="text-right">Quantité</span>@if ($useLength)<span class="text-right">Longueur (m)</span>@endif<span class="text-right">Prix U. HT</span><span class="text-right">{{ $totalLigne }}</span><span></span>
+            <span>Produit</span><span class="text-right">Quantité</span>@if ($useLength)<span class="text-center">Longueur (m)</span>@endif<span class="text-right">Prix U. HT</span><span class="text-right">{{ $totalLigne }}</span><span></span>
         </div>
         <div class="border-t border-gray-200 divide-y divide-gray-100">
             @foreach ($items as $i => $l)
@@ -30,13 +30,13 @@
                     $lp = ! empty($l['product_id']) ? $products->firstWhere('id', $l['product_id']) : null;
                     $dims = $lp ? \App\Support\Units::dimensions($lp->unit) : 0;
                 @endphp
-                <div class="p-4 grid grid-cols-6 {{ $useLength ? 'sm:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem_8rem_2.5rem]' : 'sm:grid-cols-[minmax(0,1fr)_6rem_7rem_8rem_2.5rem]' }} gap-2 items-end" wire:key="cl-{{ $l['uid'] }}">
+                <div class="p-4 pb-5 grid grid-cols-6 {{ $useLength ? 'sm:grid-cols-[minmax(0,1fr)_6rem_6rem_7rem_8rem_2.5rem]' : 'sm:grid-cols-[minmax(0,1fr)_6rem_7rem_8rem_2.5rem]' }} gap-2 items-end" wire:key="cl-{{ $l['uid'] }}">
                     <div class="col-span-6 sm:col-span-1">
                         <label class="block sm:hidden text-xs font-medium text-gray-500 mb-1">Produit</label>
                         <x-search-select model="items.{{ $i }}.product_id" :options="$prodOptions" placeholder="Chercher un produit…" empty="Aucun produit trouvé." :live="true" />
                         @error("items.$i.product_id") <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
-                    <label class="col-span-2 sm:col-span-1 text-xs font-medium text-gray-500"><span class="sm:hidden">Quantité</span><input aria-label="Quantité" type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.quantity" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right">@if ($lp && $lp->unit)<span class="block mt-0.5 text-[11px] text-right text-gray-400" data-sp="unite-ligne">{{ $lp->unit }}</span>@endif</label>
+                    <label class="relative col-span-2 sm:col-span-1 text-xs font-medium text-gray-500"><span class="sm:hidden">Quantité</span><input aria-label="Quantité" type="number" step="0.01" min="0" inputmode="decimal" wire:model.live.debounce.400ms="items.{{ $i }}.quantity" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right">@if ($lp && $lp->unit)<span class="absolute end-0 top-full mt-0.5 text-[11px] leading-none text-gray-400" data-sp="unite-ligne">{{ $lp->unit }}</span>@endif</label>
                     @if ($useLength)
                         <div class="col-span-2 sm:col-span-1 text-xs font-medium text-gray-500">
                             @if ($dims)
@@ -46,7 +46,7 @@
                                     <input wire:model.live.debounce.500ms="items.{{ $i }}.largeur" type="number" step="0.001" min="0" inputmode="decimal" aria-label="Largeur (m)" placeholder="Largeur" class="mt-1 w-full rounded-md border-gray-300 text-sm text-right">
                                 @endif
                             @else
-                                <p class="pt-2 text-center text-sm text-gray-300">—</p>
+                                <p class="pt-2 sm:pt-0 sm:h-[2.4rem] flex items-center justify-center text-sm text-gray-300">—</p>
                             @endif
                         </div>
                     @endif
