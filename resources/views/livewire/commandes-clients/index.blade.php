@@ -38,7 +38,7 @@
             </thead>
             <tbody class="divide-y divide-gray-200">
                 @forelse ($commandes as $c)
-                    <tr wire:key="cmd-{{ $c->id }}" data-pick="{{ $c->id }}" data-livrer="{{ $c->status === 'attente' && auth()->user()->hasPermission('bl_creer') ? route('bon-livraisons.create', ['commande' => $c->id]) : '' }}" class="bg-[#ffefa8]">
+                    <tr wire:key="cmd-{{ $c->id }}" data-pick="{{ $c->id }}" data-livrer="{{ $c->status === 'attente' && auth()->user()->hasPermission('bl_creer') ? route('bon-livraisons.create', ['commande' => $c->id]) : '' }}" class="bg-[#ffe680]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$c->id" /></td>
                         <x-doc-head :doc="$c" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $c->numero }}</td>

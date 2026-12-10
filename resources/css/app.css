@@ -230,8 +230,10 @@ html:not(.dark) .sp-app div.sp-lines-head { color: #52525b !important; font-weig
 html:not(.dark) .sp-app :is(table.sp-lines, table.sp-head-cream):not(.sp-keep) > thead,
 html:not(.dark) .sp-app :is(table.sp-lines, table.sp-head-cream):not(.sp-keep) > thead > tr,
 html:not(.dark) .sp-app :is(table.sp-lines, table.sp-head-cream):not(.sp-keep) > thead > tr > th,
-html:not(.dark) .sp-app div.sp-lines-head { background-color: #ffefa8 !important; }
+html:not(.dark) .sp-app div.sp-lines-head { background-color: #ffe680 !important; }
 html:not(.dark) .sp-app :is(table.sp-lines, table.sp-head-cream):not(.sp-keep) > thead > tr > th { border-bottom: 1px solid #ffd633; }
+/* dashboard (2026-12-10): the card bands take the same deeper yellow as the document rows */
+html:not(.dark) .sp-dash .sp-band, html:not(.dark) .sp-dash .sp-band-card { background-color: #ffe680 !important; border-color: #ffd633 !important; }
 html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 11, 0.12) !important; }
 
 

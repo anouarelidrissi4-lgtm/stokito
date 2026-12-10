@@ -6,7 +6,7 @@
         $card = 'bg-white border border-zinc-200 rounded-xl shadow-sm';
     @endphp
 
-    <div class="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl">
+    <div class="sp-dash p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl">
 
         {{-- greeting + quick actions --}}
         <div class="flex flex-wrap items-end justify-between gap-3">

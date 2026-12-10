@@ -45,7 +45,7 @@
                         $reste = max(0, round((float) $commande->total - $paye, 2));
                         $remise = (float) $commande->montantRemise();
                     @endphp
-                    <tr wire:key="cf-{{ $commande->id }}" data-pick="{{ $commande->id }}" data-facturer="{{ $commande->status === 'received' && ! $commande->facture_achat_id ? route('factures-achat.create', ['bc' => $commande->id]) : '' }}" class="bg-[#ffefa8]">
+                    <tr wire:key="cf-{{ $commande->id }}" data-pick="{{ $commande->id }}" data-facturer="{{ $commande->status === 'received' && ! $commande->facture_achat_id ? route('factures-achat.create', ['bc' => $commande->id]) : '' }}" class="bg-[#ffe680]">
                         <td class="ps-4 pe-1 py-3" x-on:click.stop><x-row-check :id="$commande->id" /></td>
                         <x-doc-head :doc="$commande" :party="$commande->fournisseur" />
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $commande->numero }}@if ($commande->reference_fournisseur)<span class="block text-[11px] text-gray-400">Fourn. : {{ $commande->reference_fournisseur }}</span>@endif</td>
