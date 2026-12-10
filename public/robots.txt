@@ -23,6 +23,7 @@ Allow: /facture-d-avoir
 Allow: /facture-d-acompte
 Allow: /inventaire-de-stock
 Allow: /calcul-cump
+Allow: /remplir-un-cheque
 Allow: /logiciel-inventaire-gratuit
 Allow: /facture-electronique-factur-x
 Allow: /annuaire-facturation-electronique

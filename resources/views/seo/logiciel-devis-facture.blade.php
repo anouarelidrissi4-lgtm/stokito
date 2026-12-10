@@ -98,7 +98,7 @@
 
         <p>Pour une seule facture, sans compte, le <a href="{{ route('seo.generateur-facture') }}">générateur de facture PDF</a> suffit. Pour comparer plusieurs outils, voyez notre comparatif <a href="{{ route('seo.devis-bl-stock') }}">devis, bon de livraison et stock</a>.</p>
         <h2 id="difference">Devis ou facture : la différence en 30 secondes</h2>
-        <p>Le <strong>devis</strong> vient avant la vente : c’est une proposition de prix. La <strong>facture</strong> vient après : elle constate la vente et demande le paiement.</p>
+        <p>Le <strong>devis</strong> vient avant la vente : c’est une proposition de prix. La <strong>facture</strong> vient après : elle constate la vente et demande le paiement. Si votre client paie par chèque, voici <a href="{{ route('seo.remplir-cheque') }}" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-4">comment remplir un chèque</a>.</p>
         <div class="my-8 overflow-x-auto border border-zinc-200 bg-white rounded-lg">
             <table class="w-full text-[15px]">
                 <thead class="bg-zinc-900 text-white">
