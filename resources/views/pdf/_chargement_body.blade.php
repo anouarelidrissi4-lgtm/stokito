@@ -1,51 +1,66 @@
-{{-- one loading slip: same look as the other documents (2026-11-27) --}}
+{{-- one loading slip, model of the Bendib « BON DE CHARGE » (2026-12-10): title + logo, two boxes, three boxes, company, table, signatures --}}
 @php
     $bl = $bc->bonLivraison;
     $bls = $bl ? collect([$bl]) : $bc->bonLivraisons;      // manual slip: several delivery notes
-    $client = $bls->count() === 1 ? $bls->first()->client : null;
-    $clients = $bls->map(fn ($b) => $b->client ? trim(($b->client->name ?? '').' '.($b->client->prenom ?? '')) : null)->filter()->unique()->implode(', ');
+    $clientsList = $bls->map(fn ($b) => $b->client)->filter()->unique('id');
+    $client = $clientsList->count() === 1 ? $clientsList->first() : null;
+    $clientNames = $clientsList->map(fn ($c) => trim(($c->name ?? '').' '.($c->prenom ?? '')))->filter()->implode(', ');
+    $blDates = $bls->map(fn ($b) => $b->date?->format('d/m/Y'))->filter()->unique()->implode(', ');
     $phones = implode(' / ', array_filter([$societe->phone, $societe->phone2]));
-    $statuts = \App\Models\BonChargementLigne::STATUTS;
     $qty = fn ($v) => $v === null ? '' : \App\Support\Fmt::qty($v);
+    $dash = fn ($v) => filled($v) ? $v : '-';
 @endphp
-<div class="topbar"></div>
-<table class="head">
+<table class="bc-top">
     <tr>
-        <td style="width:38%;" class="co">
-            <p class="co-name">{{ $societe->name }}</p>
-            @if ($societe->activite)<p class="co-act">{{ $societe->activite }}</p>@endif
-            @if ($societe->address)<p>{{ $societe->address }}</p>@endif
-            @if ($phones)<p>Tél. : {{ $phones }}</p>@endif
+        <td class="bc-title">BON DE CHARGE</td>
+        <td class="bc-logo">@if ($societe->logoDataUri())<img src="{{ $societe->logoDataUri() }}">@endif</td>
+    </tr>
+</table>
+
+<table class="bc-boxes">
+    <tr>
+        <td style="width:50%; padding-right:6px;">
+            <div class="bc-box">
+                <p><span class="k">N° Bon :</span> <b>{{ $bc->numero }}</b></p>
+                <p><span class="k">Date :</span> <b>{{ $bc->date?->format('d/m/Y') }}</b></p>
+                <p><span class="k">{{ $bls->count() > 1 ? 'Bons de livraison :' : 'Bon de livraison :' }}</span> {{ $dash($bls->pluck('numero')->implode(', ')) }}</p>
+                <p><span class="k">Date bon de livraison :</span> {{ $dash($blDates) }}</p>
+            </div>
         </td>
-        <td style="width:24%;" class="logo">
-            @if ($societe->logoDataUri())<img src="{{ $societe->logoDataUri() }}">@endif
-        </td>
-        <td style="width:38%;">
-            <div class="place">{{ $societe->city ? $societe->city.', le' : 'Le' }} <strong>{{ $bc->date?->format('d/m/Y') }}</strong></div>
-            <table class="meta">
-                <tr><td class="k">Chargement N°</td><td class="v">{{ $bc->numero }}</td></tr>
-                @if ($bls->isNotEmpty())<tr><td class="k">{{ $bls->count() > 1 ? 'Bons de livraison' : 'Bon de livraison' }}</td><td class="v">{{ $bls->pluck('numero')->implode(', ') }}</td></tr>@endif
-                @if ($clients)<tr><td class="k">{{ $bls->count() > 1 ? 'Clients' : 'Client' }}</td><td class="v">{{ $clients }}</td></tr>@endif
-                @if ($client?->address)<tr><td class="k">Adresse</td><td>{{ $client->address }}</td></tr>@endif
-                @if ($bc->chauffeur)<tr><td class="k">Chauffeur</td><td class="v">{{ $bc->chauffeur }}</td></tr>@endif
-                @if ($bc->vehicule)<tr><td class="k">Immatriculation</td><td class="v">{{ $bc->vehicule }}</td></tr>@endif
-                @if ($bc->commercial)<tr><td class="k">Commercial</td><td>{{ $bc->commercial }}</td></tr>@endif
-            </table>
+        <td style="width:50%; padding-left:6px;">
+            <div class="bc-box">
+                <p><span class="k">{{ $clientsList->count() > 1 ? 'Clients :' : 'Client :' }}</span> <b>{{ $dash($clientNames) }}</b></p>
+                <p><span class="k">ICE :</span> {{ $dash($client?->ice) }}</p>
+                <p><span class="k">Tél :</span> {{ $dash($client?->phone) }}</p>
+                <p><span class="k">Adresse :</span> {{ $dash($client?->address) }}</p>
+            </div>
         </td>
     </tr>
 </table>
 
-<div class="title"><span>Bon de chargement</span></div>
+<table class="bc-boxes" style="margin-top:8px;">
+    <tr>
+        <td style="width:33.3%; padding-right:5px;"><div class="bc-box bc-small"><span class="k">Chauffeur :</span> {{ $dash($bc->chauffeur) }}</div></td>
+        <td style="width:33.3%; padding:0 2px;"><div class="bc-box bc-small"><span class="k">Immatriculation :</span> {{ $dash($bc->vehicule) }}</div></td>
+        <td style="width:33.3%; padding-left:5px;"><div class="bc-box bc-small"><span class="k">Commercial :</span> {{ $dash($bc->commercial) }}</div></td>
+    </tr>
+</table>
 
-<table class="items">
+<div class="bc-co">
+    <p class="n">{{ $societe->name }}</p>
+    @if ($societe->address)<p>{{ $societe->address }}</p>@endif
+    @if ($societe->city && ! str_contains(mb_strtolower((string) $societe->address), mb_strtolower($societe->city)))<p>{{ $societe->city }}</p>@endif
+    <p>Tél : {{ $phones ?: '' }}</p>
+</div>
+
+<table class="bc-items">
     <thead>
         <tr>
-            <th style="width:5%;">N°</th>
-            <th>Produit</th>
-            <th style="width:9%;">Unité</th>
-            <th style="width:14%;">Qté commandée</th>
-            <th style="width:14%;">Qté chargée</th>
-            <th style="width:13%;">Statut</th>
+            <th style="width:6%;">#</th>
+            <th>Désignation</th>
+            <th style="width:16%;">Qté demandée</th>
+            <th style="width:11%;">Unité</th>
+            <th style="width:16%;">Qté chargée</th>
         </tr>
     </thead>
     <tbody>
@@ -53,10 +68,9 @@
             <tr>
                 <td class="c">{{ $loop->iteration }}</td>
                 <td>{{ $l->designation }}@if ($l->detail)<br><small>{{ $l->detail }}</small>@endif</td>
-                <td class="c">{{ $l->unite ?: '-' }}</td>
                 <td class="c">{{ $qty($l->quantite_commandee) }}</td>
-                <td class="c">{{ $qty($l->quantite_chargee) }}</td>
-                <td class="c">{{ $statuts[$l->statut()] }}</td>
+                <td class="c">{{ $l->unite ?: '-' }}</td>
+                <td class="c"><b>{{ $qty($l->quantite_chargee) }}</b></td>
             </tr>
         @endforeach
     </tbody>
@@ -64,11 +78,9 @@
 
 @if ($bc->notes)<div class="small"><strong>Notes :</strong> {{ $bc->notes }}</div>@endif
 
-<table style="width:100%; margin-top:26px; page-break-inside:avoid;">
+<table class="bc-sign">
     <tr>
-        <td></td>
-        <td class="sign">Magasinier<br>nom et signature</td>
-        <td style="width:18px;"></td>
-        <td class="sign">Chauffeur<br>nom et signature</td>
+        <td style="width:50%;"><div class="line"></div>Signature chauffeur</td>
+        <td style="width:50%;"><div class="line"></div>Signature responsable</td>
     </tr>
 </table>

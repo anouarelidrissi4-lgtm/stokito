@@ -41,4 +41,26 @@
     .footer p { margin: 1px 0; }
     .footer .l1 { font-weight: bold; font-size: 9px; }
     .footer .gen { margin-top: 3px; color: #a1a1aa; font-size: 7px; }
+    /* Loading slip, model of the Bendib « BON DE CHARGE » (2026-12-10): monochrome, rounded boxes */
+    table.bc-top { width: 100%; margin-bottom: 14px; }
+    table.bc-top td { vertical-align: middle; padding: 0; }
+    td.bc-title { font-size: 23px; font-weight: bold; letter-spacing: 5px; }
+    td.bc-logo { text-align: right; width: 190px; }
+    td.bc-logo img { max-height: 70px; max-width: 180px; }
+    table.bc-boxes { width: 100%; }
+    table.bc-boxes td { vertical-align: top; }
+    .bc-box { border: 1px solid #111; border-radius: 8px; padding: 7px 10px; }
+    .bc-box p { margin: 2px 0; font-size: 10.5px; }
+    .bc-box .k { color: #333; }
+    .bc-small { font-size: 10.5px; padding: 7px 10px; }
+    .bc-co { margin: 14px 0 12px; }
+    .bc-co p { margin: 1px 0; font-size: 10.5px; }
+    .bc-co p.n { font-size: 12px; font-weight: bold; }
+    table.bc-items { width: 100%; }
+    table.bc-items th { background: #e5e5e5; color: #111; font-size: 10px; font-weight: bold; padding: 6px 5px; border: 1px solid #111; text-align: center; }
+    table.bc-items td { border: 1px solid #111; padding: 6px 7px; font-size: 10.5px; }
+    table.bc-items td.c { text-align: center; }
+    table.bc-sign { width: 100%; margin-top: 46px; page-break-inside: avoid; }
+    table.bc-sign td { text-align: center; font-size: 10.5px; padding: 0 30px; }
+    table.bc-sign .line { border-top: 1px solid #111; margin-bottom: 4px; }
 </style>
