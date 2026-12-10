@@ -9,6 +9,11 @@
 
     <x-doc-filters number-label="Num devis" :client-options="$clientOptions" :product-options="$productOptions" />
 
+    <label class="inline-flex items-center gap-2 mb-3 text-sm text-zinc-700 cursor-pointer">
+        <input type="checkbox" wire:model.live="transferes" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900">
+        Afficher les devis déjà transférés en bon de livraison ou en facture
+    </label>
+
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-sp="doc-cards">
         @php $deux = array_values($totals); @endphp
         <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm">

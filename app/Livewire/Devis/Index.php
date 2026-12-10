@@ -26,9 +26,12 @@ class Index extends Component
 
     public string $dateEnd = '';
 
+    /** also list the quotes already turned into a delivery note or an invoice */
+    public bool $transferes = false;
+
     public function updating($name): void
     {
-        if (in_array($name, ['dateStart', 'dateEnd'], true)) {
+        if (in_array($name, ['dateStart', 'dateEnd', 'transferes'], true)) {
             $this->resetPage();
         }
     }
@@ -36,14 +39,14 @@ class Index extends Component
     public function resetFilters(): void
     {
         $this->resetFiltresDocuments();
-        $this->reset(['search', 'numeroSearch']);
+        $this->reset(['search', 'numeroSearch', 'transferes']);
         $this->showToday();
         $this->resetPage();
     }
 
     protected function filters(): array
     {
-        return ['search' => $this->search, 'numeroSearch' => $this->numeroSearch, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd] + $this->filtresDocuments();
+        return ['search' => $this->search, 'numeroSearch' => $this->numeroSearch, 'dateStart' => $this->dateStart, 'dateEnd' => $this->dateEnd, 'transferes' => $this->transferes] + $this->filtresDocuments();
     }
 
     public function mount()
