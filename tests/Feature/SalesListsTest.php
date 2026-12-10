@@ -8,6 +8,7 @@ use App\Models\Facture;
 use App\Models\MouvementBancaire;
 use App\Models\ReglementClient;
 use App\Models\TresorerieCompte;
+use App\Support\SalesLists;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -63,10 +64,48 @@ class SalesListsTest extends TestCase
         $this->facture(160, '2026-11-02', 'FAC-00001');
 
         $this->get(route('plafonds-clients.print'))->assertOk()
-            ->assertSee('Plafonds clients')->assertSee('Durand')->assertDontSee('Sans Plafond')->assertSee('Dépassement')->assertSee('60');
+            ->assertSee('État des plafonds clients')->assertSee('Durand')->assertDontSee('Sans Plafond')->assertSee('Bloqué')->assertSee('- 60,00')->assertSee('TOTAL');
         Livewire::test(\App\Livewire\ClientReports\Index::class, ['mode' => 'plafonds'])
             ->assertViewHas('printUrl', fn ($u) => str_contains($u, 'plafonds-clients/imprimer'))
             ->assertSee('client-reports-phone', false);
+    }
+
+    public function test_plafonds_etat_splits_overdue_not_due_and_cheques_in_hand(): void
+    {
+        $this->companyUser('FR');
+        $mk = function (string $nom, float $plafond, float $ttc, $echeance) {
+            $c = $this->client($nom);
+            $c->update(['credit_limit' => $plafond]);
+
+            return Facture::create(['client_id' => $c->id, 'numero' => 'F-'.$nom, 'date' => '2026-11-01', 'due_date' => $echeance, 'tva_rate' => 20,
+                'status' => 'envoyee', 'remise_type' => 'percent', 'remise_value' => 0, 'total_ht' => round($ttc / 1.2, 2), 'total_ttc' => $ttc, 'montant_paye' => 0]);
+        };
+
+        // A: 400 overdue with a 100 cheque in hand + 200 not due yet => 300 overdue, 200 not due, 100 cheque, exposure 600, room 400, alert (overdue)
+        $f = $mk('Alpha', 1000, 400, now()->subDay());
+        $a = $f->client;
+        Facture::create(['client_id' => $a->id, 'numero' => 'F-Alpha2', 'date' => '2026-11-02', 'due_date' => now()->addDays(20), 'tva_rate' => 20,
+            'status' => 'envoyee', 'remise_type' => 'percent', 'remise_value' => 0, 'total_ht' => 166.67, 'total_ttc' => 200, 'montant_paye' => 0]);
+        ReglementClient::create(['client_id' => $a->id, 'facture_id' => $f->id, 'montant' => 100, 'date' => now()->toDateString(), 'mode' => 'cheque', 'date_echeance' => now()->addDays(10)]);
+        $f->refreshStatus();
+        $p = SalesLists::plafondFigures($a->fresh());
+        $this->assertEquals([300, 200, 100, 600, 400, 'alerte'], [$p['echues'], $p['non_echues'], $p['cheques'], $p['encours'], $p['dispo'], $p['statut']]);
+
+        // a cashed cheque leaves the portfolio
+        ReglementClient::where('client_id', $a->id)->update(['encaisse_le' => now()->toDateString()]);
+        $p = SalesLists::plafondFigures($a->fresh());
+        $this->assertEquals([0, 500, 'alerte'], [$p['cheques'], $p['encours'], $p['statut']]);
+
+        $b = $mk('Bravo', 1000, 500, now()->addDays(15))->client;
+        $this->assertSame('normal', SalesLists::plafondFigures($b->fresh())['statut']);
+        $c = $mk('Charlie', 100, 80, now()->addDays(15))->client;
+        $this->assertSame('alerte', SalesLists::plafondFigures($c->fresh())['statut']);   // 80 % of the limit used
+        $d = $mk('Delta', 100, 150, now()->addDays(15))->client;
+        $p = SalesLists::plafondFigures($d->fresh());
+        $this->assertSame('bloque', $p['statut']);
+        $this->assertEquals(-50, $p['dispo']);
+
+        Livewire::test(\App\Livewire\ClientReports\Index::class, ['mode' => 'plafonds'])->assertSee('Chèques / effets en portefeuille')->assertSee('TOTAL')->assertSee('plafond-statut', false);
     }
 
     public function test_edit_and_delete_payment_keep_treasury_and_invoice_right(): void

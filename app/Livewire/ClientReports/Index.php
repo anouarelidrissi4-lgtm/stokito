@@ -23,6 +23,24 @@ class Index extends Component
         $this->pageTitle = $mode === 'plafonds' ? 'Plafonds Clients' : 'Soldes Clients';
     }
 
+    /** totals of the whole « état des plafonds » (every client with a limit that matches the search), not only the loaded ones */
+    protected function etatTotaux(): array
+    {
+        $tot = array_fill_keys(['plafond', 'echues', 'non_echues', 'cheques', 'encours', 'dispo'], 0.0);
+        $nb = ['bloque' => 0, 'alerte' => 0];
+        foreach (\App\Support\SalesLists::plafondClients($this->search) as $c) {
+            $p = \App\Support\SalesLists::plafondFigures($c);
+            foreach ($tot as $k => $_) {
+                $tot[$k] += $p[$k];
+            }
+            if (isset($nb[$p['statut']])) {
+                $nb[$p['statut']]++;
+            }
+        }
+
+        return $tot + ['nb_bloques' => $nb['bloque'], 'nb_alertes' => $nb['alerte']];
+    }
+
     public function render()
     {
         $clients = Client::query()
@@ -33,12 +51,16 @@ class Index extends Component
 
         $clients->getCollection()->transform(function ($client) {
             $client->solde_calcule = $client->solde();
+            if ($this->mode === 'plafonds') {
+                $client->plafond = \App\Support\SalesLists::plafondFigures($client);
+            }
 
             return $client;
         });
 
         return view('livewire.client-reports.index', ['clients' => $clients,
             'totalSoldes' => $this->mode === 'soldes' ? \App\Support\SalesLists::totalSoldes($this->search) : null,
+            'etat' => $this->mode === 'plafonds' ? $this->etatTotaux() : null,
             'printUrl' => route($this->mode === 'plafonds' ? 'plafonds-clients.print' : 'soldes-clients.print', array_filter(['search' => $this->search]))])
             ->layout('layouts.app');
     }

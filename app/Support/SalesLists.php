@@ -176,16 +176,53 @@ class SalesLists
                 return ['Soldes clients', ['Code', 'Client', 'Téléphone', ['Plafond', 'r'], ['Solde', 'r']], $rows];
             })(),
             'plafonds' => (function () use ($f, $money) {
-                $rows = self::plafondClients((string) ($f['search'] ?? ''))->map(function ($c) use ($money) {
-                    $solde = $c->solde();
-                    $over = $solde - (float) $c->credit_limit;
+                $clients = self::plafondClients((string) ($f['search'] ?? ''));
+                $rows = [];
+                $tot = array_fill_keys(['plafond', 'echues', 'non_echues', 'cheques', 'encours', 'dispo'], 0.0);
+                foreach ($clients as $c) {
+                    $p = self::plafondFigures($c);
+                    foreach ($tot as $k => $_) {
+                        $tot[$k] += $p[$k];
+                    }
+                    $rows[] = [$c->code ?? '—', self::clientLabel($c), $money($p['plafond']), $money($p['echues']), $money($p['non_echues']), $money($p['cheques']),
+                        $money($p['encours']), self::signed($p['dispo'], $money), self::PLAFOND_STATUTS[$p['statut']]];
+                }
+                if ($rows) {
+                    $rows[] = ['TOTAL', '', $money($tot['plafond']), $money($tot['echues']), $money($tot['non_echues']), $money($tot['cheques']), $money($tot['encours']), self::signed($tot['dispo'], $money), ''];
+                }
 
-                    return [$c->code ?? '—', self::clientLabel($c), $c->phone ?: '—', $money($c->credit_limit), $money($solde), $over > 0 ? $money($over) : '—'];
-                })->all();
-
-                return ['Plafonds clients', ['Code', 'Client', 'Téléphone', ['Plafond', 'r'], ['Solde', 'r'], ['Dépassement', 'r']], $rows];
+                return ['État des plafonds clients', ['Code', 'Client', ['Plafond autorisé', 'r'], ['Factures échues', 'r'], ['Factures non échues', 'r'], ['Chèques / effets en portefeuille', 'r'],
+                    ['Encours total', 'r'], ['Solde disponible', 'r'], 'Statut'], $rows];
             })(),
         };
+    }
+
+    public const PLAFOND_STATUTS = ['normal' => 'Normal', 'alerte' => 'Alerte', 'bloque' => 'Bloqué'];
+
+    /** « + 40 000,00 » / « - 15 000,00 » */
+    public static function signed(float $v, callable $money): string
+    {
+        return ($v < 0 ? '- ' : '+ ').$money(abs($v));
+    }
+
+    /**
+     * One line of the « état des plafonds » (2026-12-10). Overdue = unpaid invoices past their due date; not due = the rest of what
+     * the client still owes; cheques and bills in hand are payments not cashed yet (they can still bounce, so they stay in the exposure).
+     * Exposure = overdue + not due + cheques in hand; room left = limit - exposure.
+     * Blocked when the exposure is over the limit; alert when something is overdue or 80 % of the limit is used.
+     */
+    public static function plafondFigures(Client $c): array
+    {
+        $plafond = (float) $c->credit_limit;
+        $du = max(0.0, $c->solde());
+        $echues = (float) $c->factures()->whereNull('caisse_ticket_id')->where('status', '!=', 'brouillon')->whereNotNull('due_date')
+            ->whereDate('due_date', '<', now()->toDateString())->get()->sum(fn ($f) => max(0.0, $f->resteAPayer()));
+        $echues = min($echues, $du);
+        $cheques = (float) ReglementClient::where('client_id', $c->id)->whereIn('mode', self::MODES_PAPIER)->whereNull('encaisse_le')->sum('montant');
+        $encours = $du + $cheques;
+        $statut = $plafond > 0 && $encours > $plafond ? 'bloque' : (($echues > 0.005 || ($plafond > 0 && $encours >= 0.8 * $plafond)) ? 'alerte' : 'normal');
+
+        return ['plafond' => $plafond, 'echues' => $echues, 'non_echues' => $du - $echues, 'cheques' => $cheques, 'encours' => $encours, 'dispo' => $plafond - $encours, 'statut' => $statut];
     }
 
     /** clients with a credit limit, same filter as the Plafonds screen */
@@ -200,10 +237,10 @@ class SalesLists
 
     public static function plafondsTotals(string $search = ''): array
     {
-        $clients = self::plafondClients($search);
-        $over = $clients->map(fn ($c) => $c->solde() - (float) $c->credit_limit)->filter(fn ($v) => $v > 0);
+        $p = self::plafondClients($search)->map(fn ($c) => self::plafondFigures($c));
 
-        return ['Clients' => (string) $clients->count(), 'En dépassement' => (string) $over->count(), 'Total dépassement' => Fmt::money($over->sum())];
+        return ['Clients' => (string) $p->count(), 'Bloqués' => (string) $p->where('statut', 'bloque')->count(), 'En alerte' => (string) $p->where('statut', 'alerte')->count(),
+            'Encours total' => Fmt::money($p->sum('encours')), 'Total dépassement' => Fmt::money($p->map(fn ($x) => max(0, -$x['dispo']))->sum())];
     }
 
     public static function totalSoldes(string $search = ''): float
