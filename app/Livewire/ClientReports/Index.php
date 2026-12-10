@@ -43,6 +43,7 @@ class Index extends Component
 
     public function render()
     {
+        $marge = (bool) auth()->user()->hasPermission('marges');
         $clients = Client::query()
             ->when($this->search, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->search}%")->orWhere('prenom', 'like', "%{$this->search}%")->orWhere('code', 'like', "%{$this->search}%")))
             ->when($this->mode === 'plafonds', fn ($q) => $q->whereNotNull('credit_limit')->where('credit_limit', '>', 0))
@@ -53,13 +54,16 @@ class Index extends Component
             $client->solde_calcule = $client->solde();
             if ($this->mode === 'plafonds') {
                 $client->plafond = \App\Support\SalesLists::plafondFigures($client);
+            } else {
+                $client->figs = \App\Support\SalesLists::soldeFigures($client, (bool) auth()->user()->hasPermission('marges'));
             }
 
             return $client;
         });
 
         return view('livewire.client-reports.index', ['clients' => $clients,
-            'totalSoldes' => $this->mode === 'soldes' ? \App\Support\SalesLists::totalSoldes($this->search) : null,
+            'soldesTot' => $this->mode === 'soldes' ? \App\Support\SalesLists::soldesTotals($this->search, $marge) : null,
+            'marge' => $marge,
             'etat' => $this->mode === 'plafonds' ? $this->etatTotaux() : null,
             'printUrl' => route($this->mode === 'plafonds' ? 'plafonds-clients.print' : 'soldes-clients.print', array_filter(['search' => $this->search]))])
             ->layout('layouts.app');

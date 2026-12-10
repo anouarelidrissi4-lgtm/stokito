@@ -168,12 +168,17 @@ class SalesLists
                 self::factures($f)->get()->map(fn ($x) => [$x->numero, $x->bonLivraison?->numero ?? '—', $client($x->client), $x->date?->format('d/m/Y'), $x->due_date?->format('d/m/Y') ?? '—', Fmt::status($x->status), $money($x->total_ttc), $money($x->resteAPayer())])->all()],
             'reglements' => ['Liste des règlements clients', ['Date', 'Client', 'Facture', 'Mode', 'N° chèque', ['Montant', 'r']],
                 self::reglements($f)->get()->map(fn ($r) => [$r->date?->format('d/m/Y'), $client($r->client), $r->facture?->numero ?? $r->bonLivraison?->numero ?? '—', self::MODES[$r->mode] ?? ucfirst((string) $r->mode), implode(' · ', array_filter([$r->banque, $r->numero_cheque ? 'n° '.$r->numero_cheque : null, $r->tireur, $r->observation()])) ?: '—', $money($r->montant)])->all()],
-            'soldes' => (function () use ($f, $client, $money) {
+            'soldes' => (function () use ($f, $money) {
                 $s = trim((string) ($f['search'] ?? ''));
-                $rows = Client::query()->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))
-                    ->orderBy('name')->get()->map(fn ($c) => [$c->code ?? '—', self::clientLabel($c), $c->phone ?: '—', $c->credit_limit ? $money($c->credit_limit) : '—', $money($c->solde())])->all();
+                $marge = (bool) auth()->user()?->hasPermission('marges');
+                $rows = [];
+                foreach (self::soldesClients($s) as $c) {
+                    $p = self::soldeFigures($c, $marge);
+                    $rows[] = array_merge([self::clientLabel($c), $c->phone ?: '—', $money($p['ventes'])], $marge ? [$money($p['marge'])] : [], [$money($p['reglements']), $money($p['avoirs']), $money($p['solde'])]);
+                }
+                $cols = array_merge(['Client', 'Téléphone', ['Total ventes (BL / factures)', 'r']], $marge ? [['Marge', 'r']] : [], [['Total règlements', 'r'], ['Total avoirs', 'r'], ['Solde', 'r']]);
 
-                return ['Soldes clients', ['Code', 'Client', 'Téléphone', ['Plafond', 'r'], ['Solde', 'r']], $rows];
+                return ['État des soldes clients', $cols, $rows];
             })(),
             'plafonds' => (function () use ($f, $money) {
                 $clients = self::plafondClients((string) ($f['search'] ?? ''));
@@ -195,6 +200,53 @@ class SalesLists
                     ['Encours total', 'r'], ['Solde disponible', 'r'], 'Statut'], $rows];
             })(),
         };
+    }
+
+    public static function soldesClients(string $search = '')
+    {
+        $s = trim($search);
+
+        return Client::query()->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))
+            ->orderBy('name')->get();
+    }
+
+    /**
+     * One line of the « état des soldes clients » (2026-12-10). Sales = what is owed through invoices (till tickets excluded) and delivery
+     * notes not invoiced yet, as in Client::solde(); the margin (sale - purchase price, line discounts taken) covers the same documents.
+     * Positive solde = the client owes us.
+     */
+    public static function soldeFigures(Client $c, bool $avecMarge = false): array
+    {
+        $ventes = (float) $c->factures()->whereNull('caisse_ticket_id')->sum('total_ttc') + (float) $c->bonLivraisons()->whereDoesntHave('facture')->sum('total');
+        $marge = null;
+        if ($avecMarge) {
+            $marge = 0.0;
+            $lignes = \App\Models\BonLivraisonItem::whereHas('bonLivraison', fn ($q) => $q->where('client_id', $c->id)->whereDoesntHave('facture'))->with('product:id,purchase_price')->get()
+                ->concat(\App\Models\FactureItem::whereHas('facture', fn ($q) => $q->where('client_id', $c->id)->whereNull('caisse_ticket_id'))->with('product:id,purchase_price')->get());
+            foreach ($lignes as $l) {
+                if ($l->product_id) {
+                    $marge += $l->net() - (float) ($l->product->purchase_price ?? 0) * (float) $l->quantity;
+                }
+            }
+        }
+
+        return ['ventes' => $ventes, 'marge' => $marge, 'reglements' => (float) $c->reglements()->sum('montant'), 'avoirs' => (float) $c->avoirs()->sum('montant'), 'solde' => $c->solde()];
+    }
+
+    /** the summary boxes of the « état des soldes clients », for the whole filtered list */
+    public static function soldesTotals(string $search = '', bool $avecMarge = false): array
+    {
+        $tot = ['n' => 0, 'ventes' => 0.0, 'marge' => 0.0, 'reglements' => 0.0, 'avoirs' => 0.0, 'solde' => 0.0];
+        foreach (self::soldesClients($search) as $c) {
+            $p = self::soldeFigures($c, $avecMarge);
+            $tot['n']++;
+            foreach (['ventes', 'marge', 'reglements', 'avoirs', 'solde'] as $k) {
+                $tot[$k] += (float) $p[$k];
+            }
+        }
+
+        return array_merge(['Nombre de clients' => (string) $tot['n'], 'Total ventes' => Fmt::money($tot['ventes'])], $avecMarge ? ['Marge' => Fmt::money($tot['marge'])] : [],
+            ['Total règlements' => Fmt::money($tot['reglements']), 'Total avoirs' => Fmt::money($tot['avoirs']), 'Solde' => Fmt::money($tot['solde'])]);
     }
 
     public const PLAFOND_STATUTS = ['normal' => 'Normal', 'alerte' => 'Alerte', 'bloque' => 'Bloqué'];

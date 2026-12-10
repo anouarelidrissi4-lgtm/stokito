@@ -512,7 +512,7 @@ Route::middleware(['auth'])->group(function () {
             $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd', 'clientId', 'productId', 'numero', 'tarif', 'transferes']);
             [$title, $cols, $rows] = \App\Support\SalesLists::printData($listType, $f);
             $totals = match ($listType) {
-                'soldes' => ['Total dû par les clients' => \App\Support\Fmt::money(\App\Support\SalesLists::totalSoldes((string) ($f['search'] ?? '')))],
+                'soldes' => \App\Support\SalesLists::soldesTotals((string) ($f['search'] ?? ''), (bool) auth()->user()->hasPermission('marges')),
                 'plafonds' => \App\Support\SalesLists::plafondsTotals((string) ($f['search'] ?? '')),
                 default => \App\Support\SalesLists::totals($listType, $f),
             };

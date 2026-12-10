@@ -7,8 +7,8 @@
         <x-list-totals :totals="['Encours total' => \App\Support\Fmt::money($etat['encours']), 'Plafonds autorisés' => \App\Support\Fmt::money($etat['plafond']), 'Bloqués' => (string) $etat['nb_bloques'], 'En alerte' => (string) $etat['nb_alertes']]" />
     @endif
 
-    @if ($totalSoldes !== null)
-        <x-list-totals :totals="['Total dû par les clients' => \App\Support\Fmt::money($totalSoldes), 'Clients' => (string) $clients->total()]" />
+    @if ($soldesTot !== null)
+        <x-list-totals :totals="$soldesTot" />
     @endif
 
     <div class="bg-white shadow rounded-lg overflow-hidden">
@@ -27,6 +27,11 @@
                         <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Solde disponible</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
                     @else
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Téléphone</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total ventes</th>
+                        @if ($marge)<th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Marge</th>@endif
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total règlements</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Total avoirs</th>
                         <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Solde</th>
                     @endif
                     <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Dossier</th>
@@ -48,6 +53,11 @@
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-0.5 rounded {{ ['normal' => 'bg-green-100 text-green-800', 'alerte' => 'bg-amber-100 text-amber-800', 'bloque' => 'bg-red-100 text-red-700'][$p['statut']] }}" data-sp="plafond-statut"><span class="w-2 h-2 rounded-full {{ ['normal' => 'bg-green-600', 'alerte' => 'bg-amber-500', 'bloque' => 'bg-red-600'][$p['statut']] }}"></span>{{ \App\Support\SalesLists::PLAFOND_STATUTS[$p['statut']] }}</span>
                             </td>
                         @else
+                        <td class="px-4 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $client->phone ?: '-' }}</td>
+                        <td class="px-4 py-4 text-sm text-right text-gray-500 whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($client->figs['ventes']) }}</td>
+                        @if ($marge)<td class="px-4 py-4 text-sm text-right text-gray-500 whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($client->figs['marge']) }}</td>@endif
+                        <td class="px-4 py-4 text-sm text-right text-gray-500 whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($client->figs['reglements']) }}</td>
+                        <td class="px-4 py-4 text-sm text-right text-gray-500 whitespace-nowrap tabular-nums">{{ \App\Support\Fmt::money($client->figs['avoirs']) }}</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold {{ $client->isOverCreditLimit() ? 'text-red-600' : 'text-gray-900' }}">
                             {{ \App\Support\Fmt::money($client->solde_calcule) }}
                             @if ($client->isOverCreditLimit())

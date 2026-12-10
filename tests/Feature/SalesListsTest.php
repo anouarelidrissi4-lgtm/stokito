@@ -108,6 +108,26 @@ class SalesListsTest extends TestCase
         Livewire::test(\App\Livewire\ClientReports\Index::class, ['mode' => 'plafonds'])->assertSee('Chèques / effets en portefeuille')->assertSee('TOTAL')->assertSee('plafond-statut', false);
     }
 
+    public function test_soldes_etat_has_sales_margin_payments_credits_and_balance(): void
+    {
+        $this->companyUser('FR');
+        $c = $this->client('Bendib Test');
+        $p = $this->product('P1', 100, 6, 12);   // bought 6, sold 10 net
+        $f = Facture::create(['client_id' => $c->id, 'numero' => 'F-1', 'date' => '2026-11-01', 'due_date' => now()->addDays(30), 'tva_rate' => 20, 'status' => 'envoyee',
+            'remise_type' => 'percent', 'remise_value' => 0, 'total_ht' => 100, 'total_ttc' => 120, 'montant_paye' => 0]);
+        \App\Models\FactureItem::create(['facture_id' => $f->id, 'product_id' => $p->id, 'quantity' => 10, 'unit_price' => 10, 'remise_type' => 'percent', 'remise_value' => 0, 'tva_rate' => 20, 'total' => 100]);
+        ReglementClient::create(['client_id' => $c->id, 'facture_id' => $f->id, 'montant' => 50, 'date' => now()->toDateString(), 'mode' => 'especes']);
+
+        $x = SalesLists::soldeFigures($c->fresh(), true);
+        $this->assertEquals([120, 40, 50, 0, 70], [$x['ventes'], $x['marge'], $x['reglements'], $x['avoirs'], $x['solde']]);   // margin = 10 x (10 - 6)
+        $this->assertNull(SalesLists::soldeFigures($c->fresh(), false)['marge']);
+        $this->assertSame(['Nombre de clients' => '1', 'Total ventes' => '120,00', 'Marge' => '40,00', 'Total règlements' => '50,00', 'Total avoirs' => '0,00', 'Solde' => '70,00'], SalesLists::soldesTotals('', true));
+        $this->assertArrayNotHasKey('Marge', SalesLists::soldesTotals('', false));
+
+        $this->get(route('soldes-clients.print'))->assertOk()->assertSee('État des soldes clients')->assertSee('Total règlements')->assertSee('Marge')->assertSee('Bendib Test');
+        Livewire::test(\App\Livewire\ClientReports\Index::class, ['mode' => 'soldes'])->assertSee('Total avoirs')->assertSee('Bendib Test');
+    }
+
     public function test_edit_and_delete_payment_keep_treasury_and_invoice_right(): void
     {
         $this->companyUser('FR');
