@@ -91,8 +91,8 @@
         {{-- phone: one card per document (2026-11-26) --}}
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($bonLivraisons as $bl)
-                <div class="p-4 bg-[#ffe680]" wire:key="bl-m-{{ $bl->id }}">
-                    <div class="flex items-start justify-between gap-3">
+                <div class="p-4" wire:key="bl-m-{{ $bl->id }}">
+                    <div class="flex items-start justify-between gap-3 -mx-4 -mt-4 mb-3 px-4 pt-4 pb-3 bg-[#ffe680]">
                         <label class="min-w-0 flex items-center gap-3"><input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900" :checked="sel.includes({{ $bl->id }})" @change="toggle({{ $bl->id }})"><span class="font-semibold text-gray-900">{{ $bl->numero }}</span></label>
                         <div class="text-end shrink-0"><div class="font-bold text-gray-900 tabular-nums">{{ \App\Support\Fmt::money($bl->total) }}</div>@include('livewire.bon-livraisons._reste')<div class="mt-1"><span @class([
                                 'px-2 py-1 rounded-full text-xs font-semibold',

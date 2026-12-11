@@ -96,8 +96,8 @@
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($chargements as $bc)
                 @php $bl = $bc->bonLivraison ?? $bc->bonLivraisons->first(); $tot = $bc->lignes->count(); $done = $bc->lignes->filter(fn ($l) => $l->estComplete())->count(); @endphp
-                <div class="p-4 bg-[#ffe680]" wire:key="bc-m-{{ $bc->id }}">
-                    <div class="flex items-start justify-between gap-3">
+                <div class="p-4" wire:key="bc-m-{{ $bc->id }}">
+                    <div class="flex items-start justify-between gap-3 -mx-4 -mt-4 mb-3 px-4 pt-4 pb-3 bg-[#ffe680]">
                         <label class="flex items-center gap-3"><input type="checkbox" class="{{ $cb }}" :checked="sel.includes({{ $bc->id }})" @change="toggle({{ $bc->id }})"><span class="font-semibold text-gray-900">{{ $bc->numero }}</span></label>
                         <span class="px-2 py-1 rounded-md text-xs font-bold {{ $badge[$bc->status] ?? 'bg-gray-100 text-gray-600' }}">{{ $labels[$bc->status] ?? $bc->status }}</span>
                     </div>
