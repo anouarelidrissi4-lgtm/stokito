@@ -44,6 +44,7 @@ Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
 Route::view('a-propos', 'seo.a-propos')->name('seo.a-propos');
 Route::view('generateur-facture-pdf', 'seo.generateur-facture')->name('seo.generateur-facture');
+Route::view('verifier-ice', 'seo.verifier-ice')->name('seo.verifier-ice');
 Route::view('generateur-facture-maroc', 'seo.generateur-facture-maroc')->name('seo.generateur-facture-maroc');
 Route::get('نموذج-فاتورة-المغرب', function () {
     app()->setLocale('ar');
@@ -132,6 +133,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.generateur-facture'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.verifier-ice'), 'lastmod' => '2026-12-11', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.generateur-facture-maroc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.generateur-facture-maroc-ar'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.devis-bl-stock'), 'lastmod' => '2026-12-02', 'changefreq' => 'monthly', 'priority' => '0.9'],

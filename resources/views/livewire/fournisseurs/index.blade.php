@@ -58,6 +58,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">{{ \App\Support\Countries::for(\App\Models\Societe::current())['client'] }}</label>
                         <input wire:model="ice" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        @if (\App\Models\Societe::current()->country_code === 'MA')<x-ice-hint />@endif
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
