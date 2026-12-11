@@ -333,44 +333,44 @@
     ];
 @endphp
 <section id="video" class="py-16 sm:py-20 scroll-mt-20 bg-white border-b border-zinc-200">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6">
-        <div class="text-center max-w-2xl mx-auto">
-            <p class="text-sm font-semibold text-zinc-500">{{ __('En vidéo') }}</p>
-            <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Tout Stokito en 6 minutes') }}</h2>
-            <p class="mt-3 text-zinc-600">{{ __('Une visite guidée, écran par écran, de notre logiciel de gestion de stock et de facturation : produits, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques. Les écrans viennent de la démo (données fictives) et la vidéo est en français.') }}</p>
-        </div>
-        <div class="mt-8" x-data="{ on: false, t: 0 }">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <style>#video .vid-split{display:grid;gap:2.5rem;align-items:start}@media(min-width:1024px){#video .vid-split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3.5rem}#video .vid-split figure{position:sticky;top:6rem}}</style>
+        <div class="vid-split" x-data="{ on: false, t: 0 }">
             <figure>
-            <div x-ref="box" class="relative rounded-2xl overflow-hidden shadow-2xl ring-1 ring-zinc-200 bg-zinc-900 aspect-video">
-                <img src="/images/video/stokito-tout-general.jpg?v=20261209" width="1280" height="720" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="{{ __('Aperçu de la vidéo « Tout Stokito en 6 minutes » : tableau de bord, devis, factures et caisse de Stokito') }}">
-                <button type="button" x-show="!on" @click="on = true" class="group absolute inset-0 grid place-items-center bg-black/10 hover:bg-black/0 transition" aria-label="{{ __('Lire la vidéo') }}">
-                    <span class="grid place-items-center w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#ffcc00] text-zinc-900 shadow-2xl ring-8 ring-white/30 group-hover:scale-105 transition">
-                        <svg class="w-9 h-9 sm:w-10 sm:h-10 ms-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-                    </span>
-                </button>
-                <template x-if="on">
-                    <iframe class="absolute inset-0 w-full h-full" :src="'https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=1&rel=0&start=' + t" title="{{ __('Tout Stokito en 6 minutes') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                </template>
-            </div>
-            <figcaption class="mt-3 text-sm text-zinc-500 text-center">
-                {{ __('Vidéo : tout Stokito en 6 minutes, sur la démo de Stokito (données fictives).') }}
-                <a href="https://www.youtube.com/watch?v={{ $ytId }}" target="_blank" rel="noopener" class="font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900">{{ __('Voir sur YouTube') }}</a>
-            </figcaption>
+                <div x-ref="box" class="relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-zinc-200 bg-zinc-900 aspect-video">
+                    <img src="/images/video/stokito-tout-general.jpg?v=20261209" width="1280" height="720" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover" alt="{{ __('Aperçu de la vidéo « Tout Stokito en 6 minutes » : tableau de bord, devis, factures et caisse de Stokito') }}">
+                    <button type="button" x-show="!on" @click="on = true" class="group absolute inset-0 grid place-items-center bg-black/10 hover:bg-black/0 transition" aria-label="{{ __('Lire la vidéo') }}">
+                        <span class="grid place-items-center w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#ffcc00] text-zinc-900 shadow-2xl ring-8 ring-white/30 group-hover:scale-105 transition">
+                            <svg class="w-8 h-8 sm:w-9 sm:h-9 ms-1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                        </span>
+                    </button>
+                    <template x-if="on">
+                        <iframe class="absolute inset-0 w-full h-full" :src="'https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=1&rel=0&start=' + t" title="{{ __('Tout Stokito en 6 minutes') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </template>
+                </div>
+                <figcaption class="mt-3 text-sm text-zinc-500">
+                    {{ __('Vidéo : tout Stokito en 6 minutes, sur la démo de Stokito (données fictives).') }}
+                    <a href="https://www.youtube.com/watch?v={{ $ytId }}" target="_blank" rel="noopener" class="font-semibold text-zinc-700 underline underline-offset-2 hover:text-zinc-900">{{ __('Voir sur YouTube') }}</a>
+                </figcaption>
             </figure>
 
-            <div class="mt-10">
-                <h3 class="text-lg font-bold text-zinc-900">{{ __('Ce que vous allez voir') }}</h3>
-                <ol class="mt-4 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+            <div>
+                <p class="text-sm font-semibold text-zinc-500">{{ __('En vidéo') }}</p>
+                <h2 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">{{ __('Tout Stokito en 6 minutes') }}</h2>
+                <p class="mt-3 text-zinc-600">{{ __('Une visite guidée, écran par écran, de notre logiciel de gestion de stock et de facturation : produits, clients, devis, bons de livraison, factures, chèques, caisse, achats, inventaire et statistiques. Les écrans viennent de la démo (données fictives) et la vidéo est en français.') }}</p>
+
+                <h3 class="mt-7 text-lg font-bold text-zinc-900">{{ __('Ce que vous allez voir') }}</h3>
+                <ol class="mt-3 space-y-0.5">
                     @foreach ($ytChapters as [$sec, $label])
                         <li>
-                            <a href="https://www.youtube.com/watch?v={{ $ytId }}&amp;t={{ $sec }}s" @click.prevent="t = {{ $sec }}; on = true; $nextTick(() => $refs.box.scrollIntoView({ block: 'center', behavior: 'smooth' }))" class="flex items-baseline gap-3 rounded-lg px-2 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900">
+                            <a href="https://www.youtube.com/watch?v={{ $ytId }}&amp;t={{ $sec }}s" @click.prevent="t = {{ $sec }}; on = true; $nextTick(() => $refs.box.scrollIntoView({ block: 'center', behavior: 'smooth' }))" class="flex items-baseline gap-3 rounded-lg px-2 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900">
                                 <span class="shrink-0 w-11 font-mono text-xs font-semibold text-zinc-500" dir="ltr">{{ intdiv($sec, 60) }}:{{ str_pad((string) ($sec % 60), 2, '0', STR_PAD_LEFT) }}</span>
                                 <span>{{ __($label) }}</span>
                             </a>
                         </li>
                     @endforeach
                 </ol>
-                <p class="mt-6 text-center">
+                <p class="mt-6">
                     <a href="{{ route('demo.login') }}" class="inline-flex items-center rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700">{{ __('Parcourir la démo sans inscription') }}</a>
                 </p>
             </div>
