@@ -108,13 +108,13 @@
                     @endif
                     <!-- Page Heading -->
                     @if (isset($header))
-                        <div class="px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 print:hidden">
+                        <div class="px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 print:hidden w-full mx-auto max-w-[1600px]">
                             {{ $header }}
                         </div>
                     @endif
 
                     <!-- Page Content -->
-                    <main class="flex-1 min-w-0 {{ \App\Support\Impersonation::active() ? 'pb-28' : '' }}">
+                    <main class="flex-1 min-w-0 w-full mx-auto max-w-[1600px] {{ \App\Support\Impersonation::active() ? 'pb-28' : '' }}">
                         {{ $slot }}
                     </main>
                     @if (auth()->user()?->hasPermission('copilot') && ! auth()->user()->isDemo() && ! request()->routeIs('copilot', 'caisse.*'))
