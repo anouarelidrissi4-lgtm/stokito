@@ -75,7 +75,7 @@
         {{-- phone: one card per document (2026-11-26) --}}
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($factures as $facture)
-                <div class="p-4" wire:key="fac-m-{{ $facture->id }}">
+                <div class="p-4 bg-[#ffe680]" wire:key="fac-m-{{ $facture->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <label class="min-w-0 flex items-center gap-3"><input type="checkbox" wire:model.live="selected" value="{{ $facture->id }}" class="h-4 w-4 rounded border-gray-300 text-zinc-900 focus:ring-zinc-900"><span class="font-semibold text-gray-900">{{ $facture->numero }}</span></label>
                         <div class="text-end shrink-0"><div class="font-bold text-gray-900 tabular-nums">{{ \App\Support\Fmt::money($facture->total_ttc) }}</div>@if ($facture->resteAPayer() > 0)<div class="text-xs font-semibold text-red-600">Reste {{ \App\Support\Fmt::money($facture->resteAPayer()) }}</div>@endif<div class="mt-1"><span @class([

@@ -58,7 +58,7 @@
 
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($commandes as $c)
-                <div class="p-4" wire:key="cmd-m-{{ $c->id }}">
+                <div class="p-4 bg-[#ffe680]" wire:key="cmd-m-{{ $c->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0"><x-row-check :id="$c->id" /><span class="font-semibold text-gray-900">{{ $c->numero }}</span>
                             <div class="text-sm text-gray-700">{{ \App\Support\SalesLists::clientLabel($c->client) }}</div><div class="text-xs text-gray-400">{{ $c->date->format('d/m/Y') }} · {{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}</div></div>

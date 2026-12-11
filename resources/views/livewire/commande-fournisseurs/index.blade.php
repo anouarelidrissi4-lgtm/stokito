@@ -67,7 +67,7 @@
 
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($commandes as $commande)
-                <div class="p-4" wire:key="cf-m-{{ $commande->id }}">
+                <div class="p-4 bg-[#ffe680]" wire:key="cf-m-{{ $commande->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0"><x-row-check :id="$commande->id" /><span class="font-semibold text-gray-900">{{ $commande->numero }}</span>
                             <div class="text-sm text-gray-700">{{ $commande->fournisseur->name ?? '—' }}</div><div class="text-xs text-gray-400">{{ $commande->date->format('d/m/Y') }} · {{ \App\Support\Fmt::status($commande->status) }}</div></div>

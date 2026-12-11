@@ -62,7 +62,7 @@
 
         <div class="md:hidden divide-y divide-gray-100">
             @forelse ($factures as $f)
-                <div class="p-4" wire:key="fa-m-{{ $f->id }}">
+                <div class="p-4 bg-[#ffe680]" wire:key="fa-m-{{ $f->id }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0"><x-row-check :id="$f->id" /><span class="font-semibold text-gray-900">{{ $f->numero }}</span>
                             <div class="text-sm text-gray-700">{{ $f->fournisseur->name ?? '—' }}</div><div class="text-xs text-gray-400">{{ $f->date->format('d/m/Y') }} · {{ \App\Models\FactureAchat::STATUTS[$f->status] ?? $f->status }}</div></div>
