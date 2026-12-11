@@ -3,6 +3,9 @@
     <button type="button" wire:click="lookupCompany" wire:loading.attr="disabled" wire:target="lookupCompany" class="text-xs font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">Chercher dans l’annuaire</button>
     <span wire:loading wire:target="lookupCompany" class="text-xs text-gray-500">Recherche en cours…</span>
     @if ($companyMsg !== '') <p class="mt-1 text-xs text-gray-600">{{ $companyMsg }}</p> @endif
+    @if (str_contains($companyMsg, 'introuvable') && trim($name) !== '')
+        <p class="mt-1 text-xs"><a href="https://www.google.com/search?q={{ urlencode(trim($name).' ICE RC société Maroc') }}" target="_blank" rel="noopener" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-2">Chercher « {{ trim($name) }} » sur Google</a> <span class="text-gray-500">(souvent la fiche est sur Charika), puis copiez l’ICE ici.</span></p>
+    @endif
     @foreach ($companyResults as $i => $c)
         <div class="mt-1 flex items-start justify-between gap-2 rounded-md border border-gray-200 bg-white p-2 text-xs">
             <div class="min-w-0">
