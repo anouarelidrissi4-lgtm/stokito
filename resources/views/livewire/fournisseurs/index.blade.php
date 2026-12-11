@@ -61,6 +61,16 @@
                         <input wire:model="ice" type="text" class="w-full rounded-md border-gray-300 text-sm">
                         @if (\App\Models\Societe::current()->country_code === 'MA')<x-ice-hint />@endif
                     </div>
+                    @if (\App\Models\Societe::current()->country_code === 'MA')
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">RC</label>
+                        <input wire:model="rc" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Forme juridique</label>
+                        <input wire:model="forme_juridique" type="text" placeholder="SARL, SA…" class="w-full rounded-md border-gray-300 text-sm">
+                    </div>
+                    @endif
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
                         <input wire:model="phone" type="text" class="w-full rounded-md border-gray-300 text-sm">

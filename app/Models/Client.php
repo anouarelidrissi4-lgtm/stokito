@@ -8,7 +8,7 @@ class Client extends Model
 {
     use ScopedToDemoMode;
 
-    protected $fillable = ['code', 'name', 'prenom', 'ice', 'phone', 'email', 'address', 'credit_limit', 'solde_ouverture', 'solde_ouverture_date'];
+    protected $fillable = ['code', 'name', 'prenom', 'ice', 'rc', 'forme_juridique', 'phone', 'email', 'address', 'credit_limit', 'solde_ouverture', 'solde_ouverture_date'];
 
     protected $casts = ['solde_ouverture_date' => 'date'];
 

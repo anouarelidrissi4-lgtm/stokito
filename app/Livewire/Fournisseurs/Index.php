@@ -26,6 +26,8 @@ class Index extends Component
 
     public string $name = '';
     public string $ice = '';
+    public string $rc = '';
+    public string $forme_juridique = '';
     public string $phone = '';
     public string $email = '';
     public string $address = '';
@@ -42,6 +44,8 @@ class Index extends Component
         $this->editingId = $f->id;
         $this->name = $f->name;
         $this->ice = (string) $f->ice;
+        $this->rc = (string) $f->rc;
+        $this->forme_juridique = (string) $f->forme_juridique;
         $this->phone = (string) $f->phone;
         $this->email = (string) $f->email;
         $this->address = (string) $f->address;
@@ -53,6 +57,8 @@ class Index extends Component
         $this->validate([
             'name' => 'required|string|max:255',
             'ice' => 'nullable|string|max:50',
+            'rc' => 'nullable|string|max:60',
+            'forme_juridique' => 'nullable|string|max:60',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
@@ -61,6 +67,8 @@ class Index extends Component
         Fournisseur::updateOrCreate(['id' => $this->editingId], [
             'name' => $this->name,
             'ice' => $this->ice ?: null,
+            'rc' => $this->rc ?: null,
+            'forme_juridique' => $this->forme_juridique ?: null,
             'phone' => $this->phone ?: null,
             'email' => $this->email ?: null,
             'address' => $this->address ?: null,
@@ -94,6 +102,8 @@ class Index extends Component
         $this->companyMsg = '';
         $this->name = '';
         $this->ice = '';
+        $this->rc = '';
+        $this->forme_juridique = '';
         $this->phone = '';
         $this->email = '';
         $this->address = '';

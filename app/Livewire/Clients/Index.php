@@ -28,6 +28,8 @@ class Index extends Component
     public string $name = '';
     public string $prenom = '';
     public string $ice = '';
+    public string $rc = '';
+    public string $forme_juridique = '';
     public string $phone = '';
     public string $email = '';
     public string $address = '';
@@ -57,6 +59,8 @@ class Index extends Component
         $this->name = $c->name;
         $this->prenom = (string) $c->prenom;
         $this->ice = (string) $c->ice;
+        $this->rc = (string) $c->rc;
+        $this->forme_juridique = (string) $c->forme_juridique;
         $this->phone = (string) $c->phone;
         $this->email = (string) $c->email;
         $this->address = (string) $c->address;
@@ -74,6 +78,8 @@ class Index extends Component
             'name' => 'required|string|max:255',
             'prenom' => 'nullable|string|max:100',
             'ice' => 'nullable|string|max:50',
+            'rc' => 'nullable|string|max:60',
+            'forme_juridique' => 'nullable|string|max:60',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
@@ -87,6 +93,8 @@ class Index extends Component
             'name' => $this->name,
             'prenom' => trim($this->prenom) ?: null,
             'ice' => $this->ice ?: null,
+            'rc' => $this->rc ?: null,
+            'forme_juridique' => $this->forme_juridique ?: null,
             'phone' => $this->phone ?: null,
             'email' => $this->email ?: null,
             'address' => $this->address ?: null,
@@ -125,6 +133,8 @@ class Index extends Component
         $this->name = '';
         $this->prenom = '';
         $this->ice = '';
+        $this->rc = '';
+        $this->forme_juridique = '';
         $this->phone = '';
         $this->email = '';
         $this->address = '';

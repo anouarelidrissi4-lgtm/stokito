@@ -8,7 +8,7 @@ class Fournisseur extends Model
 {
     use ScopedToDemoMode;
 
-    protected $fillable = ['name', 'ice', 'phone', 'email', 'address'];
+    protected $fillable = ['name', 'ice', 'rc', 'forme_juridique', 'phone', 'email', 'address'];
 
     public function commandes()
     {

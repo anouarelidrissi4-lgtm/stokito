@@ -68,6 +68,8 @@ trait LooksUpCompany
         if (! empty($c['ice'])) {
             $this->ice = $c['ice'];
         }
+        $this->rc = (string) ($c['rc'] ?? $this->rc);
+        $this->forme_juridique = (string) ($c['forme_juridique'] ?? $this->forme_juridique);
         if ($addr = trim(implode(', ', array_filter([$c['adresse'] ?? null, $c['ville'] ?? null])))) {
             $this->address = $addr;
         }
