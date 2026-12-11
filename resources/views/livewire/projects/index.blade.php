@@ -6,7 +6,7 @@
 
 
     @php
-        $planBtns = [['pro', 3, 'Pro 3 mois'], ['pro', 12, 'Pro 1 an'], ['premium', 3, 'Premium 3 mois'], ['premium', 12, 'Premium 1 an'], ['free', 0, 'Free']];
+        $planBtns = [['pro', 12, 'Pro 1 an'], ['premium', 12, 'Premium 1 an'], ['free', 0, 'Free']];
         $planBadge = fn ($eff) => $eff === 'premium' ? 'bg-zinc-900 text-amber-300' : ($eff === 'pro' ? 'bg-[#ffcc00] text-zinc-900' : 'bg-gray-100 text-gray-600');
     @endphp
 

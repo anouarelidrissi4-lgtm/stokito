@@ -289,7 +289,7 @@ class Index extends Component
             ['mUntil' => 'date de fin']);
         if ($dated && Carbon::parse($this->mUntil)->endOfDay()->isPast()) {
             // « Free » is chosen with the Free button, not with a past date
-            $this->addError('mUntil', 'Cette date est déjà passée : le client resterait en Free. Choisissez +1 mois, +3 mois ou +1 an.');
+            $this->addError('mUntil', 'Cette date est déjà passée : le client resterait en Free. Choisissez +1 mois, +6 mois ou +1 an.');
 
             return;
         }

@@ -268,7 +268,7 @@
                                 <input wire:model="mUntil" type="date" class="{{ $inp }} h-11 text-base font-semibold disabled:opacity-40" @disabled($mNoEnd)>
                                 @error('mUntil') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                                 <div class="mt-2 flex flex-wrap gap-2">
-                                    @foreach ([1 => '+ 1 mois', 3 => '+ 3 mois', 6 => '+ 6 mois', 12 => '+ 1 an', -1 => '− 1 mois'] as $m => $lab)
+                                    @foreach ([1 => '+ 1 mois', 6 => '+ 6 mois', 12 => '+ 1 an', -1 => '− 1 mois'] as $m => $lab)
                                         <button type="button" wire:click="duree({{ $m }})" class="{{ $btn }}">{{ $lab }}</button>
                                     @endforeach
                                     @foreach ([7 => '+ 7 jours', -7 => '− 7 jours'] as $d => $lab)
