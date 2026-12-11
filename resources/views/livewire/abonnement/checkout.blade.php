@@ -29,11 +29,13 @@
                             <button type="button" wire:click="choose('{{ $p }}', '{{ $period }}')" class="h-10 rounded-lg text-sm font-bold {{ $pick($plan === $p) }}" aria-pressed="{{ $plan === $p ? 'true' : 'false' }}">{{ $L[$p] }}</button>
                         @endforeach
                     </div>
+                    @if (count(\App\Support\Plans::SELLABLE) > 1)
                     <div class="grid grid-cols-2 gap-1 rounded-xl bg-white/10 p-1" role="group" aria-label="Durée">
-                        @foreach ($P as $k => $per)
+                        @foreach (collect($P)->only(\App\Support\Plans::SELLABLE) as $k => $per)
                             <button type="button" wire:click="choose('{{ $plan }}', '{{ $k }}')" class="h-10 rounded-lg text-sm font-bold {{ $pick($period === $k) }}" aria-pressed="{{ $period === $k ? 'true' : 'false' }}">{{ $per['label'] }}</button>
                         @endforeach
                     </div>
+                    @endif
                 </div>
 
                 <dl class="mt-8 text-sm">
