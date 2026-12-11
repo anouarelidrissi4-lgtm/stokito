@@ -345,7 +345,7 @@
                         </span>
                     </button>
                     <template x-if="on">
-                        <iframe class="absolute inset-0 w-full h-full" :src="'https://www.youtube-nocookie.com/embed/{{ $ytId }}?autoplay=1&rel=0&start=' + t" title="{{ __('Tout Stokito en 6 minutes') }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                        <video class="absolute inset-0 w-full h-full bg-black" controls playsinline autoplay preload="auto" poster="/images/video/stokito-tout-general.jpg?v=20261209" src="/videos/tout-stokito.mp4" title="{{ __('Tout Stokito en 6 minutes') }}" x-init="const v = $el; v.addEventListener('loadedmetadata', () => { if (t) v.currentTime = t; }, { once: true }); v.play().catch(() => {})"></video>
                     </template>
                 </div>
                 <figcaption class="mt-3 text-sm text-zinc-500">
@@ -363,7 +363,7 @@
                 <ol class="mt-3 space-y-0.5">
                     @foreach ($ytChapters as [$sec, $label])
                         <li>
-                            <a href="https://www.youtube.com/watch?v={{ $ytId }}&amp;t={{ $sec }}s" @click.prevent="t = {{ $sec }}; on = true; $nextTick(() => $refs.box.scrollIntoView({ block: 'center', behavior: 'smooth' }))" class="flex items-baseline gap-3 rounded-lg px-2 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900">
+                            <a href="https://www.youtube.com/watch?v={{ $ytId }}&amp;t={{ $sec }}s" @click.prevent="t = {{ $sec }}; on = true; $nextTick(() => { const v = $refs.box.querySelector('video'); if (v) { v.currentTime = t; v.play().catch(() => {}); } $refs.box.scrollIntoView({ block: 'center', behavior: 'smooth' }); })" class="flex items-baseline gap-3 rounded-lg px-2 py-1.5 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900">
                                 <span class="shrink-0 w-11 font-mono text-xs font-semibold text-zinc-500" dir="ltr">{{ intdiv($sec, 60) }}:{{ str_pad((string) ($sec % 60), 2, '0', STR_PAD_LEFT) }}</span>
                                 <span>{{ __($label) }}</span>
                             </a>
