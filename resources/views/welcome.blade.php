@@ -334,7 +334,7 @@
 @endphp
 <section id="video" class="py-16 sm:py-20 scroll-mt-20 bg-white border-b border-zinc-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <style>#video .vid-split{display:grid;gap:2.5rem;align-items:start}@media(min-width:1024px){#video .vid-split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:3.5rem}#video .vid-split figure{position:sticky;top:6rem}}</style>
+        <style>#video .vid-split{display:grid;gap:2.5rem;align-items:start}@media(min-width:1024px){#video .vid-split{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3.5rem}#video .vid-split figure{order:2;position:sticky;top:6rem}}</style>
         <div class="vid-split" x-data="{ on: false, t: 0 }">
             <figure>
                 <div x-ref="box" class="relative rounded-2xl overflow-hidden shadow-xl ring-1 ring-zinc-200 bg-zinc-900 aspect-video">
