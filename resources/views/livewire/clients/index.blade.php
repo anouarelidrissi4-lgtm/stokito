@@ -32,7 +32,7 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($clients as $client)
-                        <tr wire:key="client-{{ $client->id }}">
+                        <tr wire:key="client-{{ $client->id }}" class="bg-[#ffe680]">
                             <td class="px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$client->id" />{{ $client->code ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-900">{{ $client->name }}</td>
                             <td class="px-4 py-3 text-sm text-gray-700">{{ $client->prenom ?? '-' }}</td>
