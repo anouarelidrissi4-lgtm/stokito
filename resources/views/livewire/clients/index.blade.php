@@ -58,7 +58,7 @@
             <div class="md:hidden divide-y divide-gray-100" data-sp="clients-phone">
                 @forelse ($clients as $client)
                     <div class="p-4" wire:key="client-m-{{ $client->id }}">
-                        <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start justify-between gap-3 -mx-4 -mt-4 mb-3 px-4 pt-4 pb-3 bg-[#ffe680]">
                             <div class="min-w-0"><x-row-check :id="$client->id" />
                                 <p class="font-semibold text-gray-900 break-words">{{ trim($client->name.' '.($client->prenom ?? '')) }}</p>
                                 <p class="text-xs text-gray-400">{{ implode(' · ', array_filter([$client->code, $client->ice])) }}</p>
