@@ -33,6 +33,7 @@ Allow: /logiciel-facturation-btp
 Allow: /a-propos
 Allow: /generateur-facture-pdf
 Allow: /generateur-facture-maroc
+Allow: /verifier-ice
 Allow: /%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8
 Allow: /js/facture-pdf-ar.js
 Allow: /js/facture-pdf.js

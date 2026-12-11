@@ -8,6 +8,8 @@ use Livewire\Component;
 
 class Index extends Component
 {
+    use \App\Livewire\Concerns\LooksUpCompany;
+
     use \App\Livewire\Concerns\DeletesSelection;
 
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
@@ -117,6 +119,8 @@ class Index extends Component
     public function resetForm(): void
     {
         $this->editingId = null;
+        $this->companyResults = [];
+        $this->companyMsg = '';
         $this->code = '';
         $this->name = '';
         $this->prenom = '';

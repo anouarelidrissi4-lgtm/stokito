@@ -54,6 +54,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
                         <input wire:model="name" type="text" class="w-full rounded-md border-gray-300 text-sm">
                         @error('name') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                        @include('livewire.partials.company-lookup')
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">{{ \App\Support\Countries::for(\App\Models\Societe::current())['client'] }}</label>
