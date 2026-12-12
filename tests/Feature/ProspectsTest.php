@@ -96,4 +96,20 @@ class ProspectsTest extends TestCase
 
         Livewire::test(Index::class)->assertSeeInOrder(['Pas encore', 'Deja ecrit']);
     }
+
+    public function test_each_trade_gets_its_own_message_and_its_own_section(): void
+    {
+        $this->actingAs($this->superadmin());
+        $bois = Prospect::create(['nom' => 'Scierie Nord', 'telephone' => '06 33 33 33 33', 'wa' => '212633333333', 'type' => 'Bois']);
+        $fer = Prospect::create(['nom' => 'Atlas FER', 'telephone' => '06 44 44 44 44', 'wa' => '212644444444', 'type' => 'Fer / Métal']);
+        $autre = Prospect::create(['nom' => 'Inconnu', 'telephone' => '06 55 55 55 55', 'wa' => '212655555555', 'type' => 'Salon']);
+
+        $this->assertStringContainsString('l-khcheb', $bois->message());
+        $this->assertStringContainsString('barre', $fer->message());
+        $this->assertStringNotContainsString('l-khcheb', $fer->message());
+        $this->assertStringContainsString('stock, devis w factures', $autre->message());
+
+        Livewire::test(Index::class)->assertSee('Tous les métiers')
+            ->set('metier', 'Bois')->assertSee('Scierie Nord')->assertDontSee('Atlas FER');
+    }
 }

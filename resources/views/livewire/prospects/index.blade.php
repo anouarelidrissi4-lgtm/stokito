@@ -20,7 +20,7 @@
             <label class="text-xs font-medium text-slate-500">Métier
                 <input wire:model="type" type="text" list="metiers" class="mt-1 block w-full rounded-md border-gray-300 text-sm">
             </label>
-            <datalist id="metiers"><option value="Droguerie"></option><option value="Quincaillerie"></option><option value="Matériaux de construction"></option><option value="Plomberie"></option></datalist>
+            <datalist id="metiers"><option value="Droguerie"></option><option value="Quincaillerie"></option><option value="Fer / Métal"></option><option value="Bois"></option><option value="Céramique / Sanitaire"></option><option value="Matériaux de construction"></option><option value="Plomberie"></option></datalist>
             <button type="submit" class="col-span-2 sm:col-span-1 h-10 px-5 rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d]">+ Ajouter</button>
         </div>
     </form>
@@ -31,6 +31,16 @@
         @endforeach
         <x-search-input type="search" placeholder="Nom, numéro, email, ville…" class="flex-1 min-w-[200px] rounded-md border-gray-300 text-sm" />
     </div>
+
+    {{-- one section per trade: each has its own message (2026-12-12) --}}
+    @if ($metiers->count() > 1)
+        <div class="flex flex-wrap items-center gap-2 -mt-2">
+            <span class="text-xs font-semibold text-slate-500">Métier</span>
+            @foreach (['' => $metiers->sum()] + $metiers->all() as $key => $n)
+                <button type="button" wire:key="m-{{ $key }}" wire:click="$set('metier', '{{ addslashes($key) }}')" class="h-8 px-3 rounded-full text-xs font-semibold border {{ $metier === (string) $key ? 'bg-[#ffcc00] text-zinc-900 border-[#ffcc00]' : 'bg-white text-slate-700 border-zinc-200 hover:border-zinc-900' }}">{{ $key === '' ? 'Tous les métiers' : $key }} · {{ $n }}</button>
+            @endforeach
+        </div>
+    @endif
 
     <div class="hidden lg:block bg-white border border-zinc-200 rounded-lg overflow-x-auto">
         <table class="min-w-full text-sm">

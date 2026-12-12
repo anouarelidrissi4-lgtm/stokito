@@ -17,6 +17,10 @@ class Index extends Component
     #[Url]
     public string $statut = '';
 
+    /** one trade section (« Bois », « Fer / Métal »…), empty = all */
+    #[Url]
+    public string $metier = '';
+
     public string $lignes = '';
 
     public string $ville = 'Tanger';
@@ -33,7 +37,7 @@ class Index extends Component
 
     public function updating($name): void
     {
-        if (in_array($name, ['search', 'statut'])) {
+        if (in_array($name, ['search', 'statut', 'metier'])) {
             $this->resetPage();
         }
     }
@@ -113,6 +117,7 @@ class Index extends Component
         $digits = preg_match('/^[+\d\s.\-]+$/', trim($this->search)) ? ltrim(preg_replace('/\D/', '', $this->search), '0') : '';
         $rows = Prospect::query()
             ->when($this->statut !== '', fn ($q) => $q->where('statut', $this->statut))
+            ->when($this->metier !== '', fn ($q) => $q->where('type', $this->metier))
             ->when(trim($this->search) !== '', function ($q) use ($t, $digits) {
                 $q->where(function ($w) use ($t, $digits) {
                     $w->where('nom', 'like', $t)->orWhere('telephone', 'like', $t)->orWhere('email', 'like', $t)->orWhere('ville', 'like', $t)->orWhere('note', 'like', $t);
@@ -124,6 +129,8 @@ class Index extends Component
             // shops not written to yet come first, then the others in the order they were added (2026-12-10)
             ->orderByRaw("CASE WHEN statut = 'a_contacter' OR statut IS NULL THEN 0 ELSE 1 END")->orderBy('id')->paginate(...$this->scrollPage());
 
-        return view('livewire.prospects.index', ['rows' => $rows, 'counts' => $counts])->layout('layouts.app');
+        $metiers = Prospect::selectRaw('type, count(*) as n')->whereNotNull('type')->where('type', '!=', '')->groupBy('type')->orderByDesc('n')->pluck('n', 'type');
+
+        return view('livewire.prospects.index', ['rows' => $rows, 'counts' => $counts, 'metiers' => $metiers])->layout('layouts.app');
     }
 }
