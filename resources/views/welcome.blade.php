@@ -862,6 +862,27 @@
 {{-- ============ FOOTER (shared with the blog) ============ --}}
 <x-site-footer />
 
+<script>
+(function () {
+    // Deep links (/#guide): the page keeps changing height while images and fonts load, so the browser
+    // stops at the wrong place. Re-align on the target until the layout settles or the visitor scrolls.
+    var hash = location.hash;
+    if (!hash || hash.length < 2) return;
+    var user = false, tries = 0;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (e) {
+        addEventListener(e, function () { user = true; }, { passive: true, once: true });
+    });
+    function go() {
+        if (user) return;
+        var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        var top = el.getBoundingClientRect().top + window.pageYOffset - 80;
+        if (Math.abs(window.pageYOffset - top) > 4) window.scrollTo({ top: top, behavior: 'instant' });
+    }
+    var iv = setInterval(function () { go(); if (user || ++tries > 20) clearInterval(iv); }, 250);
+    addEventListener('load', function () { go(); setTimeout(go, 400); });
+})();
+</script>
 @livewireScripts
 @include('partials.cookie-banner')
 </body>
