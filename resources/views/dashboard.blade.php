@@ -23,7 +23,7 @@
                     $u->hasPermission('gestion_commandes_fournisseurs') && ! $u->isDemo() ? [route('commande-fournisseurs.create'), __('Scanner une facture fournisseur'), 'plus', 'IA'] : null,
                 ]));
             @endphp
-            <div class="flex flex-col items-start sm:items-end gap-2 max-sm:w-full">
+            <div class="flex flex-col items-end gap-2 max-sm:w-full">
             {{-- customer orders left the sidebar: an icon above « Ajouter » (2026-12-10) --}}
             @if ($u->hasPermission('bl_consulter'))
                 <a href="{{ route('commandes-clients.index') }}" wire:navigate title="{{ __('Commandes clients') }}" data-sp="header-commandes"
