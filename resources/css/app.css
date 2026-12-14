@@ -273,3 +273,7 @@ body.sp-no-dl a[href*="mes-donnees"], body.sp-no-dl a[href*="%2Fd%2F"], body.sp-
     html.sp-navoff .sp-sidebar { display: none; }
     html.sp-navoff .sp-app main, html.sp-navoff .sp-app .max-w-\[1600px\] { max-width: none; }
 }
+/* side menu hidden: pages use the whole width, not a centred column (2026-12-14) */
+@media (min-width: 640px) {
+    html.sp-navoff .sp-app main :is(.max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl, .max-w-screen-xl, .max-w-screen-2xl) { max-width: none; }
+}
