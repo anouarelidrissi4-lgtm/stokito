@@ -67,6 +67,7 @@ class Index extends Component
         $this->tireur = (string) $r->tireur;
         $this->date_echeance = $r->date_echeance?->format('Y-m-d');
         $this->bon_livraison_id = $r->bon_livraison_id;
+        $this->document = $r->facture_id ? 'fa:'.$r->facture_id : ($r->bon_livraison_id ? 'bl:'.$r->bon_livraison_id : '');
         $this->notes = (string) $r->notes;
         $this->resetValidation();
         $this->showModal = true;
@@ -99,7 +100,78 @@ class Index extends Component
 
     public $bon_livraison_id = null;
 
+    /** the document this payment is for: « bl:12 » or « fa:5 » (empty = on the customer's account) (2026-12-14) */
+    public string $document = '';
+
     public $notes = '';
+
+    public function updatedClientId(): void
+    {
+        $this->document = '';
+        $this->facture_id = null;
+        $this->bon_livraison_id = null;
+    }
+
+    /** choosing a document fills the amount with what is left to pay on it */
+    public function updatedDocument(): void
+    {
+        $this->facture_id = null;
+        $this->bon_livraison_id = null;
+        if (preg_match('/^(bl|fa):(\d+)$/', $this->document, $m)) {
+            $reste = null;
+            if ($m[1] === 'fa' && ($f = Facture::where('client_id', $this->client_id)->find((int) $m[2]))) {
+                $this->facture_id = $f->id;
+                $reste = $this->resteFacture($f);
+            } elseif ($m[1] === 'bl' && ($b = \App\Models\BonLivraison::where('client_id', $this->client_id)->find((int) $m[2]))) {
+                $this->bon_livraison_id = $b->id;
+                $reste = $this->resteBl($b);
+            }
+            if ($reste !== null && (float) $this->montant <= 0.009) {
+                $this->montant = max(0, $reste);
+            }
+        }
+    }
+
+    private function resteFacture(Facture $f): float
+    {
+        return round((float) $f->total_ttc - (float) $f->montant_paye - (float) $f->avoirs->sum('montant'), 2);
+    }
+
+    private function resteBl(\App\Models\BonLivraison $b): float
+    {
+        return round((float) $b->total - (float) $b->retours->sum('total') - (float) $b->reglements->sum('montant'), 2);
+    }
+
+    /** the customer's delivery notes (not yet invoiced) and invoices with what is left to pay: « Total / Réglé / Reste » */
+    private function documentOptions(): array
+    {
+        if (! $this->showModal || ! $this->client_id) {
+            return [];
+        }
+        $money = fn ($v) => \App\Support\Fmt::money($v);
+        $out = [];
+        $bls = \App\Models\BonLivraison::where('client_id', $this->client_id)->whereDoesntHave('facture')->with(['retours', 'reglements'])
+            ->latest('date')->latest('id')->limit(150)->get();
+        foreach ($bls as $b) {
+            $reste = $this->resteBl($b);
+            if ($reste > 0.009 || (int) $this->bon_livraison_id === $b->id) {
+                $paye = (float) $b->reglements->sum('montant');
+                $out[] = ['id' => 'bl:'.$b->id, 'label' => $b->numero.' · '.$b->date->format('d/m/Y'),
+                    'sub' => 'Total '.$money($b->total).' / Réglé '.$money($paye).' / Reste '.$money(max(0, $reste)), 'search' => 'bon livraison bl'];
+            }
+        }
+        $factures = Facture::where('client_id', $this->client_id)->whereNull('caisse_ticket_id')->with('avoirs')
+            ->latest('date')->latest('id')->limit(150)->get();
+        foreach ($factures as $f) {
+            $reste = $this->resteFacture($f);
+            if ($reste > 0.009 || (int) $this->facture_id === $f->id) {
+                $out[] = ['id' => 'fa:'.$f->id, 'label' => $f->numero.' · '.$f->date->format('d/m/Y').' (facture)',
+                    'sub' => 'Total '.$money($f->total_ttc).' / Réglé '.$money($f->montant_paye).' / Reste '.$money(max(0, $reste)), 'search' => 'facture'];
+            }
+        }
+
+        return $out;
+    }
 
     public function mount($factureId = null)
     {
@@ -112,6 +184,7 @@ class Index extends Component
             $facture = Facture::findOrFail($factureId);
             $this->client_id = $facture->client_id;
             $this->facture_id = $facture->id;
+            $this->document = 'fa:'.$facture->id;
             $this->montant = $facture->resteAPayer();
             $this->showModal = true;
         } elseif (($cid = (int) request()->query('client')) && ($c = Client::find($cid))) {
@@ -129,7 +202,7 @@ class Index extends Component
     public function create()
     {
         $this->reset(['chequePhoto', 'scanAlertes', 'scanResume']);
-        $this->reset(['editId', 'client_id', 'facture_id', 'bon_livraison_id', 'tresorerie_compte_id', 'montant', 'mode', 'numero_cheque', 'banque', 'tireur', 'date_echeance', 'notes']);
+        $this->reset(['editId', 'client_id', 'facture_id', 'bon_livraison_id', 'document', 'tresorerie_compte_id', 'montant', 'mode', 'numero_cheque', 'banque', 'tireur', 'date_echeance', 'notes']);
         $this->date = now()->format('Y-m-d');
         $this->montant = 0;
         $this->mode = 'especes';
@@ -308,6 +381,7 @@ class Index extends Component
             'totals' => \App\Support\SalesLists::totals('reglements', $this->filters()),
             'printUrl' => route('reglements-clients.print', array_filter($this->filters())),
             'clients' => Client::orderBy('name')->get(),
+            'documentOptions' => $this->documentOptions(),
             'comptes' => TresorerieCompte::where('is_active', true)->orderBy('name')->get(),
             'banks' => \App\Support\Banks::for(),
         ])->layout('layouts.app');

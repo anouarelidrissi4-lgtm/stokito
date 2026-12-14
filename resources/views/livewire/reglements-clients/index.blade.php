@@ -85,6 +85,15 @@
 <x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
                 @error('client_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
+                {{-- which delivery note / invoice is being paid, with Total / Réglé / Reste (2026-12-14) --}}
+                @if ($client_id)
+                    <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Bon de livraison ou facture payé <span class="font-normal text-gray-400">(facultatif)</span></label>
+                    <div data-sp="reglement-document" wire:key="doc-pick-{{ $client_id }}-{{ $editId }}">
+                        <x-search-select model="document" :options="$documentOptions" placeholder="Rechercher un bon de livraison ou une facture…" empty="Rien à régler pour ce client." />
+                    </div>
+                    @error('facture_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
+                @endif
+
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Compte trésorerie</label>
                 <select wire:model="tresorerie_compte_id" class="w-full rounded-md border-gray-300 text-sm mb-1">
                     <option value="">-- Aucun --</option>
