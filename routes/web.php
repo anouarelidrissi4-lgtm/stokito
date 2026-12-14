@@ -883,6 +883,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('rappels', \App\Livewire\Rappels\Index::class)->name('rappels.index');
     Route::get('documents-externes', \App\Livewire\DocumentsExternes\Index::class)->name('documents-externes.index');
+    Route::get('corbeille', \App\Livewire\Corbeille\Index::class)->name('corbeille.index');
     Route::get('utilisateurs', \App\Livewire\Utilisateurs\Index::class)->name('utilisateurs.index');
     Route::get('utilisateurs/create', \App\Livewire\Utilisateurs\Form::class)->name('utilisateurs.create');
     Route::get('utilisateurs/{userId}/edit', \App\Livewire\Utilisateurs\Form::class)->name('utilisateurs.edit');

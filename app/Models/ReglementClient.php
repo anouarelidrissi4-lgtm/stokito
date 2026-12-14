@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ReglementClient extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'reglements_clients';
 
@@ -25,6 +26,7 @@ class ReglementClient extends Model
     protected static function booted(): void
     {
         // a deleted payment leaves no treasury entry behind and the invoice goes back to unpaid (2026-11-26)
+        static::restored(fn (ReglementClient $r) => $r->applyEffects());
         static::deleted(function (ReglementClient $r) {
             MouvementBancaire::where('reference_type', 'reglement_client')->where('reference_id', $r->id)->delete();
             if ($r->facture_id && ($f = Facture::find($r->facture_id))) {

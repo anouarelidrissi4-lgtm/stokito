@@ -135,7 +135,7 @@ class Acompte
     public static function enAttente(int $devisId)
     {
         return self::duDevis($devisId)->filter(fn ($f) => self::net($f) > 0
-            && ! FactureItem::where('acompte_facture_id', $f->id)->exists())->values();
+            && ! FactureItem::where('acompte_facture_id', $f->id)->whereHas('facture')->exists())->values();
     }
 
     /** The negative lines the final invoice of this quote must carry. */

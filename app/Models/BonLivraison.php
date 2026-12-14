@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class BonLivraison extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
     use Concerns\HasVatLines;
 
     protected static function booted(): void
@@ -20,7 +21,13 @@ class BonLivraison extends Model
         // same for the returns made by credit notes on the invoice of this delivery note
         static::deleting(function ($doc) {
             \App\Models\AvoirClient::whereIn('facture_id', Facture::where('bon_livraison_id', $doc->id)->select('id'))->get()
-                ->each(fn ($a) => \App\Support\AvoirStock::annuler($a));
+                ->each(fn ($a) => \App\Support\AvoirStock::annuler($a, true));
+        });
+        // brought back from the trash: the goods leave the stock again, with the returns of its credit notes
+        static::restored(function ($doc) {
+            \App\Support\StockSync::bonLivraison($doc);
+            \App\Models\AvoirClient::whereIn('facture_id', Facture::where('bon_livraison_id', $doc->id)->select('id'))->get()
+                ->each(fn ($a) => \App\Support\AvoirStock::retablir($a));
         });
     }
 

@@ -130,12 +130,27 @@ class AvoirStock
         }
     }
 
-    public static function annuler(AvoirClient $avoir): void
+    /** $garder: the credit note goes to the trash, keep what it put back so that it can be put back again */
+    public static function annuler(AvoirClient $avoir, bool $garder = false): void
     {
+        if ($garder && ($q = self::de($avoir))) {
+            \Illuminate\Support\Facades\DB::table('avoirs_clients')->where('id', $avoir->id)->update(['retour_json' => json_encode($q)]);
+        }
         foreach (StockMovement::where('reference_type', self::TYPE)->where('reference_id', $avoir->id)->get() as $m) {
             Product::whereKey($m->product_id)->decrement('stock_qty', $m->quantity);
             $m->delete();
         }
+    }
+
+    /** Puts back the goods a credit note had put into stock before it went to the trash. */
+    public static function retablir(AvoirClient $avoir): void
+    {
+        $json = \Illuminate\Support\Facades\DB::table('avoirs_clients')->where('id', $avoir->id)->value('retour_json');
+        $q = $json ? array_map('floatval', (array) json_decode($json, true)) : [];
+        if ($q) {
+            self::appliquer($avoir->fresh(), $q);
+        }
+        \Illuminate\Support\Facades\DB::table('avoirs_clients')->where('id', $avoir->id)->update(['retour_json' => null]);
     }
 
     /** Has a credit note of this invoice put goods back into stock? */

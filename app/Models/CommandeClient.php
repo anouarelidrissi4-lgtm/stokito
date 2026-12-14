@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class CommandeClient extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     public const STATUTS = ['attente' => 'En attente', 'livree' => 'Livrée', 'annulee' => 'Annulée'];
 

@@ -95,6 +95,7 @@ class MenuItems
         'statistiques.index' => ['label' => 'Statistiques', 'route' => 'statistiques.index', 'active' => 'statistiques.index', 'permission' => 'statistiques', 'module' => null, 'admin_override' => false, 'section' => 'administration', 'order' => 10],
         'documents-externes.index' => ['label' => 'Documents externes', 'route' => 'documents-externes.index', 'active' => 'documents-externes.index', 'permission' => 'documents_externes', 'module' => null, 'admin_override' => false, 'section' => 'administration', 'order' => 20],
         'rappels.index' => ['label' => 'Rappels', 'route' => 'rappels.index', 'active' => 'rappels.index', 'permission' => 'rappels', 'module' => null, 'admin_override' => false, 'section' => 'administration', 'order' => 30],
+        'corbeille.index' => ['label' => 'Corbeille', 'route' => 'corbeille.index', 'active' => 'corbeille.index', 'permission' => 'corbeille', 'module' => null, 'admin_override' => true, 'section' => 'administration', 'order' => 45],
         'utilisateurs.index' => ['label' => 'Utilisateurs', 'route' => 'utilisateurs.index', 'active' => 'utilisateurs.index', 'permission' => 'gestion_utilisateurs', 'module' => null, 'admin_override' => true, 'section' => 'administration', 'order' => 40],
         'societe.edit' => ['label' => 'Ma Societe', 'route' => 'societe.edit', 'active' => 'societe.edit', 'permission' => 'gestion_societe', 'module' => null, 'admin_override' => true, 'emphasis' => true, 'section' => 'administration', 'order' => 50],
     ];

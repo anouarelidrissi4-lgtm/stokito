@@ -32,7 +32,11 @@ class Tenant
      */
     public static function nextNumero(string $modelClass, string $prefix, int $pad = 5): string
     {
-        $max = $modelClass::query()
+        $query = $modelClass::query();
+        if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($modelClass), true)) {
+            $query->withTrashed();   // a number in the trash stays taken
+        }
+        $max = $query
             ->where('numero', 'like', $prefix.'%')
             ->pluck('numero')
             ->map(fn ($n) => (int) preg_replace('/\D/', '', substr($n, strlen($prefix))))

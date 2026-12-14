@@ -8,13 +8,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AvoirClient extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'avoirs_clients';
 
     protected static function booted(): void
     {
         // take back out what this credit note had put into stock (see App\Support\AvoirStock)
-        static::deleting(fn ($avoir) => \App\Support\AvoirStock::annuler($avoir));
+        static::deleting(fn ($avoir) => \App\Support\AvoirStock::annuler($avoir, true));
+        static::restored(fn ($avoir) => \App\Support\AvoirStock::retablir($avoir));
     }
 
     protected $fillable = [
