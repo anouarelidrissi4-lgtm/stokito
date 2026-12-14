@@ -36,6 +36,7 @@ Route::view('facture-d-acompte', 'seo.facture-acompte')->name('seo.facture-acomp
 Route::view('inventaire-de-stock', 'seo.inventaire')->name('seo.inventaire');
 Route::view('calcul-cump', 'seo.calcul-cump')->name('seo.cump');
 Route::view('remplir-un-cheque', 'seo.remplir-un-cheque')->name('seo.remplir-cheque');
+Route::view('quittance-de-loyer', 'seo.quittance-de-loyer')->name('seo.quittance');
 Route::view('logiciel-inventaire-gratuit', 'seo.logiciel-inventaire')->name('seo.logiciel-inventaire');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('annuaire-facturation-electronique', 'seo.annuaire-efacture')->name('seo.annuaire-efacture');
@@ -78,6 +79,7 @@ Route::get('llms.txt', function () {
         '- [Inventaire de stock]('.route('seo.inventaire').')',
         '- [Calcul du CUMP]('.route('seo.cump').')',
         '- [Remplir un chèque]('.route('seo.remplir-cheque').')',
+        '- [Quittance de loyer]('.route('seo.quittance').')',
         '- [Logiciel d’inventaire gratuit]('.route('seo.logiciel-inventaire').')',
         '- [Calcul de marge]('.route('seo.calcul-marge').')',
         '- [Calcul HT TTC]('.route('seo.calcul-ht-ttc').')',
@@ -120,6 +122,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.inventaire'), 'lastmod' => '2026-12-07', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.cump'), 'lastmod' => '2026-12-08', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.remplir-cheque'), 'lastmod' => '2026-12-10', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.quittance'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.logiciel-inventaire'), 'lastmod' => '2026-12-08', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-ht-ttc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],

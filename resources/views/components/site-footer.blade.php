@@ -38,6 +38,7 @@
             [route('seo.inventaire'), __('Inventaire de stock')],
             [route('seo.cump'), __('Calcul du CUMP')],
             [route('seo.remplir-cheque'), __('Remplir un chèque')],
+            [route('seo.quittance'), __('Quittance de loyer')],
             [route('seo.stock-excel'), __('Gestion de stock Excel')],
         ]],
     ];
