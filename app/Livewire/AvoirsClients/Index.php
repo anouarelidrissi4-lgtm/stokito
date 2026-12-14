@@ -103,6 +103,17 @@ class Index extends Component
         $this->reset(['retour_stock', 'retour', 'infoMontant']);
     }
 
+    /** typing a quantity fills the amount (2026-12-14) */
+    public function updatedRetour(): void
+    {
+        if (array_sum(array_map('floatval', $this->retour)) > 0) {
+            // start from zero so that an amount worked out for other quantities never stays behind
+            $this->montant = 0;
+            $this->tva_rate = '';
+            $this->calculerMontant();
+        }
+    }
+
     public function updatedFactureId(): void
     {
         $this->tva_rate = '';
@@ -298,7 +309,7 @@ class Index extends Component
 
         $retournable = $choisie ? AvoirStock::retournable($choisie, $this->editingId) : [];
         // a line already ticked stays visible even if it can no longer come back, so that it can be cleared
-        $ids = array_unique(array_merge(array_keys($retournable), $this->retour_stock ? array_keys($this->retour) : []));
+        $ids = array_unique(array_merge(array_keys($retournable), array_keys($this->retour)));
         $lignesRetour = $choisie && $ids
             ? Product::whereIn('id', $ids)->orderBy('name')->get()->map(function ($p) use ($retournable, $choisie) {
                 $q = max(0.0, min((float) ($this->retour[$p->id] ?? 0), (float) ($retournable[$p->id] ?? 0)));

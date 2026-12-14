@@ -61,7 +61,7 @@ class AvoirStockTest extends TestCase
     private function form(Facture $f, $qty, $montant = 12)
     {
         return Livewire::test(Index::class)->call('create')->set('client_id', $this->client->id)->set('facture_id', $f->id)
-            ->set('montant', $montant)->set('retour_stock', true)->set('retour.'.$this->produit->id, $qty)->call('save');
+            ->set('retour_stock', true)->set('retour.'.$this->produit->id, $qty)->set('montant', $montant)->call('save');
     }
 
     private function stock(): float
@@ -99,9 +99,22 @@ class AvoirStockTest extends TestCase
         $f = $this->facture();   // 10 x 10 HT, 20 % VAT: 12,00 TTC each
 
         Livewire::test(Index::class)->call('create')->set('client_id', $this->client->id)->set('facture_id', $f->id)
-            ->set('retour_stock', true)->set('retour', [$this->produit->id => 3])
+            ->set('retour', [$this->produit->id => 3])
             ->assertSee('Prix vente', false)->assertSee('Total de la vente', false)
             ->assertSeeInOrder(['RS1', '12,00', '36,00']);
+    }
+
+    public function test_typing_quantities_fills_the_amount_without_touching_stock_unless_ticked(): void
+    {
+        $f = $this->facture();
+        $stock = (float) $this->produit->fresh()->stock;
+
+        Livewire::test(Index::class)->call('create')->set('client_id', $this->client->id)->set('facture_id', $f->id)
+            ->set('retour', [$this->produit->id => 3])->assertSet('montant', 36.0)
+            ->call('save')->assertHasNoErrors();
+
+        $this->assertEqualsWithDelta($stock, (float) $this->produit->fresh()->stock, 0.001, 'stock must not move when the box is not ticked');
+        $this->assertSame(36.0, (float) AvoirClient::sole()->montant);
     }
 
     public function test_no_more_than_what_was_sold_across_credit_notes(): void

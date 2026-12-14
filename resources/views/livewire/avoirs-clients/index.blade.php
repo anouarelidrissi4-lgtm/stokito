@@ -71,6 +71,33 @@
                         <button type="button" wire:click="reprendreFacture" class="font-semibold underline">reprendre ce montant</button></p>
                 @endif
 
+                @if (count($lignesRetour))
+            {{-- product, quantity, selling price and total of each line (2026-12-14) --}}
+            <div class="mt-2 border border-gray-200 rounded-md max-h-64 overflow-auto" data-sp="avoir-lignes">
+                <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] gap-2 px-3 py-2 bg-[#ffe680] text-xs font-semibold text-zinc-800 sticky top-0">
+                    <span>Produit</span><span class="text-center">Quantité</span><span class="text-end">Prix vente</span><span class="text-end">Total</span>
+                </div>
+                <div class="divide-y divide-gray-100">
+                @foreach ($lignesRetour as $l)
+                    <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] items-center gap-2 px-3 py-2" wire:key="ret-{{ $l['id'] }}">
+                        <span class="min-w-0 text-sm text-gray-800 break-words">{{ $l['nom'] }}
+                            <span class="block text-xs text-gray-400">{{ \App\Support\Fmt::qty($l['max']) }} {{ $l['unite'] }} au maximum</span></span>
+                        <input wire:model.live.debounce.400ms="retour.{{ $l['id'] }}" type="number" step="0.01" min="0" max="{{ $l['max'] }}" placeholder="0" aria-label="Quantité à remettre en stock : {{ $l['nom'] }}" class="w-full rounded-md border-gray-300 text-sm text-center px-1">
+                        <span class="text-sm tabular-nums text-end text-gray-700">{{ \App\Support\Fmt::money($l['prix']) }}</span>
+                        <span class="text-sm tabular-nums text-end font-semibold text-gray-900">{{ \App\Support\Fmt::money($l['total']) }}</span>
+                    </div>
+                @endforeach
+                </div>
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 border-t border-gray-200 bg-white sticky bottom-0 text-sm font-bold text-gray-900">
+                    <span>Total de la vente</span><span class="tabular-nums">{{ \App\Support\Fmt::money($totalRetour) }}</span>
+                </div>
+            </div>
+                    <div class="mt-1 mb-1 flex items-center justify-between gap-3">
+                        <button type="button" wire:click="toutRemettre" class="text-xs font-semibold text-gray-600 underline">tout sélectionner</button>
+                        <span class="text-xs text-gray-400">le montant se calcule tout seul</span>
+                    </div>
+                @endif
+
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Montant{{ $facture_id ? ' TTC' : '' }}</label>
                 <input wire:model.live.blur="montant" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm mb-1">
                 @error('montant') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
@@ -91,33 +118,7 @@
                         <input type="checkbox" wire:model.live="retour_stock" class="rounded border-gray-300">
                         La marchandise revient : la remettre en stock
                     </label>
-                    @if ($retour_stock)
-                        {{-- product, quantity, selling price and total of each line (2026-12-14) --}}
-                        <div class="mt-2 border border-gray-200 rounded-md max-h-64 overflow-auto" data-sp="avoir-lignes">
-                            <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] gap-2 px-3 py-2 bg-[#ffe680] text-xs font-semibold text-zinc-800 sticky top-0">
-                                <span>Produit</span><span class="text-center">Quantité</span><span class="text-end">Prix vente</span><span class="text-end">Total</span>
-                            </div>
-                            <div class="divide-y divide-gray-100">
-                            @foreach ($lignesRetour as $l)
-                                <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] items-center gap-2 px-3 py-2" wire:key="ret-{{ $l['id'] }}">
-                                    <span class="min-w-0 text-sm text-gray-800 break-words">{{ $l['nom'] }}
-                                        <span class="block text-xs text-gray-400">{{ \App\Support\Fmt::qty($l['max']) }} {{ $l['unite'] }} au maximum</span></span>
-                                    <input wire:model.live.debounce.400ms="retour.{{ $l['id'] }}" type="number" step="0.01" min="0" max="{{ $l['max'] }}" placeholder="0" aria-label="Quantité à remettre en stock : {{ $l['nom'] }}" class="w-full rounded-md border-gray-300 text-sm text-center px-1">
-                                    <span class="text-sm tabular-nums text-end text-gray-700">{{ \App\Support\Fmt::money($l['prix']) }}</span>
-                                    <span class="text-sm tabular-nums text-end font-semibold text-gray-900">{{ \App\Support\Fmt::money($l['total']) }}</span>
-                                </div>
-                            @endforeach
-                            </div>
-                            <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 border-t border-gray-200 bg-white sticky bottom-0 text-sm font-bold text-gray-900">
-                                <span>Total de la vente</span><span class="tabular-nums">{{ \App\Support\Fmt::money($totalRetour) }}</span>
-                            </div>
-                        </div>
-                        <div class="mt-2 flex items-center justify-between gap-3">
-                            <button type="button" wire:click="toutRemettre" class="text-xs font-semibold text-gray-600 underline">tout remettre</button>
-                            <button type="button" wire:click="calculerMontant" class="inline-flex items-center h-8 px-3 rounded-md bg-[#ffcc00] text-zinc-900 text-xs font-bold hover:bg-[#ffd633]">Calculer le montant</button>
-                        </div>
-                        @if ($infoMontant)<p class="mt-1 text-xs font-semibold text-emerald-700">{{ $infoMontant }}</p>@endif
-                    @endif
+                    @if ($infoMontant)<p class="mt-1 text-xs font-semibold text-emerald-700">{{ $infoMontant }}</p>@endif
                 @elseif ($choisie)
                     <p class="mt-3 text-xs text-gray-400">{{ $choisie->caisse_ticket_id ? 'Vente de caisse : pour remettre la marchandise en stock, annulez le ticket.' : 'Aucune marchandise de cette facture à remettre en stock.' }}</p>
                 @endif
