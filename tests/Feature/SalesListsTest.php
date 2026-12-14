@@ -278,7 +278,7 @@ class SalesListsTest extends TestCase
         $this->companyUser('MA');
         $c = $this->client('Martin');
         $p = $this->product('Fer');
-        $form = fn () => Livewire::test(\App\Livewire\Devis\Form::class)->set('client_id', $c->id)->set('items.0.product_id', $p->id);
+        $form = fn () => Livewire::test(\App\Livewire\Devis\Form::class)->set('client_id', $c->id)->set('items.0.product_id', $p->id)->set('items.0.quantity', 1);
 
         $form()->set('numero', '001/2026')->set('date', '2026-10-05')->call('save')->assertHasNoErrors()->assertRedirect(route('devis.index'));
         $first = Devis::where('numero', '001/2026')->sole();

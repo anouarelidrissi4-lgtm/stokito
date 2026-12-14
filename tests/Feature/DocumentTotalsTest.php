@@ -64,8 +64,8 @@ class DocumentTotalsTest extends TestCase
     {
         $this->companyUser();
         $c = Livewire::test(\App\Livewire\Devis\Form::class)
-            ->set('items.0.unit_price', 100)->set('items.0.tva_rate', 20)
-            ->call('addItem')->set('items.1.unit_price', 50)->set('items.1.tva_rate', 10)
+            ->set('items.0.quantity', 1)->set('items.0.unit_price', 100)->set('items.0.tva_rate', 20)
+            ->call('addItem')->set('items.1.quantity', 1)->set('items.1.unit_price', 50)->set('items.1.tva_rate', 10)
             ->assertSee('TVA 10 %');
         $this->assertEquals(175.0, $c->instance()->totalTtc);
     }

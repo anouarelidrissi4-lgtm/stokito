@@ -103,7 +103,7 @@ class BlLineDiscountTest extends TestCase
         $client = $this->client();
         $p = $this->product('X-1');
         Livewire::test(BlForm::class)
-            ->set('client_id', $client->id)->set('items.0.product_id', $p->id)
+            ->set('client_id', $client->id)->set('items.0.product_id', $p->id)->set('items.0.quantity', 1)
             ->set('items.0.remise_type', 'percent')->set('items.0.remise_value', 150)
             ->call('save')->assertHasErrors('items.0.remise_value');
     }

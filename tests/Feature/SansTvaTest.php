@@ -29,7 +29,7 @@ class SansTvaTest extends TestCase
         $p = $this->product('Fer', 100, 50, 120);
 
         $form = Livewire::test(\App\Livewire\Devis\Form::class)->assertSet('avecTva', true)->assertSee('Total TTC')
-            ->set('client_id', $c->id)->set('items.0.product_id', $p->id)->assertSet('items.0.unit_price', 100.0)
+            ->set('client_id', $c->id)->set('items.0.product_id', $p->id)->set('items.0.quantity', 1)->assertSet('items.0.unit_price', 100.0)
             ->set('avecTva', false)->assertSet('items.0.unit_price', 100.0)->assertSee('Document sans TVA')->assertDontSee('Total TTC')
             ->set('avecTva', true)->assertSet('items.0.unit_price', 100.0)
             ->set('remise_type', 'fixed')->set('remise_value', 10)       // the discount stays the same amount
@@ -98,7 +98,7 @@ class SansTvaTest extends TestCase
         $p = $this->product('Fer', 100, 100, 150);
 
         Livewire::test(\App\Livewire\CommandeFournisseurs\Form::class)
-            ->set('fournisseur_id', $s->id)->set('items.0.product_id', $p->id)
+            ->set('fournisseur_id', $s->id)->set('items.0.product_id', $p->id)->set('items.0.quantity', 1)
             ->assertSee('Total TTC')->set('avecTva', false)->assertDontSee('Total TTC')
             ->call('save')->assertHasNoErrors();
 

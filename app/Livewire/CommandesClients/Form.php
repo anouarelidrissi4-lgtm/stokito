@@ -50,7 +50,7 @@ class Form extends Component
 
     public function addItem(): void
     {
-        $this->items[] = ['uid' => Str::random(6), 'product_id' => '', 'quantity' => 1, 'unit_price' => 0, 'tva_rate' => 0, 'nombre' => '', 'longueur' => '', 'largeur' => ''];
+        $this->items[] = ['uid' => Str::random(6), 'product_id' => '', 'quantity' => 0, 'unit_price' => 0, 'tva_rate' => 0, 'nombre' => '', 'longueur' => '', 'largeur' => ''];
     }
 
     public function removeItem(int $i): void

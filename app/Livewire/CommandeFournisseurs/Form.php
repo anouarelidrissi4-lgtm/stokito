@@ -161,7 +161,7 @@ class Form extends Component
 
     public function addItem()
     {
-        $this->items[] = ['product_id' => '', 'quantity' => 1, 'unit_price' => 0, 'poids' => '', 'prix_achat_kg' => ''];
+        $this->items[] = ['product_id' => '', 'quantity' => 0, 'unit_price' => 0, 'poids' => '', 'prix_achat_kg' => ''];
     }
 
     public function removeItem($index)
