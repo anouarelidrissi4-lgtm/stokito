@@ -300,14 +300,22 @@ class Index extends Component
         // a line already ticked stays visible even if it can no longer come back, so that it can be cleared
         $ids = array_unique(array_merge(array_keys($retournable), $this->retour_stock ? array_keys($this->retour) : []));
         $lignesRetour = $choisie && $ids
-            ? Product::whereIn('id', $ids)->orderBy('name')->get()->map(fn ($p) => ['id' => $p->id, 'nom' => $p->name, 'max' => $retournable[$p->id] ?? 0])->all()
+            ? Product::whereIn('id', $ids)->orderBy('name')->get()->map(function ($p) use ($retournable, $choisie) {
+                $q = max(0.0, min((float) ($this->retour[$p->id] ?? 0), (float) ($retournable[$p->id] ?? 0)));
+
+                // selling price and line total (VAT included) at what the invoice charged, discounts included (2026-12-14)
+                return ['id' => $p->id, 'nom' => $p->name, 'max' => $retournable[$p->id] ?? 0, 'unite' => \App\Support\Units::short($p->unit),
+                    'prix' => AvoirStock::valeur($choisie, [$p->id => 1.0])['ttc'], 'total' => $q > 0 ? AvoirStock::valeur($choisie, [$p->id => $q])['ttc'] : 0.0];
+            })->all()
             : [];
+        $totalRetour = array_sum(array_column($lignesRetour, 'total'));
         $enStock = \App\Models\StockMovement::where('reference_type', AvoirStock::TYPE)
             ->whereIn('reference_id', $avoirs->getCollection()->pluck('id'))->pluck('reference_id')->flip()->all();
 
         return view('livewire.avoirs-clients.index', [
             'avoirs' => $avoirs,
             'lignesRetour' => $lignesRetour,
+            'totalRetour' => $totalRetour,
             'choisie' => $choisie,
             'enStock' => $enStock,
             'clients' => Client::orderBy('name')->get(),

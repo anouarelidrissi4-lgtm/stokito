@@ -94,6 +94,16 @@ class AvoirStockTest extends TestCase
         $this->assertEquals(90, $this->stock());
     }
 
+    public function test_the_return_lines_show_selling_price_and_total(): void
+    {
+        $f = $this->facture();   // 10 x 10 HT, 20 % VAT: 12,00 TTC each
+
+        Livewire::test(Index::class)->call('create')->set('client_id', $this->client->id)->set('facture_id', $f->id)
+            ->set('retour_stock', true)->set('retour', [$this->produit->id => 3])
+            ->assertSee('Prix vente', false)->assertSee('Total de la vente', false)
+            ->assertSeeInOrder(['RS1', '12,00', '36,00']);
+    }
+
     public function test_no_more_than_what_was_sold_across_credit_notes(): void
     {
         $f = $this->facture();
