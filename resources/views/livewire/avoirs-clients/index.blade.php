@@ -73,22 +73,22 @@
 
                 @if (count($lignesRetour))
             {{-- product, quantity, selling price and total of each line (2026-12-14) --}}
-            <div class="mt-2 border border-gray-200 rounded-md max-h-64 overflow-auto" data-sp="avoir-lignes">
-                <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] gap-2 px-3 py-2 bg-[#ffe680] text-xs font-semibold text-zinc-800 sticky top-0">
+            <div class="mt-2 border border-gray-200 rounded-md overflow-hidden" data-sp="avoir-lignes">
+                <div class="hidden sm:grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] gap-2 px-3 py-2 bg-[#ffe680] text-xs font-semibold text-zinc-800">
                     <span>Produit</span><span class="text-center">Quantité</span><span class="text-end">Prix vente</span><span class="text-end">Total</span>
                 </div>
                 <div class="divide-y divide-gray-100">
                 @foreach ($lignesRetour as $l)
-                    <div class="grid grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] items-center gap-2 px-3 py-2" wire:key="ret-{{ $l['id'] }}">
-                        <span class="min-w-0 text-sm text-gray-800 break-words">{{ $l['nom'] }}
+                    <div class="grid grid-cols-3 sm:grid-cols-[minmax(0,1fr)_5.5rem_5rem_5.5rem] items-center gap-x-2 gap-y-1 px-3 py-2" wire:key="ret-{{ $l['id'] }}">
+                        <span class="col-span-3 sm:col-span-1 min-w-0 text-sm text-gray-800 break-words">{{ $l['nom'] }}
                             <span class="block text-xs text-gray-400">{{ \App\Support\Fmt::qty($l['max']) }} {{ $l['unite'] }} au maximum</span></span>
                         <input wire:model.live.debounce.400ms="retour.{{ $l['id'] }}" type="number" step="0.01" min="0" max="{{ $l['max'] }}" placeholder="0" aria-label="Quantité à remettre en stock : {{ $l['nom'] }}" class="w-full rounded-md border-gray-300 text-sm text-center px-1">
-                        <span class="text-sm tabular-nums text-end text-gray-700">{{ \App\Support\Fmt::money($l['prix']) }}</span>
-                        <span class="text-sm tabular-nums text-end font-semibold text-gray-900">{{ \App\Support\Fmt::money($l['total']) }}</span>
+                        <span class="text-sm tabular-nums text-end text-gray-700"><span class="sm:hidden text-gray-400">× </span>{{ \App\Support\Fmt::money($l['prix']) }}</span>
+                        <span class="text-sm tabular-nums text-end font-semibold text-gray-900"><span class="sm:hidden font-normal text-gray-400">= </span>{{ \App\Support\Fmt::money($l['total']) }}</span>
                     </div>
                 @endforeach
                 </div>
-                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 border-t border-gray-200 bg-white sticky bottom-0 text-sm font-bold text-gray-900">
+                <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-3 py-2 border-t border-gray-200 bg-white text-sm font-bold text-gray-900">
                     <span>Total de la vente</span><span class="tabular-nums">{{ \App\Support\Fmt::money($totalRetour) }}</span>
                 </div>
             </div>
