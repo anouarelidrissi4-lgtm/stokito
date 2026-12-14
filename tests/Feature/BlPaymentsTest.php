@@ -30,9 +30,14 @@ class BlPaymentsTest extends TestCase
         $bl = $this->bl($c);
         $this->assertEquals(1200, $c->fresh()->solde());                 // un-invoiced delivery note is owed
 
-        Livewire::test(\App\Livewire\BonLivraisons\Form::class, ['bonLivraisonId' => $bl->id])
-            ->call('openPayment', 'papier')->set('payMode', 'cheque')->set('payMontant', 500)->set('payBanque', 'CIH Bank')->set('payNumero', '123456')->set('payTireur', 'Martin SARL')->set('payNotes', 'Remis par le chauffeur')
-            ->call('addPayment')->assertHasNoErrors();
+        $form = Livewire::test(\App\Livewire\BonLivraisons\Form::class, ['bonLivraisonId' => $bl->id])
+            ->call('openPayment', 'papier')->assertSet('payMontant', 0)   // the amount starts at 0 (2026-12-14)
+            ->set('payMode', 'cheque')->set('payMontant', 500)->set('payBanque', 'CIH Bank')->set('payNumero', '123456')->set('payTireur', 'Martin SARL')->set('payNotes', 'Remis par le chauffeur')
+            ->call('addPayment')->assertHasNoErrors()->assertSee('à enregistrer');
+        // nothing is recorded until the delivery note itself is saved
+        $this->assertSame(0, ReglementClient::count());
+        $this->assertEquals(1200, $bl->fresh()->resteAPayer());
+        $form->call('save')->assertHasNoErrors();
         $r = ReglementClient::sole();
         $this->assertSame($bl->id, $r->bon_livraison_id);
         $this->assertSame('CIH Bank', $r->banque);

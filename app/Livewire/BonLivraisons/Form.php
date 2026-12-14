@@ -472,7 +472,7 @@ class Form extends Component
         $this->payTireur = '';
         $this->payNotes = '';
         $this->payCompte = null;
-        $this->payMontant = max(0, round($this->resteAPayer(), 2)) ?: null;
+        $this->payMontant = 0;   // the user types the amount (2026-12-14)
     }
 
     public function closePayment(): void
@@ -527,7 +527,7 @@ class Form extends Component
     /** total of the delivery note as typed, minus what is already paid */
     public function resteAPayer(): float
     {
-        $paid = $this->bonLivraison ? $this->bonLivraison->montantRegle() : array_sum(array_column($this->pendingPayments, 'montant'));
+        $paid = ($this->bonLivraison ? $this->bonLivraison->montantRegle() : 0) + array_sum(array_column($this->pendingPayments, 'montant'));
 
         return round((float) $this->totalTtc - ($this->bonLivraison?->montantRetour() ?? 0) - $paid, 2);
     }
@@ -566,21 +566,42 @@ class Form extends Component
         if (($obs = trim((string) $this->payNotes)) !== '') {
             $data['notes'] = $obs;                         // otherwise the automatic "Règlement du bon de livraison …"
         }
-        if ($this->payEditKey !== null) {
+        if (is_string($this->payEditKey) && str_starts_with($this->payEditKey, 'p')) {
+            // a payment typed on a saved delivery note, not recorded yet
+            $i = (int) substr($this->payEditKey, 1);
+            if (isset($this->pendingPayments[$i])) {
+                $this->pendingPayments[$i] = $data;
+            }
+        } elseif ($this->payEditKey !== null) {
             if ($this->bonLivraison) {
                 $this->updatePayment($this->bonLivraison, (int) $this->payEditKey, $data);
                 $this->bonLivraison->refresh();
             } elseif (isset($this->pendingPayments[(int) $this->payEditKey])) {
                 $this->pendingPayments[(int) $this->payEditKey] = $data;
             }
-        } elseif ($this->bonLivraison) {
-            $this->createPayment($this->bonLivraison, $data);
-            $this->bonLivraison->refresh();
         } else {
+            // a new payment only counts once the delivery note is saved with « Enregistrer » (2026-12-14)
             $this->pendingPayments[] = $data;
         }
         $this->payGroup = '';
         $this->payEditKey = null;
+    }
+
+    public function editPending($i): void
+    {
+        $this->resetValidation();
+        if ($p = $this->pendingPayments[(int) $i] ?? null) {
+            $this->fillPayment($p);
+            $this->payEditKey = 'p'.(int) $i;
+        }
+    }
+
+    public function removePending($i): void
+    {
+        $this->payGroup = '';
+        $this->payEditKey = null;
+        unset($this->pendingPayments[(int) $i]);
+        $this->pendingPayments = array_values($this->pendingPayments);
     }
 
     public function removePayment($key): void

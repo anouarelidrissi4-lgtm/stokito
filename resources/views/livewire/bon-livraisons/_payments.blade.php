@@ -8,7 +8,10 @@
         : collect($pendingPayments)->map(fn ($p, $i) => ['key' => $i, 'date' => \Illuminate\Support\Carbon::parse($p['date'])->format('d/m/Y'),
             'mode' => \App\Support\SalesLists::MODES[$p['mode']] ?? $p['mode'], 'compte' => null,
             'detail' => $detail($p['banque'] ?? null, $p['numero_cheque'] ?? null, ! empty($p['date_echeance']) ? \Illuminate\Support\Carbon::parse($p['date_echeance'])->format('d/m/Y') : null, $p['tireur'] ?? null), 'obs' => $p['notes'] ?? null, 'montant' => (float) $p['montant']]);
-    $regle = $rows->sum('montant');
+    $enAttente = ($payments && ($deferred ?? false)) ? collect($pendingPayments)->map(fn ($p, $i) => ['key' => $i, 'date' => \Illuminate\Support\Carbon::parse($p['date'])->format('d/m/Y'),
+        'mode' => \App\Support\SalesLists::MODES[$p['mode']] ?? $p['mode'], 'detail' => $detail($p['banque'] ?? null, $p['numero_cheque'] ?? null, ! empty($p['date_echeance']) ? \Illuminate\Support\Carbon::parse($p['date_echeance'])->format('d/m/Y') : null, $p['tireur'] ?? null),
+        'obs' => $p['notes'] ?? null, 'montant' => (float) $p['montant']]) : collect();
+    $regle = $rows->sum('montant') + $enAttente->sum('montant');
     $retourne = isset($this->bonLivraison) && $this->bonLivraison ? $this->bonLivraison->montantRetour() : 0;
     $reste = round((float) $this->totalTtc - $retourne - $regle, 2);
     $field = 'w-full rounded-md border-gray-300 text-sm';
@@ -22,7 +25,7 @@
     <div class="sp-band p-4 flex flex-wrap items-center justify-between gap-3 border-b border-gray-200">
         <div>
             <h3 class="font-semibold text-gray-900">Règlements</h3>
-            <p class="text-xs text-gray-500">{{ $payments ? 'Chaque règlement est enregistré tout de suite.' : ($payLater ?? 'Ils seront enregistrés avec le bon de livraison.') }}</p>
+            <p class="text-xs text-gray-500">{{ $payments && ($deferred ?? false) ? 'Un nouveau règlement compte quand vous cliquez sur « Mise à jour » en bas de la page.' : ($payments ? 'Chaque règlement est enregistré tout de suite.' : ($payLater ?? 'Ils seront enregistrés avec le bon de livraison.')) }}</p>
         </div>
         <div class="flex w-full sm:w-auto flex-col sm:flex-row gap-2">
             <button type="button" wire:click="openPayment('cash')" data-sp="pay-add" class="inline-flex items-center justify-center gap-1.5 min-h-9 px-3 py-1.5 rounded-lg bg-[#16a34a] text-white text-sm font-semibold text-center hover:bg-[#15803d]">
@@ -101,7 +104,7 @@
                 <tr><th class="hidden sm:table-cell px-2 sm:px-4 py-2 text-start font-medium">Date</th><th class="px-2 sm:px-4 py-2 text-start font-medium">Type</th><th class="px-2 sm:px-4 py-2 text-end font-medium">Montant</th><th class="px-2 py-2"></th></tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
-                @forelse ($rows as $r)
+                @foreach ($rows as $r)
                     <tr wire:key="pay-{{ $payments ? 'r' : 'p' }}-{{ $r['key'] }}">
                         <td class="hidden sm:table-cell px-2 sm:px-4 py-2.5 whitespace-nowrap text-gray-700">{{ $r['date'] }}</td>
                         <td class="px-2 sm:px-4 py-2.5">
@@ -115,9 +118,25 @@
                             <button type="button" wire:click="removePayment({{ $r['key'] }})" wire:confirm="Supprimer ce règlement ?" class="p-1 sm:p-1.5 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                         </td>
                     </tr>
-                @empty
+                @endforeach
+                @foreach ($enAttente as $r)
+                    <tr wire:key="pay-w-{{ $r['key'] }}" class="bg-amber-50" data-sp="pay-pending">
+                        <td class="hidden sm:table-cell px-2 sm:px-4 py-2.5 whitespace-nowrap text-gray-700">{{ $r['date'] }}</td>
+                        <td class="px-2 sm:px-4 py-2.5">
+                            <span class="font-medium text-gray-900">{{ $r['mode'] }}</span> <span class="rounded bg-amber-200 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">à enregistrer</span><span class="sm:hidden block text-xs text-gray-500">{{ $r['date'] }}</span>
+                            @if ($r['detail'])<span class="block text-xs text-gray-500">{{ $r['detail'] }}</span>@endif
+                            @if (! empty($r['obs']))<span class="block text-xs italic text-gray-500">{{ $r['obs'] }}</span>@endif
+                        </td>
+                        <td class="px-2 sm:px-4 py-2.5 text-end font-semibold tabular-nums whitespace-nowrap">{{ $money($r['montant']) }}</td>
+                        <td class="ps-0 pe-1 sm:px-2 py-2.5 text-end whitespace-nowrap">
+                            <button type="button" wire:click="editPending({{ $r['key'] }})" class="p-1 sm:p-1.5 rounded text-[#16a34a] hover:bg-green-50 align-middle" title="Modifier"><x-sp-icon name="pencil" class="w-4 h-4" /></button>
+                            <button type="button" wire:click="removePending({{ $r['key'] }})" class="p-1 sm:p-1.5 rounded text-red-600 hover:text-red-700" title="Supprimer"><x-sp-icon name="trash" class="w-4 h-4" /></button>
+                        </td>
+                    </tr>
+                @endforeach
+                @if ($rows->isEmpty() && $enAttente->isEmpty())
                     <tr><td colspan="4" class="px-4 py-6 text-center text-sm text-gray-400">Aucun règlement pour l’instant.</td></tr>
-                @endforelse
+                @endif
             </tbody>
             <tfoot class="border-t border-gray-200">
                 <tr><td class="hidden sm:table-cell"></td><td class="px-2 sm:px-4 py-2 text-end font-semibold text-gray-700">Total des règlements</td><td class="px-2 sm:px-4 py-2 text-end font-bold tabular-nums whitespace-nowrap">{{ $money($regle) }}</td><td></td></tr>
