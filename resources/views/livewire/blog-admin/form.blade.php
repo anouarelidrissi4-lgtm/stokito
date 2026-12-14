@@ -76,7 +76,7 @@
 
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('blog-admin.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>
-            <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+            <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $post?->exists ? 'Mise à jour' : 'Enregistrer' }}</button>
         </div>
     </div>
 </div>

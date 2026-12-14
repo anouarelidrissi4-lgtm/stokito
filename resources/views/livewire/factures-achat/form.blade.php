@@ -280,7 +280,7 @@
 
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('factures-achat.index') }}" wire:navigate class="h-10 px-5 inline-flex items-center rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]">Annuler</a>
-            <button wire:click="save" class="bg-[#16a34a] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+            <button wire:click="save" class="bg-[#16a34a] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $facture?->exists ? 'Mise à jour' : 'Enregistrer' }}</button>
         </div>
     </div>
 

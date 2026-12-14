@@ -68,7 +68,7 @@
         <div class="p-4 border-t border-gray-200">
             <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>
             <textarea wire:model="notes" rows="2" class="w-full rounded-md border-gray-300 text-sm"></textarea>
-            <div class="mt-3 flex justify-end"><button type="button" wire:click="save" class="bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer la commande</button></div>
+            <div class="mt-3 flex justify-end"><button type="button" wire:click="save" class="bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $commande?->exists ? 'Mise à jour' : 'Enregistrer la commande' }}</button></div>
         </div>
     </div>
 </div>

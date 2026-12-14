@@ -98,7 +98,7 @@
                 <p class="mt-3 text-xs text-gray-500">Par jour : jours travaillés × salaire. Par semaine ou par mois : le salaire, moins les absences (1/6 de la semaine ou 1/26 du mois par jour d’absence).</p>
                 <div class="flex justify-end gap-2 mt-5">
                     <button type="button" wire:click="$set('showForm', false)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>
-                    <button type="button" wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+                    <button type="button" wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $editId ? 'Mise à jour' : 'Enregistrer' }}</button>
                 </div>
             </div>
         </div>

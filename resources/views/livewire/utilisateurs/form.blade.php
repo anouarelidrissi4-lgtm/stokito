@@ -72,7 +72,7 @@
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('utilisateurs.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600 rounded-lg border border-gray-300">Annuler</a>
             <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">
-                Enregistrer
+                {{ $user?->exists ? 'Mise à jour' : 'Enregistrer' }}
             </button>
         </div>
     </div>

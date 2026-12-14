@@ -128,7 +128,7 @@
 
                 <div class="flex justify-end gap-2 mt-4">
                     <button wire:click="$set('showModal', false)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>
-                    <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+                    <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $editId ? 'Mise à jour' : 'Enregistrer' }}</button>
                 </div>
             </div>
         </div>
