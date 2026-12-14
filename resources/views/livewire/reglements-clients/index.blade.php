@@ -91,6 +91,14 @@
                     <div data-sp="reglement-document" wire:key="doc-pick-{{ $client_id }}-{{ $editId }}">
                         <x-search-select model="document" :options="$documentOptions" placeholder="Rechercher un bon de livraison ou une facture…" empty="Rien à régler pour ce client." />
                     </div>
+                    @php $docChoisi = $document ? collect($documentOptions)->firstWhere('id', $document) : null; @endphp
+                    @if ($docChoisi && ! empty($docChoisi['chips']))
+                        <div class="flex flex-wrap gap-1.5 mt-2" data-sp="reglement-document-chips">
+                            @foreach ($docChoisi['chips'] as [$lib, $val, $col])
+                                <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold {{ ['blue' => 'bg-blue-100 text-blue-800', 'green' => 'bg-green-100 text-green-800', 'red' => 'bg-red-100 text-red-700'][$col] }}"><span class="font-medium opacity-75">{{ $lib }}</span> {{ $val }}</span>
+                            @endforeach
+                        </div>
+                    @endif
                     @error('facture_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
                 @endif
 

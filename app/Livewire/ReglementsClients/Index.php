@@ -157,7 +157,8 @@ class Index extends Component
             if ($reste > 0.009 || (int) $this->bon_livraison_id === $b->id) {
                 $paye = (float) $b->reglements->sum('montant');
                 $out[] = ['id' => 'bl:'.$b->id, 'label' => $b->numero.' · '.$b->date->format('d/m/Y'),
-                    'sub' => 'Total '.$money($b->total).' / Réglé '.$money($paye).' / Reste '.$money(max(0, $reste)), 'search' => 'bon livraison bl'];
+                    'sub' => 'Total '.$money($b->total).' / Réglé '.$money($paye).' / Reste '.$money(max(0, $reste)), 'search' => 'bon livraison bl',
+                    'chips' => [['Total', $money($b->total), 'blue'], ['Réglé', $money($paye), 'green'], ['Reste', $money(max(0, $reste)), 'red']]];
             }
         }
         $factures = Facture::where('client_id', $this->client_id)->whereNull('caisse_ticket_id')->with('avoirs')
@@ -166,7 +167,8 @@ class Index extends Component
             $reste = $this->resteFacture($f);
             if ($reste > 0.009 || (int) $this->facture_id === $f->id) {
                 $out[] = ['id' => 'fa:'.$f->id, 'label' => $f->numero.' · '.$f->date->format('d/m/Y').' (facture)',
-                    'sub' => 'Total '.$money($f->total_ttc).' / Réglé '.$money($f->montant_paye).' / Reste '.$money(max(0, $reste)), 'search' => 'facture'];
+                    'sub' => 'Total '.$money($f->total_ttc).' / Réglé '.$money($f->montant_paye).' / Reste '.$money(max(0, $reste)), 'search' => 'facture',
+                    'chips' => [['Total', $money($f->total_ttc), 'blue'], ['Réglé', $money($f->montant_paye), 'green'], ['Reste', $money(max(0, $reste)), 'red']]];
             }
         }
 

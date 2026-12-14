@@ -83,6 +83,11 @@ class User extends Authenticatable
             return true;
         }
 
+        // deleting is for the administrator only, whatever rights were ticked on the user (2026-12-14)
+        if (str_ends_with($key, '_supprimer')) {
+            return false;
+        }
+
         return in_array($key, $this->permissions ?? [], true);
     }
 

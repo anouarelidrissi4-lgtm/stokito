@@ -27,7 +27,15 @@
         <template x-for="(o, i) in results" :key="o.id">
             <button type="button" @click="pick(o)" @mouseenter="hi = i" :class="i === hi ? 'bg-zinc-100' : ''" class="block w-full px-3 py-2 text-start">
                 <span class="block text-sm font-medium text-zinc-900" x-text="o.label"></span>
-                <span x-show="o.sub" class="block text-xs text-zinc-500" x-text="o.sub"></span>
+                <span x-show="o.sub && !o.chips" class="block text-xs text-zinc-500" x-text="o.sub"></span>
+                <span x-show="o.chips" class="flex flex-wrap gap-1.5 mt-1">
+                    <template x-for="c in (o.chips || [])" :key="c[0]">
+                        <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold"
+                              :class="{ 'bg-blue-100 text-blue-800': c[2] === 'blue', 'bg-green-100 text-green-800': c[2] === 'green', 'bg-red-100 text-red-700': c[2] === 'red' }">
+                            <span class="font-medium opacity-75" x-text="c[0]"></span><span x-text="c[1]"></span>
+                        </span>
+                    </template>
+                </span>
             </button>
         </template>
         <p x-show="!results.length" class="px-3 py-2 text-sm text-zinc-500">{{ $empty }}</p>

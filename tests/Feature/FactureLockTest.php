@@ -56,11 +56,15 @@ class FactureLockTest extends TestCase
         $this->companyUser('FR', [], ['role' => 'user', 'permissions' => ['factures_consulter']]);
         $draft = $this->facture('brouillon');
 
-        Livewire::test(Index::class)->call('delete', $draft->id)->assertForbidden();
-        Livewire::test(Index::class)->set('selected', [(string) $draft->id])->call('deleteSelected')->assertForbidden();
+        Livewire::test(Index::class)->call('delete', $draft->id);
+        Livewire::test(Index::class)->set('selected', [(string) $draft->id])->call('deleteSelected');
         $this->assertNotNull(Facture::find($draft->id));
 
+        // an employee never deletes, even with the right ticked: only the admin does (2026-12-14)
         auth()->user()->forceFill(['permissions' => ['factures_consulter', 'factures_supprimer']])->save();
+        Livewire::test(Index::class)->call('delete', $draft->id);
+        $this->assertNotNull(Facture::find($draft->id));
+        auth()->user()->forceFill(['role' => 'admin'])->save();
         Livewire::test(Index::class)->call('delete', $draft->id);
         $this->assertNull(Facture::find($draft->id));
     }

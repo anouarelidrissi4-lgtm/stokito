@@ -260,6 +260,12 @@ html.dark .sp-band, html.dark .sp-band-card { background-color: rgba(245, 158, 1
     table.sp-model > tbody > tr > td { font-size: 12.5px; }
 }
 
+/* only the administrator deletes (2026-12-14); the server refuses it too */
+body.sp-no-del [wire\:click^="delete"]:not(.sp-keep-del),
+body.sp-no-del [wire\:click^="supprimer("]:not(.sp-keep-del),
+body.sp-no-del [wire\:click^="removePayment"]:not(.sp-keep-del),
+body.sp-no-del [\@click*="deleteSelection"] { display: none !important; }
+
 /* printing and downloading only with the right « telecharger » (2026-12-08); the server refuses them too */
 body.sp-no-dl .sp-dl,
 body.sp-no-dl a[href*="/imprimer"]:not([href*="caisse/"]):not([href*="cheques/imprimer"]),

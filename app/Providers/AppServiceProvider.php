@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        \App\Support\AdminSeulSupprime::register();   // only the admin deletes (2026-12-14)
         \App\Support\Toasts::register();   // green / red notifications after each action (2026-11-27)
     }
 }

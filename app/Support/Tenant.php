@@ -51,6 +51,12 @@ class Tenant
      */
     public static function tryDelete(Model $model): bool
     {
+        if (! \App\Support\AdminSeulSupprime::autorise() && ! $model instanceof \App\Models\Rappel) {
+            session()->flash('error', \App\Support\AdminSeulSupprime::MESSAGE);
+
+            return false;
+        }
+
         try {
             DB::transaction(fn () => $model->delete());
 

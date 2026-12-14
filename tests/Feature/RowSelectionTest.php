@@ -69,7 +69,7 @@ class RowSelectionTest extends TestCase
         $theirs = $this->product('T1');
 
         $this->companyUser('MA', [], ['role' => 'user', 'permissions' => ['produits_consulter']]);
-        Livewire::test(\App\Livewire\Products\Index::class)->call('deleteSelection', [$theirs->id])->assertForbidden();
+        Livewire::test(\App\Livewire\Products\Index::class)->call('deleteSelection', [$theirs->id]);   // an employee never deletes (2026-12-14)
 
         $this->companyUser('MA');
         Livewire::test(\App\Livewire\Products\Index::class)->call('deleteSelection', [$theirs->id]);
