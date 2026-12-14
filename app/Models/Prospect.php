@@ -53,6 +53,7 @@ class Prospect extends Model
         'cerami' => ['T-3ref ch7al b9a mn kol model (carreaux, sanitaire…) f stock', 'T-dir devis sari3 l l-client', 'T-3ref ch7al 3nd kol client mn credit'],
         'fer' => ['T-bi3 b l-qitaa3, l-metr wla l-kilo', 'T-3ref ch7al b9a mn kol barre wla tôle f stock', 'T-sayer l-credit dyal l-clients (chantiers)'],
         'metal' => ['T-bi3 b l-qitaa3, l-metr wla l-kilo', 'T-3ref ch7al b9a mn kol barre wla tôle f stock', 'T-sayer l-credit dyal l-clients (chantiers)'],
+        'panneau' => ['T-3ref ch7al b9a mn kol panneau (épaisseur, longueur) f stock', 'T-dir devis b l-m² o l-longueur l l-chantiers', 'T-3ref ch7al 3nd kol client mn credit'],
         'bois' => ['T-3ref ch7al b9a mn l-khcheb f stock (b l-metr wla l-qitaa3)', 'T-dir devis o factures l l-clients', 'T-3ref ch7al 3nd kol client mn credit'],
         'quincaillerie' => ['T-3ref ch7al b9a mn l-outils, l-vis o l-boulons f stock', 'T-dir devis o factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'],
         'droguerie' => ['T-3ref ch7al b9a mn kol produit (sbagha, colle, outils…) f stock', 'T-dir devis o factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'],
