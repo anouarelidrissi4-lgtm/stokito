@@ -267,3 +267,9 @@ body.sp-no-dl a[href$="/pdf"], body.sp-no-dl a[href*="/pdf?"], body.sp-no-dl a[h
 body.sp-no-dl a[href*="/ticket"]:not([href*="caisse/"]), body.sp-no-dl a[href*="/justificatif"], body.sp-no-dl a[href*="/archive"],
 body.sp-no-dl a[href*="mes-donnees"], body.sp-no-dl a[href*="%2Fd%2F"], body.sp-no-dl a[href*="%2Freleve"] { display: none !important; }
 @media print { body.sp-no-dl > * { display: none !important; } }
+
+/* Hide the side menu on desktop to widen the page (2026-12-14) */
+@media (min-width: 640px) {
+    html.sp-navoff .sp-sidebar { display: none; }
+    html.sp-navoff .sp-app main, html.sp-navoff .sp-app .max-w-\[1600px\] { max-width: none; }
+}

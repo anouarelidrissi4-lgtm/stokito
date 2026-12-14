@@ -10,6 +10,9 @@
             if (localStorage.getItem('theme') === 'dark') {
                 document.documentElement.classList.add('dark');
             }
+            if (localStorage.getItem('sp-nav-off') === '1') {
+                document.documentElement.classList.add('sp-navoff');
+            }
         </script>
 
         <title>{{ config('app.name', 'Laravel') }}</title>
@@ -33,6 +36,13 @@
                 <div class="flex items-center gap-2 text-zinc-900 min-w-0">
                     @if (auth()->user()->project_id)
                         <button type="button" @click="nav = true" class="sm:hidden p-2 -ms-1 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" aria-label="{{ __('Menu') }}"><x-sp-icon name="menu" class="w-6 h-6" /></button>
+                    @endif
+                    {{-- desktop: hide / show the side menu to widen the page (2026-12-14) --}}
+                    @if (auth()->user()->project_id)
+                        <button type="button" data-sp="nav-toggle" x-data="{ off: document.documentElement.classList.contains('sp-navoff') }"
+                            @click="off = ! off; document.documentElement.classList.toggle('sp-navoff', off); localStorage.setItem('sp-nav-off', off ? '1' : '0')"
+                            class="hidden sm:inline-flex items-center justify-center h-9 w-9 -ms-1 rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+                            :title="off ? '{{ __('Afficher le menu') }}' : '{{ __('Masquer le menu') }}'" aria-label="{{ __('Masquer le menu') }}"><x-sp-icon name="menu" class="w-6 h-6" /></button>
                     @endif
                     <a href="{{ route('dashboard') }}" wire:navigate class="flex items-center gap-2 min-w-0">
                         <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span>
