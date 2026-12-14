@@ -27,6 +27,7 @@ Allow: /remplir-un-cheque
 Allow: /quittance-de-loyer
 Allow: /relance-facture-impayee
 Allow: /calcul-seuil-de-rentabilite
+Allow: /modele-de-devis
 Allow: /logiciel-inventaire-gratuit
 Allow: /facture-electronique-factur-x
 Allow: /annuaire-facturation-electronique

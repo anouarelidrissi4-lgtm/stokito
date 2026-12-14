@@ -129,7 +129,7 @@
     var MA = cfg.country === 'MA';
     var AR = cfg.lang === 'ar' ? window.StkFactureAr : null;
     function L(key, french) { return AR ? AR.T[key] : french; }
-    var KEY = AR ? 'stk_facture_pdf_ma_ar_v1' : (MA ? 'stk_facture_pdf_ma_v1' : 'stk_facture_pdf_v1');
+    var KEY = cfg.key || (AR ? 'stk_facture_pdf_ma_ar_v1' : (MA ? 'stk_facture_pdf_ma_v1' : 'stk_facture_pdf_v1'));
     var PAGE = AR ? 'https://stokito.com/%D9%86%D9%85%D9%88%D8%B0%D8%AC-%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8' : 'https://stokito.com/' + (MA ? 'generateur-facture-maroc' : 'generateur-facture-pdf');
     var $ = function (id) { return document.getElementById(id); };
     var rowsBox = $('fp-rows');
@@ -516,6 +516,7 @@
         $('fp-date').value = iso(today);
         $('fp-due').value = iso(later);
         $('fp-number').value = 'F-' + today.getFullYear() + '-001';
+        if (cfg.type === 'devis') { $('fp-type').value = 'devis'; $('fp-number').value = 'D-' + today.getFullYear() + '-001'; }
         Object.keys(company).forEach(function (k) { if ($('fp-' + k) && company[k]) $('fp-' + k).value = company[k]; });
         addRow();
     }

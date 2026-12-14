@@ -41,6 +41,7 @@
             [route('seo.quittance'), __('Quittance de loyer')],
             [route('seo.relance'), __('Relance facture impayée')],
             [route('seo.seuil'), __('Calcul du seuil de rentabilité')],
+            [route('seo.modele-devis'), __('Modèle de devis')],
             [route('seo.stock-excel'), __('Gestion de stock Excel')],
         ]],
     ];
