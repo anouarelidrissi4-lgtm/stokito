@@ -224,6 +224,8 @@
             </div>
         </div>
 
+        <p>Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a>.</p>
+
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])
             <h3>{{ $q }}</h3>

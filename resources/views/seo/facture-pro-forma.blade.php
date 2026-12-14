@@ -104,6 +104,8 @@
         <p class="mb-5">Sans inscription, et vos données restent dans votre navigateur. Les PDF gratuits portent la mention « Créée avec Stokito ».</p>
         <p class="mb-5">Quand la vente se confirme, passez au <a href="{{ route('seo.logiciel-devis-facture') }}" class="{{ $a }}">logiciel devis facture</a> pour garder vos clients, vos numéros et vos règlements, ou préparez la livraison avec un <a href="{{ route('seo.bon-de-livraison') }}" class="{{ $a }}">bon de livraison</a>.</p>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}" class="{{ $a }}">acompte, avoir ou pro forma : quel document choisir</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur la facture pro forma</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

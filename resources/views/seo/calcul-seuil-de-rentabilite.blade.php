@@ -345,6 +345,8 @@
             </div>
         </div>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'marge-marque-coefficient-prix-de-vente') }}" class="{{ $a }}">taux de marge, taux de marque et coefficient</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le seuil de rentabilité</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

@@ -513,6 +513,8 @@
         <p class="mb-5">La mise en demeure en recommandé reste une lettre à préparer : le modèle ci-dessus est là pour ça.</p>
         <p class="mb-5"><a href="{{ route('register') }}" class="inline-flex items-center h-12 px-6 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold hover:bg-[#ffd633]">Créer mon compte gratuit</a></p>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros') }}" class="{{ $a }}">retard de paiement : pénalités et indemnité de 40 €</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur la relance d’une facture impayée</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

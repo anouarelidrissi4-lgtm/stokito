@@ -125,6 +125,8 @@
         <p class="mb-5">Le plan gratuit comprend 5 factures par mois, factures d’acompte comprises. Stokito ne fait pas les situations de travaux ni la retenue de garantie.</p>
         <p class="mb-5">Voir aussi le <a href="{{ route('seo.logiciel-devis-facture') }}" class="{{ $a }}">logiciel devis facture</a>, la <a href="{{ route('seo.pro-forma') }}" class="{{ $a }}">facture pro forma</a> et la <a href="{{ route('seo.facture-avoir') }}" class="{{ $a }}">facture d’avoir</a>.</p>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}" class="{{ $a }}">acompte, avoir ou pro forma : quel document choisir</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur la facture d’acompte</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

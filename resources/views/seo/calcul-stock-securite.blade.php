@@ -195,6 +195,8 @@
             </div>
         </div>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}" class="{{ $a }}">rupture de stock : causes et solutions</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le stock de sécurité</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

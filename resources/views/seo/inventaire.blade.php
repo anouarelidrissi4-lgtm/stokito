@@ -150,6 +150,8 @@
         <p class="mb-5">Voir aussi le <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>, la <a href="{{ route('seo.stock-excel') }}" class="{{ $a }}">gestion de stock sur Excel</a> et le <a href="{{ route('blog.show', 'gestion-de-stock') }}" class="{{ $a }}">guide de la gestion de stock</a>.</p>
         <p class="mb-5"><a href="{{ route('register') }}" class="inline-flex items-center h-12 px-6 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold hover:bg-[#ffd633]">Créer mon compte gratuit</a></p>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}" class="{{ $a }}">rupture de stock : causes et solutions</a> et <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}" class="{{ $a }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur l’inventaire de stock</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])
