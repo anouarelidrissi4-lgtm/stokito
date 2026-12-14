@@ -104,6 +104,7 @@ class ProspectsTest extends TestCase
         $fer = Prospect::create(['nom' => 'Atlas FER', 'telephone' => '06 44 44 44 44', 'wa' => '212644444444', 'type' => 'Fer / Métal']);
         $autre = Prospect::create(['nom' => 'Inconnu', 'telephone' => '06 55 55 55 55', 'wa' => '212655555555', 'type' => 'Salon']);
 
+        $this->assertStringNotContainsString('http', $bois->message());   // no link in the message, a screenshot is sent by hand (2026-12-14)
         $this->assertStringContainsString('l-khcheb', $bois->message());
         $this->assertStringContainsString('barre', $fer->message());
         $this->assertStringNotContainsString('l-khcheb', $fer->message());
