@@ -36,6 +36,7 @@ Allow: /facturation-electronique-micro-entreprise
 Allow: /logiciel-facturation-auto-entrepreneur
 Allow: /logiciel-facturation-btp
 Allow: /a-propos
+Allow: /tarifs
 Allow: /generateur-facture-pdf
 Allow: /generateur-facture-maroc
 Allow: /verifier-ice

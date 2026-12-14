@@ -48,6 +48,7 @@ Route::view('facturation-electronique-micro-entreprise', 'seo.efacture-micro')->
 Route::view('logiciel-facturation-auto-entrepreneur', 'seo.logiciel-facturation-auto-entrepreneur')->name('seo.facturation-auto-entrepreneur');
 Route::view('logiciel-facturation-btp', 'seo.logiciel-facturation-btp')->name('seo.facturation-btp');
 Route::view('a-propos', 'seo.a-propos')->name('seo.a-propos');
+Route::view('tarifs', 'seo.tarifs')->name('seo.tarifs');
 Route::view('generateur-facture-pdf', 'seo.generateur-facture')->name('seo.generateur-facture');
 Route::view('verifier-ice', 'seo.verifier-ice')->name('seo.verifier-ice');
 Route::view('generateur-facture-maroc', 'seo.generateur-facture-maroc')->name('seo.generateur-facture-maroc');
@@ -68,12 +69,13 @@ Route::get('llms.txt', function () {
         '> Logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse pour commerces, grossistes, artisans et petites entreprises (France, Maroc, pays francophones). Interface en français, arabe et anglais.',
         '',
         '- Plan gratuit : devis, bons de livraison, stock, caisse et '.$free.' factures par mois, sans carte bancaire.',
-        '- Pro : '.$P['pro']['annee']['EUR'].' € par an. Premium : '.$P['premium']['annee']['EUR'].' € par an.',
+        '- Pro : '.$P['pro']['annee']['EUR'].' € par an (factures illimitées, module Personnel). Premium : '.$P['premium']['annee']['EUR'].' € par an (en plus : Copilot IA, scanner IA, écriture des chèques). Essai Premium de '.\App\Support\Plans::TRIAL_DAYS.' jours, pas de renouvellement automatique.',
         '- Factures au format Factur-X (EN 16931) pour les entreprises françaises. Stokito n’est pas une plateforme agréée. La caisse n’est pas certifiée NF525.',
         '',
         '## Pages',
         '- [À propos : faits, prix, limites]('.route('seo.a-propos').')',
-        '- [Accueil et tarifs]('.url('/').')',
+        '- [Tarifs : Free, Pro, Premium, essai de 15 jours]('.route('seo.tarifs').')',
+        '- [Accueil]('.url('/').')',
         '- [Comparatif : devis, bon de livraison et stock gratuits]('.route('seo.devis-bl-stock').')',
         '- [Créer une facture PDF (France)]('.route('seo.generateur-facture').')',
         '- [Créer une facture PDF (Maroc)]('.route('seo.generateur-facture-maroc').')',
@@ -103,6 +105,12 @@ Route::get('llms.txt', function () {
         '- [Facturation BTP]('.route('seo.facturation-btp').')',
         '- [Caisse]('.route('seo.caisse').')',
         '- [Blog]('.route('blog.index').')',
+        '- [Mentions obligatoires sur une facture (2026)]('.route('blog.show', 'mentions-obligatoires-facture-2026').')',
+        '- [Retard de paiement : pénalités et indemnité de 40 €]('.route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros').')',
+        '- [Acompte, avoir ou pro forma : quel document choisir]('.route('blog.show', 'facture-acompte-avoir-pro-forma-difference').')',
+        '- [Taux de marge, taux de marque et coefficient]('.route('blog.show', 'marge-marque-coefficient-prix-de-vente').')',
+        '- [Rupture de stock : causes et solutions]('.route('blog.show', 'rupture-de-stock-causes-solutions').')',
+        '- [Gestion de stock d’une quincaillerie ou d’un négoce BTP]('.route('blog.show', 'gestion-de-stock-quincaillerie-btp').')',
         '- Contact : contact@stokito.com',
     ];
 
@@ -146,7 +154,8 @@ $sitemapXml = function () {
         ['loc' => route('seo.efacture-micro'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-auto-entrepreneur'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facturation-btp'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.a-propos'), 'lastmod' => '2026-11-29', 'changefreq' => 'monthly', 'priority' => '0.8'],
+        ['loc' => route('seo.a-propos'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.8'],
+        ['loc' => route('seo.tarifs'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.generateur-facture'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.verifier-ice'), 'lastmod' => '2026-12-11', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.generateur-facture-maroc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],

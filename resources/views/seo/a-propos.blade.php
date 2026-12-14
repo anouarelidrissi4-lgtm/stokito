@@ -7,7 +7,7 @@
     $pro = \App\Support\Plans::limits('pro');
     $faqs = [
         ['Qu’est-ce que Stokito ?', 'Stokito est un logiciel en ligne de gestion de stock, devis, bons de livraison, factures et caisse, destiné aux commerces, grossistes, artisans et petites entreprises. Il s’utilise dans le navigateur, sur ordinateur, tablette et téléphone.'],
-        ['Stokito est-il gratuit ?', 'Il existe un plan gratuit, sans carte bancaire : devis, bons de livraison, stock, caisse et ' . $free . ' factures par mois. Les factures illimitées et les fonctions d’intelligence artificielle sont dans les plans payants.'],
+        ['Stokito est-il gratuit ?', 'Il existe un plan gratuit, sans carte bancaire : devis, bons de livraison, stock, caisse et ' . $free . ' factures par mois. Les factures illimitées sont dans les plans payants ; les fonctions d’intelligence artificielle sont dans le plan Premium.'],
         ['Combien coûte Stokito ?', 'Pro : ' . $P['pro']['annee']['EUR'] . ' € par an. Premium : ' . $P['premium']['annee']['EUR'] . ' € par an. Au Maroc : ' . $P['pro']['annee']['MAD'] . ' DH et ' . $P['premium']['annee']['MAD'] . ' DH par an. Il n’y a pas de renouvellement automatique.'],
         ['Stokito est-il une plateforme agréée pour la facture électronique ?', 'Non. Stokito crée des factures au format Factur-X (profil EN 16931) pour les entreprises établies en France, mais la transmission obligatoire passe par une plateforme agréée que vous choisissez.'],
         ['La caisse de Stokito est-elle certifiée NF525 ?', 'Non. La caisse n’est pas certifiée NF525 et Stokito ne délivre pas encore d’attestation d’éditeur. Vérifiez vos obligations avant de l’utiliser pour encaisser des particuliers si vous êtes assujetti à la TVA.'],
@@ -86,10 +86,10 @@
         <h2 id="plans">Les trois plans</h2>
         <ul>
             <li><strong>Free (0 €)</strong> : devis, bons de livraison, stock, caisse et {{ $free }} factures par mois. Pas de fonctions IA.</li>
-            <li><strong>Pro</strong> ({{ $P['pro']['annee']['EUR'] }} € par an) : factures illimitées, IA avec des quotas mensuels, module Personnel.</li>
-            <li><strong>Premium</strong> ({{ $P['premium']['annee']['EUR'] }} € par an) : tout illimité.</li>
+            <li><strong>Pro</strong> ({{ $P['pro']['annee']['EUR'] }} € par an) : factures illimitées et module Personnel, sans fonctions IA.</li>
+            <li><strong>Premium</strong> ({{ $P['premium']['annee']['EUR'] }} € par an) : tout illimité, avec le Copilot IA, le scanner IA et l’écriture des chèques.</li>
         </ul>
-        <p>Détails et inscription sur la <a href="{{ url('/') }}#tarifs">page des tarifs</a> ; conditions dans les <a href="{{ route('legal.terms') }}">conditions d’utilisation et de vente</a>.</p>
+        <p>Détails et inscription sur la <a href="{{ route('seo.tarifs') }}">page des tarifs</a> ; conditions dans les <a href="{{ route('legal.terms') }}">conditions d’utilisation et de vente</a>.</p>
 
         <h2 id="limites">Ce que Stokito ne fait pas (aujourd’hui)</h2>
         <ul>
