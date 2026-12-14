@@ -42,6 +42,10 @@ trait ScopedToDemoMode
             if (is_null($model->project_id) && $user && $user->project_id) {
                 $model->project_id = $user->project_id;
             }
+
+            if ($user && in_array($model->getTable(), \App\Support\Createurs::TABLES, true) && is_null($model->getAttribute('created_by'))) {
+                $model->setAttribute('created_by', $user->id);
+            }
         });
     }
 }
