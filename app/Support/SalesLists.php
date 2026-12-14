@@ -67,11 +67,7 @@ class SalesLists
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => self::whereClient($w->where('numero', 'like', "%{$s}%"), $s)))
             ->when($f['numeroSearch'] ?? null, fn ($q, $n) => $q->where('numero', 'like', "%{$n}%"));
 
-        // 2026-12-10: a quote already transferred to a delivery note or invoiced is done: it leaves the list,
-        // unless « Afficher les devis déjà transférés » is ticked or the user searches for it
-        if (empty($f['transferes']) && $s === '' && empty($f['numeroSearch']) && trim((string) ($f['numero'] ?? '')) === '') {
-            $q->whereDoesntHave('bonLivraisons')->whereDoesntHave('facturesDefinitives');
-        }
+        // 2026-12-14: transferred quotes stay in the list (owner wants to reuse them for another BL)
 
         return self::dates(self::more($q, $f), $f)->latest('date')->latest('id');
     }

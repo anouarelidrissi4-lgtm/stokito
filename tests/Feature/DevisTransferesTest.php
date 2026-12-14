@@ -21,7 +21,7 @@ class DevisTransferesTest extends TestCase
         return $d;
     }
 
-    public function test_a_quote_turned_into_a_delivery_note_leaves_the_list_but_can_be_shown(): void
+    public function test_a_quote_turned_into_a_delivery_note_stays_in_the_list(): void
     {
         $this->companyUser();
         $c = $this->client();
@@ -30,11 +30,8 @@ class DevisTransferesTest extends TestCase
 
         Livewire::test(Index::class)->call('convertToBonLivraison', $fait->id);
         $this->assertTrue($fait->bonLivraisons()->exists(), 'BL not created');
-        $this->assertSame(1, \App\Support\SalesLists::devis([])->count(), 'list query');
+        $this->assertSame(2, \App\Support\SalesLists::devis([])->count(), 'list query');
 
-        Livewire::test(Index::class)->set('dateStart', '')->set('dateEnd', '')
-            ->assertSee('DEV-OUVERT')->assertDontSee('DEV-FAIT')
-            ->set('transferes', true)->assertSee('DEV-FAIT')->assertSee('DEV-OUVERT');
-        Livewire::test(Index::class)->set('dateStart', '')->set('dateEnd', '')->set('numeroSearch', 'DEV-FAIT')->assertSee('DEV-FAIT');
+        Livewire::test(Index::class)->set('dateStart', '')->set('dateEnd', '')->assertSee('DEV-OUVERT')->assertSee('DEV-FAIT');
     }
 }
