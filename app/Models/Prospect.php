@@ -47,44 +47,42 @@ class Prospect extends Model
         return ['nom' => mb_substr($nom !== '' ? $nom : 'Sans nom', 0, 150), 'telephone' => $tel, 'wa' => $wa] + ($email ? ['email' => $email] : []);
     }
 
-    /** The trades the owner writes to, each with its own line in the message (2026-12-12). Key = what the type contains, without accents/case. */
+    /** The trades the owner writes to, each with its own three lines in the message (2026-12-14). Key = what the type contains, without accents/case. */
     public const METIERS = [
-        'parapharm' => 'Kay-3awnek t-t7ssb stock dyal kol produit, t-3ref ch7al b9a lik mnno, o t-sayer l-bi3 o l-credit dyal l-clients.',
-        'cerami' => 'Kay-3awnek t-t7ssb stock dyal kol model (carreaux, sanitaire…), t-dir devis sari3 l l-client, o t-3ref ch7al b9a lik mn kol wa7d.',
-        'fer' => 'Kay-3awnek t-bi3 b l-qitaa3, l-metr wla l-kilo, t-3ref ch7al b9a mn kol barre wla tôle f stock, o t-sayer l-credit dyal l-clients (chantiers).',
-        'metal' => 'Kay-3awnek t-bi3 b l-qitaa3, l-metr wla l-kilo, t-3ref ch7al b9a mn kol barre wla tôle f stock, o t-sayer l-credit dyal l-clients (chantiers).',
-        'bois' => 'Kay-3awnek t-t7ssb stock dyal l-khcheb (b l-metr wla l-qitaa3), t-dir devis l l-clients, o t-3ref ch7al 3nd kol wa7d mn credit.',
-        'quincaillerie' => 'Kay-3awnek t-t7ssb stock dyal l-outils, l-vis o l-boulons (b l-qitaa3), t-dir devis w factures, o t-3ref ch7al 3nd kol client mn credit.',
-        'droguerie' => 'Kay-3awnek t-t7ssb stock dyal kol produit (sbagha, colle, outils…), t-3ref ch7al b9a lik, o ch7al 3nd kol client mn credit.',
+        'parapharm' => ['T-3ref ch7al b9a mn kol produit f stock', 'T-sayer l-bi3 o l-factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'],
+        'cerami' => ['T-3ref ch7al b9a mn kol model (carreaux, sanitaire…) f stock', 'T-dir devis sari3 l l-client', 'T-3ref ch7al 3nd kol client mn credit'],
+        'fer' => ['T-bi3 b l-qitaa3, l-metr wla l-kilo', 'T-3ref ch7al b9a mn kol barre wla tôle f stock', 'T-sayer l-credit dyal l-clients (chantiers)'],
+        'metal' => ['T-bi3 b l-qitaa3, l-metr wla l-kilo', 'T-3ref ch7al b9a mn kol barre wla tôle f stock', 'T-sayer l-credit dyal l-clients (chantiers)'],
+        'bois' => ['T-3ref ch7al b9a mn l-khcheb f stock (b l-metr wla l-qitaa3)', 'T-dir devis o factures l l-clients', 'T-3ref ch7al 3nd kol client mn credit'],
+        'quincaillerie' => ['T-3ref ch7al b9a mn l-outils, l-vis o l-boulons f stock', 'T-dir devis o factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'],
+        'droguerie' => ['T-3ref ch7al b9a mn kol produit (sbagha, colle, outils…) f stock', 'T-dir devis o factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'],
     ];
 
-    private const METIER_DEFAULT = 'Kay-3awnek f stock, devis w factures, t-3ref ch7al credit 3nd kol client, w t-sayer l-khdma dyalek kamla ghir mn app wa7da.';
+    private const METIER_DEFAULT = ['T-3ref ch7al b9a mn kol produit f stock', 'T-dir devis o factures b sur3a', 'T-3ref ch7al 3nd kol client mn credit'];
 
-    /** the line about his own trade: « Fer / Métal » → iron wording, « Bois » → wood wording, unknown → general wording */
-    public function ligneMetier(): string
+    /** the three lines about his own trade: « Fer / Métal » → iron wording, « Bois » → wood wording, unknown → general wording */
+    public function lignesMetier(): array
     {
         $t = mb_strtolower(\Illuminate\Support\Str::ascii((string) $this->type));
-        foreach (self::METIERS as $key => $line) {
+        foreach (self::METIERS as $key => $lines) {
             if (str_contains($t, $key)) {
-                return $line;
+                return $lines;
             }
         }
 
         return self::METIER_DEFAULT;
     }
 
+    /** WhatsApp text: short blocks separated by blank lines, name in bold, three bullets (2026-12-14) */
     public function message(): string
     {
-        $found = $this->nom === 'Sans nom' ? 'L9it l-ma7al dyalek' : 'L9it '.$this->nom;
+        $found = $this->nom === 'Sans nom' ? 'L9it l-ma7al dyalek f Google Maps.' : 'L9it *'.$this->nom.'* f Google Maps.';
+        $bullets = implode("\n", array_map(fn ($l) => '• '.$l, $this->lignesMetier()));
 
-        return "Salam, ana Anouar mn Stokito. {$found} f Google Maps.
-"
-            ."Stokito: ".$this->ligneMetier()." W fih bzzaf dyal l-7wayej mohimin.
-"
-            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek.
-"
-            ."Ila 7tajiti ay mosa3ada, mer7ba.
-"
+        return "Salam, ana Anouar mn Stokito.\n".$found."\n\n"
+            ."Stokito hiya app dyal stock, devis o factures. Kat-3awnek:\n".$bullets."\n\n"
+            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek.\n\n"
+            ."Ila 7tajiti ay mosa3ada, mer7ba.\n"
             .'Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
 
