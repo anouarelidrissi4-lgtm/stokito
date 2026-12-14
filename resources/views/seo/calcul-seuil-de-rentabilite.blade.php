@@ -335,7 +335,7 @@
 
         <h2 id="stokito" class="{{ $h2 }}">Trouver vos chiffres dans Stokito</h2>
         <p class="mb-5">Pour remplir le calculateur, il faut deux choses : le <strong class="text-zinc-900">prix d’achat et le prix de vente</strong> de vos produits, et votre <strong class="text-zinc-900">chiffre d’affaires du mois</strong>. Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, chaque produit garde son prix d’achat et son prix de vente, et le tableau de bord suit le chiffre d’affaires et la marge de vos ventes. Le <a href="{{ route('seo.cump') }}" class="{{ $a }}">coût moyen unitaire pondéré</a> donne un coût d’achat fiable quand vos prix d’achat changent.</p>
-        <p class="mb-5">Stokito ne calcule pas le seuil de rentabilité : utilisez cette page avec les chiffres de votre tableau de bord. Pour aller plus loin, voyez aussi le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a>.</p>
+        <p class="mb-5">Stokito ne calcule pas le seuil de rentabilité : utilisez cette page avec les chiffres de votre tableau de bord. Pour aller plus loin, voyez aussi le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a> et le <a href="{{ route('seo.prix-revient') }}" class="{{ $a }}">calcul du prix de revient</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Suivez vos ventes et votre marge sans tableur</p>
             <p class="mt-2 text-zinc-300">Stokito a un plan gratuit, sans carte bancaire : stock, devis, bons de livraison et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois.</p>

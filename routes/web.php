@@ -40,6 +40,7 @@ Route::view('quittance-de-loyer', 'seo.quittance-de-loyer')->name('seo.quittance
 Route::view('relance-facture-impayee', 'seo.relance-facture-impayee')->name('seo.relance');
 Route::view('calcul-seuil-de-rentabilite', 'seo.calcul-seuil-de-rentabilite')->name('seo.seuil');
 Route::view('modele-de-devis', 'seo.modele-de-devis')->name('seo.modele-devis');
+Route::view('calcul-prix-de-revient', 'seo.calcul-prix-de-revient')->name('seo.prix-revient');
 Route::view('logiciel-inventaire-gratuit', 'seo.logiciel-inventaire')->name('seo.logiciel-inventaire');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
 Route::view('annuaire-facturation-electronique', 'seo.annuaire-efacture')->name('seo.annuaire-efacture');
@@ -86,6 +87,7 @@ Route::get('llms.txt', function () {
         '- [Relance facture impayée]('.route('seo.relance').')',
         '- [Calcul du seuil de rentabilité]('.route('seo.seuil').')',
         '- [Modèle de devis]('.route('seo.modele-devis').')',
+        '- [Calcul du prix de revient]('.route('seo.prix-revient').')',
         '- [Logiciel d’inventaire gratuit]('.route('seo.logiciel-inventaire').')',
         '- [Calcul de marge]('.route('seo.calcul-marge').')',
         '- [Calcul HT TTC]('.route('seo.calcul-ht-ttc').')',
@@ -132,6 +134,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.relance'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.seuil'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.modele-devis'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.prix-revient'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.logiciel-inventaire'), 'lastmod' => '2026-12-08', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-ht-ttc'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],

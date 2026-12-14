@@ -42,6 +42,7 @@
             [route('seo.relance'), __('Relance facture impayée')],
             [route('seo.seuil'), __('Calcul du seuil de rentabilité')],
             [route('seo.modele-devis'), __('Modèle de devis')],
+            [route('seo.prix-revient'), __('Calcul du prix de revient')],
             [route('seo.stock-excel'), __('Gestion de stock Excel')],
         ]],
     ];
