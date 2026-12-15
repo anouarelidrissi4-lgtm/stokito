@@ -28,7 +28,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($mouvements as $mvt)
-                    <tr wire:key="mvt-{{ $mvt->id }}">
+                    <tr wire:key="mvt-{{ $mvt->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$mvt->id" />{{ $mvt->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ $mvt->tresorerieCompte->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $mvt->description ?? ucfirst(str_replace('_', ' ', $mvt->reference_type)) }}</td>

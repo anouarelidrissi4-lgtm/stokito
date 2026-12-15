@@ -23,7 +23,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($reglements as $reglement)
-                    <tr wire:key="rc-{{ $reglement->id }}">
+                    <tr wire:key="rc-{{ $reglement->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$reglement->id" />{{ $reglement->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ \App\Support\SalesLists::clientLabel($reglement->client) }}@if ($reglement->client?->code)<span class="block text-xs text-gray-400">{{ $reglement->client->code }}</span>@endif</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->documentNumero() ?? '-' }}</td>

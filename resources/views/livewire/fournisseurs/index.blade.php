@@ -23,7 +23,7 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($fournisseurs as $f)
-                        <tr wire:key="four-{{ $f->id }}">
+                        <tr wire:key="four-{{ $f->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                             <td class="px-4 py-3 text-sm text-gray-900"><x-row-check :id="$f->id" />{{ $f->name }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $f->ice ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $f->phone ?? '-' }}</td>

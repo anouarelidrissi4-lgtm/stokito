@@ -59,7 +59,7 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($projects as $project)
                     @php $eff = \App\Support\Plans::effective($project); @endphp
-                    <tr wire:key="proj-{{ $project->id }}">
+                    <tr wire:key="proj-{{ $project->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ $project->name }}</td>
                         <td class="px-6 py-4 text-sm text-right text-gray-500">{{ $project->users_count }}</td>
                         <td class="px-6 py-4 text-sm">

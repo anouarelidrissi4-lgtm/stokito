@@ -32,7 +32,7 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($clients as $client)
-                        <tr wire:key="client-{{ $client->id }}" class="{{ $loop->even ? 'bg-[#ffe680]' : 'bg-white' }}">
+                        <tr wire:key="client-{{ $client->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                             <td class="px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$client->id" />{{ $client->code ?? '-' }}</td>
                             <td class="px-4 py-3 text-sm text-gray-900">{{ $client->name }}</td>
                             <td class="px-4 py-3 text-sm text-gray-700">{{ $client->prenom ?? '-' }}</td>
@@ -58,7 +58,7 @@
             <div class="md:hidden divide-y divide-gray-100" data-sp="clients-phone">
                 @forelse ($clients as $client)
                     <div class="p-4" wire:key="client-m-{{ $client->id }}">
-                        <div class="flex items-start justify-between gap-3 -mx-4 -mt-4 mb-3 px-4 pt-4 pb-3 {{ $loop->even ? 'bg-[#ffe680]' : 'bg-white border-b border-zinc-100' }}">
+                        <div class="flex items-start justify-between gap-3 -mx-4 -mt-4 mb-3 px-4 pt-4 pb-3 {{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white border-b border-zinc-100' }}">
                             <div class="min-w-0"><x-row-check :id="$client->id" />
                                 <p class="font-semibold text-gray-900 break-words">{{ trim($client->name.' '.($client->prenom ?? '')) }}</p>
                                 <p class="text-xs text-gray-400">{{ implode(' · ', array_filter([$client->code, $client->ice])) }}</p>

@@ -18,7 +18,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($fournisseurs as $fournisseur)
-                    <tr wire:key="fr-{{ $fournisseur->id }}">
+                    <tr wire:key="fr-{{ $fournisseur->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$fournisseur->id" />{{ $fournisseur->name }}</td>
                         <td class="px-6 py-4 text-sm text-right font-semibold {{ $fournisseur->solde_calcule > 0 ? 'text-red-600' : 'text-gray-900' }} whitespace-nowrap">{{ \App\Support\Fmt::money($fournisseur->solde_calcule) }}</td>
                         <td class="px-6 py-4 text-right text-sm">

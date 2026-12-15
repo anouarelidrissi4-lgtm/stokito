@@ -25,7 +25,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($comptes as $compte)
-                    <tr wire:key="compte-{{ $compte->id }}">
+                    <tr wire:key="compte-{{ $compte->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$compte->id" />{{ $compte->name }}@if($compte->bank_name) <span class="text-gray-400">({{ $compte->bank_name }})</span>@endif</td>
                         @if (! $typeFilter)
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $compte->type === 'banque' ? 'Banque' : 'Caisse' }}</td>

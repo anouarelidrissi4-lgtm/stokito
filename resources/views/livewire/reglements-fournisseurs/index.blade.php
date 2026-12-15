@@ -122,7 +122,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($reglements as $reglement)
-                    <tr wire:key="rf-{{ $reglement->id }}">
+                    <tr wire:key="rf-{{ $reglement->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap"><x-row-check :id="$reglement->id" />{{ $reglement->date->format('d/m/Y') }}</td>
                         <td class="px-6 py-4 text-sm text-gray-900">{{ $reglement->fournisseur->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $reglement->commandeFournisseur->numero ?? '-' }}</td>

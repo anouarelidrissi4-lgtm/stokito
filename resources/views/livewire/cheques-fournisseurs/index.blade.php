@@ -82,7 +82,7 @@
                             <td colspan="2" class="px-3 py-2 font-semibold text-gray-700 whitespace-nowrap">{{ $list->count() }} chèque(s) / effet(s)</td>
                         </tr>
                         @foreach ($list as $c)
-                            <tr wire:key="ch-{{ $c->id }}">
+                            <tr wire:key="ch-{{ $c->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                                 <td class="px-3 py-2.5 whitespace-nowrap text-gray-700"><x-row-check :id="$c->id" />{{ $c->date_emission?->format('d/m/Y') }}</td>
                                 <td class="px-3 py-2.5 whitespace-nowrap {{ $c->isEnRetard() ? 'text-red-600 font-semibold' : 'text-gray-700' }}">{{ $c->date_echeance?->format('d/m/Y') }}</td>
                                 <td class="px-3 py-2.5 text-gray-900">{{ $c->fournisseur->name ?? '—' }}</td>

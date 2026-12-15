@@ -20,7 +20,7 @@
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($rows as $r)
-                        <tr wire:key="trash-{{ $r['type'] }}-{{ $r['id'] }}" class="{{ $loop->even ? 'bg-[#ffe680]' : 'bg-white' }}">
+                        <tr wire:key="trash-{{ $r['type'] }}-{{ $r['id'] }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                             <td class="px-4 py-3"><span class="block font-semibold text-gray-900">{{ $r['numero'] }}</span><span class="block text-xs text-gray-500">{{ $r['label'] }}</span></td>
                             <td class="px-4 py-3 text-gray-800">{{ $r['client'] }}</td>
                             <td class="px-4 py-3 text-end tabular-nums font-semibold">{{ \App\Support\Fmt::money($r['montant']) }}</td>

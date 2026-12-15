@@ -20,7 +20,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach ($users as $user)
-                    <tr wire:key="user-{{ $user->id }}">
+                    <tr wire:key="user-{{ $user->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$user->id" />{{ $user->name }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $user->login ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500">{{ $user->identifiant() }}</td>

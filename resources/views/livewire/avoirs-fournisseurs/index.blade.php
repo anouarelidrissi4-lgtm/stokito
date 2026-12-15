@@ -23,7 +23,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($avoirs as $avoir)
-                    <tr wire:key="avf-{{ $avoir->id }}">
+                    <tr wire:key="avf-{{ $avoir->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap"><x-row-check :id="$avoir->id" />{{ $avoir->numero }}</td>
                         <td class="px-6 py-4 text-sm text-gray-700">{{ $avoir->fournisseur->name ?? '-' }}</td>
                         <td class="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{{ $avoir->date->format('d/m/Y') }}</td>

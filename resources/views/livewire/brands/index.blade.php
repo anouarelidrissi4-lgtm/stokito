@@ -20,7 +20,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($brands as $brand)
-                    <tr wire:key="brand-{{ $brand->id }}">
+                    <tr wire:key="brand-{{ $brand->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm text-gray-900"><x-row-check :id="$brand->id" />{{ $brand->name }}</td>
                         <td class="px-6 py-4 text-sm text-right text-gray-500">{{ $brand->products_count }}</td>
                         <td class="px-6 py-4 text-right text-sm whitespace-nowrap space-x-1">

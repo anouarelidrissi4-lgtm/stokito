@@ -25,7 +25,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($posts as $post)
-                    <tr wire:key="post-{{ $post->id }}">
+                    <tr wire:key="post-{{ $post->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$post->id" />
                             {{ $post->title }}
                             @if ($post->featured)

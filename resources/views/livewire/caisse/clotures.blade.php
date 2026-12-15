@@ -42,7 +42,7 @@
             </thead>
             <tbody class="divide-y divide-[#e3e0d8]">
                 @forelse ($clotures as $c)
-                    <tr wire:key="c{{ $c->id }}">
+                    <tr wire:key="c{{ $c->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-3 py-2.5 ind-mono">{{ $c->sequence }}</td>
                         <td class="px-3 py-2.5">{{ $c->periode }}<span class="block text-[10px] text-zinc-400">{{ $c->created_at->format('d/m/Y H:i') }} · {{ $c->user_name ?: 'automatique' }}</span></td>
                         <td class="px-3 py-2.5 ind-mono text-xs">{{ $c->nb_tickets }} vente(s) · {{ $c->nb_annulations }} annul.<span class="block text-zinc-400">T-{{ str_pad($c->first_seq, 6, '0', STR_PAD_LEFT) }} → T-{{ str_pad($c->last_seq, 6, '0', STR_PAD_LEFT) }}</span></td>

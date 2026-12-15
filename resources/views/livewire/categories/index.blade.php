@@ -21,7 +21,7 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($categories as $category)
-                        <tr wire:key="cat-{{ $category->id }}">
+                        <tr wire:key="cat-{{ $category->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                             <td class="px-6 py-4 text-sm text-gray-900"><x-row-check :id="$category->id" />{{ $category->name }}</td>
                             <td class="px-6 py-4 text-sm text-gray-500">{{ $category->products_count }}</td>
                             <td class="px-6 py-4 text-right text-sm whitespace-nowrap space-x-1">

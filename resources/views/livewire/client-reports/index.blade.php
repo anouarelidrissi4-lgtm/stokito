@@ -39,7 +39,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($clients as $client)
-                    <tr wire:key="cl-{{ $client->id }}">
+                    <tr wire:key="cl-{{ $client->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-6 py-4 text-sm font-medium text-gray-900"><x-row-check :id="$client->id" />{{ \App\Support\SalesLists::clientLabel($client) }}@if ($client->code)<span class="block text-xs font-normal text-gray-400">{{ $client->code }}</span>@endif</td>
                         @if ($mode === 'plafonds')
                             @php $p = $client->plafond; @endphp

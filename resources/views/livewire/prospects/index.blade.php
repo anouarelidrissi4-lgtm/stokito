@@ -57,7 +57,7 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse ($rows as $p)
-                    <tr wire:key="t-{{ $p->id }}">
+                    <tr wire:key="t-{{ $p->id }}" class="{{ $loop->even ? 'bg-[#fffbeb]' : 'bg-white' }}">
                         <td class="px-3 py-2.5"><div class="font-semibold text-slate-900">{{ $p->nom }}</div><div class="text-xs text-slate-500">{{ collect([$p->type, $p->ville])->filter()->join(' · ') }}</div></td>
                         <td class="px-3 py-2.5"><div class="whitespace-nowrap">{{ $p->telephone }}</div><input type="email" value="{{ $p->email }}" maxlength="150" wire:change="courriel({{ $p->id }}, $event.target.value)" placeholder="Email" class="mt-1 w-44 rounded-md border-gray-300 text-xs"></td>
                         <td class="px-3 py-2.5"><a href="{{ $p->whatsappUrl() }}" target="_blank" rel="noopener" wire:click="envoyer({{ $p->id }})" class="inline-flex h-8 px-3 items-center rounded-md bg-[#25d366] text-xs font-semibold !text-white whitespace-nowrap">Écrire</a></td>
