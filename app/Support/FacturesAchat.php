@@ -45,7 +45,13 @@ class FacturesAchat
     {
         $s = \App\Models\Societe::current();
 
-        return $s->tva_franchise ? 0.0 : (float) ($s->tva_rate_default ?? 0);
+        if ($s->tva_franchise) {
+            return 0.0;
+        }
+        $rate = (float) ($s->tva_rate_default ?? 0);
+
+        // Morocco: 20 % even if the company default was left at 0
+        return $rate > 0 ? $rate : (strtoupper((string) $s->currency) === 'MAD' ? 20.0 : 0.0);
     }
 
     /**

@@ -284,7 +284,8 @@ class Form extends Component
 
     protected function prixFinalAvecTva(): void
     {
-        if ($this->avecTva || $this->defaultVatRate() <= 0) {
+        // the rate is the invoice's own (20 % in Morocco even when the company default is 0: STE BELLA METAL, 2026-12-15)
+        if ($this->avecTva || (float) $this->tva_rate <= 0) {
             return;
         }
         foreach ($this->items as $i => $line) {
