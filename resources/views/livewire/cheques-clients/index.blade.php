@@ -7,6 +7,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 class="text-2xl font-bold text-gray-900">Chèques / Effets clients</h1>
         <div class="flex flex-wrap gap-2">
+        <button wire:click="openImport" type="button" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-white text-zinc-900 border border-zinc-200 text-sm font-semibold hover:bg-zinc-100"><svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#107c41"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg> Importer Excel</button>
         @unless (auth()->user()->isDemo())<a href="{{ route('reglements-clients.index', ['scanner' => 1]) }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">Scanner un chèque reçu</a>@endunless
         <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer l’état (PDF)</a>
         </div>
@@ -76,4 +77,5 @@
         </div>
         <x-scroll-more :list="$cheques" />
     </div>
+    <x-party-import title="Importer des chèques / effets clients (Excel)" :export="false" hint="Chaque ligne devient un règlement du client (chèque ou effet). « Encaissé le » vide = à encaisser. Les clients doivent exister déjà ; mettez leur « Solde de départ » avant ces chèques." />
 </div>

@@ -9,7 +9,9 @@ class Fournisseur extends Model
     use ScopedToDemoMode;
     use Concerns\Corbeille;
 
-    protected $fillable = ['name', 'ice', 'rc', 'forme_juridique', 'phone', 'email', 'address'];
+    protected $fillable = ['name', 'ice', 'rc', 'forme_juridique', 'phone', 'email', 'address', 'solde_ouverture', 'solde_ouverture_date'];
+
+    protected $casts = ['solde_ouverture_date' => 'date'];
 
     public function commandes()
     {
@@ -43,6 +45,7 @@ class Fournisseur extends Model
         $totalRegle = $this->reglements()->sum('montant');
         $totalAvoirs = $this->avoirs()->sum('montant');
 
-        return (float) $totalCommandes - (float) $totalRegle - (float) $totalAvoirs;
+        // plus what we already owed him before using the app (2026-12-15)
+        return (float) $this->solde_ouverture + (float) $totalCommandes - (float) $totalRegle - (float) $totalAvoirs;
     }
 }

@@ -12,6 +12,8 @@ class Index extends Component
 
     use \App\Livewire\Concerns\DeletesSelection;
 
+    use \App\Livewire\Concerns\ImportsParties;
+
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
@@ -24,6 +26,16 @@ class Index extends Component
         $this->requirePermission('gestion_fournisseurs');
     }
 
+    protected function partyKind(): string
+    {
+        return 'fournisseur';
+    }
+
+    protected function partyQuery()
+    {
+        return \App\Models\Fournisseur::query();
+    }
+
     public string $name = '';
     public string $ice = '';
     public string $rc = '';
@@ -31,6 +43,8 @@ class Index extends Component
     public string $phone = '';
     public string $email = '';
     public string $address = '';
+    public $solde_ouverture = null;
+    public $solde_ouverture_date = null;
 
     public function create(): void
     {
@@ -49,6 +63,8 @@ class Index extends Component
         $this->phone = (string) $f->phone;
         $this->email = (string) $f->email;
         $this->address = (string) $f->address;
+        $this->solde_ouverture = (float) $f->solde_ouverture != 0.0 ? (float) $f->solde_ouverture : null;
+        $this->solde_ouverture_date = $f->solde_ouverture_date?->format('Y-m-d');
         $this->showModal = true;
     }
 
@@ -62,7 +78,9 @@ class Index extends Component
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:255',
             'address' => 'nullable|string',
-        ]);
+            'solde_ouverture' => 'nullable|numeric|between:-999999999,999999999',
+            'solde_ouverture_date' => 'nullable|date',
+        ], [], ['solde_ouverture' => 'solde d’ouverture', 'solde_ouverture_date' => 'date du solde']);
 
         Fournisseur::updateOrCreate(['id' => $this->editingId], [
             'name' => $this->name,
@@ -72,6 +90,8 @@ class Index extends Component
             'phone' => $this->phone ?: null,
             'email' => $this->email ?: null,
             'address' => $this->address ?: null,
+            'solde_ouverture' => round((float) $this->solde_ouverture, 2),
+            'solde_ouverture_date' => (float) $this->solde_ouverture != 0.0 ? ($this->solde_ouverture_date ?: now()->toDateString()) : null,
         ]);
 
         $this->showModal = false;
@@ -107,6 +127,8 @@ class Index extends Component
         $this->phone = '';
         $this->email = '';
         $this->address = '';
+        $this->solde_ouverture = null;
+        $this->solde_ouverture_date = null;
         $this->resetValidation();
     }
 

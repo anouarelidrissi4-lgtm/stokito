@@ -196,7 +196,7 @@ class ProductSheet
         return null;
     }
 
-    private static function norm(string $s): string
+    public static function norm(string $s): string
     {
         $s = preg_replace('/^\xEF\xBB\xBF/', '', $s);
         $s = \Illuminate\Support\Str::ascii(mb_strtolower(trim($s)));
@@ -205,7 +205,7 @@ class ProductSheet
         return trim(preg_replace('/\s+/', ' ', $s));
     }
 
-    private static function readSpreadsheet(string $path, string $ext): array
+    public static function readSpreadsheet(string $path, string $ext): array
     {
         $reader = $ext === 'ods' ? new OdsReader() : new XlsxReader();
         $reader->open($path);
@@ -226,7 +226,7 @@ class ProductSheet
         return $out;
     }
 
-    private static function readCsv(string $path): array
+    public static function readCsv(string $path): array
     {
         $head = (string) file_get_contents($path, false, null, 0, 8192);
         $first = strtok(preg_replace('/^\xEF\xBB\xBF/', '', $head), "\n") ?: '';

@@ -2,7 +2,8 @@
     <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-6">
             <h1 class="text-2xl font-bold text-gray-900">Fournisseurs</h1>
-            <button wire:click="create" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un fournisseur</button>
+            <div class="flex items-center gap-2"><button wire:click="openImport" type="button" class="flex items-center gap-1.5 bg-white text-zinc-900 border border-zinc-200 px-3 py-2 text-sm font-semibold hover:bg-zinc-100 rounded-lg"><svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#107c41"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg> Importer Excel</button>
+                <button wire:click="create" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un fournisseur</button></div>
         </div>
 
 
@@ -80,6 +81,16 @@
                         <input wire:model="email" type="email" class="w-full rounded-md border-gray-300 text-sm">
                         @error('email') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Solde d’ouverture</label>
+                        <input wire:model="solde_ouverture" type="number" step="0.01" inputmode="decimal" placeholder="0" class="w-full rounded-md border-gray-300 text-sm">
+                        <p class="mt-1 text-xs text-gray-500">Ce que vous lui deviez déjà avant Stokito (carnet, ancien logiciel).</p>
+                        @error('solde_ouverture') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de ce solde</label>
+                        <input wire:model="solde_ouverture_date" type="date" class="w-full rounded-md border-gray-300 text-sm">
+                    </div>
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
                         <textarea wire:model="address" rows="2" class="w-full rounded-md border-gray-300 text-sm"></textarea>
@@ -92,4 +103,5 @@
             </div>
         </div>
     @endif
+    <x-party-import title="Importer des fournisseurs (Excel)" />
 </div>

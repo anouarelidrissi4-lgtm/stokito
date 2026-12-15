@@ -11,6 +11,18 @@ use Livewire\Component;
 /** Cheques and bills received from customers: what has to be cashed, and when (2026-12-04). */
 class Index extends Component
 {
+    use \App\Livewire\Concerns\ImportsParties;
+
+    protected function partyKind(): string
+    {
+        return 'cheque_client';
+    }
+
+    protected function partyQuery()
+    {
+        return null;
+    }
+
     use RequiresPermission, \App\Livewire\Concerns\ScrollsList;
 
     public const FILTRES = ['attente' => 'À encaisser', 'encaisses' => 'Encaissés', 'tous' => 'Tous'];

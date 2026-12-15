@@ -12,6 +12,8 @@ class Index extends Component
 
     use \App\Livewire\Concerns\DeletesSelection;
 
+    use \App\Livewire\Concerns\ImportsParties;
+
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
 
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
@@ -22,6 +24,16 @@ class Index extends Component
     public function mount()
     {
         $this->requirePermission('gestion_clients');
+    }
+
+    protected function partyKind(): string
+    {
+        return 'client';
+    }
+
+    protected function partyQuery()
+    {
+        return \App\Models\Client::query();
     }
 
     public string $code = '';

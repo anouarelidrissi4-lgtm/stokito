@@ -14,7 +14,8 @@
         <div class="flex flex-wrap gap-2">
             <a href="{{ $pdfUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#d92d20] text-white text-sm font-semibold hover:bg-[#b42318]"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer (PDF)</a>
             @unless (auth()->user()->isDemo())<a href="{{ route('cheques.ecrire') }}" wire:navigate class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]"><x-sp-icon name="pencil" class="w-4 h-4" /> Écrire un chèque</a>@endunless
-            <button wire:click="create" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un chèque / effet</button>
+            <button wire:click="openImport" type="button" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-white text-zinc-900 border border-zinc-200 text-sm font-semibold hover:bg-zinc-100"><svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3" fill="#107c41"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg> Importer Excel</button>
+        <button wire:click="create" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un chèque / effet</button>
         </div>
     </div>
 
@@ -196,4 +197,5 @@
             </div>
         </div>
     @endif
+    <x-party-import title="Importer des chèques / effets fournisseurs (Excel)" :export="false" hint="Colonne « Paiement » : Non payé, Payé ou Rejeté. Les fournisseurs doivent exister déjà ; l’échéance est obligatoire." />
 </div>
