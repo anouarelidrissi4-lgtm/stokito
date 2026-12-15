@@ -56,6 +56,7 @@ class SalesLists
 
         return $q->when((int) ($f['clientId'] ?? 0), fn ($q, $id) => $q->where('client_id', $id))
             ->when((int) ($f['productId'] ?? 0), fn ($q, $id) => $q->whereHas('items', fn ($i) => $i->where('product_id', $id)))
+            ->when((int) ($f['userId'] ?? 0), fn ($q, $id) => $q->where('created_by', $id))
             ->when($numero !== '', fn ($q) => $q->where('numero', 'like', "%{$numero}%"))
             ->when(in_array($tarif, ['normal', 'gros'], true), fn ($q) => $q->where('tarif_gros', $tarif === 'gros'));
     }

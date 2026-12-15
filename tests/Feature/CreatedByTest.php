@@ -42,4 +42,28 @@ class CreatedByTest extends TestCase
 
         Livewire::test(Index::class)->set('dateStart', '')->set('dateEnd', '')->assertSee('DEV-SEUL')->assertDontSee('Créé par', false);
     }
+
+    public function test_the_admin_can_filter_a_list_by_user(): void
+    {
+        $admin = $this->companyUser('MA', [], ['name' => 'Patron']);
+        $employe = new User();
+        $employe->forceFill(['name' => 'Karim Vendeur', 'email' => uniqid('e').'@example.test', 'password' => bcrypt('secret-pass-123'), 'role' => 'employe',
+            'status' => 'active', 'project_id' => $admin->project_id, 'is_demo' => false, 'email_verified_at' => now()])->save();
+        $c = $this->client();
+        $this->devis('DEV-PATRON', $c);
+        $this->actingAs($employe);
+        $this->devis('DEV-KARIM', $c);
+
+        $this->actingAs($admin);
+        Livewire::test(Index::class)->set('dateStart', '')->set('dateEnd', '')->assertSee('Utilisateur')
+            ->set('userId', $employe->id)->assertSee('DEV-KARIM')->assertDontSee('DEV-PATRON')
+            ->set('userId', $admin->id)->assertSee('DEV-PATRON')->assertDontSee('DEV-KARIM')
+            ->set('userId', '')->assertSee('DEV-PATRON')->assertSee('DEV-KARIM');
+    }
+
+    public function test_the_user_filter_is_hidden_for_a_single_user_company(): void
+    {
+        $this->companyUser('MA');
+        Livewire::test(Index::class)->assertDontSee('data-sp="filter-user"', false);
+    }
 }

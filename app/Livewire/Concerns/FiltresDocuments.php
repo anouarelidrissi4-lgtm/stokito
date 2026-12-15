@@ -16,9 +16,12 @@ trait FiltresDocuments
 
     public string $tarif = '';
 
+    /** « Utilisateur » filter: the admin sees what one employee created (2026-12-15) */
+    public $userId = '';
+
     public function updatedFiltresDocuments($name): void
     {
-        if (in_array($name, ['clientId', 'productId', 'numero', 'tarif'], true)) {
+        if (in_array($name, ['clientId', 'productId', 'numero', 'tarif', 'userId'], true)) {
             $this->forgetSelection();
             $this->resetPage();
         }
@@ -26,12 +29,12 @@ trait FiltresDocuments
 
     protected function filtresDocuments(): array
     {
-        return ['clientId' => $this->clientId, 'productId' => $this->productId, 'numero' => $this->numero, 'tarif' => $this->tarif];
+        return ['clientId' => $this->clientId, 'productId' => $this->productId, 'numero' => $this->numero, 'tarif' => $this->tarif, 'userId' => $this->userId];
     }
 
     protected function resetFiltresDocuments(): void
     {
-        $this->reset(['clientId', 'productId', 'numero', 'tarif']);
+        $this->reset(['clientId', 'productId', 'numero', 'tarif', 'userId']);
     }
 
     /** the same pickers with suppliers in the first one */

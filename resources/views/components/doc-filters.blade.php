@@ -1,6 +1,6 @@
 {{-- Filters of a sales list, one field each (2026-12-08). Everything applies as soon as it is chosen. --}}
 @props(['numberLabel', 'clientOptions', 'productOptions', 'partyLabel' => 'Client', 'choix' => null, 'choixLabel' => 'Statut'])
-@php $f = 'w-full rounded-md border-gray-300 bg-white text-sm'; $l = 'block text-xs font-medium text-zinc-700 mb-1'; @endphp
+@php $f = 'w-full rounded-md border-gray-300 bg-white text-sm'; $l = 'block text-xs font-medium text-zinc-700 mb-1'; $users = \App\Support\Createurs::utilisateurs(); @endphp
 <div class="sp-band-card bg-white shadow rounded-lg p-4 mb-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-[1fr_1.3fr_10rem] gap-3" data-sp="doc-filters">
     <div class="relative col-span-2 md:col-span-1" wire:ignore>
         <label class="{{ $l }}">{{ $partyLabel }}</label>
@@ -28,6 +28,12 @@
         <div class="md:w-48">
             <label class="{{ $l }}">{{ $choixLabel }}</label>
             <select wire:model.live="statut" class="{{ $f }}">@foreach ($choix as $k => $lib)<option value="{{ $k }}">{{ $lib }}</option>@endforeach</select>
+        </div>
+        @endif
+        @if ($users)
+        <div class="md:w-48" data-sp="filter-user">
+            <label class="{{ $l }}">Utilisateur</label>
+            <select wire:model.live="userId" class="{{ $f }}"><option value="">Tous</option>@foreach ($users as $u)<option value="{{ $u['id'] }}">{{ $u['name'] }}</option>@endforeach</select>
         </div>
         @endif
         <div class="flex gap-2">

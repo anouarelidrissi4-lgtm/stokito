@@ -21,6 +21,18 @@ class Createurs
         self::$noms = self::$plusieurs = [];
     }
 
+    /** the users to pick in the « Utilisateur » filter: only for the admin of a company with several users */
+    public static function utilisateurs(): array
+    {
+        $me = auth()->user();
+        if (! $me || ! $me->project_id || ! $me->isAdmin()) {
+            return [];
+        }
+        $users = User::where('project_id', $me->project_id)->orderBy('name')->get(['id', 'name']);
+
+        return $users->count() > 1 ? $users->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->all() : [];
+    }
+
     /** the name of the user who created a document, or null when it must not be shown */
     public static function nom($doc): ?string
     {
