@@ -174,6 +174,7 @@ class DocumentPdf
                 'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => \App\Support\Units::short($i->product->unit ?? ''),
                 'quantity' => $i->quantity,
+                'poids_text' => \App\Support\Units::poidsText($i->quantity, $i->poids ?? null),
                 'unit_price' => $i->unit_price,
                 'total' => $i->total,
             ]),

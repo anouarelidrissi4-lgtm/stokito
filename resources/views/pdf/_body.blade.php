@@ -109,7 +109,7 @@
                     <td class="c">{{ $loop->iteration }}</td>
                     <td>{{ $item['name'] }}</td>
                     <td class="c">{{ $item['unit'] ?: '-' }}</td>
-                    <td class="c">{{ \App\Support\Fmt::qty($item['quantity']) }}</td>
+                    <td class="c">{{ \App\Support\Fmt::qty($item['quantity']) }}@if (! empty($item['poids_text']))<br><span style="font-size:8px; color:#666;">{{ $item['poids_text'] }}</span>@endif</td>
                     @if ($showPrices)
                         <td class="r">{{ $item['unit_price'] !== null ? $money($item['unit_price']) : '' }}</td>
                         @if ($multiVat)<td class="c">{{ \App\Support\DocTotals::label($item['tva_rate'] ?? 0) }} %</td>@endif
