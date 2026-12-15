@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CommandeFournisseur extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $fillable = [
         'sans_tva',
@@ -25,6 +26,8 @@ class CommandeFournisseur extends Model
     {
         // a deleted received order takes its goods back out of the stock
         static::deleted(fn (CommandeFournisseur $cf) => \App\Support\StockSync::commandeFournisseur($cf, deleting: true));
+        // brought back from the trash: a received order puts its goods in the stock again
+        static::restored(fn (CommandeFournisseur $cf) => \App\Support\StockSync::commandeFournisseur($cf));
     }
 
     public function fournisseur(): BelongsTo

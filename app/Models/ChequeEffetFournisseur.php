@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ChequeEffetFournisseur extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'cheques_effets_fournisseurs';
 

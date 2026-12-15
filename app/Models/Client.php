@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Client extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $fillable = ['code', 'name', 'prenom', 'ice', 'rc', 'forme_juridique', 'phone', 'email', 'address', 'credit_limit', 'solde_ouverture', 'solde_ouverture_date'];
 

@@ -11,7 +11,8 @@ trait Corbeille
 
     /** line table => [its column, the document table it belongs to] */
     private const LIGNES = ['facture_items' => ['facture_id', 'factures'], 'bon_livraison_items' => ['bon_livraison_id', 'bon_livraisons'],
-        'devis_items' => ['devis_id', 'devis'], 'commande_client_items' => ['commande_client_id', 'commandes_clients']];
+        'devis_items' => ['devis_id', 'devis'], 'commande_client_items' => ['commande_client_id', 'commandes_clients'],
+        'commande_fournisseur_items' => ['commande_fournisseur_id', 'commande_fournisseurs'], 'facture_achat_items' => ['facture_achat_id', 'factures_achat']];
 
     /** @var array<string, array<int, array{0: string, 1: string}>> parent table => [[child table, child column]] that refuse the deletion */
     private static array $restreints = [];

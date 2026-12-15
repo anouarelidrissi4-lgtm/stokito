@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class FactureAchat extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'factures_achat';
 
@@ -18,6 +19,25 @@ class FactureAchat extends Model
         'numero', 'numero_fournisseur', 'fournisseur_id', 'date', 'due_date', 'tva_rate', 'remise_type', 'remise_value',
         'total_ht', 'total_ttc', 'montant_paye', 'status', 'stock_entre', 'document_path', 'notes',
     ];
+
+    protected static function booted(): void
+    {
+        // brought back from the trash: its orders and payments are linked again and a direct invoice puts its goods in the stock again
+        static::restored(function (FactureAchat $f) {
+            $r = json_decode((string) $f->retour_json, true) ?: [];
+            if (! empty($r['commandes'])) {
+                CommandeFournisseur::whereIn('id', $r['commandes'])->update(['facture_achat_id' => $f->id]);
+            }
+            if (! empty($r['reglements'])) {
+                ReglementFournisseur::whereIn('id', $r['reglements'])->update(['facture_achat_id' => $f->id]);
+            }
+            if (! empty($r['stock'])) {
+                \App\Support\FacturesAchat::entrerStock($f);
+            }
+            $f->newQueryWithoutScopes()->whereKey($f->id)->update(['retour_json' => null]);
+            $f->refreshStatus();
+        });
+    }
 
     protected $casts = [
         'date' => 'date',

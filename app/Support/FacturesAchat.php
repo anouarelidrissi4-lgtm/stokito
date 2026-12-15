@@ -98,6 +98,12 @@ class FacturesAchat
             return 'Cette facture a '.$propres.' règlement(s) : supprimez-les d’abord (Modifier › Règlements).';
         }
         DB::transaction(function () use ($f) {
+            // remember the links and the stock, so that the trash can give them back (2026-12-15)
+            $f->newQueryWithoutScopes()->whereKey($f->id)->update(['retour_json' => json_encode([
+                'commandes' => CommandeFournisseur::where('facture_achat_id', $f->id)->pluck('id')->all(),
+                'reglements' => ReglementFournisseur::where('facture_achat_id', $f->id)->pluck('id')->all(),
+                'stock' => (bool) $f->stock_entre,
+            ])]);
             self::sortirStock($f);
             CommandeFournisseur::where('facture_achat_id', $f->id)->update(['facture_achat_id' => null]);
             ReglementFournisseur::where('facture_achat_id', $f->id)->update(['facture_achat_id' => null]);

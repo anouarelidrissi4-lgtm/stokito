@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ReglementFournisseur extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'reglements_fournisseurs';
 
@@ -33,6 +34,14 @@ class ReglementFournisseur extends Model
         });
         // the purchase invoice's paid amount and status follow its payments, wherever they are edited (2026-11-28)
         static::saved(fn (ReglementFournisseur $r) => $r->refreshFactureAchat());
+        // brought back from the trash: treasury entry, the cheque that went with it, and the invoice's paid amount (2026-12-15)
+        static::restored(function (ReglementFournisseur $r) {
+            $r->applyEffects();
+            if (in_array($r->mode, \App\Support\SalesLists::MODES_PAPIER, true)) {
+                ChequeEffetFournisseur::onlyTrashed()->where('reglement_fournisseur_id', $r->id)->where('status', 'en_attente')->restore();
+            }
+            $r->refreshFactureAchat();
+        });
     }
 
     /** undo applyEffects() before an edit */

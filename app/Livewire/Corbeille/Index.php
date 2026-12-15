@@ -3,6 +3,14 @@
 namespace App\Livewire\Corbeille;
 
 use App\Models\AvoirClient;
+use App\Models\AvoirFournisseur;
+use App\Models\ChequeEffetFournisseur;
+use App\Models\Client;
+use App\Models\CommandeFournisseur;
+use App\Models\FactureAchat;
+use App\Models\Fournisseur;
+use App\Models\Product;
+use App\Models\ReglementFournisseur;
 use App\Models\BonLivraison;
 use App\Models\CommandeClient;
 use App\Models\Devis;
@@ -11,7 +19,7 @@ use App\Models\ReglementClient;
 use App\Models\User;
 use Livewire\Component;
 
-/** What was deleted from the sales documents. Only an admin sees it and brings things back (2026-12-14). */
+/** What was deleted (sales, purchases, customers, suppliers, products). Only an admin sees it and brings things back (2026-12-14). */
 class Index extends Component
 {
     public const TYPES = [
@@ -21,6 +29,14 @@ class Index extends Component
         'commande' => ['Commande client', CommandeClient::class],
         'avoir' => ['Avoir client', AvoirClient::class],
         'reglement' => ['Règlement client', ReglementClient::class],
+        'achat' => ['Bon de commande', CommandeFournisseur::class],
+        'facture_achat' => ['Facture d’achat', FactureAchat::class],
+        'reglement_f' => ['Règlement fournisseur', ReglementFournisseur::class],
+        'avoir_f' => ['Avoir fournisseur', AvoirFournisseur::class],
+        'cheque_f' => ['Chèque / effet fournisseur', ChequeEffetFournisseur::class],
+        'client' => ['Client', Client::class],
+        'fournisseur' => ['Fournisseur', Fournisseur::class],
+        'produit' => ['Produit', Product::class],
     ];
 
     public string $type = '';
@@ -38,7 +54,7 @@ class Index extends Component
             return;
         }
         \Illuminate\Support\Facades\DB::transaction(fn () => $doc->restore());
-        session()->flash('success', self::TYPES[$type][0].' '.($doc->numero ?? '').' remis en place.');
+        session()->flash('success', self::TYPES[$type][0].' '.($doc->numero ?? $doc->name ?? '').' remis en place.');
     }
 
     public function render()
@@ -48,13 +64,22 @@ class Index extends Component
             if ($this->type !== '' && $this->type !== $key) {
                 continue;
             }
-            $q = $classe::onlyTrashed()->with('client');
+            $tiers = in_array($key, ['devis', 'bl', 'facture', 'commande', 'avoir', 'reglement'], true) ? 'client'
+                : (in_array($key, ['achat', 'facture_achat', 'reglement_f', 'avoir_f', 'cheque_f'], true) ? 'fournisseur' : null);
+            $q = $classe::onlyTrashed()->when($tiers, fn ($w) => $w->with($tiers));
             foreach ($q->latest('deleted_at')->limit(200)->get() as $d) {
+                $nom = match ($key) {
+                    'client' => \App\Support\SalesLists::clientLabel($d),
+                    'fournisseur', 'produit' => (string) $d->name,
+                    default => $d->numero ?? $d->numero_cheque ?? ('#'.$d->id),
+                };
+                $autre = $tiers === 'client' ? ($d->client ? \App\Support\SalesLists::clientLabel($d->client) : '—')
+                    : ($tiers === 'fournisseur' ? ($d->fournisseur->name ?? '—') : ($key === 'produit' ? ($d->reference ?? '—') : '—'));
                 $rows->push([
                     'type' => $key, 'label' => $label, 'id' => $d->id,
-                    'numero' => $d->numero ?? ('#'.$d->id),
-                    'client' => $d->client ? \App\Support\SalesLists::clientLabel($d->client) : '—',
-                    'montant' => (float) ($d->total_ttc ?? $d->total ?? $d->montant ?? 0),
+                    'numero' => $nom,
+                    'client' => $autre,
+                    'montant' => $tiers ? (float) ($d->total_ttc ?? $d->total ?? $d->montant ?? 0) : 0.0,
                     'par' => $d->deleted_by,
                     'le' => $d->deleted_at,
                 ]);
