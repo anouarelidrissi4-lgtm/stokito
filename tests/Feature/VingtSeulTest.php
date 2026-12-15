@@ -25,10 +25,11 @@ class VingtSeulTest extends TestCase
         $c->assertDontSeeHtml('<option value="14">');
     }
 
-    public function test_invoice_form_has_no_tva_box_but_devis_keeps_it(): void
+    public function test_no_tva_box_on_invoice_devis_and_bl_forms(): void
     {
         $this->companyUser('MA');
         $this->assertStringNotContainsString('wire:model.live="avecTva"', Livewire::test(FactureForm::class)->html());
-        $this->assertStringContainsString('wire:model.live="avecTva"', Livewire::test(\App\Livewire\Devis\Form::class)->html());
+        $this->assertStringNotContainsString('wire:model.live="avecTva"', Livewire::test(\App\Livewire\Devis\Form::class)->html());
+        $this->assertStringNotContainsString('wire:model.live="avecTva"', Livewire::test(\App\Livewire\BonLivraisons\Form::class)->html());
     }
 }

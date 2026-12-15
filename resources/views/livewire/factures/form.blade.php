@@ -113,7 +113,7 @@
 
         <div>
             <div class="sp-band-card rounded-lg px-3 py-2 flex flex-wrap gap-2 items-center justify-between mb-2">
-                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>{{-- no « TVA » box on an invoice: it always carries its VAT (owner, 2026-12-15); only an old invoice saved without VAT still shows it, to be corrected --}}@unless ($avecTva)@include('livewire.partials.tva-toggle')@endunless</div>
+                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>{{-- no « TVA » box on an invoice: it always carries its VAT (owner, 2026-12-15); only an old invoice saved without VAT still shows it, to be corrected --}}@unless ($avecTva)@include('livewire.partials.tva-toggle', ['force' => true])@endunless</div>
                 <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border-2 border-[#16a34a] text-sm font-semibold bg-[#16a34a] !text-white hover:bg-[#15803d] transition whitespace-nowrap">+ Ajouter une ligne</button>
             </div>
             @error('items') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
