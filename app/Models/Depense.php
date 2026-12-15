@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Storage;
 class Depense extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $table = 'depenses';
 
@@ -59,10 +60,12 @@ class Depense extends Model
     {
         static::deleting(function (Depense $d) {
             MouvementBancaire::where('reference_type', 'depense')->where('reference_id', $d->id)->delete();
-            if ($d->justificatif_path) {
+            // the receipt stays while the expense sits in the trash (2026-12-15)
+            if ($d->isForceDeleting() && $d->justificatif_path) {
                 Storage::disk('local')->delete($d->justificatif_path);
             }
         });
+        static::restored(fn (Depense $d) => $d->syncTresorerie());
     }
 
     public function fournisseur(): BelongsTo

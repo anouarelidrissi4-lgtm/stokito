@@ -34,7 +34,7 @@ class EmployePaie extends Model
                 }
             }
             if ($p->depense_id) {
-                Depense::find($p->depense_id)?->delete();
+                Depense::find($p->depense_id)?->forceDelete();
             }
         });
     }

@@ -19,7 +19,7 @@ class EmployeAvance extends Model
     {
         static::deleting(function (EmployeAvance $a) {
             if ($a->depense_id) {
-                Depense::find($a->depense_id)?->delete();     // also removes its treasury movement
+                Depense::find($a->depense_id)?->forceDelete();     // also removes its treasury movement
             }
         });
     }

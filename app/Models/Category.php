@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Category extends Model
 {
     use ScopedToDemoMode;
+    use Concerns\Corbeille;
 
     protected $fillable = ['name'];
 

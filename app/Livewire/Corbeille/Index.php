@@ -37,6 +37,9 @@ class Index extends Component
         'client' => ['Client', Client::class],
         'fournisseur' => ['Fournisseur', Fournisseur::class],
         'produit' => ['Produit', Product::class],
+        'depense' => ['Dépense', \App\Models\Depense::class],
+        'categorie' => ['Catégorie', \App\Models\Category::class],
+        'compte' => ['Compte trésorerie', \App\Models\TresorerieCompte::class],
     ];
 
     public string $type = '';
@@ -70,7 +73,8 @@ class Index extends Component
             foreach ($q->latest('deleted_at')->limit(200)->get() as $d) {
                 $nom = match ($key) {
                     'client' => \App\Support\SalesLists::clientLabel($d),
-                    'fournisseur', 'produit' => (string) $d->name,
+                    'fournisseur', 'produit', 'categorie', 'compte' => (string) $d->name,
+                    'depense' => (string) $d->libelle,
                     default => $d->numero ?? $d->numero_cheque ?? ('#'.$d->id),
                 };
                 $autre = $tiers === 'client' ? ($d->client ? \App\Support\SalesLists::clientLabel($d->client) : '—')
@@ -79,7 +83,7 @@ class Index extends Component
                     'type' => $key, 'label' => $label, 'id' => $d->id,
                     'numero' => $nom,
                     'client' => $autre,
-                    'montant' => $tiers ? (float) ($d->total_ttc ?? $d->total ?? $d->montant ?? 0) : 0.0,
+                    'montant' => $tiers ? (float) ($d->total_ttc ?? $d->total ?? $d->montant ?? 0) : ($key === 'depense' ? (float) $d->montant_ttc : 0.0),
                     'par' => $d->deleted_by,
                     'le' => $d->deleted_at,
                 ]);
