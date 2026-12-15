@@ -49,7 +49,7 @@
     @endif
 
     <div class="bg-white shadow rounded-lg p-6 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:items-end gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
                 {{-- search by name, first name, code or phone (2026-11-27) --}}
