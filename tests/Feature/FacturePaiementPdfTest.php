@@ -28,4 +28,16 @@ class FacturePaiementPdfTest extends TestCase
         $this->assertStringContainsString('C.B.N° : 181347212118651033000185', $html);
         $this->assertStringContainsString('CHÈQUE N° 1133509', $html);
     }
+
+    public function test_invoice_pdf_always_prints_the_remise_line(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Boudali');
+        $f = Facture::create(['client_id' => $c->id, 'numero' => 'FC-0323', 'date' => now(), 'tva_rate' => 20, 'status' => 'brouillon', 'remise_type' => 'percent', 'remise_value' => 0, 'total_ht' => 1000, 'total_ttc' => 1200]);
+
+        $d = DocumentPdf::factureData($f->fresh());
+        $html = view('pdf.document', ['societe' => Societe::current()] + $d)->render();
+        $this->assertStringContainsString('>Remise<', $html);
+        $this->assertStringContainsString('Total brut HT', $html);
+    }
 }
