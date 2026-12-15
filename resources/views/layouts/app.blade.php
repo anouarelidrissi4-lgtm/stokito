@@ -31,6 +31,13 @@
     <body class="sp-app antialiased bg-zinc-50 {{ auth()->user()?->hasPermission('telecharger') ? '' : 'sp-no-dl' }} {{ \App\Support\AdminSeulSupprime::autorise() ? '' : 'sp-no-del' }}" x-data="{ nav: false }" @keydown.escape.window="nav = false">
         <div class="min-h-screen flex flex-col">
 
+            {{-- desktop: little arrow on the edge of the side menu, slides it in / out (2026-12-15) --}}
+            @if (auth()->user()->project_id)
+                <button type="button" data-sp="nav-edge" onclick="document.querySelector('[data-sp=nav-toggle]')?.click()" class="sp-edge hidden sm:flex" title="{{ __('Masquer le menu') }}" aria-label="{{ __('Masquer le menu') }}">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+                </button>
+            @endif
+
             <!-- Top bar -->
             <header class="sp-topbar sticky top-0 h-16 backdrop-blur border-b border-zinc-200 flex items-center justify-between gap-2 px-3 sm:px-6 shrink-0 z-30 print:hidden">
                 <div class="flex items-center gap-2 text-zinc-900 min-w-0">
