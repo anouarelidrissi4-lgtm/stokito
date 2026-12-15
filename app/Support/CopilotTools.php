@@ -27,7 +27,8 @@ class CopilotTools
         $line = ['type' => 'object', 'properties' => [
             'product_id' => ['type' => 'integer', 'description' => 'id renvoyé par chercher_produits'],
             'quantite' => ['type' => 'number'],
-            'prix_unitaire_ht' => ['type' => 'number', 'description' => 'Seulement si l’utilisateur donne un prix ; HT (convertir un prix TTC avec le taux de TVA du produit). Sinon omettre : le prix du catalogue est utilisé.'],
+            'prix_unitaire_ht' => ['type' => 'number', 'description' => 'Seulement si l’utilisateur donne un prix HT. Sinon omettre : le prix du catalogue est utilisé.'],
+            'prix_unitaire_ttc' => ['type' => 'number', 'description' => 'Si l’utilisateur donne un prix ou un total TTC (la TVA est comprise dans ce prix) : mets-le ici tel quel, l’outil retire la TVA. Total TTC d’une ligne ÷ quantité = prix unitaire TTC. Ne le convertis jamais toi-même.'],
             'remise_pct' => ['type' => 'number', 'description' => 'Remise en %, devis uniquement'],
         ], 'required' => ['product_id', 'quantite']];
 
@@ -199,9 +200,15 @@ class CopilotTools
                 return [['erreur' => 'Ligne invalide : chaque ligne doit avoir un product_id trouvé avec chercher_produits et une quantité positive.'], null];
             }
             $rate = self::rate($p);
-            $pu = isset($l['prix_unitaire_ht']) && $l['prix_unitaire_ht'] !== null
-                ? round((float) $l['prix_unitaire_ht'], 2)
-                : ($in['type'] === 'bon_commande' ? round((float) $p->purchase_price, 2) : round((float) $p->sale_price / (1 + $rate / 100), 2));
+            // Morocco: an invoice carries 20 % VAT only (owner, 2026-12-15)
+            if ($in['type'] === 'facture' && strtoupper((string) Societe::current()->currency) === 'MAD' && ! Societe::current()->tva_franchise) {
+                $rate = 20.0;
+            }
+            $pu = isset($l['prix_unitaire_ttc']) && $l['prix_unitaire_ttc'] !== null && $in['type'] !== 'bon_commande'
+                ? round((float) $l['prix_unitaire_ttc'] / (1 + $rate / 100), 2)
+                : (isset($l['prix_unitaire_ht']) && $l['prix_unitaire_ht'] !== null
+                    ? round((float) $l['prix_unitaire_ht'], 2)
+                    : ($in['type'] === 'bon_commande' ? round((float) $p->purchase_price, 2) : round((float) $p->sale_price / (1 + $rate / 100), 2)));
             $rem = $in['type'] === 'devis' ? min(100, max(0, (float) ($l['remise_pct'] ?? 0))) : 0.0;
             $items[] = ['product_id' => $p->id, 'quantity' => $qty, 'unit_price' => $pu, 'tva_rate' => $rate, 'remise_type' => 'percent', 'remise_value' => $rem];
             $lineHt = round($qty * $pu * (1 - $rem / 100), 2);
