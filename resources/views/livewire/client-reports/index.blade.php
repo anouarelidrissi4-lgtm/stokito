@@ -11,6 +11,8 @@
         <x-list-totals :totals="$soldesTot" />
     @endif
 
+    @if ($mode === 'soldes')<x-solde-filter :current="$solde" />@endif
+
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <x-list-toolbar :print-url="$printUrl" placeholder="Client, prénom, code client…" :dates="false" />
         <div class="hidden md:block overflow-x-auto">

@@ -540,10 +540,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get($prefix.'/imprimer', function (\Illuminate\Http\Request $request) use ($listType, $perm, $prefix) {
             abort_unless(auth()->user()->hasPermission($perm), 403);
             abort_if($listType === 'chargements' && ! \App\Models\Societe::current()->bons_chargement_enabled, 403);
-            $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd', 'clientId', 'productId', 'numero', 'tarif', 'transferes']);
+            $f = $request->only(['search', 'numeroSearch', 'dateStart', 'dateEnd', 'clientId', 'productId', 'numero', 'tarif', 'transferes', 'solde']);
             [$title, $cols, $rows] = \App\Support\SalesLists::printData($listType, $f);
             $totals = match ($listType) {
-                'soldes' => \App\Support\SalesLists::soldesTotals((string) ($f['search'] ?? ''), (bool) auth()->user()->hasPermission('marges')),
+                'soldes' => \App\Support\SalesLists::soldesTotals((string) ($f['search'] ?? ''), (bool) auth()->user()->hasPermission('marges'), (string) ($f['solde'] ?? 'tous')),
                 'plafonds' => \App\Support\SalesLists::plafondsTotals((string) ($f['search'] ?? '')),
                 default => \App\Support\SalesLists::totals($listType, $f),
             };

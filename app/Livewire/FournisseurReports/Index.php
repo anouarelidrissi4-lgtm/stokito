@@ -11,6 +11,9 @@ class Index extends Component
 
     public string $search = '';
 
+    /** tous / debiteur (the supplier owes us) / crediteur (we owe him) (2026-12-15) */
+    public string $solde = 'tous';
+
     public function mount()
     {
         $this->requirePermission('soldes_fournisseurs');
@@ -20,6 +23,7 @@ class Index extends Component
     {
         $fournisseurs = Fournisseur::query()
             ->when($this->search, fn ($q) => $q->where('name', 'like', "%{$this->search}%"))
+            ->when($this->solde !== 'tous', fn ($q) => $q->whereIn('id', \App\Support\SalesLists::filtreSolde(Fournisseur::query()->when($this->search, fn ($w) => $w->where('name', 'like', "%{$this->search}%"))->get(), $this->solde, true)->pluck('id')))
             ->orderBy('name')
             ->paginate(...$this->scrollPage());
 

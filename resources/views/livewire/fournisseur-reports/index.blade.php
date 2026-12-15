@@ -3,6 +3,8 @@
         <h1 class="text-2xl font-bold text-gray-900">Soldes Fournisseurs</h1>
     </div>
 
+    <x-solde-filter :current="$solde" />
+
     <div class="bg-white shadow rounded-lg overflow-hidden">
         <div class="sp-band p-4 border-b">
             <x-search-input type="text" placeholder="Rechercher un fournisseur..." class="w-full rounded-md border-gray-300 text-sm" />

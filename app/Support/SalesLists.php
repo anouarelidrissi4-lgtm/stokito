@@ -200,7 +200,7 @@ class SalesLists
                 $s = trim((string) ($f['search'] ?? ''));
                 $marge = (bool) auth()->user()?->hasPermission('marges');
                 $rows = [];
-                foreach (self::soldesClients($s) as $c) {
+                foreach (self::soldesClients($s, (string) ($f['solde'] ?? 'tous')) as $c) {
                     $p = self::soldeFigures($c, $marge);
                     $rows[] = array_merge([self::clientLabel($c), $c->phone ?: '—', $money($p['ventes'])], $marge ? [$money($p['marge'])] : [], [$money($p['reglements']), $money($p['avoirs']), $money($p['solde'])]);
                 }
@@ -239,12 +239,27 @@ class SalesLists
             ->orWhere('code', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))->orderBy('name')->get();
     }
 
-    public static function soldesClients(string $search = '')
+    /** $solde: tous / debiteur (the client owes us) / crediteur (we owe the client) */
+    public static function soldesClients(string $search = '', string $solde = 'tous')
     {
         $s = trim($search);
 
-        return Client::query()->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))
+        $clients = Client::query()->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$s}%")->orWhere('prenom', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%")))
             ->orderBy('name')->get();
+
+        return self::filtreSolde($clients, $solde);
+    }
+
+    /** keeps the accounts whose balance is positive (debiteur) or negative (crediteur); positive = the third party owes us for a client */
+    public static function filtreSolde($rows, string $solde, bool $fournisseur = false)
+    {
+        if (! in_array($solde, ['debiteur', 'crediteur'], true)) {
+            return $rows;
+        }
+        // client: positive balance = he owes us (débiteur); supplier: positive balance = we owe him (he is créditeur)
+        $positif = ($solde === 'debiteur') !== $fournisseur;
+
+        return $rows->filter(fn ($r) => $positif ? $r->solde() > 0.009 : $r->solde() < -0.009)->values();
     }
 
     /**
@@ -271,10 +286,10 @@ class SalesLists
     }
 
     /** the summary boxes of the « état des soldes clients », for the whole filtered list */
-    public static function soldesTotals(string $search = '', bool $avecMarge = false): array
+    public static function soldesTotals(string $search = '', bool $avecMarge = false, string $solde = 'tous'): array
     {
         $tot = ['n' => 0, 'ventes' => 0.0, 'marge' => 0.0, 'reglements' => 0.0, 'avoirs' => 0.0, 'solde' => 0.0];
-        foreach (self::soldesClients($search) as $c) {
+        foreach (self::soldesClients($search, $solde) as $c) {
             $p = self::soldeFigures($c, $avecMarge);
             $tot['n']++;
             foreach (['ventes', 'marge', 'reglements', 'avoirs', 'solde'] as $k) {

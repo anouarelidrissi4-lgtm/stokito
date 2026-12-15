@@ -13,6 +13,9 @@ class Index extends Component
 
     public string $mode = 'soldes';
 
+    /** tous / debiteur / crediteur (2026-12-15) */
+    public string $solde = 'tous';
+
     public string $pageTitle = 'Soldes Clients';
 
     public function mount($mode = 'soldes')
@@ -47,6 +50,7 @@ class Index extends Component
         $clients = Client::query()
             ->when($this->search, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->search}%")->orWhere('prenom', 'like', "%{$this->search}%")->orWhere('code', 'like', "%{$this->search}%")))
             ->when($this->mode === 'plafonds', fn ($q) => $q->whereNotNull('credit_limit')->where('credit_limit', '>', 0))
+            ->when($this->mode === 'soldes' && $this->solde !== 'tous', fn ($q) => $q->whereIn('id', \App\Support\SalesLists::soldesClients($this->search, $this->solde)->pluck('id')))
             ->orderBy('name')
             ->paginate(...$this->scrollPage());
 
@@ -62,10 +66,10 @@ class Index extends Component
         });
 
         return view('livewire.client-reports.index', ['clients' => $clients,
-            'soldesTot' => $this->mode === 'soldes' ? \App\Support\SalesLists::soldesTotals($this->search, $marge) : null,
+            'soldesTot' => $this->mode === 'soldes' ? \App\Support\SalesLists::soldesTotals($this->search, $marge, $this->solde) : null,
             'marge' => $marge,
             'etat' => $this->mode === 'plafonds' ? $this->etatTotaux() : null,
-            'printUrl' => route($this->mode === 'plafonds' ? 'plafonds-clients.print' : 'soldes-clients.print', array_filter(['search' => $this->search]))])
+            'printUrl' => route($this->mode === 'plafonds' ? 'plafonds-clients.print' : 'soldes-clients.print', array_filter(['search' => $this->search, 'solde' => $this->solde !== 'tous' ? $this->solde : null]))])
             ->layout('layouts.app');
     }
 }
