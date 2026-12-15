@@ -119,7 +119,7 @@
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
                 @forelse ($products as $product)
-                    <tr wire:key="prod-{{ $product->id }}">
+                    <tr wire:key="prod-{{ $product->id }}" class="{{ $loop->even ? 'bg-[#ffe680]' : 'bg-white' }}">
                         <td class="ps-4 pe-0 py-3 w-8 print:hidden"><x-row-check :id="$product->id" /></td>
                         @foreach ($columns as $c)
                             @continue(! $c['visible'])
