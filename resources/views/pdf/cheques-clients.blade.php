@@ -57,13 +57,14 @@
         <tr>
             <th style="width:8%;">Échéance</th>
             <th style="width:8%;">Reçu le</th>
-            <th style="width:18%;">Client</th>
+            <th style="width:8%;">Jours restants</th>
+            <th style="width:15%;">Client</th>
             <th style="width:6%;">Type</th>
             <th style="width:10%;">N° CH/EFF</th>
             <th style="width:13%;">Banque / tireur</th>
             <th style="width:10%;">Document</th>
             <th class="r" style="width:11%;">Montant</th>
-            <th style="width:16%;">État</th>
+            <th style="width:15%;">État</th>
         </tr>
     </thead>
     <tbody>
@@ -72,6 +73,11 @@
             <tr>
                 <td class="{{ $late ? 'late' : '' }}">{{ $r->date_echeance?->format('d/m/Y') ?? 'Sans date' }}</td>
                 <td>{{ $r->date?->format('d/m/Y') }}</td>
+                @php
+                    // days left before the due date of a cheque / bill not cashed yet (2026-12-15)
+                    $reste = (! $r->encaisse_le && $r->date_echeance) ? (int) $today->diffInDays($r->date_echeance->copy()->startOfDay(), false) : null;
+                @endphp
+                <td class="{{ $reste !== null && $reste < 0 ? 'late' : '' }}" style="text-align:center;">{{ $reste === null ? '' : ($reste > 0 ? $reste.' j' : ($reste === 0 ? 'Aujourd’hui' : 'Retard '.abs($reste).' j')) }}</td>
                 <td>{{ \App\Support\SalesLists::clientLabel($r->client) }}</td>
                 <td>{{ $r->modeLabel() }}</td>
                 <td>{{ $r->numero_cheque }}</td>
@@ -81,10 +87,10 @@
                 <td class="{{ $r->encaisse_le ? 'paid' : ($late ? 'late' : '') }}">{{ $r->encaisse_le ? 'Encaissé le '.$r->encaisse_le->format('d/m/Y') : ($late ? 'En retard' : 'À encaisser') }}</td>
             </tr>
         @empty
-            <tr><td colspan="9" style="text-align:center; color:#9ca3af; padding:14px;">Aucun chèque ni effet.</td></tr>
+            <tr><td colspan="10" style="text-align:center; color:#9ca3af; padding:14px;">Aucun chèque ni effet.</td></tr>
         @endforelse
         @if ($cheques->count())
-            <tr class="sum"><td colspan="7" class="r">Total de la liste ({{ $cheques->count() }})</td><td class="r">{{ $money($cheques->sum('montant')) }}</td><td></td></tr>
+            <tr class="sum"><td colspan="8" class="r">Total de la liste ({{ $cheques->count() }})</td><td class="r">{{ $money($cheques->sum('montant')) }}</td><td></td></tr>
         @endif
     </tbody>
 </table>

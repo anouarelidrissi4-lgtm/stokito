@@ -21,7 +21,7 @@ class FactureDevisLineToolsTest extends TestCase
         $a = $this->product('COR-25', 58.1, 30, 54);       // 45 HT
         $a->update(['tva_rate' => 20, 'wholesale_price' => 48]);
 
-        $c = Livewire::test(FactureForm::class)
+        $c = Livewire::test(FactureForm::class)->set('avecTva', true)
             ->set('client_id', $client->id)
             ->set('items.0.product_id', $a->id)
             ->assertSee('Stock actuel')->assertSee('Prix gros')->assertSee('Prix TTC')->assertDontSee('0 ou 0%')
@@ -57,7 +57,7 @@ class FactureDevisLineToolsTest extends TestCase
         $p = $this->product('TUB-20', 10, 10, 24);          // 20 HT
         $p->update(['tva_rate' => 20]);
 
-        $c = Livewire::test(DevisForm::class)
+        $c = Livewire::test(DevisForm::class)->set('avecTva', true)
             ->set('client_id', $client->id)
             ->set('items.0.product_id', $p->id)
             ->assertSee('Prix TTC')->assertDontSee('0 ou 0%')->assertSee('Stock actuel')

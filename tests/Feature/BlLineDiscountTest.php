@@ -24,7 +24,7 @@ class BlLineDiscountTest extends TestCase
         $b = $this->product('TUB-20', 10, 10, 24);
         $b->update(['tva_rate' => 20]);
 
-        $c = Livewire::test(BlForm::class)
+        $c = Livewire::test(BlForm::class)->set('avecTva', true)
             ->set('client_id', $client->id)
             ->set('items.0.product_id', $a->id)
             ->assertSet('items.0.unit_price', 45.0)
@@ -87,7 +87,7 @@ class BlLineDiscountTest extends TestCase
         $this->companyUser('MA');
         $p = $this->product('COR-25', 58.1, 30, 54);
         $p->update(['tva_rate' => 20]);
-        $c = Livewire::test(BlForm::class)->set('items.0.product_id', $p->id)
+        $c = Livewire::test(BlForm::class)->set('avecTva', true)->set('items.0.product_id', $p->id)
             ->assertSee('Prix TTC')->assertDontSee('0 ou 0%')
             ->call('setLinePriceTtc', 0, '42,00')->assertSet('items.0.unit_price', 35.0)
             ->call('setLineRemise', 0, '10%')->assertSet('items.0.remise_type', 'percent')->assertSet('items.0.remise_value', 10.0)
@@ -102,7 +102,7 @@ class BlLineDiscountTest extends TestCase
         $this->companyUser('MA');
         $client = $this->client();
         $p = $this->product('X-1');
-        Livewire::test(BlForm::class)
+        Livewire::test(BlForm::class)->set('avecTva', true)
             ->set('client_id', $client->id)->set('items.0.product_id', $p->id)->set('items.0.quantity', 1)
             ->set('items.0.remise_type', 'percent')->set('items.0.remise_value', 150)
             ->call('save')->assertHasErrors('items.0.remise_value');

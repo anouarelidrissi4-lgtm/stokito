@@ -131,6 +131,7 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = $this->defaultVatRate();
+            $this->avecTva = $this->defaultAvecTva();
             $this->addItem();
         }
         if (! $bonLivraisonId && ($c = (int) request()->query('commande')) && ($cmd = \App\Models\CommandeClient::with('items')->find($c)) && $cmd->status === 'attente') {

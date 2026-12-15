@@ -19,6 +19,12 @@ trait HasLineVat
      */
     public bool $avecTva = true;
 
+    /** Morocco (where the « TVA » box exists): a new document starts with the box unchecked, always (owner, 2026-12-15). */
+    protected function defaultAvecTva(): bool
+    {
+        return \App\Support\Plans::currency() !== 'MAD';
+    }
+
     public function lineRate(array $item): float
     {
         return $this->avecTva ? $this->keptRate($item) : 0.0;

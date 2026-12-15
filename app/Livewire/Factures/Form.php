@@ -228,6 +228,7 @@ class Form extends Component
             $this->items = $devis->linesForConversion();      // a line discount of the quote is carried in the net unit price
         } else {
             $this->tva_rate = $this->defaultVatRate();
+            $this->avecTva = $this->defaultAvecTva();
             $this->addItem();
         }
         // « + document » from the customer's file (2026-12-04)

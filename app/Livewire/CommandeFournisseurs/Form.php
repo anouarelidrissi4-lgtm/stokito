@@ -32,6 +32,12 @@ class Form extends Component
     /** the « TVA » box (Morocco, 2026-12-02): unchecked, no VAT is added to the purchase prices */
     public bool $avecTva = true;
 
+    /** Morocco: a new purchase order starts with the « TVA » box unchecked (owner, 2026-12-15) */
+    protected function defaultAvecTva(): bool
+    {
+        return \App\Support\Plans::currency() !== 'MAD';
+    }
+
     #[Validate('required|in:percent,fixed')]
     public $remise_type = 'fixed';
 
@@ -149,6 +155,7 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = \App\Models\Societe::current()->tva_rate_default;
+            $this->avecTva = $this->defaultAvecTva();
             $this->status = 'received';   // saving puts the goods in the product list (2026-12-07)
             $this->addItem();
         }

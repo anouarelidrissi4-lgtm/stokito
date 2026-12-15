@@ -128,6 +128,7 @@ class Form extends Component
             ])->toArray();
         } else {
             $this->tva_rate = $this->defaultVatRate();
+            $this->avecTva = $this->defaultAvecTva();
             $this->prochainNumero = \App\Support\Tenant::nextNumero(Devis::class, 'DEV-');
             $this->valid_until = now()->addDays((int) (\App\Models\Societe::current()->devis_validite_jours ?: 30))->format('Y-m-d');
             $this->addItem();

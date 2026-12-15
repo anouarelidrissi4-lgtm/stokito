@@ -38,4 +38,18 @@ class ChequesClientsEtatTest extends TestCase
         $this->get(route('cheques-clients.pdf', ['du' => '2027-01-10', 'au' => '2027-01-10', 'voir' => 'tous']))
             ->assertOk()->assertHeader('content-type', 'application/pdf');
     }
+
+    public function test_the_pdf_shows_the_days_left_before_the_due_date(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Amal');
+        $this->cheque($c->id, 'DAY555', now()->addDays(5)->format('Y-m-d'), 100);
+        $this->cheque($c->id, 'LATE666', now()->subDays(3)->format('Y-m-d'), 100);
+
+        $data = Index::pdfData('', '', '', 'attente');
+        $html = view('pdf.cheques-clients', $data + ['societe' => \App\Models\Societe::current()])->render();
+        $this->assertStringContainsString('Jours restants', $html);
+        $this->assertStringContainsString('5 j', $html);
+        $this->assertStringContainsString('Retard 3 j', $html);
+    }
 }

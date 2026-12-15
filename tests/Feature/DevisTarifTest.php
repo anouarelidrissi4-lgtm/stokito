@@ -17,7 +17,7 @@ class DevisTarifTest extends TestCase
         $p = $this->product('Cornière 40x40');
         $p->update(['sale_price' => 13.20, 'wholesale_price' => 12.50]);   // catalogue prices are TTC
 
-        Livewire::test(\App\Livewire\Devis\Form::class)
+        Livewire::test(\App\Livewire\Devis\Form::class)->set('avecTva', true)
             ->set('items.0.product_id', $p->id)
             ->assertSet('items.0.unit_price', 11.0)                         // 13,20 TTC / 1,20
             ->assertSee('Prix gros')->assertDontSee('Prix détail')
@@ -33,14 +33,14 @@ class DevisTarifTest extends TestCase
         $this->companyUser('FR');
         $p = $this->product('Cornière 40x40');
         $p->update(['purchase_price' => 8.5]);
-        Livewire::test(\App\Livewire\Devis\Form::class)
+        Livewire::test(\App\Livewire\Devis\Form::class)->set('avecTva', true)
             ->set('items.0.product_id', $p->id)
             ->assertSee('Prix d’achat');
 
         $this->companyUser('FR', [], ['role' => 'user', 'permissions' => ['devis_consulter', 'devis_creer']]);   // no produits_prix_achat
         $q = $this->product('Autre produit');
         $q->update(['purchase_price' => 7.25]);
-        Livewire::test(\App\Livewire\Devis\Form::class)
+        Livewire::test(\App\Livewire\Devis\Form::class)->set('avecTva', true)
             ->set('items.0.product_id', $q->id)
             ->assertDontSee('Prix d’achat')->assertDontSee('7,25');
     }
@@ -50,7 +50,7 @@ class DevisTarifTest extends TestCase
         $this->companyUser('MA');
         $p = $this->product('Cornière 40x40');
         $p->update(['sale_price' => 12.00, 'wholesale_price' => 11.00]);
-        Livewire::test(\App\Livewire\Devis\Form::class)
+        Livewire::test(\App\Livewire\Devis\Form::class)->set('avecTva', true)
             ->set('items.0.product_id', $p->id)
             ->assertDontSee('Prix U. HT')->assertDontSee('data-label="TVA %"', false)->assertSee('Prix TTC de la ligne', false)->assertSee('Prix gros')
             ->call('setLinePriceTtc', 0, '18')->assertSet('items.0.unit_price', 15.0);
