@@ -118,4 +118,11 @@ class SansTvaTest extends TestCase
         Livewire::test(\App\Livewire\BonLivraisons\Form::class)->assertDontSee('avecTva', false);
         Livewire::test(\App\Livewire\CommandeFournisseurs\Form::class)->assertDontSee('avecTva', false);
     }
+
+    public function test_a_new_invoice_opens_with_the_vat_box_checked_in_morocco(): void
+    {
+        $this->companyUser('MA');
+        Livewire::test(\App\Livewire\Factures\Form::class)->assertSet('avecTva', true);
+        Livewire::test(\App\Livewire\Devis\Form::class)->assertSet('avecTva', false);
+    }
 }

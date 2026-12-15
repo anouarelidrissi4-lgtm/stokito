@@ -232,7 +232,7 @@ class Form extends Component
             $this->items = $devis->linesForConversion();      // a line discount of the quote is carried in the net unit price
         } else {
             $this->tva_rate = $this->defaultVatRate();
-            $this->avecTva = $this->defaultAvecTva();
+            $this->avecTva = true;   // an invoice always carries its VAT (owner, 2026-12-15); quotes and delivery notes open without
             $this->addItem();
         }
         // « + document » from the customer's file (2026-12-04)
