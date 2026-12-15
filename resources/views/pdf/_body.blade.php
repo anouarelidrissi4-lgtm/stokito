@@ -142,13 +142,13 @@
                     @else
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">TVA {{ rtrim(rtrim(number_format($totals['tva_rate'], 2), '0'), '.') }} %</td><td class="r">{{ $money($totals['ttc'] - $totals['ht']) }}</td></tr>
                     @endif
-                    <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total TTC ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
+                    <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total TTC{{ $title === 'Facture' ? '' : ' ('.$cur.')' }}</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @else
                     @if ($sansTva && $showRemise)
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
                     @endif
-                    <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
+                    <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total{{ $title === 'Facture' ? '' : ' ('.$cur.')' }}</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @endif
             @endif
             @if ($showPrices && $totals && isset($totals['paye']))
