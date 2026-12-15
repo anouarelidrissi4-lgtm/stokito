@@ -105,6 +105,9 @@ class Index extends Component
 
     public $notes = '';
 
+    /** when the amount is more than the chosen document's rest, the surplus goes to the next unpaid documents (2026-12-15) */
+    public bool $repartir = true;
+
     public function updatedClientId(): void
     {
         $this->document = '';
@@ -130,6 +133,52 @@ class Index extends Component
                 $this->montant = max(0, $reste);
             }
         }
+    }
+
+    /**
+     * How a new payment is split when it is bigger than what is left on the chosen BL / invoice:
+     * the chosen document first, then the oldest unpaid ones; what is still left stays on the account.
+     * Empty = no split (one payment). Cheques and bills are never split (one paper = one payment).
+     *
+     * @return list<array{doc: ?string, label: string, montant: float}>
+     */
+    private function repartition(): array
+    {
+        if ($this->editId || ! $this->client_id || ! preg_match('/^(bl|fa):(\d+)$/', $this->document, $m)
+            || in_array($this->mode, \App\Support\SalesLists::MODES_PAPIER, true)) {
+            return [];
+        }
+        $montant = round((float) $this->montant, 2);
+        $open = [];
+        foreach (\App\Models\BonLivraison::where('client_id', $this->client_id)->whereDoesntHave('facture')->with(['retours', 'reglements'])->get() as $b) {
+            if (($r = $this->resteBl($b)) > 0.009) {
+                $open[] = ['doc' => 'bl:'.$b->id, 'label' => $b->numero, 'reste' => $r, 'date' => $b->date->format('Y-m-d')];
+            }
+        }
+        foreach (Facture::where('client_id', $this->client_id)->whereNull('caisse_ticket_id')->with('avoirs')->get() as $f) {
+            if (($r = $this->resteFacture($f)) > 0.009) {
+                $open[] = ['doc' => 'fa:'.$f->id, 'label' => $f->numero, 'reste' => $r, 'date' => $f->date->format('Y-m-d')];
+            }
+        }
+        usort($open, fn ($x, $y) => [$x['doc'] === $this->document ? 0 : 1, $x['date'], $x['doc']] <=> [$y['doc'] === $this->document ? 0 : 1, $y['date'], $y['doc']]);
+        if (! $open || $open[0]['doc'] !== $this->document || $montant <= $open[0]['reste'] + 0.009) {
+            return [];
+        }
+        $out = [];
+        $left = $montant;
+        foreach ($open as $d) {
+            if ($left <= 0.009) {
+                break;
+            }
+            $take = round(min($left, $d['reste']), 2);
+            $out[] = ['doc' => $d['doc'], 'label' => $d['label'], 'montant' => $take];
+            $left = round($left - $take, 2);
+        }
+        if ($left > 0.009) {
+            $out[] = ['doc' => null, 'label' => 'Sur le compte', 'montant' => $left];
+        }
+
+        return $out;
     }
 
     private function resteFacture(Facture $f): float
@@ -346,6 +395,7 @@ class Index extends Component
             'bon_livraison_id' => $this->bon_livraison_id ?: null,
             'notes' => $this->notes,
         ];
+        $nbParts = ($this->editId || ! $this->repartir) ? 1 : max(1, count($this->repartition()));
         \Illuminate\Support\Facades\DB::transaction(function () use ($data) {
             if ($this->editId) {
                 $reglement = ReglementClient::findOrFail($this->editId);
@@ -356,6 +406,16 @@ class Index extends Component
                 if ($oldFacture && $oldFacture !== $reglement->facture_id && ($f = Facture::find($oldFacture))) {
                     $f->refreshStatus();
                 }
+            } elseif ($this->repartir && ($parts = $this->repartition())) {
+                foreach ($parts as $part) {
+                    $doc = $part['doc'];
+                    $reglement = ReglementClient::create([
+                        'montant' => $part['montant'],
+                        'facture_id' => $doc && str_starts_with($doc, 'fa:') ? (int) substr($doc, 3) : null,
+                        'bon_livraison_id' => $doc && str_starts_with($doc, 'bl:') ? (int) substr($doc, 3) : null,
+                    ] + $data);
+                    $reglement->applyEffects();
+                }
             } else {
                 $reglement = ReglementClient::create($data);
                 $reglement->applyEffects();
@@ -363,7 +423,7 @@ class Index extends Component
         });
 
         $this->showModal = false;
-        session()->flash('success', $this->editId ? 'Règlement modifié.' : 'Règlement enregistré.');
+        session()->flash('success', $this->editId ? 'Règlement modifié.' : ($nbParts > 1 ? 'Règlement réparti sur '.$nbParts.' lignes.' : 'Règlement enregistré.'));
         $this->editId = null;
     }
 
@@ -384,6 +444,7 @@ class Index extends Component
             'printUrl' => route('reglements-clients.print', array_filter($this->filters())),
             'clients' => Client::orderBy('name')->get(),
             'documentOptions' => $this->documentOptions(),
+            'repartition' => $this->showModal ? $this->repartition() : [],
             'comptes' => TresorerieCompte::where('is_active', true)->orderBy('name')->get(),
             'banks' => \App\Support\Banks::for(),
         ])->layout('layouts.app');

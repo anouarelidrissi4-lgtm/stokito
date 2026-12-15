@@ -100,6 +100,18 @@
                         </div>
                     @endif
                     @error('facture_id') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
+                    @if (! empty($repartition))
+                        <div class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm" data-sp="reglement-repartition">
+                            <label class="flex items-start gap-2 font-medium text-amber-900"><input type="checkbox" wire:model.live="repartir" class="mt-0.5 rounded border-gray-300"> Le montant dépasse le reste : répartir sur les autres bons / factures impayés (du plus ancien)</label>
+                            @if ($repartir)
+                                <ul class="mt-1.5 ms-6 text-xs text-amber-900 space-y-0.5">
+                                    @foreach ($repartition as $part)
+                                        <li><span class="font-semibold">{{ $part['label'] }}</span> : {{ \App\Support\Fmt::money($part['montant']) }}</li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </div>
+                    @endif
                 @endif
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Compte trésorerie</label>
@@ -111,7 +123,7 @@
                 </select>
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Montant</label>
-                <input wire:model="montant" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm mb-1">
+                <input wire:model.blur="montant" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm mb-1">
                 @error('montant') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Date</label>
