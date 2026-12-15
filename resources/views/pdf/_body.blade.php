@@ -8,8 +8,9 @@
         $isFr = ($societe->country_code ?? '') === 'FR';
         $groups = $totals['groups'] ?? null;
         $multiVat = $showPrices && is_array($groups) && count($groups) > 1;
-        // invoices always print the « Remise » line, even at 0,00 (2026-12-15)
-        $showRemise = ! empty($totals['remise']) || ($title === 'Facture' && isset($totals['remise']));
+        $showRemise = ! empty($totals['remise']);
+        // invoices: three lines only, Total HT / Total TVA / Total TTC, like Moroccan supplier invoices (owner, 2026-12-15)
+        $troisTotaux = $title === 'Facture';
         $franchise = $isFr && $societe->tva_franchise && in_array($title, ['Facture', 'Devis', 'Avoir'], true);
         // French invoice mentions (2026-11-24), printed only on invoices of French companies
         $mentions = [];
@@ -132,6 +133,8 @@
                     <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total HT</td><td class="r">{{ $money($totals['ht']) }}</td></tr>
                     @if ($franchise && (float) $totals['ttc'] === (float) $totals['ht'])
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">TVA</td><td class="r">non applicable</td></tr>
+                    @elseif ($troisTotaux)
+                        <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total TVA</td><td class="r">{{ $money($totals['ttc'] - $totals['ht']) }}</td></tr>
                     @elseif (is_array($groups) && count($groups))
                         @foreach ($groups as $g)
                             <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">TVA {{ \App\Support\DocTotals::label($g['rate']) }} %@if ($multiVat) <span style="font-weight:normal; text-transform:none;">sur {{ $money($g['base']) }}</span>@endif</td><td class="r">{{ $money($g['tva']) }}</td></tr>
@@ -155,30 +158,6 @@
             @endif
         </tbody>
     </table>
-
-    {{-- VAT recap like Moroccan supplier invoices: Base TVA / Taux / Montant TVA / TTC (2026-12-15) --}}
-    @if ($showPrices && $totals && $hasHt && in_array($title, ['Facture', 'Avoir'], true) && ! ($franchise && (float) $totals['ttc'] === (float) $totals['ht']))
-        @php
-            $recap = (is_array($groups) && count($groups))
-                ? $groups
-                : [['rate' => $totals['tva_rate'] ?? 0, 'base' => $totals['ht'], 'tva' => round($totals['ttc'] - $totals['ht'], 2)]];
-        @endphp
-        <table class="items" data-sp="recap-tva" style="width:62%; margin-top:12px; page-break-inside:avoid;">
-            <thead>
-                <tr><th>Base TVA (HT)</th><th style="width:16%;">Taux TVA</th><th>Montant TVA</th><th>Total TTC</th></tr>
-            </thead>
-            <tbody>
-                @foreach ($recap as $g)
-                    <tr>
-                        <td class="r">{{ $money($g['base']) }}</td>
-                        <td class="c">{{ \App\Support\DocTotals::label($g['rate']) }} %</td>
-                        <td class="r">{{ $money($g['tva']) }}</td>
-                        <td class="r">{{ $money(round($g['base'] + $g['tva'], 2)) }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    @endif
 
     @if ($words)
         <div class="words"><b>Arrêté{{ $title === 'Facture' ? 'e la présente facture' : ($title === 'Avoir' ? ' le présent avoir' : ' le présent devis') }} à la somme de :</b> {{ $words }}.</div>

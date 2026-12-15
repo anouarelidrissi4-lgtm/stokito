@@ -29,7 +29,7 @@ class FacturePaiementPdfTest extends TestCase
         $this->assertStringContainsString('CHÈQUE N° 1133509', $html);
     }
 
-    public function test_invoice_pdf_always_prints_the_remise_line(): void
+    public function test_invoice_pdf_hides_a_zero_remise(): void
     {
         $this->companyUser('MA');
         $c = $this->client('Boudali');
@@ -37,7 +37,8 @@ class FacturePaiementPdfTest extends TestCase
 
         $d = DocumentPdf::factureData($f->fresh());
         $html = view('pdf.document', ['societe' => Societe::current()] + $d)->render();
-        $this->assertStringContainsString('>Remise<', $html);
-        $this->assertStringContainsString('Total brut HT', $html);
+        $this->assertStringNotContainsString('>Remise<', $html);
+        $this->assertStringNotContainsString('Total brut HT', $html);
+        $this->assertStringContainsString('>Total TVA<', $html);
     }
 }

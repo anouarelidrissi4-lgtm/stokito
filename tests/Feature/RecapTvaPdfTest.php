@@ -12,7 +12,7 @@ class RecapTvaPdfTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_invoice_pdf_prints_the_vat_recap_table(): void
+    public function test_invoice_pdf_prints_total_ht_total_tva_total_ttc_only(): void
     {
         $this->companyUser('MA');
         $c = $this->client('Boudali');
@@ -21,23 +21,16 @@ class RecapTvaPdfTest extends TestCase
 
         $d = DocumentPdf::factureData($f->fresh());
         $html = view('pdf.document', ['societe' => Societe::current()] + $d)->render();
-        $this->assertStringContainsString('data-sp="recap-tva"', $html);
-        $this->assertStringContainsString('Base TVA (HT)', $html);
+        $this->assertStringContainsString('>Total HT<', $html);
+        $this->assertStringContainsString('>Total TVA<', $html);
+        $this->assertStringContainsString('Total TTC', $html);
         $this->assertStringContainsString(\App\Support\Fmt::money(1666.67), $html);
-        $this->assertStringContainsString(\App\Support\Fmt::money(10000), $html);
+        $this->assertStringNotContainsString('Total brut HT', $html);
+        $this->assertStringNotContainsString('>Remise<', $html);
+        $this->assertStringNotContainsString('data-sp="recap-tva"', $html);
 
         if ($out = getenv('SAMPLE_PDF')) {
             file_put_contents($out, DocumentPdf::facture($f->fresh())->output());
         }
-    }
-
-    public function test_delivery_note_pdf_has_no_vat_recap(): void
-    {
-        $this->companyUser('MA');
-        $c = $this->client('Boudali');
-        $f = Facture::create(['client_id' => $c->id, 'numero' => 'FC-0401', 'date' => now(), 'tva_rate' => 0, 'sans_tva' => true, 'status' => 'brouillon', 'remise_type' => 'percent', 'remise_value' => 0, 'total_ht' => 100, 'total_ttc' => 100]);
-        $d = DocumentPdf::factureData($f->fresh());
-        $html = view('pdf.document', ['societe' => Societe::current()] + $d)->render();
-        $this->assertStringNotContainsString('data-sp="recap-tva"', $html);
     }
 }
