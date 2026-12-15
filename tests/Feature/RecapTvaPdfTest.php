@@ -27,6 +27,10 @@ class RecapTvaPdfTest extends TestCase
         $this->assertStringNotContainsString('Total brut HT', $html);
         $this->assertStringNotContainsString('>Remise<', $html);
         $this->assertStringNotContainsString('(MAD)', $html);   // « Total TTC » without the currency, owner 2026-12-15
+        $this->assertStringContainsString('data-sp="visas"', $html);   // Observations / Visa Client / Visa société
+        $this->assertStringContainsString('>Observations<', $html);
+        $this->assertStringContainsString('>Visa Client<', $html);
+        $this->assertStringNotContainsString('Cachet et signature', $html);
         $this->assertStringContainsString('data-sp="recap-tva"', $html);
         $this->assertStringContainsString('Base TVA (HT)', $html);
         $this->assertStringContainsString(\App\Support\Fmt::money(1666.67), $html);

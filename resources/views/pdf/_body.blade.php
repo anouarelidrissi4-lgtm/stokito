@@ -192,13 +192,27 @@
     @if ($title === 'Facture' && $societe->conditions_paiement)
         <div class="small"><strong>Conditions de paiement :</strong> {{ $societe->conditions_paiement }}</div>
     @endif
-    @if (! empty($notes))
+    @if (! empty($notes) && $title !== 'Facture')
         <div class="small"><strong>Notes :</strong> {{ $notes }}</div>
     @endif
     @if ($mentions)
         <div class="small">@foreach ($mentions as $m){{ $m }}@if (! $loop->last)<br>@endif @endforeach</div>
     @endif
 
+    @if ($title === 'Facture')
+        <table class="items" data-sp="visas" style="width:100%; margin-top:26px; page-break-inside:avoid;">
+            <thead>
+                <tr><th style="width:40%;">Observations</th><th style="width:25%;">Visa Client</th><th style="width:35%;">Visa {{ $societe->name }}</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="height:80px; vertical-align:top; font-size:9.5px;">{{ $notes ?? '' }}</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    @else
     <table style="width:100%; margin-top:26px; page-break-inside:avoid;">
         <tr>
             @if ($title === 'Devis')
@@ -217,3 +231,4 @@
             @endif
         </tr>
     </table>
+    @endif
