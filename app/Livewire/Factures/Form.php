@@ -241,6 +241,13 @@ class Form extends Component
         }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
+        // Morocco: a new invoice is at 20 % only, on every line (owner, 2026-12-15)
+        if (! $factureId && $this->seulVingt()) {
+            $this->tva_rate = 20;
+            foreach ($this->items as $k => $l) {
+                $this->items[$k]['tva_rate'] = 20.0;
+            }
+        }
         if ($prixFinal) {
             $this->prixFinalAvecTva();
         }
@@ -254,6 +261,27 @@ class Form extends Component
      * A delivery note or quote without VAT carries the final price the customer paid: the invoice made from it keeps that total
      * and shows the VAT inside it (10 000 sans TVA -> HT 8 333,33 + TVA 1 666,67 = 10 000 TTC), instead of adding 20 % on top (2026-12-15).
      */
+    /** Morocco: invoices carry 20 % VAT only, the other rates leave the list (owner, 2026-12-15). */
+    protected function seulVingt(): bool
+    {
+        return \App\Support\Plans::currency() === 'MAD';
+    }
+
+    public function vatRateOptions(): array
+    {
+        if ($this->seulVingt()) {
+            return [20];
+        }
+        $c = \App\Support\Countries::for(\App\Models\Societe::current());
+
+        return $c['rates'] ?? [$c['vat'], 0];
+    }
+
+    protected function productRate(Product $product): float
+    {
+        return $this->seulVingt() ? 20.0 : ($product->tva_rate !== null ? (float) $product->tva_rate : (float) $this->tva_rate);
+    }
+
     protected function prixFinalAvecTva(): void
     {
         if ($this->avecTva || $this->defaultVatRate() <= 0) {
