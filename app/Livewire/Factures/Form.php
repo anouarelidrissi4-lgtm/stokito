@@ -104,6 +104,8 @@ class Form extends Component
         $this->due_date = now()->addDays(30)->format('Y-m-d');
         $this->nature_operation = \App\Models\Societe::current()->nature_operation_default ?? '';
 
+        $prixFinal = false;
+
         if ($factureId) {
             $this->facture = Facture::with('items')->findOrFail($factureId);
             if ($this->facture->isAcompte()) {
@@ -157,6 +159,7 @@ class Form extends Component
             $this->client_id = $bl->client_id;
             $this->bon_livraison_id = $bl->id;
             $this->avecTva = ! $bl->sans_tva;
+            $prixFinal = (bool) $bl->sans_tva;
             $this->tarif_gros = (bool) $bl->tarif_gros;
             // keep the delivery note's VAT and discount, so the invoice matches what was agreed
             $this->tva_rate = $bl->tva_rate !== null ? (float) $bl->tva_rate : $this->defaultVatRate();
@@ -218,6 +221,7 @@ class Form extends Component
             $devis = \App\Models\Devis::findOrFail($devisId);
             $this->devis_id = $devis->id;
             $this->avecTva = ! $devis->sans_tva;
+            $prixFinal = (bool) $devis->sans_tva;
             $this->tarif_gros = (bool) $devis->tarif_gros;
             $this->devis_numero = $devis->numero;
             $this->objet = (string) ($devis->objet ?? '');
@@ -237,10 +241,37 @@ class Form extends Component
         }
         $this->applyCopilotPrefill();
         $this->restoreLineRates();
+        if ($prixFinal) {
+            $this->prixFinalAvecTva();
+        }
         // « Remise » is an amount in the company currency unless the document already carries a percentage (2026-12-05)
         if ((float) $this->remise_value == 0) {
             $this->remise_type = 'fixed';
         }
+    }
+
+    /**
+     * A delivery note or quote without VAT carries the final price the customer paid: the invoice made from it keeps that total
+     * and shows the VAT inside it (10 000 sans TVA -> HT 8 333,33 + TVA 1 666,67 = 10 000 TTC), instead of adding 20 % on top (2026-12-15).
+     */
+    protected function prixFinalAvecTva(): void
+    {
+        if ($this->avecTva || $this->defaultVatRate() <= 0) {
+            return;
+        }
+        foreach ($this->items as $i => $line) {
+            $f = 1 + (float) ($line['tva_rate'] ?? 0) / 100;
+            if ($f > 1) {
+                $this->items[$i]['unit_price'] = round((float) $line['unit_price'] / $f, 2);
+                if (($line['remise_type'] ?? '') === 'fixed') {
+                    $this->items[$i]['remise_value'] = round((float) ($line['remise_value'] ?? 0) / $f, 2);
+                }
+            }
+        }
+        if ($this->remise_type === 'fixed' && (float) $this->remise_value > 0) {
+            $this->remise_value = round((float) $this->remise_value / (1 + (float) $this->tva_rate / 100), 2);
+        }
+        $this->avecTva = true;
     }
 
     /** Deposits taken off this invoice: shown read-only, never edited by hand. */

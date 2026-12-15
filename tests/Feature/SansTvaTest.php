@@ -61,14 +61,16 @@ class SansTvaTest extends TestCase
         $this->assertEquals(100, $bl->total);
         $this->assertStringNotContainsString('TVA', $this->html(DocumentPdf::bonLivraisonData($bl)));
 
-        Livewire::test(\App\Livewire\Factures\Form::class, ['blId' => $bl->id])->assertSet('avecTva', false)
-            ->assertDontSee('Total TTC')->call('save')->assertHasNoErrors();
+        // the invoice keeps the final price: 100 sans TVA -> HT 83,33 + TVA 16,67 = 100 TTC (2026-12-15)
+        Livewire::test(\App\Livewire\Factures\Form::class, ['blId' => $bl->id])->assertSet('avecTva', true)->assertSet('items.0.unit_price', 83.33)
+            ->assertSee('Total TTC')->call('save')->assertHasNoErrors();
         $f = Facture::sole();
-        $this->assertTrue($f->sans_tva);
+        $this->assertFalse($f->sans_tva);
         $this->assertEquals(100, $f->total_ttc);
-        $this->assertStringNotContainsString('TVA', $this->html(DocumentPdf::factureData($f)));
+        $this->assertEquals(83.33, $f->total_ht);
+        $this->assertStringContainsString('TVA', $this->html(DocumentPdf::factureData($f)));
 
-        Livewire::withQueryParams(['devis' => $devis->id])->test(\App\Livewire\Factures\Form::class)->assertSet('avecTva', false);
+        Livewire::withQueryParams(['devis' => $devis->id])->test(\App\Livewire\Factures\Form::class)->assertSet('avecTva', true)->assertSet('items.0.unit_price', 83.33);
 
         $url = Livewire::test(\App\Livewire\BonLivraisons\Index::class)->call('duplicate', $bl->id)->effects['redirect'];
         parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
