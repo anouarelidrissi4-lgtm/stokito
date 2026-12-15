@@ -33,6 +33,8 @@ class RecapTvaPdfTest extends TestCase
         $this->assertStringNotContainsString('Cachet et signature', $html);
         $this->assertStringContainsString('data-sp="recap-tva"', $html);
         $this->assertStringContainsString('Base TVA (HT)', $html);
+        $this->assertStringContainsString('data-sp="totaux"', $html);
+        $this->assertStringNotContainsString('<th>Total TTC</th>', $html);   // the recap has three columns, the totals sit beside it
         $this->assertStringContainsString(\App\Support\Fmt::money(1666.67), $html);
 
         if ($out = getenv('SAMPLE_PDF')) {

@@ -42,6 +42,8 @@
         $cityExtra = ($societe->city && ! str_contains(mb_strtolower((string) $societe->address), mb_strtolower($societe->city))) ? $societe->city : null;
         $cur = $societe->currency;
         $hasHt = isset($totals['ht']) && ! $sansTva;
+        // invoices with VAT: the totals leave the items table and sit under it, next to the VAT recap (owner, 2026-12-15)
+        $cote = $showPrices && $totals && $hasHt && $title === 'Facture';
         $cols = 4 + ($showPrices ? 2 + ($multiVat ? 1 : 0) : 0);   // N°, désignation, unité, quantité [, PU, TVA, total]
         $money = fn ($v) => \App\Support\Fmt::money($v);
     @endphp
@@ -119,7 +121,7 @@
                 </tr>
             @endforeach
 
-            @if ($showPrices && $totals)
+            @if ($showPrices && $totals && ! $cote)
                 @php $lc = $cols - 3; @endphp
                 @if ($hasHt)
                     @if ($showRemise)
@@ -151,7 +153,7 @@
                     <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total{{ $title === 'Facture' ? '' : ' ('.$cur.')' }}</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @endif
             @endif
-            @if ($showPrices && $totals && isset($totals['paye']))
+            @if ($showPrices && $totals && isset($totals['paye']) && ! $cote)
                 @if (isset($totals['retour']))<tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Retours</td><td class="r">- {{ $money($totals['retour']) }}</td></tr>@endif
                 <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Déjà réglé</td><td class="r">{{ $money($totals['paye']) }}</td></tr>
                 <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $cols - 3 }}">Reste à payer</td><td class="r">{{ $money($totals['reste']) }}</td></tr>
@@ -159,8 +161,60 @@
         </tbody>
     </table>
 
-    {{-- VAT recap like Moroccan supplier invoices: Base TVA / Taux / Montant TVA / TTC (owner, 2026-12-15) --}}
-    @if ($showPrices && $totals && $hasHt && in_array($title, ['Facture', 'Avoir'], true) && ! ($franchise && (float) $totals['ttc'] === (float) $totals['ht']))
+    {{-- invoice: VAT recap (Base TVA / Taux / Montant TVA) on the left, Total HT / Total TVA / Total TTC on the right, like Moroccan supplier invoices (owner, 2026-12-15) --}}
+    @if ($cote)
+        @php
+            $recapG = (is_array($groups) && count($groups))
+                ? $groups
+                : [['rate' => $totals['tva_rate'] ?? 0, 'base' => $totals['ht'], 'tva' => round($totals['ttc'] - $totals['ht'], 2)]];
+            $tvaNonApplicable = $franchise && (float) $totals['ttc'] === (float) $totals['ht'];
+        @endphp
+        <table style="width:100%; margin-top:14px; page-break-inside:avoid;">
+            <tr>
+                <td style="width:52%; vertical-align:top; padding:0 14px 0 0;">
+                    @unless ($tvaNonApplicable)
+                        <table class="items" data-sp="recap-tva" style="width:100%;">
+                            <thead>
+                                <tr><th>Base TVA (HT)</th><th style="width:20%;">Taux TVA</th><th>Montant TVA</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($recapG as $g)
+                                    <tr>
+                                        <td class="r">{{ $money($g['base']) }}</td>
+                                        <td class="c">{{ \App\Support\DocTotals::label($g['rate']) }} %</td>
+                                        <td class="r">{{ $money($g['tva']) }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    @endunless
+                </td>
+                <td style="width:48%; vertical-align:top; padding:0;">
+                    <table class="items" data-sp="totaux" style="width:100%;">
+                        @if ($showRemise)
+                            <tr class="t"><td class="l" style="width:52%;">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
+                            <tr class="t"><td class="l">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
+                        @endif
+                        @if (! empty($totals['acompte']))
+                            @if (! $showRemise)<tr class="t"><td class="l" style="width:52%;">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>@endif
+                            <tr class="t"><td class="l">Acompte déjà facturé</td><td class="r">- {{ $money($totals['acompte']) }}</td></tr>
+                        @endif
+                        <tr class="t"><td class="l" style="width:52%;">Total HT</td><td class="r">{{ $money($totals['ht']) }}</td></tr>
+                        <tr class="t"><td class="l">{{ $tvaNonApplicable ? 'TVA' : 'Total TVA' }}</td><td class="r">{{ $tvaNonApplicable ? 'non applicable' : $money($totals['ttc'] - $totals['ht']) }}</td></tr>
+                        <tr class="t g"><td class="l">Total TTC</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
+                        @if (isset($totals['paye']))
+                            @if (isset($totals['retour']))<tr class="t"><td class="l">Retours</td><td class="r">- {{ $money($totals['retour']) }}</td></tr>@endif
+                            <tr class="t"><td class="l">Déjà réglé</td><td class="r">{{ $money($totals['paye']) }}</td></tr>
+                            <tr class="t g"><td class="l">Reste à payer</td><td class="r">{{ $money($totals['reste']) }}</td></tr>
+                        @endif
+                    </table>
+                </td>
+            </tr>
+        </table>
+    @endif
+
+    {{-- credit notes: VAT recap under the items table --}}
+    @if ($showPrices && $totals && $hasHt && $title === 'Avoir' && ! ($franchise && (float) $totals['ttc'] === (float) $totals['ht']))
         @php
             $recap = (is_array($groups) && count($groups))
                 ? $groups
