@@ -29,8 +29,9 @@ class FacturesAchat
     {
         $out = [];
         foreach ($commandes as $c) {
+            $f = self::facteurTtc($c);
             foreach ($c->items as $i) {
-                $out[] = ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price]
+                $out[] = ['product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => round((float) $i->unit_price / $f, 2)]
                     + ($i->nombre !== null ? ['nombre' => (float) $i->nombre, 'longueur' => (float) $i->longueur,
                         'largeur' => $i->largeur !== null ? (float) $i->largeur : ''] : []);
             }
@@ -39,18 +40,41 @@ class FacturesAchat
         return $out;
     }
 
+    /** VAT rate of the company, 0 under the franchise */
+    private static function tauxSociete(): float
+    {
+        $s = \App\Models\Societe::current();
+
+        return $s->tva_franchise ? 0.0 : (float) ($s->tva_rate_default ?? 0);
+    }
+
+    /**
+     * A purchase order without VAT is the final price paid to the supplier: the invoice made from it keeps that total with the VAT
+     * inside (10 sans TVA -> HT 8,33 + TVA 1,67 = 10 TTC), so its lines are divided by 1 + rate (2026-12-15).
+     */
+    private static function facteurTtc($commande): float
+    {
+        $taux = $commande->sans_tva ? self::tauxSociete() : 0.0;
+
+        return $taux > 0 ? 1 + $taux / 100 : 1.0;
+    }
+
     /** [tva_rate, remise_type, remise_value]: the order's own values, or the discounts added up for several orders */
     public static function tvaRemise(Collection $commandes): array
     {
         $first = $commandes->first();
-        $tva = (float) ($first->tva_rate ?? 20);
+        $taux = self::tauxSociete();
+        $tva = $taux > 0 && $commandes->contains(fn ($c) => $c->sans_tva) ? $taux : (float) ($first->tva_rate ?? 20);
         if ($commandes->count() === 1) {
             $value = (float) ($first->remise_value ?? 0);
+            if (($first->remise_type ?: 'percent') === 'fixed') {
+                $value = round($value / self::facteurTtc($first), 2);
+            }
 
             return [$tva, $value > 0 ? ($first->remise_type ?: 'percent') : 'fixed', $value];
         }
 
-        return [$tva, 'fixed', round((float) $commandes->sum(fn ($c) => $c->montantRemise()), 2)];
+        return [$tva, 'fixed', round((float) $commandes->sum(fn ($c) => $c->montantRemise() / self::facteurTtc($c)), 2)];
     }
 
     public static function lierCommandes(FactureAchat $f, array $ids): void
