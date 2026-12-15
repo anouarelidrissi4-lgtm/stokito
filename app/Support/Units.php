@@ -77,6 +77,19 @@ class Units
         return $d ? $d.' = '.$u : $u;
     }
 
+    /** « 10 × 6 kg = 60 kg » (quantity × weight of one unit = total weight) for a line bought by weight, null without a weight (2026-12-15). */
+    public static function poidsText($quantity, $poids): ?string
+    {
+        $q = (float) $quantity;
+        $p = (float) $poids;
+        if ($q <= 0 || $p <= 0) {
+            return null;
+        }
+        $n = fn ($v) => rtrim(rtrim(number_format((float) $v, 3, ',', ' '), '0'), ',');
+
+        return $n($q).' × '.$n($p).' kg = '.$n($q * $p).' kg';
+    }
+
     /** same key = same unit */
     public static function key(?string $u): string
     {

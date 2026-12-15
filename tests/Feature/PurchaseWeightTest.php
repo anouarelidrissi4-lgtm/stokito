@@ -68,4 +68,18 @@ class PurchaseWeightTest extends TestCase
             ->assertSet('items.0.prix_achat_kg', '')
             ->assertSet('items.0.unit_price', 39);
     }
+
+    public function test_the_line_shows_quantity_times_unit_weight_equals_total_weight(): void
+    {
+        $this->companyUser('MA');
+        $p = $this->product('IPE 80');
+        $p->update(['poids' => 6, 'purchase_price' => 40]);
+
+        Livewire::test(Form::class)
+            ->set('items.0.product_id', $p->id)->set('items.0.quantity', 10)
+            ->assertSee('10 × 6 kg = 60 kg')
+            ->set('items.0.quantity', 0)->assertDontSee('× 6 kg');
+        $this->assertSame('2,5 × 4 kg = 10 kg', \App\Support\Units::poidsText(2.5, 4));
+        $this->assertNull(\App\Support\Units::poidsText(3, 0));
+    }
 }

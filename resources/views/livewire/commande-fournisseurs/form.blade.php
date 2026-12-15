@@ -250,6 +250,9 @@
                                 @endif
                                 <td class="px-1.5 py-2" data-label="Quantité">
                                     @include('livewire.partials.line-qty', ['cls' => 'w-full md:w-20 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
+                                    @if ($useWeight && ($pt = \App\Support\Units::poidsText($item['quantity'] ?? 0, $item['poids'] ?? 0)))
+                                        <p class="mt-1 text-right text-[11px] leading-4 font-semibold text-zinc-700 whitespace-nowrap" data-sp="poids-total">{{ $pt }}</p>
+                                    @endif
                                     @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
                                     @if ($lp)
                                         <p class="mt-1 md:w-20 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span>Stock actuel : <b class="tabular-nums whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
