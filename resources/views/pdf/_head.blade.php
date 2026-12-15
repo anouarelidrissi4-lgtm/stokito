@@ -33,6 +33,7 @@
     table.items tr.t td.l { background: {{ $pc['tint'] }}; font-size: 10px; font-weight: bold; text-align: center; text-transform: uppercase; }
     table.items tr.t td.r { font-weight: bold; }
     table.items tr.g td.l, table.items tr.g td.r { background: {{ $pc['accent'] }}; color: {{ $pc['on'] }}; font-size: 11.5px; }
+    .rib { margin: 0 0 4px; font-size: 10px; }
     .words { margin-top: 14px; font-size: 11px; }
     .words b { font-weight: bold; }
     .small { margin-top: 8px; font-size: 9.5px; color: #333; }

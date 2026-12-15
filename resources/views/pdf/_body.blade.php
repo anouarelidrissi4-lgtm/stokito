@@ -84,6 +84,9 @@
         </div>
     @endif
 
+    @if ($withHeader && $title === 'Facture' && $societe->rib)
+        <div class="rib">C.B.N° : {{ $societe->rib }}</div>
+    @endif
     <table class="items">
         <thead>
             <tr>
@@ -153,6 +156,9 @@
 
     @if ($words)
         <div class="words"><b>Arrêté{{ $title === 'Facture' ? 'e la présente facture' : ($title === 'Avoir' ? ' le présent avoir' : ' le présent devis') }} à la somme de :</b> {{ $words }}.</div>
+    @endif
+    @if (! empty($paiements))
+        <div class="words" style="margin-top:22px;">@foreach ($paiements as $p)<b>{{ $p }}</b>@if (! $loop->last)<br>@endif @endforeach</div>
     @endif
     @if ($title === 'Facture' && $societe->conditions_paiement)
         <div class="small"><strong>Conditions de paiement :</strong> {{ $societe->conditions_paiement }}</div>

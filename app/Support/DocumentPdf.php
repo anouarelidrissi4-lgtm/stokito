@@ -89,6 +89,9 @@ class DocumentPdf
             ],
             'notes' => $facture->notes,
             'objet' => $facture->objet,
+            // « CHEQUE N° 1133509 » under the amount in words, like the Bendib model (2026-12-15)
+            'paiements' => $facture->reglements()->orderBy('date')->orderBy('id')->get()
+                ->map(fn ($r) => mb_strtoupper($r->modeLabel()).($r->numero_cheque ? ' N° '.$r->numero_cheque : '').($r->banque ? ' · '.$r->banque : ''))->unique()->values()->all(),
             'facture' => $facture,
             'devisRef' => $facture->devis?->numero,
         ];
