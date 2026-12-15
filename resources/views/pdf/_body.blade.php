@@ -8,6 +8,8 @@
         $isFr = ($societe->country_code ?? '') === 'FR';
         $groups = $totals['groups'] ?? null;
         $multiVat = $showPrices && is_array($groups) && count($groups) > 1;
+        // invoices always print the « Remise » line, even at 0,00 (2026-12-15)
+        $showRemise = ! empty($totals['remise']) || ($title === 'Facture' && isset($totals['remise']));
         $franchise = $isFr && $societe->tva_franchise && in_array($title, ['Facture', 'Devis', 'Avoir'], true);
         // French invoice mentions (2026-11-24), printed only on invoices of French companies
         $mentions = [];
@@ -119,12 +121,12 @@
             @if ($showPrices && $totals)
                 @php $lc = $cols - 3; @endphp
                 @if ($hasHt)
-                    @if (! empty($totals['remise']))
+                    @if ($showRemise)
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
                     @endif
                     @if (! empty($totals['acompte']))
-                        @if (empty($totals['remise']))<tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>@endif
+                        @if (! $showRemise)<tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut HT</td><td class="r">{{ $money($totals['brut']) }}</td></tr>@endif
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Acompte déjà facturé</td><td class="r">- {{ $money($totals['acompte']) }}</td></tr>
                     @endif
                     <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total HT</td><td class="r">{{ $money($totals['ht']) }}</td></tr>
@@ -139,7 +141,7 @@
                     @endif
                     <tr class="t g"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total TTC ({{ $cur }})</td><td class="r">{{ $money($totals['ttc']) }}</td></tr>
                 @else
-                    @if ($sansTva && ! empty($totals['remise']))
+                    @if ($sansTva && $showRemise)
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Total brut</td><td class="r">{{ $money($totals['brut']) }}</td></tr>
                         <tr class="t"><td class="blank" colspan="2"></td><td class="l" colspan="{{ $lc }}">Remise</td><td class="r">- {{ $money($totals['remise']) }}</td></tr>
                     @endif
