@@ -47,7 +47,8 @@ class VenteCredit
         return DocTotals::compute(array_map(fn ($l) => [$l['total'], $l['tva_rate']], self::lignes($cart)), 0.0)['ttc'];
     }
 
-    public static function enregistrer(array $cart, ?Client $client, float $acompte = 0, string $mode = 'especes', ?string $echeance = null): BonLivraison
+    /** $offline (caisse hors ligne, 2026-12-16): offline_uuid + offline_at (Carbon) of a sale made without internet. */
+    public static function enregistrer(array $cart, ?Client $client, float $acompte = 0, string $mode = 'especes', ?string $echeance = null, array $offline = []): BonLivraison
     {
         $cart = array_values(array_filter($cart, fn ($l) => (float) ($l['quantity'] ?? 0) > 0));
         if (! $cart) {
@@ -72,7 +73,8 @@ class VenteCredit
         if (! isset(SalesLists::MODES[$mode])) {
             throw new CaisseException('Mode de règlement inconnu.');
         }
-        if (Societe::current()->stock_verification) {
+        // a sale made without internet already happened: the goods are gone, refusing it would only lose the record
+        if (Societe::current()->stock_verification && ! $offline) {
             $wanted = [];
             foreach ($cart as $l) {
                 $wanted[$l['product_id']] = ($wanted[$l['product_id']] ?? 0) + (float) $l['quantity'];
@@ -84,13 +86,14 @@ class VenteCredit
             }
         }
 
-        $bl = DB::transaction(function () use ($cart, $client, $acompte, $mode, $echeance) {
+        $jour = isset($offline['offline_at']) ? $offline['offline_at']->toDateString() : now()->toDateString();
+        $bl = DB::transaction(function () use ($cart, $client, $acompte, $mode, $echeance, $offline, $jour) {
             $lignes = self::lignes($cart);
             $rates = array_column($lignes, 'tva_rate');
             $bl = BonLivraison::create([
                 'client_id' => $client->id,
                 'numero' => Tenant::nextNumero(BonLivraison::class, 'BL-'),
-                'date' => now()->toDateString(),
+                'date' => $jour,
                 'show_prices' => true,
                 'status' => 'delivered',
                 'tva_rate' => max($rates),
@@ -99,6 +102,9 @@ class VenteCredit
                 'remise_value' => 0,
                 'total' => 0,
             ]);
+            if ($offline) {
+                $bl->forceFill(['offline_uuid' => $offline['offline_uuid'], 'offline_at' => $offline['offline_at']])->save();
+            }
             foreach ($lignes as $line) {
                 abort_unless(Product::whereKey($line['product_id'])->exists(), 404);
                 $bl->items()->create($line);
@@ -109,7 +115,7 @@ class VenteCredit
                     'client_id' => $client->id,
                     'bon_livraison_id' => $bl->id,
                     'montant' => $acompte,
-                    'date' => now()->toDateString(),
+                    'date' => $jour,
                     'mode' => $mode,
                     'date_echeance' => in_array($mode, SalesLists::MODES_PAPIER, true) ? ($echeance ?: null) : null,
                     'notes' => 'Règlement du bon de livraison '.$bl->numero,

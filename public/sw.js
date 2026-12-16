@@ -1,7 +1,7 @@
 /* Stokito service worker.
    2026-11-26: shows an offline page when a page cannot load.
    2026-12-16: keeps the « caisse hors ligne » page and its script, so the till works without internet
-   (/caisse/hors-ligne, network first, last good copy when offline). Nothing else is cached:
+   (/caisse/hors-ligne, network first; v2 script: clients, credit, length/m², last good copy when offline). Nothing else is cached:
    Livewire requests, assets and data always go to the network. */
 const CACHE = 'stokito-offline-v2';
 const OFFLINE = '/offline.html';
@@ -9,7 +9,7 @@ const POS = '/caisse/hors-ligne';
 const POS_JS = '/js/caisse-hors-ligne.js';
 
 self.addEventListener('install', (e) => {
-    e.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, '/images/brand/icon-192.png', POS_JS + '?v=1'])));
+    e.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, '/images/brand/icon-192.png', POS_JS + '?v=2'])));
     self.skipWaiting();
 });
 

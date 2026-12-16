@@ -10,7 +10,7 @@
     <title>Caisse hors ligne · Stokito</title>
     {{-- Caisse hors ligne (2026-12-16): self-contained page (no Livewire, no Vite) so the service worker can keep it. --}}
     <style>
-        *{box-sizing:border-box} html,body{margin:0}
+        *{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
         body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f3ea;color:#111}
         button,input{font:inherit} button{cursor:pointer}
         .top{background:#111;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -67,6 +67,17 @@
         td{padding:7px 8px;border-bottom:1px solid #eee;vertical-align:top}
         .st-wait{color:#9a6700;font-weight:700}.st-ok{color:#13703a;font-weight:700}.st-err{color:#b42318;font-weight:700}
         .empty{padding:24px;text-align:center;color:#777}
+        .client{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:10px;margin-bottom:6px;background:#fff}
+        .dims{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#555}
+        .dims input{width:72px;padding:5px;border:1px solid #ccc;border-radius:8px;text-align:center}
+        .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+        .acts2 .go{margin-top:0}
+        .credit{border:2px solid #111;border-radius:12px;padding:12px;margin-top:12px;background:#fffbe6}
+        .credit h3{margin:0 0 8px;font-size:16px}
+        .credit label{display:block;font-size:13px;font-weight:600;margin-top:8px}
+        .credit input,.credit select{width:100%;padding:9px;border:1px solid #bbb;border-radius:8px;background:#fff;margin-top:3px}
+        .reste{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-top:10px}
+        .tag{display:inline-block;background:#111;color:#ffcc00;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
     </style>
 </head>
 <body>
@@ -89,6 +100,8 @@
         <div id="done"></div>
         <div class="card cart">
             <h2>Ticket</h2>
+            <input id="client" class="client" list="stk-clients" placeholder="Client comptoir (ou choisir un client)" autocomplete="off">
+            <datalist id="stk-clients"></datalist>
             <div id="lines"></div>
             <div class="tot"><span>Total</span><span id="total">0</span></div>
             <div class="modes">
@@ -101,7 +114,27 @@
                 <div class="rendu" id="rendu"></div>
             </div>
             <div class="error" id="err"></div>
-            <button type="button" class="btn go" id="go">Encaisser</button>
+            <div class="acts2" id="acts">
+                <button type="button" class="btn dark go" id="credit-open">Vente à crédit</button>
+                <button type="button" class="btn go" id="go">Encaisser</button>
+            </div>
+            <div class="credit" id="credit" hidden>
+                <h3>Vente à crédit</h3>
+                <div class="muted">Elle devient un bon de livraison au nom du client dès que la connexion revient.</div>
+                <label for="acompte">Payé tout de suite (facultatif)</label>
+                <input id="acompte" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+                <div id="acompte-more" hidden>
+                    <label for="acompte-mode">Mode de paiement</label>
+                    <select id="acompte-mode"></select>
+                    <div id="echeance-box" hidden><label for="echeance">Date d’échéance</label><input id="echeance" type="date"></div>
+                </div>
+                <div class="reste"><span>Reste à payer</span><span id="reste">0</span></div>
+                <div class="error" id="credit-err"></div>
+                <div class="acts2">
+                    <button type="button" class="btn light go" id="credit-cancel">Retour</button>
+                    <button type="button" class="btn go" id="credit-go">Enregistrer à crédit</button>
+                </div>
+            </div>
             <p class="muted">La vente est gardée sur cet appareil. Elle reçoit son numéro de ticket définitif dès que la connexion revient.</p>
         </div>
     </div>
@@ -110,6 +143,6 @@
     <h2>Ventes hors ligne de cet appareil</h2>
     <div id="hist"></div>
 </div>
-<script src="/js/caisse-hors-ligne.js?v=1"></script>
+<script src="/js/caisse-hors-ligne.js?v=2"></script>
 </body>
 </html>
