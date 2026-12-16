@@ -31,10 +31,10 @@ class HomeCountryTest extends TestCase
 
     public function test_pays_choice_sticks_in_the_session(): void
     {
-        $this->get('/ma')->assertRedirect('/');
+        $this->get('/ma')->assertOk()->assertSee('212676', false);
         $this->get('/')->assertSee('212676', false);
 
-        $this->get('/?pays=fr');
+        $this->get('/fr')->assertOk()->assertSee('guide-stokito-fr-france.pdf', false)->assertDontSee('212676', false);
         $this->get('/')->assertDontSee('212676', false)->assertSee('guide-stokito-fr-france.pdf', false);
     }
 

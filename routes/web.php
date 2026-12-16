@@ -207,10 +207,18 @@ Route::get('sitemap.xml', $sitemapXml)->name('sitemap');
 // Google keeps its copy of robots.txt up to 24 h, so /sitemap.xml stayed "could not be read".
 Route::get('blog-sitemap.xml', $sitemapXml)->name('sitemap.blog');
 
+// /fr and /ma: the home page of one country, served at that URL (no redirect; canonical stays the home page)
+Route::get('fr', function () {
+    session(['pays' => 'fr', 'locale' => 'fr']);
+    app()->setLocale('fr');
+
+    return view('welcome');
+})->name('pays.fr');
+
 Route::get('ma', function () {
     session(['pays' => 'ma']);
 
-    return redirect('/');
+    return view('welcome');
 })->name('pays.ma');
 
 Route::get('locale/{locale}', function (string $locale) {
