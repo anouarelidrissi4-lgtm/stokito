@@ -1,6 +1,7 @@
 {{-- shared footer: landing page + blog. Pro layout since 2026-12-14 (brand row, 4-column link grid, contact row, legal bar); folded on phones. --}}
 @php
     $wa = 'https://wa.me/212676035777';
+    $ma = \App\Support\Guides::visitorMorocco();
     $home = url('/');
     $latest = \App\Models\BlogPost::published()->latest('published_at')->take(3)->get(['title', 'slug']);
     $groups = [
@@ -48,6 +49,13 @@
     ];
     $icon = 'h-[18px] w-[18px]';
     $social = 'grid h-9 w-9 place-items-center rounded-md border border-white/15 text-zinc-300 transition-colors hover:border-[#ffcc00] hover:text-[#ffcc00]';
+    if (! $ma) {
+        foreach ($groups as $gk => $g) {
+            if (isset($g[3]) && is_array($g[3])) {
+                $groups[$gk][3] = array_values(array_filter($g[3], fn ($l) => ! (is_array($l) && str_contains((string) ($l[0] ?? ''), 'maroc'))));
+            }
+        }
+    }
 @endphp
 <footer class="border-t-2 border-[#ffcc00] bg-[#0b0b0b] text-sm text-zinc-400">
     <div class="mx-auto max-w-7xl px-5 sm:px-8">
@@ -101,12 +109,14 @@
         <div class="flex flex-col gap-5 border-t border-white/10 py-7 md:flex-row md:items-center md:justify-between">
             <p class="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <span class="text-zinc-500">{{ __('Guide PDF') }}</span>
-                <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener" class="hover:text-white">Français</a>
+                <a href="{{ $ma ? '/docs/guide-stokito-fr.pdf' : \App\Support\Guides::FRANCE }}" target="_blank" rel="noopener" class="hover:text-white">Français</a>
+                @if ($ma)
                 <a href="/docs/guide-stokito-ar.pdf" target="_blank" rel="noopener" class="hover:text-white">العربية</a>
                 <a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="hover:text-white">English</a>
+                @endif
             </p>
             <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <a href="{{ $wa }}" target="_blank" rel="noopener" class="font-medium text-white hover:text-[#ffcc00]" dir="ltr">WhatsApp +212 676 035 777</a>
+                @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="font-medium text-white hover:text-[#ffcc00]" dir="ltr">WhatsApp +212 676 035 777</a>@endif
                 <p class="flex items-center gap-2">
                     <a href="https://www.facebook.com/stokitoapp" target="_blank" rel="noopener me" class="{{ $social }}" aria-label="Facebook">
                         <svg class="{{ $icon }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span class="sr-only">Facebook</span>

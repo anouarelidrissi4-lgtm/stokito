@@ -15,6 +15,30 @@ class Guides
         return Plans::currency() === 'MAD';
     }
 
+    /**
+     * Which country the page is written for (2026-12-16): the signed-in company's country; otherwise ?pays=ma|fr
+     * (kept in the session; /fr and /ma set it), the Moroccan pages, the Arabic interface, then the visitor's IP.
+     */
+    public static function visitorMorocco(): bool
+    {
+        if (auth()->check()) {
+            return self::morocco();
+        }
+        $q = strtolower((string) request()->query('pays'));
+        if (in_array($q, ['ma', 'fr'], true) && request()->hasSession()) {
+            session(['pays' => $q]);
+        }
+        $p = request()->hasSession() ? session('pays') : null;
+        if ($p === 'ma' || $p === 'fr') {
+            return $p === 'ma';
+        }
+        if (request()->routeIs('maroc', 'seo.*maroc*') || app()->getLocale() === 'ar') {
+            return true;
+        }
+
+        return Geo::isMorocco(request()->ip());
+    }
+
     /** @return list<array{href:string,label:string,rtl:bool}> */
     public static function links(): array
     {

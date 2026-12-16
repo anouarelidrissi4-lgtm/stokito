@@ -1,7 +1,8 @@
 @php
     $locale = app()->getLocale();
     $rtl = $locale === 'ar';
-    $guide = $rtl ? '/docs/guide-stokito-ar.pdf' : '/docs/guide-stokito-fr.pdf';
+    $ma = \App\Support\Guides::visitorMorocco();   // Morocco or France version of the page (2026-12-16)
+    $guide = $rtl ? '/docs/guide-stokito-ar.pdf' : ($ma ? '/docs/guide-stokito-fr.pdf' : \App\Support\Guides::FRANCE);
     $wa = 'https://wa.me/212676035777';
     $faqs = [
         ['Stokito fonctionne-t-il sur téléphone ?', "Oui. Stokito s'ouvre dans le navigateur de votre ordinateur, de votre tablette ou de votre téléphone. Il n'y a rien à installer."],
@@ -16,6 +17,15 @@
         ['Combien coûte Stokito ?', 'Le plan Free est gratuit : devis, bons de livraison, stock, caisse et 5 factures par mois. Le plan Pro ajoute les factures illimitées et le module Personnel : 99 € par an (999 DH au Maroc). Le plan Premium ajoute le Copilot IA, le scanner IA et l’impression des chèques : 149 € par an (1 499 DH au Maroc).'],
         ['Comment obtenir un compte ?', 'Cliquez sur « Créer un compte gratuit », choisissez votre pays et votre espace est prêt. C’est gratuit, sans carte bancaire. Si vous voulez, nous vous aidons à importer vos produits sur WhatsApp.'],
     ];
+    if (! $ma) {
+        $faqs = array_map(fn ($f) => [$f[0], strtr($f[1], [
+            'Oui, selon votre pays : SIRET, N° TVA et RCS en France ; ICE, IF, RC, Taxe professionnelle et CNSS au Maroc.' => 'Oui : SIRET, N° TVA et RCS.',
+            'écrivez en français, en arabe ou en darija' => 'écrivez en français',
+            ' (999 DH au Maroc)' => '', ' (1 499 DH au Maroc)' => '',
+            ', le scanner IA et l’impression des chèques' => ' et le scanner IA',
+            'nous vous aidons à importer vos produits sur WhatsApp' => 'nous vous aidons à importer vos produits par email',
+        ])], $faqs);
+    }
     $screens = [
         ['dashboard', 'Tableau de bord'], ['devis_form', 'Devis'], ['factures', 'Factures'], ['inventaire', 'Inventaire'], ['products', 'Produits'],
     ];
@@ -164,11 +174,13 @@
                 <button @click="open = !open" type="button" class="h-9 px-2.5 border border-white/20 text-xs font-medium text-white/80 hover:bg-white/10 rounded-lg">{{ strtoupper($locale) }}</button>
                 <div x-show="open" @click.outside="open = false" x-cloak class="absolute {{ $rtl ? 'left-0' : 'right-0' }} mt-2 w-36 bg-white text-zinc-900 border border-zinc-200 text-sm rounded-lg">
                     <a href="{{ route('locale.switch', 'fr') }}" class="block px-3 py-2 hover:bg-zinc-100">Français</a>
+                    @if ($ma)
                     <a href="{{ route('locale.switch', 'ar') }}" class="block px-3 py-2 hover:bg-zinc-100">العربية</a>
                     <a href="{{ route('locale.switch', 'en') }}" class="block px-3 py-2 hover:bg-zinc-100">English</a>
+                    @endif
                 </div>
             </div>
-            <a href="{{ $wa }}" target="_blank" rel="noopener" class="hidden sm:flex h-9 px-3 items-center gap-1.5 border border-white/20 text-sm font-semibold hover:border-[#25d366] hover:text-[#25d366] rounded-lg">{!! $waIcon !!} <span class="hidden 2xl:inline">WhatsApp</span></a>
+            @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="hidden sm:flex h-9 px-3 items-center gap-1.5 border border-white/20 text-sm font-semibold hover:border-[#25d366] hover:text-[#25d366] rounded-lg">{!! $waIcon !!} <span class="hidden 2xl:inline">WhatsApp</span></a>@endif
             @guest<a href="{{ route('login') }}" class="flex h-9 px-2.5 sm:px-3 items-center whitespace-nowrap border border-white/20 text-sm font-medium hover:bg-white/10 rounded-lg">{{ __('Se connecter') }}</a>@endguest
             <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="{{ auth()->check() ? 'flex' : 'hidden sm:flex' }} h-9 px-3 sm:px-4 items-center whitespace-nowrap bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633] rounded-lg">@auth<span class="sm:hidden">{{ __('Mon espace') }}</span><span class="hidden sm:inline">{{ __('Tableau de bord') }}</span>@else{{ __('Créer un compte gratuit') }}@endauth</a>
             <button type="button" @click="menu = !menu" class="xl:hidden p-2 border border-white/20 rounded-lg" aria-label="Menu">
@@ -189,13 +201,13 @@
         <a href="{{ route('blog.index') }}" class="block py-2.5 border-b border-white/10">{{ __('Blog') }}</a>
         @guest<a href="{{ route('register') }}" class="mt-3 flex h-12 items-center justify-center rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold">{{ __('Créer un compte gratuit') }}</a>@endguest
         <div class="grid grid-cols-2 gap-2 pt-3 font-sans text-sm">
-            <a href="{{ $wa }}" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-1.5 border border-white/20 rounded-lg">{!! $waIcon !!} WhatsApp</a>
+            @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="flex h-11 items-center justify-center gap-1.5 border border-white/20 rounded-lg">{!! $waIcon !!} WhatsApp</a>@endif
             <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="flex h-11 items-center justify-center rounded-lg bg-white text-zinc-900 font-semibold">{{ auth()->check() ? __('Tableau de bord') : __('Se connecter') }}</a>
         </div>
     </div>
 </header>
 
-<a href="{{ $wa }}" target="_blank" rel="noopener" aria-label="WhatsApp" class="fixed bottom-5 {{ $rtl ? 'left-5' : 'right-5' }} z-40 h-14 w-14 grid place-items-center bg-[#25d366] text-white border border-zinc-200 shadow-md shadow-zinc-900/5 rounded-lg"><span class="[&>svg]:h-7 [&>svg]:w-7">{!! $waIcon !!}</span></a>
+@if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" aria-label="WhatsApp" class="fixed bottom-5 {{ $rtl ? 'left-5' : 'right-5' }} z-40 h-14 w-14 grid place-items-center bg-[#25d366] text-white border border-zinc-200 shadow-md shadow-zinc-900/5 rounded-lg"><span class="[&>svg]:h-7 [&>svg]:w-7">{!! $waIcon !!}</span></a>@endif
 
 {{-- ============ HERO: slider (2026-11-25, after the user's reference: dark band, big title, product visual in brand rings, timed tabs) ============ --}}
 @php
@@ -479,19 +491,21 @@
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p class="text-xs font-semibold text-amber-300">{{ __('Conformité') }}</p>
-                    <h3 class="mt-1 ind-h text-xl">{{ __('Fait pour les règles de la France et du Maroc') }}</h3>
+                    <h3 class="mt-1 ind-h text-xl">{{ $ma ? __('Fait pour les règles de la France et du Maroc') : __('Fait pour les règles de la France') }}</h3>
                 </div>
+                @if ($ma)
                 <div class="flex" role="tablist">
                     <button type="button" role="tab" @click="c = 'fr'" :aria-selected="c === 'fr'" class="ind-h px-4 py-1.5 border border-amber-300 -me-0.5 rounded-lg" :class="c === 'fr' ? 'bg-[#ffcc00] text-zinc-900' : 'text-amber-300 hover:bg-zinc-800'">{{ __('France') }}</button>
                     <button type="button" role="tab" @click="c = 'ma'" :aria-selected="c === 'ma'" class="ind-h px-4 py-1.5 border border-amber-300 rounded-lg" :class="c === 'ma' ? 'bg-[#ffcc00] text-zinc-900' : 'text-amber-300 hover:bg-zinc-800'">{{ __('Maroc') }}</button>
                 </div>
+                @endif
             </div>
-            @foreach ([
+            @foreach (collect([
                 'fr' => [__('SIRET, N° TVA intracommunautaire et RCS sur vos documents, SIRET ou N° TVA du client, TVA à 20 % réglable, montants et montant en lettres en euros, conditions de paiement en pied de facture.'),
                          ['SIRET', 'N° TVA', 'RCS', 'TVA 20 %', 'EUR', __('Montant en lettres'), __('Avec ou sans en-tête')]],
                 'ma' => [__('ICE, IF, RC, Taxe professionnelle et CNSS sur vos documents, ICE du client, TVA par défaut réglable, montant en lettres en dirhams, conditions de paiement en pied de facture.'),
                          ['ICE', 'IF', 'RC', 'TP', 'CNSS', 'TVA 20 %', 'MAD', __('Montant en lettres'), __('Avec ou sans en-tête')]],
-            ] as $code => [$txt, $chips])
+            ])->only($ma ? ['fr', 'ma'] : ['fr'])->all() as $code => [$txt, $chips])
                 <div x-show="c === '{{ $code }}'" @if ($code !== 'fr') x-cloak @endif class="mt-5 grid md:grid-cols-2 gap-6 items-center">
                     <p class="text-sm text-zinc-300">{{ $txt }}</p>
                     <div class="flex flex-wrap gap-2" dir="ltr">
@@ -571,7 +585,7 @@
             <p class="mt-5 text-zinc-700">{{ __('Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit le fournisseur, la date, le numéro et chaque ligne, puis retrouve vos produits. Vous vérifiez, vous enregistrez : à la réception, le stock monte tout seul.') }}</p>
             <ul class="mt-6 space-y-2.5 text-sm">
                 @foreach ([
-                    __('Fournisseur reconnu par son SIRET, son ICE ou son nom'),
+                    ($ma ? __('Fournisseur reconnu par son SIRET, son ICE ou son nom') : __('Fournisseur reconnu par son SIRET ou son nom')),
                     __('Produits retrouvés par référence, code-barres ou désignation'),
                     __('Produit inconnu : créé en un clic, déjà prérempli'),
                     __('Rien n’est enregistré sans votre validation'),
@@ -642,7 +656,7 @@
         <div class="lg:col-span-5">
             <p class="text-sm text-zinc-500">{{ __('Copilot IA') }}</p>
             <h2 class="mt-3 ind-h text-3xl sm:text-4xl leading-tight">{{ __('Demandez. Le Copilot prépare, vous validez.') }}</h2>
-            <p class="mt-5 text-zinc-700">{{ __('Écrivez en français, en arabe ou en darija. Le Copilot répond avec vos propres chiffres et prépare vos documents à partir de vos clients et de votre catalogue.') }}</p>
+            <p class="mt-5 text-zinc-700">{{ $ma ? __('Écrivez en français, en arabe ou en darija. Le Copilot répond avec vos propres chiffres et prépare vos documents à partir de vos clients et de votre catalogue.') : __('Écrivez en français. Le Copilot répond avec vos propres chiffres et prépare vos documents à partir de vos clients et de votre catalogue.') }}</p>
             <ul class="mt-6 space-y-2.5 text-sm">
                 @foreach ([
                     __('Devis, factures, bons de livraison et bons de commande préparés en une phrase'),
@@ -661,7 +675,7 @@
             <div class="max-w-xl ms-auto border border-zinc-200 bg-white shadow-2xl shadow-zinc-900/10 rounded-xl">
                 <div class="flex items-center gap-3 px-4 py-3 bg-zinc-900 text-white">
                     <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>
-                    <div><div class="ind-h text-lg leading-none">Copilot Stokito</div><div class="ind-mono text-[10px] text-zinc-400">FR · العربية · darija</div></div>
+                    <div><div class="ind-h text-lg leading-none">Copilot Stokito</div><div class="ind-mono text-[10px] text-zinc-400">{{ $ma ? 'FR · العربية · darija' : 'FR' }}</div></div>
                 </div>
                 <div class="p-4 space-y-3 text-[13.5px]" dir="ltr">
                     <div class="sc-row flex justify-end" style="--i: 0"><div class="max-w-[85%] bg-zinc-900 text-white px-3 py-2">Devis pour Bâti Plus : 50 fer rond Ø10</div></div>
@@ -673,15 +687,15 @@
                             <span class="mt-2 inline-block border border-zinc-200 bg-[#ffcc00] px-2.5 py-1 text-[12px] font-bold rounded-lg">Ouvrir le devis pré-rempli →</span>
                         </div>
                     </div>
-                    <div class="sc-row flex justify-end" style="--i: 4"><div class="max-w-[85%] bg-zinc-900 text-white px-3 py-2">chhal bi3t had chhar?</div></div>
+                    <div class="sc-row flex justify-end" style="--i: 4"><div class="max-w-[85%] bg-zinc-900 text-white px-3 py-2">{{ $ma ? 'chhal bi3t had chhar?' : 'Combien j’ai vendu ce mois-ci ?' }}</div></div>
                     <div class="sc-row" style="--i: 6">
                         <div class="max-w-[90%] border border-zinc-200 bg-zinc-50 px-3 py-2.5 rounded-lg">
-                            Had chhar bi3ti <b>18 420,60 € TTC</b>: 15 210,00 b les factures o 3 210,60 f la caisse. Top produit: Fer rond Ø10.
+                            @if ($ma)Had chhar bi3ti <b>18 420,60 € TTC</b>: 15 210,00 b les factures o 3 210,60 f la caisse. Top produit: Fer rond Ø10.@else Ce mois-ci, vous avez vendu <b>18 420,60 € TTC</b> : 15 210,00 en factures et 3 210,60 en caisse. Top produit : Fer rond Ø10.@endif
                         </div>
                     </div>
                 </div>
                 <div class="border-t border-zinc-200 p-2.5 flex gap-2">
-                    <div class="flex-1 border border-zinc-200 px-3 py-2 text-[13px] text-zinc-400 rounded-lg">Ex. : Facture pour Café Central, 20 chaises à 175 DH HT</div>
+                    <div class="flex-1 border border-zinc-200 px-3 py-2 text-[13px] text-zinc-400 rounded-lg">Ex. : Facture pour Café Central, 20 chaises à {{ $ma ? '175 DH' : '175 €' }} HT</div>
                     <span class="ind-h border border-zinc-200 bg-[#ffcc00] px-3 py-2 text-sm rounded-lg">Envoyer</span>
                 </div>
             </div>
@@ -700,6 +714,9 @@
         ['code' => 'ع', 'href' => '/docs/guide-stokito-ar.pdf', 'name' => 'العربية', 'meta' => 'PDF · 65 صفحة', 'cover' => 'دليل الاستخدام', 'dir' => 'rtl'],
         ['code' => 'EN', 'href' => '/docs/guide-stokito-en.pdf', 'name' => 'English', 'meta' => 'PDF · 65 pages', 'cover' => 'User guide', 'dir' => 'ltr'],
     ];
+    if (! $ma) {
+        $guides = [['code' => 'FR', 'href' => \App\Support\Guides::FRANCE, 'name' => 'Français', 'meta' => 'PDF · 66 pages', 'cover' => "Guide d'utilisation", 'dir' => 'ltr']];
+    }
 @endphp
 <section id="guide" class="py-20 sm:py-24 scroll-mt-20 bg-white border-y border-zinc-200 overflow-hidden">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-14 items-center">
@@ -783,6 +800,11 @@
         'pro' => ['Pro', __('Pour facturer sans limite'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('Module Personnel (pointage, avances, paie)'), true], [__('Copilot IA et scanner'), false], [__('Écrire et imprimer des chèques'), false]]],
         'premium' => ['Premium', __('Avec l’intelligence artificielle'), [[__('Devis, bons de livraison, stock et caisse'), true], [__('Factures illimitées'), true], [__('Module Personnel (pointage, avances, paie)'), true], [__('Copilot IA et scanner illimités'), true], [__('Écrire et imprimer des chèques'), true]]],
     ];
+    if (! $ma) {
+        foreach ($tiers as $k => $t) {
+            $tiers[$k][2] = array_values(array_filter($t[2], fn ($f) => ! str_contains($f[0], 'imprimer des chèques')));
+        }
+    }
 @endphp
 <section id="tarifs" class="py-20 sm:py-24 scroll-mt-20 bg-white border-y border-zinc-200" x-data="{ period: 'annee' }">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
@@ -803,7 +825,7 @@
                         @else
                             <p><span class="text-4xl font-extrabold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] bg-clip-text text-transparent' : 'text-zinc-900' }}" x-text="@js($eur($key, 'annee'))"></span>
                                <span class="text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}" x-text="@js(__('/ an'))"></span></p>
-                            <p class="mt-1 text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}">{{ __('ou') }} <span x-text="@js($dh($key, 'annee'))"></span> {{ __('au Maroc') }}</p>
+                            @if ($ma)<p class="mt-1 text-sm {{ $top ? 'text-zinc-400' : 'text-zinc-500' }}">{{ __('ou') }} <span x-text="@js($dh($key, 'annee'))"></span> {{ __('au Maroc') }}</p>@endif
                         @endif
                     </div>
                     @if ($top)<div class="mt-5 h-px bg-gradient-to-r from-transparent via-[#d4af37]/60 to-transparent"></div>@endif
@@ -855,7 +877,7 @@
         <div class="flex flex-col gap-3">
             <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900 justify-center">{{ __('Créer un compte gratuit') }}</a>
             <a href="{{ route('demo.login') }}" class="ind-btn bg-white text-zinc-900 justify-center">{{ __('Tester la démo') }}</a>
-            <a href="{{ $wa }}" target="_blank" rel="noopener" class="ind-btn bg-[#25d366] text-zinc-900 justify-center">{!! $waIcon !!} {{ __('Nous écrire sur WhatsApp') }}</a>
+            @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="ind-btn bg-[#25d366] text-zinc-900 justify-center">{!! $waIcon !!} {{ __('Nous écrire sur WhatsApp') }}</a>@endif
         </div>
     </div>
 </section>

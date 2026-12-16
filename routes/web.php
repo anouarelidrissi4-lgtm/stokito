@@ -209,10 +209,16 @@ Route::get('blog-sitemap.xml', $sitemapXml)->name('sitemap.blog');
 
 // /fr: French interface, then the home page (2026-12-16)
 Route::get('fr', function () {
-    session(['locale' => 'fr']);
+    session(['locale' => 'fr', 'pays' => 'fr']);
 
     return redirect('/');
 })->name('locale.fr');
+
+Route::get('ma', function () {
+    session(['pays' => 'ma']);
+
+    return redirect('/');
+})->name('pays.ma');
 
 Route::get('locale/{locale}', function (string $locale) {
     if (in_array($locale, \App\Http\Middleware\SetLocale::SUPPORTED)) {
