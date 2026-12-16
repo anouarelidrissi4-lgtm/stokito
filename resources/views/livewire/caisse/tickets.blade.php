@@ -26,7 +26,7 @@
                     <tr wire:key="t{{ $t->id }}" class="{{ $t->isAnnulation() ? 'bg-[#fde3e3]/50' : '' }}">
                         <td class="px-3 py-2.5 ind-mono">{{ $t->numero }}
                             @if ($t->isAnnulation())<span class="block text-[10px] text-[#b42318] font-semibold">ANNULATION</span>@elseif ($t->annulation)<span class="block text-[10px] text-[#b42318]">annulé ({{ $t->annulation->numero }})</span>@endif</td>
-                        <td class="px-3 py-2.5 ind-mono">{{ $t->created_at->format('d/m H:i') }}<span class="block text-[10px] text-zinc-400">{{ $t->user_name }}</span></td>
+                        <td class="px-3 py-2.5 ind-mono">{{ $t->created_at->format('d/m H:i') }}<span class="block text-[10px] text-zinc-400">{{ $t->user_name }}</span>@if ($t->offline_at)<span class="mt-0.5 inline-block rounded px-1.5 text-[10px] font-semibold text-zinc-700" style="background:#fff4c2" title="Vente faite sans internet, enregistrée à la synchronisation">Hors ligne · vendu {{ \Illuminate\Support\Carbon::parse($t->offline_at)->format('d/m H:i') }}</span>@endif</td>
                         <td class="px-3 py-2.5">{{ $t->client_name ?: 'Client comptoir' }}</td>
                         <td class="px-3 py-2.5 text-xs">{{ $t->paiements->map(fn ($p) => (\App\Support\Caisse::MODES[$p->mode] ?? $p->mode))->unique()->join(', ') }}</td>
                         <td class="px-3 py-2.5 text-end ind-mono font-semibold {{ (float) $t->total_ttc < 0 ? 'text-[#b42318]' : '' }}">{{ $money($t->total_ttc) }}</td>

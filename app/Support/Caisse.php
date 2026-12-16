@@ -156,7 +156,7 @@ class Caisse
      *
      * @throws CaisseException
      */
-    public static function encaisser(array $cart, array $tendered, ?Client $client = null): CaisseTicket
+    public static function encaisser(array $cart, array $tendered, ?Client $client = null, array $extra = []): CaisseTicket
     {
         $cart = array_values(array_filter($cart, fn ($l) => (float) ($l['quantity'] ?? 0) != 0.0));
         if (! $cart) {
@@ -187,7 +187,7 @@ class Caisse
         }
         $net = array_filter($net, fn ($v) => $v > 0);
 
-        return self::createTicket('vente', $c, $net, $client, $cash, max(0, $rendu));
+        return self::createTicket('vente', $c, $net, $client, $cash, max(0, $rendu), null, $extra);
     }
 
     /** Cancels a sale with a negative ticket (stock and payments are reversed). @throws CaisseException */
@@ -224,9 +224,9 @@ class Caisse
         });
     }
 
-    protected static function createTicket(string $type, array $c, array $pay, ?Client $client, float $recu, float $rendu, ?CaisseTicket $annule = null): CaisseTicket
+    protected static function createTicket(string $type, array $c, array $pay, ?Client $client, float $recu, float $rendu, ?CaisseTicket $annule = null, array $extra = []): CaisseTicket
     {
-        return DB::transaction(function () use ($type, $c, $pay, $client, $recu, $rendu, $annule) {
+        return DB::transaction(function () use ($type, $c, $pay, $client, $recu, $rendu, $annule, $extra) {
             $last = CaisseTicket::orderByDesc('sequence')->lockForUpdate()->first();
             $seq = ($last->sequence ?? 0) + 1;
             $now = now()->startOfSecond();
@@ -239,7 +239,7 @@ class Caisse
                 'total_ht' => $c['total_ht'], 'total_tva' => $c['total_tva'], 'total_ttc' => $c['total_ttc'],
                 'montant_recu' => $recu, 'rendu' => $rendu, 'tva_detail' => $c['tva_detail'],
                 'prev_hash' => $last->hash ?? self::GENESIS, 'created_at' => $now, 'updated_at' => $now,
-            ]);
+            ] + array_intersect_key($extra, array_flip(['offline_uuid', 'offline_at']))); // sale made without internet (CaisseHorsLigne)
             $lignes = collect($c['lignes'])->map(fn ($l) => new CaisseTicketLigne([
                 'product_id' => $l['product_id'] ?? null, 'reference' => $l['reference'] ?? null, 'designation' => mb_substr((string) $l['designation'], 0, 255),
                 'quantity' => $l['quantity'], 'prix_unitaire_ttc' => $l['prix_unitaire_ttc'], 'remise_pct' => $l['remise_pct'],

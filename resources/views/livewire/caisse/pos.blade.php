@@ -9,12 +9,43 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="ind-h text-3xl sm:text-4xl leading-none">Caisse</h1>
         <div class="flex gap-2 text-sm font-semibold">
+            <a href="{{ route('caisse.offline') }}" class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Mode hors ligne<span id="stk-hl-count" hidden class="rounded-full px-1.5 text-xs font-bold" style="background:#ffcc00;margin-inline-start:6px"></span></a>
             <a href="{{ route('caisse.tickets') }}" wire:navigate class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Tickets</a>
             @if (auth()->user()->hasPermission('caisse_cloturer'))
                 <a href="{{ route('caisse.clotures') }}" wire:navigate class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Clôtures (Z)</a>
             @endif
         </div>
     </div>
+
+    {{-- caisse hors ligne (2026-12-16): offer it when the connection drops; keep its page + catalogue ready on this device --}}
+    <div wire:offline class="mb-4 rounded-xl border border-red-200 bg-red-50 text-red-800 px-4 py-3 text-sm font-medium flex flex-wrap items-center gap-3">
+        <span class="flex-1">Pas de connexion : cette caisse ne peut pas enregistrer de vente.</span>
+        <a href="{{ route('caisse.offline') }}" class="ind-h bg-zinc-900 text-white px-4 py-2 rounded-lg">Passer en caisse hors ligne</a>
+    </div>
+    <script>
+        (function () {
+            var K = @json(\App\Support\CaisseHorsLigne::key());
+            var q = [];
+            try { q = JSON.parse(localStorage.getItem('stk_hl_q_' + K)) || []; } catch (e) {}
+            var n = q.filter(function (t) { return t.status !== 'ok'; }).length, b = document.getElementById('stk-hl-count');
+            if (b && n) { b.textContent = n; b.hidden = false; }
+            if (!navigator.onLine) return;
+            var c = null;
+            try { c = JSON.parse(localStorage.getItem('stk_hl_cat_' + K)); } catch (e) {}
+            var fresh = c && Date.now() - new Date(c.at).getTime() < 600000, page = @json(route('caisse.offline', [], false));
+            if ('caches' in window) caches.open('stokito-offline-v2').then(function (cache) {
+                return cache.match(page).then(function (hit) {
+                    if (hit && fresh) return;
+                    return fetch(page, { credentials: 'same-origin' }).then(function (r) { if (r.ok && !r.redirected) return cache.put(page, r); });
+                });
+            }).catch(function () {});
+            if (fresh) return;
+            fetch(@json(route('caisse.offline.catalogue')), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { if (j && j.key === K) localStorage.setItem('stk_hl_cat_' + K, JSON.stringify(j)); })
+                .catch(function () {});
+        })();
+    </script>
 
     @if ($last)
         <div class="mb-4 border border-zinc-200 bg-[#dff3e6] p-4 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl">

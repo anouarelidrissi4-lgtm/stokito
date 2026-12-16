@@ -600,6 +600,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('scanner-ia', \App\Livewire\CommandeFournisseurs\Form::class)->name('scanner.facture');
     // Caisse / point of sale (2026-11-25)
     Route::get('caisse', \App\Livewire\Caisse\Pos::class)->name('caisse.pos');
+    // caisse hors ligne (2026-12-16): page kept by the service worker, its catalogue and the sync of the sales made without internet
+    Route::get('caisse/hors-ligne', [\App\Http\Controllers\CaisseHorsLigneController::class, 'page'])->name('caisse.offline');
+    Route::get('caisse/hors-ligne/catalogue', [\App\Http\Controllers\CaisseHorsLigneController::class, 'catalogue'])->name('caisse.offline.catalogue');
+    Route::post('caisse/hors-ligne/sync', [\App\Http\Controllers\CaisseHorsLigneController::class, 'sync'])->middleware('throttle:30,1')->name('caisse.offline.sync');
     Route::get('caisse/tickets', \App\Livewire\Caisse\Tickets::class)->name('caisse.tickets');
     Route::get('caisse/clotures', \App\Livewire\Caisse\Clotures::class)->name('caisse.clotures');
     Route::get('caisse/tickets/{id}/imprimer', function (int $id) {
