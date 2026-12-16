@@ -110,7 +110,8 @@ class CheckoutTest extends TestCase
         $u = $this->companyUser('FR');
         $u->project->forceFill(['plan' => 'free', 'plan_ends_at' => null, 'plan_trial' => false])->save();
 
-        $this->get('/abonnement')->assertSee('payer?plan', false)->assertSee('ou payer par virement', false);   // URL is JSON-escaped inside x-bind
+        $this->get('/abonnement')->assertSee('payer?plan', false)->assertDontSee('ou payer par virement', false)->assertDontSee('souhaite%20passer%20au%20plan', false)
+            ->assertDontSee('Par virement ?', false);   // URL is JSON-escaped inside x-bind; outside Morocco only the online payment button is shown (2026-12-16)
         $page = Livewire::test(Checkout::class)->call('choose', 'premium', 'annee')->assertSee('149,00');
         $page->call('createOrder');
         $payment = SubscriptionPayment::first();

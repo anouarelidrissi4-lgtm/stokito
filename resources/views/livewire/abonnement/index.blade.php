@@ -98,10 +98,13 @@
                                class="flex h-12 items-center justify-center gap-2 rounded-lg text-sm font-bold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
                                 {{ $renew ? 'Renouveler' : 'Choisir' }} {{ $L[$p] }}
                             </a>
+                            {{-- outside Morocco the card payment is the only button: no WhatsApp transfer link (owner, 2026-12-16) --}}
+                            @if ($ma)
                             <a :href="@js($wa($p, 'annee'))" target="_blank" rel="noopener"
                                class="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium underline {{ $top ? 'text-zinc-400 hover:text-white' : 'text-zinc-500 hover:text-zinc-900' }}">
                                 <x-sp-icon name="whatsapp" class="w-3.5 h-3.5" /> ou payer par virement
                             </a>
+                            @endif
                         @else
                         <a :href="@js($wa($p, 'annee'))" target="_blank" rel="noopener"
                            class="flex h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold {{ $top ? 'bg-gradient-to-r from-[#f6e27a] via-[#d4af37] to-[#b8862b] text-zinc-900 font-bold shadow-lg hover:brightness-110' : 'bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]' }}">
@@ -128,7 +131,7 @@
             @if (filled($bank['holder']))<dt class="text-zinc-500">Titulaire</dt><dd class="font-semibold text-zinc-900">{{ $bank['holder'] }}</dd>@endif
             <dt class="text-zinc-500">RIB</dt><dd class="font-mono font-semibold text-zinc-900 break-all select-all">{{ $bank['rib'] }}</dd>
         </dl>
-        @else
+        @elseif (! $online || $ma)
         <p><strong class="text-zinc-900">{{ $online ? 'Par virement ?' : 'Comment payer ?' }}</strong> Cliquez sur « {{ $online ? 'ou payer par virement' : 'Choisir' }} » : votre demande part sur WhatsApp. Nous vous envoyons les coordonnées pour payer par virement ou versement bancaire, et votre plan est activé dès réception du paiement.</p>
         @endif
         @if ($online)<p class="mt-2"><strong class="text-zinc-900">En ligne.</strong> « Choisir » ouvre le paiement par PayPal ou carte bancaire (montant en euros) : le plan est activé dès que PayPal confirme.</p>@endif
