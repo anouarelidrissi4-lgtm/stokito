@@ -168,7 +168,7 @@
             </div>
         </div>
 
-        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>.</p>
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}" class="{{ $a }}">durée de conservation des factures</a>.</p>
 
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">

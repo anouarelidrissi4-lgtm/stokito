@@ -158,7 +158,7 @@
         <h2 id="electronique">Artisans et facture électronique</h2>
         <p>Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les TPE, PME et micro-entreprises devront aussi émettre celles destinées aux professionnels, via une <strong>plateforme agréée</strong>. Stokito crée vos factures au format <a href="{{ $factur }}">Factur-X</a> mais n’est pas lui-même une plateforme agréée.</p>
 
-        <p>Pour approfondir : <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a>, <a href="{{ route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros') }}">retard de paiement : pénalités et indemnité de 40 €</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a>.</p>
+        <p>Pour approfondir : <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a>, <a href="{{ route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros') }}">retard de paiement : pénalités et indemnité de 40 €</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}">durée de conservation des factures</a>.</p>
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

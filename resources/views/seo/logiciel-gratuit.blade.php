@@ -176,7 +176,7 @@
             </div>
         </div>
 
-        <p>Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}">rupture de stock : causes et solutions</a>, <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a> et <a href="{{ route('blog.show', 'marge-marque-coefficient-prix-de-vente') }}">taux de marge, taux de marque et coefficient</a>.</p>
+        <p>Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}">rupture de stock : causes et solutions</a>, <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a> et <a href="{{ route('blog.show', 'marge-marque-coefficient-prix-de-vente') }}">taux de marge, taux de marque et coefficient</a>. Voir aussi : <a href="{{ route('blog.show', 'rotation-des-stocks-formule-calcul') }}">taux de rotation des stocks</a> et <a href="{{ route('blog.show', 'stock-dormant-surstock-comment-reduire') }}">stock dormant et surstock</a>.</p>
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

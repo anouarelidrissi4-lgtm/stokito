@@ -152,7 +152,7 @@
             </div>
         </div>
 
-        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}" class="{{ $a }}">rupture de stock : causes et solutions</a> et <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}" class="{{ $a }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a>.</p>
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'rupture-de-stock-causes-solutions') }}" class="{{ $a }}">rupture de stock : causes et solutions</a> et <a href="{{ route('blog.show', 'gestion-de-stock-quincaillerie-btp') }}" class="{{ $a }}">gestion de stock d’une quincaillerie ou d’un négoce BTP</a>. Voir aussi : <a href="{{ route('blog.show', 'rotation-des-stocks-formule-calcul') }}" class="{{ $a }}">taux de rotation des stocks</a> et <a href="{{ route('blog.show', 'stock-dormant-surstock-comment-reduire') }}" class="{{ $a }}">stock dormant et surstock</a>.</p>
 
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le logiciel d’inventaire</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">

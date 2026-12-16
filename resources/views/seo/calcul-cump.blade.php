@@ -274,6 +274,8 @@ if (typeof module !== 'undefined') module.exports = stkCump;
         <p class="mb-5">Stokito suit en revanche les entrées et les sorties : le stock monte à la réception d’un <a href="{{ route('seo.bon-de-commande') }}" class="{{ $a }}">bon de commande</a> et baisse à la livraison. Voir aussi l’<a href="{{ route('seo.inventaire') }}" class="{{ $a }}">inventaire de stock</a>, le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge</a>, le <a href="{{ route('seo.stock-securite') }}" class="{{ $a }}">stock de sécurité</a> et le <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $a }}">logiciel de gestion de stock gratuit</a>.</p>
         <p class="mb-5"><a href="{{ route('register') }}" class="inline-flex items-center h-12 px-6 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold hover:bg-[#ffd633]">Créer mon compte gratuit</a></p>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'rotation-des-stocks-formule-calcul') }}" class="{{ $a }}">taux de rotation des stocks</a> et <a href="{{ route('blog.show', 'stock-dormant-surstock-comment-reduire') }}" class="{{ $a }}">stock dormant et surstock</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le CUMP</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])
