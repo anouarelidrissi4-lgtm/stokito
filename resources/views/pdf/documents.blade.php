@@ -6,6 +6,7 @@
 </head>
 <body>
 @include('pdf._footer')
+@include('pdf._watermark', $docs[0] ?? [])
 @foreach ($docs as $doc)
     <div @if (! $loop->last) style="page-break-after: always;" @endif>
         @include('pdf._body', $doc)

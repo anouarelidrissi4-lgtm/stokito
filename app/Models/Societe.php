@@ -126,6 +126,77 @@ class Societe extends Model
     }
 
     /**
+     * Faint copy of the logo for the PDF watermark (2026-12-16): transparent PNG at about 9 % strength, cached 30 days.
+     * Logos without transparency lose their white background. null when there is no logo or it cannot be read (SVG).
+     */
+    public function watermarkDataUri(float $strength = 0.09): ?string
+    {
+        if (! $this->logo_path || ! Storage::disk('public')->exists($this->logo_path) || ! function_exists('imagecreatefromstring')) {
+            return null;
+        }
+        $disk = Storage::disk('public');
+        $key = 'wm1:'.md5($this->logo_path.'|'.$disk->lastModified($this->logo_path).'|'.$strength);
+        $uri = \Illuminate\Support\Facades\Cache::remember($key, 60 * 60 * 24 * 30, function () use ($disk, $strength) {
+            $src = @imagecreatefromstring($disk->get($this->logo_path));
+            if (! $src) {
+                return '';
+            }
+            if (! imageistruecolor($src)) {   // palette image (GIF, 8-bit PNG) -> truecolor with alpha
+                $tc = imagecreatetruecolor(imagesx($src), imagesy($src));
+                imagealphablending($tc, false);
+                imagesavealpha($tc, true);
+                imagefill($tc, 0, 0, imagecolorallocatealpha($tc, 0, 0, 0, 127));
+                imagealphablending($tc, true);
+                imagecopy($tc, $src, 0, 0, 0, 0, imagesx($src), imagesy($src));
+                imagedestroy($src);
+                $src = $tc;
+            }
+            $w = imagesx($src);
+            $h = imagesy($src);
+            if ($w > 700) {
+                $nh = max(1, (int) round($h * 700 / $w));
+                $r = imagecreatetruecolor(700, $nh);
+                imagealphablending($r, false);
+                imagesavealpha($r, true);
+                imagefill($r, 0, 0, imagecolorallocatealpha($r, 0, 0, 0, 127));
+                imagecopyresampled($r, $src, 0, 0, 0, 0, 700, $nh, $w, $h);
+                imagedestroy($src);
+                $src = $r;
+                $w = 700;
+                $h = $nh;
+            }
+            $transparent = (((imagecolorat($src, 0, 0) >> 24) & 127) > 20);   // corner pixel already transparent
+            $out = imagecreatetruecolor($w, $h);
+            imagealphablending($out, false);
+            imagesavealpha($out, true);
+            imagefill($out, 0, 0, imagecolorallocatealpha($out, 0, 0, 0, 127));
+            for ($y = 0; $y < $h; $y++) {
+                for ($x = 0; $x < $w; $x++) {
+                    $c = imagecolorat($src, $x, $y);
+                    $a = ($c >> 24) & 127;
+                    $rr = ($c >> 16) & 255;
+                    $gg = ($c >> 8) & 255;
+                    $bb = $c & 255;
+                    $op = $transparent ? 1 - $a / 127 : (1 - min($rr, $gg, $bb) / 255) * (1 - $a / 127);
+                    $al = 127 - (int) round(min(1, $op) * $strength * 127);
+                    if ($al < 127) {
+                        imagesetpixel($out, $x, $y, ($al << 24) | ($rr << 16) | ($gg << 8) | $bb);
+                    }
+                }
+            }
+            ob_start();
+            imagepng($out, null, 6);
+            $png = ob_get_clean();
+            imagedestroy($src);
+            imagedestroy($out);
+
+            return 'data:image/png;base64,'.base64_encode($png);
+        });
+
+        return $uri ?: null;
+    }
+
+    /**
      * Sidebar sections/items, with this company's Menu lateral customizations
      * (if any) merged over the App\Support\MenuItems catalog defaults.
      */

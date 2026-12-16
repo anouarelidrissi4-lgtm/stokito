@@ -34,10 +34,12 @@
     table.items tr.t td.r { font-weight: bold; }
     table.items tr.g td.l, table.items tr.g td.r { background: {{ $pc['accent'] }}; color: {{ $pc['on'] }}; font-size: 11.5px; }
     .rib { margin: 0 0 4px; font-size: 10px; }
-    .words { margin-top: 14px; font-size: 11px; }
+    .words { margin-top: 22px; font-size: 11px; }
     .words b { font-weight: bold; }
     .small { margin-top: 8px; font-size: 9.5px; color: #333; }
     .sign { width: 230px; height: 105px; border: 1px dashed #a1a1aa; vertical-align: top; text-align: center; padding-top: 6px; font-size: 9px; color: #555; }
+    .wm { position: fixed; left: -75px; bottom: -4px; width: 440px; }
+    .wm img { width: 440px; }
     .footer { position: fixed; bottom: -76px; left: 0; right: 0; text-align: center; font-size: 8.5px; color: #111; border-top: 2px solid {{ $pc['accent'] }}; padding-top: 5px; }
     .footer p { margin: 1px 0; }
     .footer .l1 { font-weight: bold; font-size: 9px; }

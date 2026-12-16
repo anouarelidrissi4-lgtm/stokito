@@ -169,9 +169,9 @@
                 : [['rate' => $totals['tva_rate'] ?? 0, 'base' => $totals['ht'], 'tva' => round($totals['ttc'] - $totals['ht'], 2)]];
             $tvaNonApplicable = $franchise && (float) $totals['ttc'] === (float) $totals['ht'];
         @endphp
-        <table style="width:100%; margin-top:14px; page-break-inside:avoid;">
+        <table style="width:100%; margin-top:34px; page-break-inside:avoid;">
             <tr>
-                <td style="width:52%; vertical-align:top; padding:0 14px 0 0;">
+                <td style="width:52%; vertical-align:top; padding:0 30px 0 0;">
                     @unless ($tvaNonApplicable)
                         <table class="items" data-sp="recap-tva" style="width:100%;">
                             <thead>
@@ -254,7 +254,7 @@
     @endif
 
     @if ($title === 'Facture')
-        <table class="items" data-sp="visas" style="width:100%; margin-top:26px; page-break-inside:avoid;">
+        <table class="items" data-sp="visas" style="width:100%; margin-top:42px; page-break-inside:avoid;">
             <thead>
                 <tr><th style="width:40%;">Observations</th><th style="width:25%;">Visa Client</th><th style="width:35%;">Visa {{ $societe->name }}</th></tr>
             </thead>

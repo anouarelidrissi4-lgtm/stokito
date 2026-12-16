@@ -5,6 +5,7 @@
 </head>
 <body>
 @include('pdf._footer')
+@include('pdf._watermark')
 @include('pdf._body')
 </body>
 </html>
