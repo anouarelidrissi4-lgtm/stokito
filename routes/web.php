@@ -207,13 +207,6 @@ Route::get('sitemap.xml', $sitemapXml)->name('sitemap');
 // Google keeps its copy of robots.txt up to 24 h, so /sitemap.xml stayed "could not be read".
 Route::get('blog-sitemap.xml', $sitemapXml)->name('sitemap.blog');
 
-// /fr: French interface, then the home page (2026-12-16)
-Route::get('fr', function () {
-    session(['locale' => 'fr', 'pays' => 'fr']);
-
-    return redirect('/');
-})->name('locale.fr');
-
 Route::get('ma', function () {
     session(['pays' => 'ma']);
 

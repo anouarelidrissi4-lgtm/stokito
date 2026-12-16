@@ -29,18 +29,18 @@ class HomeCountryTest extends TestCase
             ->assertSee('999 DH', false);
     }
 
-    public function test_fr_and_ma_routes_stick_in_the_session(): void
+    public function test_pays_choice_sticks_in_the_session(): void
     {
         $this->get('/ma')->assertRedirect('/');
         $this->get('/')->assertSee('212676', false);
 
-        $this->get('/fr')->assertRedirect('/');
+        $this->get('/?pays=fr');
         $this->get('/')->assertDontSee('212676', false)->assertSee('guide-stokito-fr-france.pdf', false);
     }
 
     public function test_moroccan_seo_page_keeps_whatsapp_in_footer(): void
     {
-        $this->get('/fr')->assertRedirect('/');
+        $this->get('/?pays=fr');
         $this->get(route('seo.generateur-facture-maroc'))->assertOk()->assertSee('212676035777', false);
     }
 }
