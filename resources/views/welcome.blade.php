@@ -215,7 +215,7 @@
         ['tab' => __('Stock et factures'), 'eyebrow' => __('Logiciel de gestion de stock en ligne'), 'title' => __('Votre stock, vos devis et vos factures.'), 'accent' => __('Au même endroit.'),
          'text' => __('Stokito suit chaque produit du devis jusqu’à l’encaissement. Le stock se met à jour tout seul, vos factures portent vos identifiants, la TVA et le montant en lettres, et vous relancez vos clients sur WhatsApp.'),
          'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('demo.login'), __('Tester la démo')],
-         'img' => 'screen-dashboard', 'w' => 1600, 'h' => 996, 'url' => 'stokito.com/dashboard', 'badge' => [__('CA du mois'), '1 104,66 €']],
+         'img' => $ma ? 'screen-dashboard' : 'screen-dashboard-fr', 'w' => 1600, 'h' => 996, 'url' => 'stokito.com/dashboard', 'badge' => [__('CA du mois'), '1 104,66 €']],
         ['tab' => __('Caisse'), 'eyebrow' => __('Caisse'), 'title' => __('Une caisse pour le comptoir, reliée au stock.'), 'accent' => null,
          'text' => __('Scannez, encaissez en espèces, par carte ou par chèque : le rendu de monnaie se calcule et le ticket s’imprime. Chaque vente sort du stock et compte dans votre tableau de bord.'),
          'cta' => [route('seo.caisse'), __('Essayer la caisse')], 'cta2' => null,
