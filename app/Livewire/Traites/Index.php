@@ -4,6 +4,8 @@ namespace App\Livewire\Traites;
 
 use App\Livewire\Concerns\RequiresPermission;
 use App\Models\ChequeEffetFournisseur;
+use App\Models\Client;
+use App\Models\Fournisseur;
 use App\Models\ReglementClient;
 use App\Support\SalesLists;
 use Livewire\Attributes\Url;
@@ -32,6 +34,76 @@ class Index extends Component
     public function mount(): void
     {
         $this->requirePermission('gestion_reglements_clients');
+    }
+
+    // « Ajouter une traite » (2026-12-16): a traite received from a customer or given to a supplier, typed here
+    public bool $showModal = false;
+
+    public string $nouvSens = 'clients';
+
+    public $tiers_id = null;
+
+    public $montant = '';
+
+    public $date_creation = null;
+
+    public $date_echeance = null;
+
+    public string $numero = '';
+
+    public string $banque = '';
+
+    public string $tireur = '';
+
+    public function ajouter(): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $this->reset(['tiers_id', 'montant', 'numero', 'banque', 'tireur']);
+        $this->resetValidation();
+        $this->nouvSens = $this->sens === 'fournisseurs' ? 'fournisseurs' : 'clients';
+        $this->date_creation = now()->format('Y-m-d');
+        $this->date_echeance = now()->addDays(30)->format('Y-m-d');
+        $this->showModal = true;
+    }
+
+    public function updatedNouvSens(): void
+    {
+        $this->tiers_id = null;
+    }
+
+    public function enregistrer(): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $table = $this->nouvSens === 'fournisseurs' ? 'fournisseurs' : 'clients';
+        $this->validate([
+            'tiers_id' => 'required|exists:'.$table.',id',
+            'numero' => 'required|string|max:255',
+            'banque' => 'nullable|string|max:100',
+            'tireur' => 'nullable|string|max:120',
+            'montant' => 'required|numeric|min:0.01',
+            'date_creation' => 'required|date',
+            'date_echeance' => 'required|date',
+        ], [], ['tiers_id' => $this->nouvSens === 'fournisseurs' ? 'fournisseur' : 'client', 'numero' => 'numéro', 'date_creation' => 'date', 'date_echeance' => 'échéance']);
+
+        if ($this->nouvSens === 'fournisseurs') {
+            abort_unless(Fournisseur::find($this->tiers_id), 404);
+            ChequeEffetFournisseur::create([
+                'fournisseur_id' => $this->tiers_id, 'type' => 'effet', 'numero_cheque' => $this->numero, 'banque' => $this->banque ?: null,
+                'montant' => $this->montant, 'date_emission' => $this->date_creation, 'date_echeance' => $this->date_echeance, 'status' => 'en_attente',
+            ]);
+        } else {
+            abort_unless(Client::find($this->tiers_id), 404);
+            // a traite received is a customer payment in « Effet »: it settles the account at once, like a cheque
+            $r = ReglementClient::create([
+                'client_id' => $this->tiers_id, 'montant' => $this->montant, 'date' => $this->date_creation, 'mode' => 'effet',
+                'numero_cheque' => $this->numero, 'banque' => $this->banque ?: null, 'tireur' => $this->tireur ?: null,
+                'date_echeance' => $this->date_echeance, 'notes' => 'Traite ajoutée depuis la page Traites',
+            ]);
+            $r->applyEffects();
+        }
+        $this->showModal = false;
+        $this->statut = 'attente';
+        session()->flash('success', 'Traite enregistrée.');
     }
 
     public function regler(string $sens, int $id): void
@@ -121,6 +193,12 @@ class Index extends Component
             'retard' => $tous->where('etat', 'attente')->filter(fn ($r) => $r['echeance'] && $r['echeance']->lt($today))->count(),
         ];
 
-        return view('livewire.traites.index', ['rows' => $tous->take(300), 'total' => $tous->count(), 'stats' => $stats, 'today' => $today])->layout('layouts.app');
+        $options = $this->showModal
+            ? ($this->nouvSens === 'fournisseurs'
+                ? Fournisseur::orderBy('name')->get(['id', 'name', 'phone', 'ice'])->map(fn ($f) => ['id' => $f->id, 'label' => $f->name, 'sub' => implode(' · ', array_filter([$f->phone, $f->ice])), 'search' => trim($f->name.' '.$f->phone.' '.$f->ice)])->values()->all()
+                : Client::orderBy('name')->get(['id', 'name', 'prenom', 'code', 'phone', 'ice'])->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->name.' '.$c->prenom.' '.$c->code.' '.$c->phone.' '.$c->ice)])->values()->all())
+            : [];
+
+        return view('livewire.traites.index', ['rows' => $tous->take(300), 'total' => $tous->count(), 'stats' => $stats, 'today' => $today, 'options' => $options])->layout('layouts.app');
     }
 }

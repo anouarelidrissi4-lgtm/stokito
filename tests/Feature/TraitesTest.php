@@ -35,6 +35,31 @@ class TraitesTest extends TestCase
         $this->assertNull($r->fresh()->encaisse_le);
     }
 
+    public function test_a_traite_can_be_added_by_hand_on_both_sides(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Boudali');
+        $f = Fournisseur::create(['name' => 'Longometal']);
+
+        $t = Livewire::test(Index::class)->call('ajouter')->assertSee('Nouvelle traite');
+        $t->set('tiers_id', $c->id)->set('numero', 'T-100')->set('montant', 2500)->set('banque', 'Attijari')->set('date_echeance', '2027-03-01')->call('enregistrer')->assertHasNoErrors();
+        $r = ReglementClient::sole();
+        $this->assertSame('effet', $r->mode);
+        $this->assertEquals(2500, $r->montant);
+        $this->assertSame('T-100', $r->numero_cheque);
+        $this->assertSame('2027-03-01', $r->date_echeance->format('Y-m-d'));
+        $this->assertNull($r->encaisse_le);
+
+        $t->call('ajouter')->set('nouvSens', 'fournisseurs')->set('tiers_id', $f->id)->set('numero', 'T-200')->set('montant', 800)->call('enregistrer')->assertHasNoErrors();
+        $e = ChequeEffetFournisseur::sole();
+        $this->assertSame('effet', $e->type);
+        $this->assertSame('en_attente', $e->status);
+        $this->assertSame('T-200', $e->numero_cheque);
+        $t->assertSee('T-100')->assertSee('T-200');
+
+        $t->call('ajouter')->call('enregistrer')->assertHasErrors(['tiers_id', 'numero', 'montant']);
+    }
+
     public function test_the_traite_prints_with_the_amount_in_words(): void
     {
         $this->companyUser('MA');

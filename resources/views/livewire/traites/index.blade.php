@@ -5,7 +5,10 @@
     @include('livewire.partials.cheques-tabs', ['tab' => 'traites'])
     <div class="flex flex-wrap items-center justify-between gap-3 mb-1">
         <h1 class="text-2xl font-bold text-gray-900">Traites</h1>
-        <a href="{{ route('traites.ecrire') }}" wire:navigate data-sp="traite-ecrire" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Écrire une traite</a>
+        <div class="flex flex-wrap gap-2">
+            <button type="button" wire:click="ajouter" data-sp="traite-ajouter" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Ajouter une traite</button>
+            <a href="{{ route('traites.ecrire') }}" wire:navigate data-sp="traite-ecrire" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]"><x-sp-icon name="printer" class="w-4 h-4" /> Écrire une traite</a>
+        </div>
     </div>
     <p class="text-sm text-gray-500 mb-4">Les traites (effets) reçues de vos clients et données à vos fournisseurs, les plus urgentes en premier. Elles viennent des règlements enregistrés en « Effet ».</p>
 
@@ -70,4 +73,61 @@
         </div>
         @if ($total > $rows->count())<p class="px-4 py-3 text-xs text-gray-500 border-t">{{ $rows->count() }} traites affichées sur {{ $total }} : précisez la recherche pour voir les autres.</p>@endif
     </div>
+    @if ($showModal)
+        @php $field = 'rounded-md border-gray-300 text-sm'; @endphp
+        <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
+            <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto" data-sp="traite-modal">
+                <h2 class="text-lg font-semibold mb-4 text-gray-900">Nouvelle traite</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="col-span-2">
+                        <div class="flex rounded-lg border border-zinc-300 overflow-hidden bg-white">
+                            <button type="button" wire:click="$set('nouvSens', 'clients')" class="flex-1 px-3 h-9 text-sm font-semibold {{ $nouvSens === 'clients' ? 'bg-[#ffcc00] text-zinc-900' : 'text-zinc-600 hover:bg-zinc-100' }}">Reçue d’un client</button>
+                            <button type="button" wire:click="$set('nouvSens', 'fournisseurs')" class="flex-1 px-3 h-9 text-sm font-semibold {{ $nouvSens === 'fournisseurs' ? 'bg-[#ffcc00] text-zinc-900' : 'text-zinc-600 hover:bg-zinc-100' }}">Donnée à un fournisseur</button>
+                        </div>
+                    </div>
+                    <div class="col-span-2" wire:key="tiers-{{ $nouvSens }}">
+                        <label class="block text-xs font-medium text-gray-500 mb-1">{{ $nouvSens === 'fournisseurs' ? 'Fournisseur' : 'Client' }}</label>
+                        <x-search-select model="tiers_id" :options="$options" placeholder="Nom, téléphone…" empty="Aucun résultat." />
+                        @error('tiers_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">N° de la traite</label>
+                        <input wire:model="numero" type="text" class="w-full {{ $field }}">
+                        @error('numero') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Montant</label>
+                        <input wire:model="montant" type="number" step="0.01" min="0" class="w-full {{ $field }} text-right">
+                        @error('montant') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Banque</label>
+                        <input wire:model="banque" type="text" placeholder="Ex. Attijariwafa bank" class="w-full {{ $field }}">
+                    </div>
+                    @if ($nouvSens === 'clients')
+                        <div class="col-span-2">
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Tireur (facultatif)</label>
+                            <input wire:model="tireur" type="text" class="w-full {{ $field }}">
+                        </div>
+                    @endif
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                        <input wire:model="date_creation" type="date" class="w-full {{ $field }}">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-500 mb-1">Échéance</label>
+                        <input wire:model="date_echeance" type="date" class="w-full {{ $field }}">
+                        @error('date_echeance') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                @if ($nouvSens === 'clients')
+                    <p class="mt-3 text-xs text-gray-500">Une traite reçue compte comme un règlement du client (comme un chèque), à encaisser à l’échéance.</p>
+                @endif
+                <div class="flex justify-end gap-2 mt-5">
+                    <button type="button" wire:click="$set('showModal', false)" class="h-10 px-5 rounded-lg bg-[#d92d20] text-sm font-semibold text-white hover:bg-[#b42318]">Annuler</button>
+                    <button type="button" wire:click="enregistrer" class="h-10 px-5 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
