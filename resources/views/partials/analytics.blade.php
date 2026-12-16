@@ -17,12 +17,20 @@
         fbq('init', '1151442737472030');
         fbq('track', 'PageView');
     };
+    // Microsoft Clarity (project zu3e8kpzxl, 2026-12-16): heatmaps + session replays of the PUBLIC pages, only after « Accepter ».
+    // Skipped inside the app (the page shown right after sign-up carries gtm_event) and in the Android app; form fields are masked.
+    window.stkLoadClarity = function () {
+        if (window.stkClarityLoaded || window.stkAndroid || window.stkPending) return;
+        window.stkClarityLoaded = true;
+        (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,'clarity','script','zu3e8kpzxl');
+    };
     window.stkLoadGtm = function () {
         if (window.stkGtmLoaded || window.stkAndroid) return;
         window.stkGtmLoaded = true;
         gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });   // the banner covers audience + ads (Meta) since 2026-11-28
         (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-53K7JBJH');
         window.stkLoadMeta();
+        window.stkLoadClarity();
         if (window.stkPending) {
             dataLayer.push(window.stkPending);
             if (window.stkPending.event === 'sign_up' && window.fbq) fbq('track', 'CompleteRegistration');   // after a registration (same event GA4 gets)

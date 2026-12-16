@@ -4,15 +4,15 @@
 @php
     $loc = app()->getLocale();
     $t = [
-        'fr' => ['Nous aimerions mesurer l’audience du site (Google Analytics) et l’efficacité de nos publicités (Meta : Facebook, Instagram). Rien n’est déposé sans votre accord.', 'En savoir plus', 'Refuser', 'Accepter'],
-        'ar' => ['نود قياس عدد زوار الموقع (Google Analytics) وفعالية إعلاناتنا (Meta: فيسبوك، إنستغرام). لا شيء يُحفظ دون موافقتكم.', 'اعرف المزيد', 'رفض', 'قبول'],
-        'en' => ['We would like to measure the site audience (Google Analytics) and how well our ads work (Meta: Facebook, Instagram). Nothing is stored without your consent.', 'Learn more', 'Refuse', 'Accept'],
+        'fr' => ['Nous aimerions mesurer l’audience du site (Google Analytics, Microsoft Clarity) et l’efficacité de nos publicités (Meta : Facebook, Instagram). Rien n’est déposé sans votre accord.', 'En savoir plus', 'Refuser', 'Accepter'],
+        'ar' => ['نود قياس عدد زوار الموقع (Google Analytics وMicrosoft Clarity) وفعالية إعلاناتنا (Meta: فيسبوك، إنستغرام). لا شيء يُحفظ دون موافقتكم.', 'اعرف المزيد', 'رفض', 'قبول'],
+        'en' => ['We would like to measure the site audience (Google Analytics, Microsoft Clarity) and how well our ads work (Meta: Facebook, Instagram). Nothing is stored without your consent.', 'Learn more', 'Refuse', 'Accept'],
     ][$loc] ?? null;
-    $t ??= ['Nous aimerions mesurer l’audience du site (Google Analytics) et l’efficacité de nos publicités (Meta : Facebook, Instagram). Rien n’est déposé sans votre accord.', 'En savoir plus', 'Refuser', 'Accepter'];
+    $t ??= ['Nous aimerions mesurer l’audience du site (Google Analytics, Microsoft Clarity) et l’efficacité de nos publicités (Meta : Facebook, Instagram). Rien n’est déposé sans votre accord.', 'En savoir plus', 'Refuser', 'Accepter'];
 @endphp
 @if (! empty($compact))
 <div id="stk-cookie" hidden role="dialog" aria-live="polite" aria-label="Cookies" style="position:fixed;z-index:60;left:8px;right:8px;bottom:8px;max-width:420px;margin-left:auto;background:#fff;color:#27272a;border:1px solid #e4e4e7;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25)">
-    <p style="font-size:12px;line-height:1.4">Mesure d’audience (Google) et de nos publicités (Meta), seulement avec votre accord. <a href="{{ route('legal.privacy') }}#cookies" style="text-decoration:underline;font-weight:600">En savoir plus</a></p>
+    <p style="font-size:12px;line-height:1.4">Mesure d’audience (Google, Microsoft) et de nos publicités (Meta), seulement avec votre accord. <a href="{{ route('legal.privacy') }}#cookies" style="text-decoration:underline;font-weight:600">En savoir plus</a></p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <button type="button" onclick="stkConsent.set('denied')" style="height:36px;border-radius:8px;border:1px solid #a1a1aa;background:#fff;color:#18181b;font-weight:600;font-size:13px">Refuser</button>
         <button type="button" onclick="stkConsent.set('granted')" style="height:36px;border-radius:8px;border:1px solid #18181b;background:#18181b;color:#fff;font-weight:600;font-size:13px">Accepter</button>
@@ -37,7 +37,7 @@
             if (window.gtag) gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
             document.cookie.split(';').forEach(function (c) {            // remove Google Analytics and Meta cookies already set
                 var n = c.split('=')[0].trim();
-                if (/^(_ga|_fbp|_fbc)/.test(n)) ['', '.' + location.hostname.replace(/^www\./, '')].forEach(function (d) {
+                if (/^(_ga|_fbp|_fbc|_clck|_clsk)/.test(n)) ['', '.' + location.hostname.replace(/^www\./, '')].forEach(function (d) {
                     document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
                 });
             });
