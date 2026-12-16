@@ -806,6 +806,24 @@ Route::middleware(['auth'])->group(function () {
     Route::get('avoirs-fournisseurs/ajouter', \App\Livewire\AvoirsFournisseurs\Index::class)->name('avoirs-fournisseurs.create');
 
     Route::get('cheques-clients', \App\Livewire\ChequesClients\Index::class)->name('cheques-clients.index');
+    // traites (effets de commerce): the list of both sides, and a form that prints a traite (2026-12-16)
+    Route::get('traites', \App\Livewire\Traites\Index::class)->name('traites.index');
+    Route::get('traites/ecrire', \App\Livewire\Traites\Ecrire::class)->name('traites.ecrire');
+    Route::get('traites/imprimer', function (\Illuminate\Http\Request $request) {
+        abort_unless(\App\Support\Plans::premium(), 403, 'Écrire et imprimer des traites est réservé au plan Premium.');
+        abort_unless(auth()->user()->hasPermission('gestion_reglements_clients'), 403);
+        $str = fn ($k, $max = 160) => mb_substr(trim((string) $request->query($k, '')), 0, $max);
+        $day = fn ($k) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $str($k, 10)) ? $str($k, 10) : null;
+        $montant = round((float) str_replace([' ', ','], ['', '.'], $str('montant', 20)), 2);
+        abort_if($montant <= 0, 422, 'Montant invalide.');
+        $societe = \App\Models\Societe::current();
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.traite', [
+            'societe' => $societe, 'numero' => $str('numero', 40), 'echeance' => $day('echeance'), 'date' => $day('date') ?? now()->format('Y-m-d'),
+            'lieu' => $str('lieu', 60), 'montant' => $montant, 'enLettres' => \App\Support\MontantEnLettres::format($montant, $societe->currency),
+            'tire' => $str('tire'), 'adresse' => $str('adresse', 200), 'ice' => $str('ice', 30), 'banque' => $str('banque', 120), 'motif' => $str('motif', 120),
+        ])->setPaper('a4', 'landscape')->stream('traite-'.now()->format('Ymd-Hi').'.pdf');
+    })->name('traites.imprimer');
     // écrire un chèque and print it on the bank's own cheque (2026-12-08)
     Route::get('cheques/ecrire', \App\Livewire\Cheques\Ecrire::class)->name('cheques.ecrire');
     Route::get('cheques/imprimer', function (\Illuminate\Http\Request $request) {
