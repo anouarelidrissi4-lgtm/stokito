@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Http\Middleware\RestoreLivewireHeader::class);
         // PayPal posts without our CSRF token; the route verifies PayPal's own signature instead
         $middleware->validateCsrfTokens(except: ['webhooks/paypal']);
+        // cookies written by the browser (consent banner, Meta pixel): the server reads them as they are, for the Conversions API
+        $middleware->encryptCookies(except: ['stk_consent', '_fbp', '_fbc']);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\EnsureProjectActive::class,

@@ -33,6 +33,7 @@
         set: function (v) {
             try { localStorage.setItem('stk_consent_v2', v); } catch (e) {}
             document.getElementById('stk-cookie').hidden = true;
+            if (v !== 'granted') document.cookie = 'stk_consent=; Max-Age=0; path=/';   // read by the server for the Conversions API
             if (v === 'granted') { window.stkLoadGtm && window.stkLoadGtm(); return; }
             if (window.gtag) gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
             document.cookie.split(';').forEach(function (c) {            // remove Google Analytics and Meta cookies already set

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Support\CompanySignup;
+use App\Support\MetaCapi;
 use App\Support\Countries;
 use App\Support\PhoneLogin;
 use App\Support\VerificationCode;
@@ -75,7 +76,9 @@ new #[Layout('layouts.guest')] class extends Component
         session()->regenerate();
         session()->flash('welcome', true);
 
-        session()->flash('gtm_event', ['event' => 'sign_up', 'method' => 'email']);   // GA4 conversion (sent only with consent)
+        $metaEventId = (string) \Illuminate\Support\Str::uuid();   // same id for the pixel and the Conversions API: Meta counts the sign-up once
+        session()->flash('gtm_event', ['event' => 'sign_up', 'method' => 'email', 'meta_event_id' => $metaEventId]);   // GA4 conversion (sent only with consent)
+        MetaCapi::registration($user, request(), $metaEventId);                                                         // server side, only with consent
         // confirmation code first: email when given, else WhatsApp. No code sent = nobody is blocked.
         $channel = VerificationCode::channels($user)[0] ?? null;
         if ($channel && VerificationCode::send($user, $channel) === null) {

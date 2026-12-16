@@ -27,13 +27,15 @@
     window.stkLoadGtm = function () {
         if (window.stkGtmLoaded || window.stkAndroid) return;
         window.stkGtmLoaded = true;
+        document.cookie = 'stk_consent=granted; Max-Age=31536000; path=/; SameSite=Lax; Secure';   // lets the server (Conversions API) know about the consent
         gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });   // the banner covers audience + ads (Meta) since 2026-11-28
         (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-53K7JBJH');
         window.stkLoadMeta();
         window.stkLoadClarity();
         if (window.stkPending) {
+            var metaEventId = window.stkPending.meta_event_id; delete window.stkPending.meta_event_id;   // not for GA4
             dataLayer.push(window.stkPending);
-            if (window.stkPending.event === 'sign_up' && window.fbq) fbq('track', 'CompleteRegistration');   // after a registration (same event GA4 gets)
+            if (window.stkPending.event === 'sign_up' && window.fbq) fbq('track', 'CompleteRegistration', {}, metaEventId ? { eventID: metaEventId } : undefined);   // same event_id as the server (Conversions API) = counted once
             window.stkPending = null;
         }
     };
