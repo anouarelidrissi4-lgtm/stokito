@@ -191,7 +191,7 @@
             <li>Ce n’est <strong>pas une plateforme de facturation électronique agréée</strong> : pour une entreprise établie en France, les factures sont produites en <a href="{{ route('seo.factur-x') }}">PDF Factur-X</a> (profil EN 16931), l’un des formats que les plateformes agréées acceptent.</li>
             <li>Pas de durée de validité dédiée sur le devis (à indiquer dans les notes), ni de factures de situation pour les chantiers.</li>
         </ul>
-        <p>Pour voir chaque écran pas à pas, téléchargez le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a> ou ouvrez la <a href="{{ route('demo.login') }}">démo avec des données fictives</a>.</p>
+        <p>Pour voir chaque écran pas à pas, téléchargez le <a href="/docs/guide-stokito-fr-france.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a> ou ouvrez la <a href="{{ route('demo.login') }}">démo avec des données fictives</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

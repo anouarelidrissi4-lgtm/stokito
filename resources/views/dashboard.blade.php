@@ -84,9 +84,9 @@
                 <div class="text-sm font-semibold text-slate-900">{{ __("Guide d'utilisation") }}</div>
                 <div class="text-xs text-slate-500">{{ __('Tout Stokito expliqué pas à pas, à garder ou à partager avec votre équipe.') }}</div>
             </div>
-            <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg">Français (PDF)</a>
-            <a href="/docs/guide-stokito-ar.pdf" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg" dir="rtl">العربية (PDF)</a>
-            <a href="/docs/guide-stokito-en.pdf" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg">English (PDF)</a>
+            @foreach (\App\Support\Guides::links() as $g)
+                <a href="{{ $g['href'] }}" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg" @if ($g['rtl']) dir="rtl" @endif>{{ $g['label'] }}</a>
+            @endforeach
         </div>
 
         @include('dashboard._period')

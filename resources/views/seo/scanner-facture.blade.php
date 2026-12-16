@@ -169,7 +169,7 @@
             <li>Il fait partie du plan <strong>Premium</strong> et il est désactivé dans la démo.</li>
             <li>La photo est transmise à Anthropic pour la lecture, puis supprimée par Stokito (voir la <a href="{{ route('legal.privacy') }}">politique de confidentialité</a>). Si vous préférez éviter cette transmission, la saisie manuelle reste disponible.</li>
         </ul>
-        <p>Pour le reste du parcours (bons de livraison, factures clients, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a> et le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>.</p>
+        <p>Pour le reste du parcours (bons de livraison, factures clients, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a> et le <a href="/docs/guide-stokito-fr-france.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

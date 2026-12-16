@@ -141,7 +141,7 @@
         @endforeach
 
         <div class="pt-3 mt-3 border-t border-zinc-200 space-y-0.5">
-            <a href="/docs/guide-stokito-{{ in_array(app()->getLocale(), ['ar', 'en'], true) ? app()->getLocale() : 'fr' }}.pdf" target="_blank" rel="noopener" class="{{ $linkClass(false) }}">
+            <a href="{{ \App\Support\Guides::menuHref() }}" target="_blank" rel="noopener" class="{{ $linkClass(false) }}">
                 <x-sp-icon name="doc" class="w-[18px] h-[18px]" /> {{ __("Guide d'utilisation") }}
             </a>
             @if ($user->isAdmin() || $user->hasPermission('gestion_societe'))

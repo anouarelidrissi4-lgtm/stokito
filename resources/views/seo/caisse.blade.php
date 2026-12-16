@@ -139,7 +139,7 @@
             <li>Elle n’est pas reliée au terminal de paiement : le paiement par carte se saisit sur l’écran de caisse.</li>
             <li>Elle ne commande pas l’ouverture d’un tiroir-caisse.</li>
         </ul>
-        <p>Pour le reste de la gestion (devis, bons de livraison, factures, stock, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a>, la page <a href="{{ route('seo.logiciel-devis-facture') }}">logiciel devis facture</a> et le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, chapitre « La caisse ».</p>
+        <p>Pour le reste de la gestion (devis, bons de livraison, factures, stock, inventaire), voir notre page <a href="{{ route('seo.logiciel-gratuit') }}">logiciel de gestion de stock gratuit</a>, la page <a href="{{ route('seo.logiciel-devis-facture') }}">logiciel devis facture</a> et le <a href="/docs/guide-stokito-fr-france.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, chapitre « La caisse ».</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

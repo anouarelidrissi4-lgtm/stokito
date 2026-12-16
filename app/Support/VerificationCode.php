@@ -101,7 +101,8 @@ class VerificationCode
             return;
         }
         try {
-            $u->notify(new WelcomeStokito((string) ($u->project?->name ?? 'Stokito')));
+            $ma = strtoupper((string) \App\Models\Societe::withoutGlobalScopes()->where('project_id', $u->project_id)->value('currency')) === 'MAD';
+            $u->notify(new WelcomeStokito((string) ($u->project?->name ?? 'Stokito'), $ma));
         } catch (\Throwable $e) {
             report($e);
         }

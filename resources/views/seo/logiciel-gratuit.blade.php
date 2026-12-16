@@ -163,7 +163,7 @@
             <img src="/images/screens/screen-inventaire.webp?v=20261125m" width="1400" height="871" loading="lazy" alt="Écran d’inventaire du logiciel de gestion de stock Stokito : stock système, quantité comptée et écart par produit" class="w-full">
             <figcaption class="px-4 py-2 border-t border-zinc-200 text-sm text-zinc-600">L’inventaire dans Stokito : l’écart apparaît avant de corriger le stock (démo, données fictives).</figcaption>
         </figure>
-        <p>Pour voir chaque écran pas à pas, téléchargez le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, ou ouvrez la <a href="{{ route('demo.login') }}">démo avec des données fictives</a>.</p>
+        <p>Pour voir chaque écran pas à pas, téléchargez le <a href="/docs/guide-stokito-fr-france.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a>, ou ouvrez la <a href="{{ route('demo.login') }}">démo avec des données fictives</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

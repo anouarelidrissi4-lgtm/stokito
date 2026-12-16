@@ -104,7 +104,7 @@
         </ul>
 
         <h2 id="essayer">Essayer</h2>
-        <p>La <a href="{{ route('demo.login') }}" rel="nofollow">démo</a> s’ouvre sans inscription, avec des données fictives. Le <a href="/docs/guide-stokito-fr.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a> montre chaque écran. <a href="{{ route('register') }}">Créer un compte</a> prend une minute.</p>
+        <p>La <a href="{{ route('demo.login') }}" rel="nofollow">démo</a> s’ouvre sans inscription, avec des données fictives. Le <a href="/docs/guide-stokito-fr-france.pdf" target="_blank" rel="noopener">guide d’utilisation (PDF)</a> montre chaque écran. <a href="{{ route('register') }}">Créer un compte</a> prend une minute.</p>
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])
