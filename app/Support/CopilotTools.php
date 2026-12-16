@@ -56,6 +56,18 @@ class CopilotTools
                     'echeance' => ['type' => 'string', 'description' => 'AAAA-MM-JJ'],
                     'motif' => ['type' => 'string'],
                 ], 'required' => ['beneficiaire', 'montant']]],
+            ['name' => 'preparer_traite', 'description' => 'Prépare une traite (effet de commerce, LCN) à imprimer : renvoie un lien vers « Écrire une traite » pré-rempli. Le montant en lettres est calculé par le logiciel. Rien n’est enregistré ni imprimé ; l’utilisateur vérifie et imprime. Si le tiré est un client du catalogue, donne client_id (chercher_clients).',
+                'inputSchema' => ['type' => 'object', 'properties' => [
+                    'client_id' => ['type' => 'integer', 'description' => 'Client tiré (adresse et ICE repris automatiquement)'],
+                    'tire' => ['type' => 'string', 'description' => 'Nom du tiré en lettres latines, si ce n’est pas un client du catalogue'],
+                    'montant' => ['type' => 'number'],
+                    'echeance' => ['type' => 'string', 'description' => 'AAAA-MM-JJ'],
+                    'date' => ['type' => 'string', 'description' => 'AAAA-MM-JJ, date de création'],
+                    'lieu' => ['type' => 'string'],
+                    'banque' => ['type' => 'string'],
+                    'numero' => ['type' => 'string'],
+                    'motif' => ['type' => 'string'],
+                ], 'required' => ['montant', 'echeance']]],
             ['name' => 'statistiques', 'description' => 'Chiffre d’affaires (factures + caisse), encaissements, nombre de factures, meilleurs produits et clients sur une période.',
                 'inputSchema' => ['type' => 'object', 'properties' => [
                     'periode' => ['type' => 'string', 'enum' => ['aujourd_hui', 'hier', 'semaine', 'mois', 'mois_dernier', 'annee']],
@@ -78,6 +90,7 @@ class CopilotTools
                 'chercher_produits' => [self::produits((string) ($in['recherche'] ?? '')), null],
                 'preparer_document' => self::preparer($in),
                 'preparer_cheque' => self::cheque($in),
+                'preparer_traite' => self::traite($in),
                 'statistiques' => [$u->hasPermission('statistiques') || $u->hasPermission('factures_consulter') ? self::stats((string) ($in['periode'] ?? 'mois')) : ['erreur' => 'Accès refusé : droit « statistiques » nécessaire.'], null],
                 'factures_impayees' => [$u->hasPermission('factures_consulter') ? self::impayes($in['client_id'] ?? null) : ['erreur' => 'Accès refusé.'], null],
                 'stock' => [self::stock((string) ($in['recherche'] ?? ''), (bool) ($in['stock_bas_seulement'] ?? false)), null],
@@ -155,6 +168,37 @@ class CopilotTools
             'ok' => true, 'beneficiaire' => $benef, 'montant' => Fmt::money($montant).' '.$cur, 'en_lettres' => MontantEnLettres::format($montant, $cur),
             'note' => 'Le bouton sous votre réponse ouvre le chèque pré-rempli ; rien n’est imprimé ni enregistré avant que l’utilisateur le fasse.',
         ], ['label' => 'Ouvrir le chèque — '.$benef, 'url' => route('cheques.ecrire', $params)]];
+    }
+
+    /** @return array{0: array, 1: ?array} */
+    protected static function traite(array $in): array
+    {
+        if (! auth()->user()->hasPermission('gestion_reglements_clients')) {
+            return [['erreur' => 'Accès refusé : droit « règlements clients » nécessaire.'], null];
+        }
+        $montant = round((float) ($in['montant'] ?? 0), 3);
+        $day = fn ($v) => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $v) ? $v : null;
+        $echeance = $day($in['echeance'] ?? null);
+        if ($montant <= 0 || $montant >= 1000000000 || $echeance === null) {
+            return [['erreur' => 'Il faut un montant positif et une échéance (AAAA-MM-JJ).'], null];
+        }
+        $txt = fn ($k, $n) => mb_substr(trim((string) ($in[$k] ?? '')), 0, $n);
+        $client = ! empty($in['client_id']) ? Client::find((int) $in['client_id']) : null;
+        if (! empty($in['client_id']) && ! $client) {
+            return [['erreur' => 'Client introuvable : utilisez chercher_clients.'], null];
+        }
+        $tire = $client ? trim($client->name.' '.($client->prenom ?? '')) : $txt('tire', 80);
+        if ($tire === '') {
+            return [['erreur' => 'Il faut le tiré : un client (client_id) ou son nom.'], null];
+        }
+        $params = array_filter(['client' => $client?->id, 'tire' => $client ? null : $tire, 'montant' => $montant, 'echeance' => $echeance, 'date' => $day($in['date'] ?? null),
+            'lieu' => $txt('lieu', 60), 'banque' => $txt('banque', 100), 'numero' => $txt('numero', 40), 'motif' => $txt('motif', 100)]);
+        $cur = Societe::current()->currency ?: 'MAD';
+
+        return [[
+            'ok' => true, 'tire' => $tire, 'montant' => Fmt::money($montant).' '.$cur, 'en_lettres' => MontantEnLettres::format($montant, $cur), 'echeance' => $echeance,
+            'note' => 'Le bouton sous votre réponse ouvre la traite pré-remplie ; rien n’est imprimé ni enregistré avant que l’utilisateur le fasse.',
+        ], ['label' => 'Ouvrir la traite — '.$tire, 'url' => route('traites.ecrire', $params)]];
     }
 
     protected static function preparer(array $in): array

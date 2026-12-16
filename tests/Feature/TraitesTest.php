@@ -103,6 +103,25 @@ class TraitesTest extends TestCase
         Livewire::test(Index::class)->call('ajouter')->assertSee('id="tr-banques"', false)->assertSee('Bank of Africa (BMCE)', false);
     }
 
+    public function test_the_copilot_prepares_a_traite_with_the_amount_in_words(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Boudali');
+        [$res, $action] = \App\Support\CopilotTools::run('preparer_traite', ['client_id' => $c->id, 'montant' => 5000, 'echeance' => '2027-02-15', 'lieu' => 'Tanger']);
+        $this->assertTrue($res['ok']);
+        $this->assertSame('Cinq mille dirhams', $res['en_lettres']);
+        $this->assertStringContainsString('Boudali', $action['label']);
+        $this->get($action['url'])->assertOk()->assertSee('Boudali')->assertSee('5000', false)->assertSee('2027-02-15');
+        // without a catalogue customer the name is enough; bad input is refused, nothing is saved
+        [$r2, $a2] = \App\Support\CopilotTools::run('preparer_traite', ['tire' => 'Atlas Transport', 'montant' => 800, 'echeance' => '2027-03-01']);
+        $this->assertStringContainsString('tire=Atlas', $a2['url']);
+        $this->assertArrayHasKey('erreur', \App\Support\CopilotTools::run('preparer_traite', ['tire' => 'X', 'montant' => 0, 'echeance' => '2027-03-01'])[0]);
+        $this->assertArrayHasKey('erreur', \App\Support\CopilotTools::run('preparer_traite', ['tire' => 'X', 'montant' => 10, 'echeance' => 'demain'])[0]);
+        $this->assertArrayHasKey('erreur', \App\Support\CopilotTools::run('preparer_traite', ['montant' => 10, 'echeance' => '2027-03-01'])[0]);
+        $this->assertArrayHasKey('erreur', \App\Support\CopilotTools::run('preparer_traite', ['client_id' => 99999, 'montant' => 10, 'echeance' => '2027-03-01'])[0]);
+        $this->assertContains('preparer_traite', array_column(\App\Support\CopilotTools::definitions(), 'name'));
+    }
+
     public function test_free_plan_sees_the_list_but_cannot_write_traites(): void
     {
         $u = $this->companyUser('MA');
