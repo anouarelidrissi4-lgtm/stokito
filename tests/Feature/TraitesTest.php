@@ -96,6 +96,13 @@ class TraitesTest extends TestCase
         $this->assertStringContainsString('16 Ligne magnétique', $html);   // the drawn zones of the model
     }
 
+    public function test_the_bank_field_offers_the_banks_of_the_country(): void
+    {
+        $this->companyUser('MA');
+        $this->get(route('traites.ecrire'))->assertOk()->assertSee('id="tr-banques"', false)->assertSee('Attijariwafa bank')->assertSee('CIH Bank');
+        Livewire::test(Index::class)->call('ajouter')->assertSee('id="tr-banques"', false)->assertSee('Bank of Africa (BMCE)', false);
+    }
+
     public function test_free_plan_sees_the_list_but_cannot_write_traites(): void
     {
         $u = $this->companyUser('MA');

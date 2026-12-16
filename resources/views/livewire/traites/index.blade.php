@@ -102,7 +102,8 @@
                     </div>
                     <div class="col-span-2">
                         <label class="block text-xs font-medium text-gray-500 mb-1">Banque</label>
-                        <input wire:model="banque" type="text" placeholder="Ex. Attijariwafa bank" class="w-full {{ $field }}">
+                        <input wire:model="banque" type="text" list="tr-banques" autocomplete="off" placeholder="Choisir ou taper la banque" class="w-full {{ $field }}">
+                        <datalist id="tr-banques">@foreach (\App\Support\Banks::for() as $b)<option value="{{ $b }}">@endforeach</datalist>
                     </div>
                     @if ($nouvSens === 'clients')
                         <div class="col-span-2">

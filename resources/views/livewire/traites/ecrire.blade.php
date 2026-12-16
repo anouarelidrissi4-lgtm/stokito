@@ -50,7 +50,8 @@
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Domiciliation du tiré (banque / RIB)</label>
-                <input name="banque" value="{{ $v['banque'] }}" class="w-full rounded-md border-gray-300 text-sm">
+                <input name="banque" value="{{ $v['banque'] }}" list="tr-banques" autocomplete="off" placeholder="Choisir la banque dans la liste, ou taper le RIB" class="w-full rounded-md border-gray-300 text-sm">
+                <datalist id="tr-banques">@foreach (\App\Support\Banks::for() as $b)<option value="{{ $b }}">@endforeach</datalist>
             </div>
             <div class="sm:col-span-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">La cause (facultatif)</label>
