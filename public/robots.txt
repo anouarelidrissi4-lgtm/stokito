@@ -29,6 +29,7 @@ Allow: /relance-facture-impayee
 Allow: /calcul-seuil-de-rentabilite
 Allow: /modele-de-devis
 Allow: /calcul-prix-de-revient
+Allow: /formation-excel
 Allow: /logiciel-inventaire-gratuit
 Allow: /facture-electronique-factur-x
 Allow: /annuaire-facturation-electronique

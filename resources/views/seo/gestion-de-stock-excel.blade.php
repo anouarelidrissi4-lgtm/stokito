@@ -168,7 +168,7 @@
                 <li class="flex gap-3"><span class="mt-2 w-2 h-2 shrink-0 rounded-full bg-[#ffcc00]"></span><span><strong class="text-zinc-900">{{ $t }}.</strong> {{ $d }}</span></li>
             @endforeach
         </ul>
-        <p class="mb-5">Excel reste un très bon point de départ pour une petite boutique avec quelques dizaines de références. Au-delà, ou dès que plusieurs personnes vendent, un logiciel évite les ressaisies.</p>
+        <p class="mb-5">Excel reste un très bon point de départ pour une petite boutique avec quelques dizaines de références. Au-delà, ou dès que plusieurs personnes vendent, un logiciel évite les ressaisies. Pour maîtriser les formules du fichier, suivez notre <a href="{{ route('seo.formation-excel') }}" class="{{ $a }}">formation Excel gratuite</a>.</p>
 
         <h2 id="logiciel" class="{{ $h2 }}">Passer d’Excel à un logiciel de gestion de stock gratuit</h2>
         <p class="mb-5"><a href="{{ url('/') }}" class="{{ $a }}">Stokito</a> reprend le même principe que ce fichier, sans les ressaisies : le stock baisse tout seul à chaque bon de livraison, facture ou vente en <a href="{{ route('seo.caisse') }}" class="{{ $a }}">caisse</a>, il monte à chaque réception de <a href="{{ route('seo.bon-de-commande') }}" class="{{ $a }}">bon de commande</a>, et les produits sous le seuil d’alerte apparaissent sur le tableau de bord.</p>
