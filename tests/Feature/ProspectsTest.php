@@ -108,6 +108,7 @@ class ProspectsTest extends TestCase
         $this->assertStringContainsString('l-khcheb', $bois->message());
         $this->assertStringContainsString('barre', $fer->message());
         $this->assertStringNotContainsString('l-khcheb', $fer->message());
+        $this->assertStringContainsString('la référence', (new Prospect(['nom' => 'Piece X', 'type' => 'Pièces auto']))->message());
         $this->assertStringContainsString('devis o factures', $autre->message());
 
         Livewire::test(Index::class)->assertSee('Tous les métiers')
