@@ -10,6 +10,7 @@ use App\Models\ReglementClient;
 use App\Support\SalesLists;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 /**
  * Traites (effets de commerce), 2026-12-16: the bills received from customers and the ones given to suppliers, in one
@@ -18,6 +19,7 @@ use Livewire\Component;
 class Index extends Component
 {
     use RequiresPermission;
+    use WithFileUploads;
 
     public const STATUTS = ['attente' => 'À échoir', 'regles' => 'Réglées', 'tous' => 'Toutes'];
 
@@ -55,10 +57,17 @@ class Index extends Component
 
     public string $tireur = '';
 
+    // « Scanner une traite » (2026-12-16): same reader as the cheque scanner (it reads effets too); the form is filled, nothing is saved
+    public $traitePhoto = null;
+
+    public array $scanAlertes = [];
+
+    public ?string $scanResume = null;
+
     public function ajouter(): void
     {
         $this->requirePermission('gestion_reglements_clients');
-        $this->reset(['tiers_id', 'montant', 'numero', 'banque', 'tireur']);
+        $this->reset(['tiers_id', 'montant', 'numero', 'banque', 'tireur', 'traitePhoto', 'scanAlertes', 'scanResume']);
         $this->resetValidation();
         $this->nouvSens = $this->sens === 'fournisseurs' ? 'fournisseurs' : 'clients';
         $this->date_creation = now()->format('Y-m-d');
@@ -69,6 +78,110 @@ class Index extends Component
     public function updatedNouvSens(): void
     {
         $this->tiers_id = null;
+        $this->reset(['traitePhoto', 'scanAlertes', 'scanResume']);
+    }
+
+    public function updatedTraitePhoto(): void
+    {
+        $this->scanTraite();
+    }
+
+    /** reads the photo of a traite received from a customer and fills the form; the user checks and saves */
+    public function scanTraite(): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $this->reset(['scanAlertes', 'scanResume']);
+        $this->resetErrorBag('traitePhoto');
+        $this->validate(['traitePhoto' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240'], [
+            'traitePhoto.mimes' => 'Envoyez une photo (JPG, PNG) ou un PDF.',
+            'traitePhoto.max' => 'Fichier trop lourd (10 Mo maximum).',
+        ]);
+        $scanner = app(\App\Support\ChequeScanner::class);
+        $limit = \App\Support\Plans::limit('scans');
+
+        if (auth()->user()->isDemo()) {
+            $this->addError('traitePhoto', 'Le scanner IA est désactivé dans la démo. Il est inclus dans le plan Premium.');
+        } elseif (! $scanner->isConfigured()) {
+            $this->addError('traitePhoto', 'Le scanner IA n’est pas encore activé sur ce serveur.');
+        } elseif ($limit === 0) {
+            $this->addError('traitePhoto', \App\Support\Plans::aiNotIncluded('Le scanner IA'));
+        } elseif ($limit !== null && \App\Models\AiScan::usedThisMonth() >= $limit) {
+            $this->addError('traitePhoto', "Vous avez utilisé vos {$limit} scans de ce mois. Le compteur repart le 1er du mois prochain.");
+        }
+        if ($this->getErrorBag()->has('traitePhoto')) {
+            $this->traitePhoto = null;
+
+            return;
+        }
+
+        @set_time_limit(180);
+        $log = ['user_id' => auth()->id(), 'kind' => 'cheque'];   // same kind as the cheque scanner: same monthly quota
+        try {
+            $res = $scanner->scan($this->traitePhoto->getRealPath(), (string) $this->traitePhoto->getMimeType());
+        } catch (\App\Support\InvoiceScanException $e) {
+            \App\Models\AiScan::create($log + ['status' => 'failed', 'error' => mb_substr($e->getPrevious()?->getMessage() ?? $e->getMessage(), 0, 2000),
+                'input_tokens' => $e->inputTokens, 'output_tokens' => $e->outputTokens,
+                'cost_usd' => \App\Support\InvoiceScanner::cost($e->inputTokens, $e->outputTokens)]);
+            $this->addError('traitePhoto', $e->getMessage());
+
+            return;
+        } finally {
+            try {
+                $this->traitePhoto?->delete();
+            } catch (\Throwable) {
+            }
+            $this->traitePhoto = null;
+        }
+        \App\Models\AiScan::create($log + ['status' => 'ok', 'input_tokens' => $res['input_tokens'], 'output_tokens' => $res['output_tokens'],
+            'cost_usd' => \App\Support\InvoiceScanner::cost($res['input_tokens'], $res['output_tokens'])]);
+        $this->fillFromTraite($res['data']);
+    }
+
+    protected function fillFromTraite(array $d): void
+    {
+        $text = fn (string $k, int $max) => mb_substr(trim((string) ($d[$k] ?? '')), 0, $max);
+        if (($d['type'] ?? '') === 'autre' || (($d['montant_chiffres'] ?? null) === null && $text('numero', 60) === '')) {
+            $this->addError('traitePhoto', 'Ce document ne ressemble pas à une traite lisible.');
+
+            return;
+        }
+        $norm = fn ($v) => \App\Support\InvoiceScanner::norm($v);
+        $this->montant = ($d['montant_chiffres'] ?? null) !== null ? round((float) $d['montant_chiffres'], 2) : '';
+        $this->numero = $text('numero', 60);
+        $read = $norm($d['banque'] ?? '');
+        $this->banque = collect(\App\Support\Banks::for())->first(fn ($b) => $read !== '' && (str_contains($norm($b), $read) || str_contains($read, $norm(preg_replace('/\(.*?\)/u', '', $b))))) ?? $text('banque', 100);
+        $this->tireur = $text('tireur', 120);
+        if ($day = \App\Support\ChequeScanner::day($d['date'] ?? null)) {
+            $this->date_creation = $day;
+        }
+        if ($day = \App\Support\ChequeScanner::day($d['echeance'] ?? null)) {
+            $this->date_echeance = $day;
+        }
+
+        // the customer, only when one name matches the drawer
+        $who = $norm($this->tireur);
+        $matches = strlen($who) >= 4 ? Client::all()->filter(function ($c) use ($who, $norm) {
+            foreach ([$norm($c->name), $norm($c->name.$c->prenom), $norm($c->prenom.$c->name)] as $n) {
+                if (strlen($n) >= 4 && (str_contains($who, $n) || str_contains($n, $who))) {
+                    return true;
+                }
+            }
+
+            return false;
+        }) : collect();
+        $alertes = \App\Support\ChequeScanner::controls($d, \App\Models\Societe::current());
+        if (($d['type'] ?? '') === 'cheque') {
+            array_unshift($alertes, ['rouge', 'Ce document est un chèque, pas une traite : enregistrez-le dans « Règlements clients ».']);
+        }
+        if ($matches->count() === 1) {
+            $this->tiers_id = $matches->first()->id;
+        } else {
+            $alertes[] = ['jaune', $this->tireur !== '' ? 'Choisissez le client (nom lu sur la traite : '.$this->tireur.').' : 'Choisissez le client.'];
+        }
+        $this->scanAlertes = $alertes;
+        $words = $text('montant_lettres_texte', 250);
+        $this->scanResume = 'Lu sur la photo : '.(($d['montant_chiffres'] ?? null) !== null ? \App\Support\Fmt::money($d['montant_chiffres']) : '?')
+            .($words !== '' ? ' · « '.$words.' »' : '').'. Vérifiez chaque champ avant d’enregistrer.';
     }
 
     public function enregistrer(): void

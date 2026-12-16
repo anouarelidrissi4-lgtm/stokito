@@ -122,6 +122,65 @@ class TraitesTest extends TestCase
         $this->assertContains('preparer_traite', array_column(\App\Support\CopilotTools::definitions(), 'name'));
     }
 
+    private function fakeScanner(array $data): void
+    {
+        $this->app->instance(\App\Support\ChequeScanner::class, new class($data) extends \App\Support\ChequeScanner
+        {
+            public function __construct(private array $data) {}
+
+            public function isConfigured(): bool
+            {
+                return true;
+            }
+
+            public function scan(string $path, string $mime): array
+            {
+                return ['data' => $this->data, 'input_tokens' => 1000, 'output_tokens' => 100];
+            }
+        });
+    }
+
+    public function test_a_traite_can_be_scanned_and_nothing_is_saved_before_the_user(): void
+    {
+        $this->companyUser('MA', ['name' => 'Societe Exemple']);
+        $c = $this->client('Amal Construction');
+        $this->fakeScanner(['type' => 'effet', 'banque' => 'ATTIJARIWAFA BANK', 'numero' => 'LCN-4410', 'montant_chiffres' => 8200, 'montant_lettres_texte' => 'Huit mille deux cents dirhams',
+            'montant_lettres_valeur' => 8200, 'beneficiaire' => 'Societe Exemple', 'tireur' => 'AMAL CONSTRUCTION SARL', 'date' => '2026-12-10', 'echeance' => '2027-02-10', 'signature' => true]);
+
+        $page = Livewire::test(Index::class)->call('ajouter')->set('traitePhoto', \Illuminate\Http\UploadedFile::fake()->image('t.jpg'))
+            ->assertHasNoErrors()->assertSet('montant', 8200.0)->assertSet('numero', 'LCN-4410')->assertSet('banque', 'Attijariwafa bank')
+            ->assertSet('tiers_id', $c->id)->assertSet('date_echeance', '2027-02-10')->assertSet('date_creation', '2026-12-10')->assertSet('scanAlertes', []);
+        $this->assertSame(0, ReglementClient::where('mode', 'effet')->count());
+        $this->assertSame(1, \App\Models\AiScan::usedThisMonth());
+        $page->call('enregistrer')->assertHasNoErrors();
+        $this->assertSame(1, ReglementClient::where('mode', 'effet')->count());
+    }
+
+    public function test_scanning_a_cheque_or_a_blank_page_is_said(): void
+    {
+        $this->companyUser('MA', ['name' => 'Societe Exemple']);
+        $this->fakeScanner(['type' => 'cheque', 'banque' => '', 'numero' => '77', 'montant_chiffres' => 100, 'montant_lettres_texte' => '', 'montant_lettres_valeur' => null,
+            'beneficiaire' => 'Societe Exemple', 'tireur' => '', 'date' => '', 'echeance' => '', 'signature' => true]);
+        $p = Livewire::test(Index::class)->call('ajouter')->set('traitePhoto', \Illuminate\Http\UploadedFile::fake()->image('t.jpg'));
+        $this->assertSame('rouge', $p->get('scanAlertes')[0][0]);
+        $this->assertStringContainsString('chèque, pas une traite', $p->get('scanAlertes')[0][1]);
+
+        $this->fakeScanner(['type' => 'autre', 'banque' => '', 'numero' => '', 'montant_chiffres' => null, 'montant_lettres_texte' => '', 'montant_lettres_valeur' => null,
+            'beneficiaire' => '', 'tireur' => '', 'date' => '', 'echeance' => '', 'signature' => false]);
+        Livewire::test(Index::class)->call('ajouter')->set('traitePhoto', \Illuminate\Http\UploadedFile::fake()->image('t.jpg'))->assertHasErrors('traitePhoto');
+        $this->assertSame(2, \App\Models\AiScan::count());   // both reads were paid, both logged
+    }
+
+    public function test_scanning_a_traite_is_premium_only(): void
+    {
+        $u = $this->companyUser('MA');
+        $u->project->forceFill(['plan' => 'free', 'plan_ends_at' => null])->save();
+        $this->fakeScanner(['type' => 'effet', 'numero' => '1', 'montant_chiffres' => 5]);
+        Livewire::test(Index::class)->call('ajouter')->assertSee('Réservé au plan Premium')
+            ->set('traitePhoto', \Illuminate\Http\UploadedFile::fake()->image('t.jpg'))->assertHasErrors('traitePhoto');
+        $this->assertSame(0, \App\Models\AiScan::count());
+    }
+
     public function test_free_plan_sees_the_list_but_cannot_write_traites(): void
     {
         $u = $this->companyUser('MA');

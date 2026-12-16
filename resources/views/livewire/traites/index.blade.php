@@ -78,6 +78,23 @@
         <div class="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-t-2xl sm:rounded-xl shadow-xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto" data-sp="traite-modal">
                 <h2 class="text-lg font-semibold mb-4 text-gray-900">Nouvelle traite</h2>
+                @if ($nouvSens === 'clients' && ! auth()->user()->isDemo())
+                    <div class="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-3" data-sp="traite-scan">
+                        <label for="tr-photo" class="block text-sm font-semibold text-zinc-900">Scanner la traite (IA)</label>
+                        @if (! \App\Support\Plans::premium())
+                            <p class="text-xs text-zinc-700">Réservé au plan Premium. <a href="{{ route('abonnement') }}" wire:navigate class="font-semibold underline">Voir l’abonnement</a></p>
+                        @else
+                            <p class="text-xs text-zinc-600 mb-2">Prenez-la en photo, bien à plat : les champs se remplissent, vous vérifiez.</p>
+                            <input id="tr-photo" wire:model="traitePhoto" type="file" accept="image/*,application/pdf" class="block w-full text-sm">
+                            <p wire:loading wire:target="traitePhoto" class="mt-1 text-xs font-semibold text-zinc-700">Lecture de la traite…</p>
+                            @error('traitePhoto') <p class="mt-1 text-xs text-red-600">{{ $message }}</p> @enderror
+                            @if ($scanResume)<p class="mt-2 text-xs text-zinc-800">{{ $scanResume }}</p>@endif
+                            @foreach ($scanAlertes as [$couleur, $texte])
+                                <p class="mt-1 rounded px-2 py-1 text-xs font-semibold {{ $couleur === 'rouge' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900' }}">{{ $texte }}</p>
+                            @endforeach
+                        @endif
+                    </div>
+                @endif
                 <div class="grid grid-cols-2 gap-3">
                     <div class="col-span-2">
                         <div class="flex rounded-lg border border-zinc-300 overflow-hidden bg-white">
