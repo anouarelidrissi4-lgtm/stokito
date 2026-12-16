@@ -210,6 +210,7 @@ Route::get('blog-sitemap.xml', $sitemapXml)->name('sitemap.blog');
 // /fr and /ma: the home page of one country, served at that URL (no redirect; canonical stays the home page)
 Route::get('fr', function () {
     session(['pays' => 'fr', 'locale' => 'fr']);
+    request()->attributes->set('pays', 'fr');
     app()->setLocale('fr');
 
     return view('welcome');
@@ -217,6 +218,7 @@ Route::get('fr', function () {
 
 Route::get('ma', function () {
     session(['pays' => 'ma']);
+    request()->attributes->set('pays', 'ma');
 
     return view('welcome');
 })->name('pays.ma');

@@ -43,4 +43,12 @@ class HomeCountryTest extends TestCase
         $this->get('/?pays=fr');
         $this->get(route('seo.generateur-facture-maroc'))->assertOk()->assertSee('212676035777', false);
     }
+
+    public function test_fr_page_ignores_the_country_of_a_signed_in_moroccan_company(): void
+    {
+        $this->companyUser('MA');
+
+        $this->get('/fr')->assertOk()->assertDontSee('212676', false)->assertDontSee('Maroc', false);
+        $this->get('/ma')->assertOk()->assertSee('212676', false);
+    }
 }

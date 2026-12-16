@@ -59,8 +59,10 @@
                         <button @click="open = !open" type="button" class="h-9 px-2.5 border border-zinc-200 text-xs font-medium text-zinc-600 hover:border-zinc-400 rounded-lg">{{ strtoupper($locale) }}</button>
                         <div x-show="open" @click.outside="open = false" x-cloak class="absolute {{ $rtl ? 'left-0' : 'right-0' }} mt-2 w-36 bg-white text-zinc-900 border border-zinc-200 text-sm rounded-lg">
                             <a href="{{ route('locale.switch', 'fr') }}" class="block px-3 py-2 hover:bg-zinc-100">Français</a>
+                            @if (\App\Support\Guides::visitorMorocco())
                             <a href="{{ route('locale.switch', 'ar') }}" class="block px-3 py-2 hover:bg-zinc-100">العربية</a>
                             <a href="{{ route('locale.switch', 'en') }}" class="block px-3 py-2 hover:bg-zinc-100">English</a>
+                            @endif
                         </div>
                     </div>
                     @auth

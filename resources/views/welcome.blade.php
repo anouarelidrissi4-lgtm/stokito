@@ -478,11 +478,13 @@
                 </div>
             </div>
             <div class="md:col-span-2 p-6">
-                <h3 class="mt-2 ind-h text-lg">{{ __('En français et en arabe') }}</h3>
-                <p class="mt-2 text-sm text-zinc-600">{{ __('Chaque utilisateur choisit sa langue ; l’arabe s’affiche de droite à gauche.') }}</p>
+                <h3 class="mt-2 ind-h text-lg">{{ $ma ? __('En français et en arabe') : __('Tout en français') }}</h3>
+                <p class="mt-2 text-sm text-zinc-600">{{ $ma ? __('Chaque utilisateur choisit sa langue ; l’arabe s’affiche de droite à gauche.') : __('Menus, devis, factures PDF et emails en français, avec les mentions légales françaises.') }}</p>
                 <div class="mt-4 relative h-14 border border-zinc-200 bg-zinc-50 rounded-lg">
-                    <div class="c-lang-fr absolute inset-0 flex items-center px-4 font-semibold" dir="ltr">Tableau de bord · Ventes</div>
+                    <div class="{{ $ma ? 'c-lang-fr' : '' }} absolute inset-0 flex items-center px-4 font-semibold" dir="ltr">Tableau de bord · Ventes</div>
+                    @if ($ma)
                     <div class="c-lang-ar absolute inset-0 flex items-center px-4 font-semibold" dir="rtl" style="font-family:Tajawal,sans-serif">لوحة القيادة · المبيعات</div>
+                    @endif
                 </div>
             </div>
         </div>

@@ -52,7 +52,7 @@
     if (! $ma) {
         foreach ($groups as $gk => $g) {
             if (isset($g[3]) && is_array($g[3])) {
-                $groups[$gk][3] = array_values(array_filter($g[3], fn ($l) => ! (is_array($l) && str_contains((string) ($l[0] ?? ''), 'maroc'))));
+                $groups[$gk][3] = array_values(array_filter($g[3], fn ($l) => ! (is_array($l) && (str_contains((string) ($l[0] ?? ''), 'maroc') || preg_match('/\p{Arabic}/u', (string) ($l[1] ?? ''))))));
             }
         }
     }

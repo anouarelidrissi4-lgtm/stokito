@@ -21,12 +21,20 @@ class Guides
      */
     public static function visitorMorocco(): bool
     {
+        // an explicit choice of this very request (/fr, /ma or ?pays=) wins, even for a signed-in user
+        $forced = request()->attributes->get('pays');
+        $q = strtolower((string) request()->query('pays'));
+        if (! $forced && in_array($q, ['ma', 'fr'], true)) {
+            $forced = $q;
+            if (! auth()->check() && request()->hasSession()) {
+                session(['pays' => $q]);
+            }
+        }
+        if ($forced === 'ma' || $forced === 'fr') {
+            return $forced === 'ma';
+        }
         if (auth()->check()) {
             return self::morocco();
-        }
-        $q = strtolower((string) request()->query('pays'));
-        if (in_array($q, ['ma', 'fr'], true) && request()->hasSession()) {
-            session(['pays' => $q]);
         }
         $p = request()->hasSession() ? session('pays') : null;
         if ($p === 'ma' || $p === 'fr') {
