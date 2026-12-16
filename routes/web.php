@@ -821,11 +821,21 @@ Route::middleware(['auth'])->group(function () {
         abort_if($montant <= 0, 422, 'Montant invalide.');
         $societe = \App\Models\Societe::current();
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.traite', [
+        $data = [
             'societe' => $societe, 'numero' => $str('numero', 40), 'echeance' => $day('echeance'), 'date' => $day('date') ?? now()->format('Y-m-d'),
             'lieu' => $str('lieu', 60), 'montant' => $montant, 'enLettres' => \App\Support\MontantEnLettres::format($montant, $societe->currency),
             'tire' => $str('tire'), 'adresse' => $str('adresse', 200), 'ice' => $str('ice', 30), 'banque' => $str('banque', 120), 'motif' => $str('motif', 120),
-        ])->setPaper('a4', 'landscape')->stream('traite-'.now()->format('Ymd-Hi').'.pdf');
+            'beneficiaire' => $str('beneficiaire', 80) ?: $societe->name,
+        ];
+        // the bank's own LCN paper, 200 x 105 mm (Bank Al-Maghrib, lettre circulaire 41/DOMC/07), or a plain A4 page
+        if ($request->query('papier') !== 'a4') {
+            $shift = fn ($k) => max(-15.0, min(15.0, (float) str_replace(',', '.', $str($k, 8))));
+
+            return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.traite-lcn', $data + ['dx' => $shift('dx'), 'dy' => $shift('dy'), 'modele' => (bool) $request->query('modele')])
+                ->setPaper([0, 0, 200 * 72 / 25.4, 105 * 72 / 25.4])->stream('lcn-'.now()->format('Ymd-Hi').'.pdf');
+        }
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.traite', $data)->setPaper('a4', 'landscape')->stream('traite-'.now()->format('Ymd-Hi').'.pdf');
     })->name('traites.imprimer');
     // écrire un chèque and print it on the bank's own cheque (2026-12-08)
     Route::get('cheques/ecrire', \App\Livewire\Cheques\Ecrire::class)->name('cheques.ecrire');

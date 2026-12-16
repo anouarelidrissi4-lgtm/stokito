@@ -76,6 +76,26 @@ class TraitesTest extends TestCase
         $this->assertStringContainsString('15/01/2027', $html);
     }
 
+    public function test_lcn_prints_on_the_official_200_by_105_paper(): void
+    {
+        $this->companyUser('MA');
+        $r = $this->get(route('traites.imprimer', ['tire' => 'Boudali', 'montant' => '65000', 'echeance' => '2027-02-15', 'lieu' => 'Casablanca', 'motif' => 'Facture 25558', 'dx' => '1,5', 'dy' => '-2', 'modele' => 1]));
+        $r->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->get(route('traites.imprimer', ['tire' => 'Boudali', 'montant' => '65000', 'papier' => 'a4']))->assertOk();
+
+        $html = view('pdf.traite-lcn', [
+            'societe' => \App\Models\Societe::current(), 'numero' => '', 'echeance' => '2027-02-15', 'date' => '2026-12-16', 'lieu' => 'Casablanca', 'montant' => 65000.0,
+            'enLettres' => \App\Support\MontantEnLettres::format(65000, 'MAD'), 'tire' => 'Boudali', 'adresse' => 'Rue 4', 'ice' => '', 'banque' => '', 'motif' => 'Facture 25558',
+            'beneficiaire' => 'STE BELLA', 'dx' => 0, 'dy' => 0, 'modele' => true,
+        ])->render();
+        $this->assertStringContainsString('size: 200mm 105mm', $html);
+        $this->assertStringContainsString('Soixante-cinq mille dirhams', $html);
+        $this->assertStringContainsString('Casablanca, le 16/12/2026', $html);
+        $this->assertStringContainsString('15/02/2027', $html);
+        $this->assertStringContainsString('Facture 25558', $html);
+        $this->assertStringContainsString('16 Ligne magnétique', $html);   // the drawn zones of the model
+    }
+
     public function test_free_plan_sees_the_list_but_cannot_write_traites(): void
     {
         $u = $this->companyUser('MA');

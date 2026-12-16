@@ -35,7 +35,7 @@
     <div class="band" style="left:0; top:89mm; width:200mm; height:16mm;"></div>
     @foreach ($zones as $name => [$l, $tp, $w, $h])
         <div class="z" style="left:{{ $l }}mm; top:{{ $tp }}mm; width:{{ $w }}mm; height:{{ $h }}mm;"></div>
-        <div class="zl" style="left:{{ $l + 0.8 }}mm; top:{{ $tp + 0.4 }}mm;">{{ $name }}</div>
+        <div class="zl" style="left:{{ $l + 0.8 }}mm; top:{{ $tp + $h - 2.4 }}mm;">{{ $name }}</div>
     @endforeach
 @endif
 
