@@ -3,7 +3,7 @@
     $wa = 'https://wa.me/212676035777';
     $ma = \App\Support\Guides::visitorMorocco();
     $home = url('/');
-    $latest = \App\Models\BlogPost::published()->latest('published_at')->take(3)->get(['title', 'slug']);
+    $latest = \App\Models\BlogPost::published()->forVisitor()->latest('published_at')->take(3)->get(['title', 'slug']);
     $groups = [
         'logiciel' => [__('Logiciel'), 'md:col-span-4', '', [
             [route('seo.logiciel-gratuit'), __('Logiciel de gestion de stock gratuit')],

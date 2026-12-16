@@ -764,7 +764,7 @@
 </section>
 
 {{-- ============ BLOG: latest articles (internal links to the guides) ============ --}}
-@php $latestPosts = \App\Models\BlogPost::published()->latest('published_at')->take(3)->get(); @endphp
+@php $latestPosts = \App\Models\BlogPost::published()->forVisitor()->latest('published_at')->take(3)->get(); @endphp
 @if ($latestPosts->isNotEmpty())
 <section id="blog" class="py-20 scroll-mt-20 bg-zinc-50 border-b border-zinc-200">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">

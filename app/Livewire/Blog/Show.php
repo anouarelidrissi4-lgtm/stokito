@@ -16,7 +16,7 @@ class Show extends Component
 
     public function render()
     {
-        $related = BlogPost::published()
+        $related = BlogPost::published()->forVisitor()
             ->where('id', '!=', $this->post->id)
             ->when($this->post->category, fn ($q) => $q->where('category', $this->post->category))
             ->latest('published_at')
@@ -24,7 +24,7 @@ class Show extends Component
             ->get();
         // few articles yet: fill with the latest posts of any category so every article links to the others
         if ($related->count() < 3) {
-            $related = $related->concat(BlogPost::published()
+            $related = $related->concat(BlogPost::published()->forVisitor()
                 ->whereNotIn('id', $related->pluck('id')->push($this->post->id))
                 ->latest('published_at')->take(3 - $related->count())->get());
         }

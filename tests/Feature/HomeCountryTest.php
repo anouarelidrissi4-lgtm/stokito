@@ -51,4 +51,16 @@ class HomeCountryTest extends TestCase
         $this->get('/fr')->assertOk()->assertDontSee('212676', false)->assertDontSee('Maroc', false);
         $this->get('/ma')->assertOk()->assertSee('212676', false);
     }
+
+    public function test_moroccan_articles_are_hidden_from_french_lists_but_stay_reachable(): void
+    {
+        \App\Models\BlogPost::create([
+            'title' => 'DGI Maroc : guide test', 'slug' => 'dgi-maroc-test', 'description' => 'x', 'content' => 'Texte',
+            'author' => 'Stokito', 'status' => 'published', 'published_at' => now()->subDay(),
+        ]);
+
+        $this->get('/blog?pays=fr')->assertOk()->assertDontSee('dgi-maroc-test', false);
+        $this->get('/blog?pays=ma')->assertOk()->assertSee('dgi-maroc-test', false);
+        $this->get('/blog/dgi-maroc-test')->assertOk();
+    }
 }

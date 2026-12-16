@@ -18,6 +18,12 @@ class BlogPost extends Model
         'published_at' => 'datetime',
     ];
 
+    /** France visitors do not see the Moroccan articles in lists (the pages stay reachable, for Morocco SEO) */
+    public function scopeForVisitor(Builder $query): Builder
+    {
+        return \App\Support\Guides::visitorMorocco() ? $query : $query->where('slug', 'not like', '%maroc%')->where('title', 'not like', '%Maroc%');
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published')

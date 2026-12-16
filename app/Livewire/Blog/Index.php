@@ -21,7 +21,7 @@ class Index extends Component
 
     public function render()
     {
-        $featured = BlogPost::published()
+        $featured = BlogPost::published()->forVisitor()
             ->where('featured', true)
             ->when($this->category, fn ($q) => $q->where('category', $this->category))
             ->latest('published_at')
@@ -30,13 +30,13 @@ class Index extends Component
 
         $featuredIds = $featured->pluck('id');
 
-        $posts = BlogPost::published()
+        $posts = BlogPost::published()->forVisitor()
             ->when($this->category, fn ($q) => $q->where('category', $this->category))
             ->when($featuredIds->isNotEmpty(), fn ($q) => $q->whereNotIn('id', $featuredIds))
             ->latest('published_at')
             ->paginate(9);
 
-        $categories = BlogPost::published()
+        $categories = BlogPost::published()->forVisitor()
             ->whereNotNull('category')
             ->select('category')
             ->distinct()
