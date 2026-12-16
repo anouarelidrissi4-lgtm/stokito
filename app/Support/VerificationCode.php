@@ -49,7 +49,7 @@ class VerificationCode
                 RateLimiter::hit('vcode-whatsapp', 86400);
                 WhatsAppCode::send($u->phone, $code);
             } else {
-                $u->notify(new CodeStokito($code));
+                MailRetry::run(fn () => $u->notify(new CodeStokito($code)));   // 535 errors from the mailbox: retried
             }
         } catch (\Throwable $e) {
             report($e);
@@ -102,7 +102,7 @@ class VerificationCode
         }
         try {
             $ma = strtoupper((string) \App\Models\Societe::withoutGlobalScopes()->where('project_id', $u->project_id)->value('currency')) === 'MAD';
-            $u->notify(new WelcomeStokito((string) ($u->project?->name ?? 'Stokito'), $ma));
+            MailRetry::run(fn () => $u->notify(new WelcomeStokito((string) ($u->project?->name ?? 'Stokito'), $ma)));
         } catch (\Throwable $e) {
             report($e);
         }

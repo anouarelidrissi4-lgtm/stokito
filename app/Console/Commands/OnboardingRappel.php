@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use App\Notifications\ActivationRappel;
+use App\Support\MailRetry;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -42,7 +43,7 @@ class OnboardingRappel extends Command
             // marked first: a mail failure must never make the same person receive it twice
             $u->forceFill(['onboarding_reminded_at' => now()])->save();
             try {
-                $u->notify(new ActivationRappel);
+                MailRetry::run(fn () => $u->notify(new ActivationRappel));
                 $sent++;
             } catch (\Throwable $e) {
                 report($e);
