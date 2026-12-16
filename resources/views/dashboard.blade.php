@@ -56,11 +56,37 @@
         </div>
 
         {{-- getting started (new self-service accounts, until the first product exists) --}}
-        @if (! $u->is_demo && \App\Models\Product::count() === 0)
+        @if (\App\Support\ExampleData::showCard())
             <div class="bg-white border border-zinc-200 shadow-lg shadow-zinc-900/5 rounded-xl">
                 <div class="p-5">
                     <p class="text-xs text-zinc-400">{{ __('Démarrage') }} · 3 {{ __('étapes') }}</p>
                     <h2 class="ind-h text-2xl leading-tight mt-1">{{ __('Bienvenue ! Votre espace est prêt.') }}</h2>
+                    @if ($u->hasPermission('devis_creer'))
+                        @php $exId = \App\Models\Devis::where('is_example', true)->value('id'); @endphp
+                        @if (! $exId)
+                            <form method="POST" action="{{ route('exemple.creer') }}" class="mt-4 rounded-xl border-2 border-[#ffcc00] bg-[#fffbea] p-4 flex flex-wrap items-center gap-3">
+                                @csrf
+                                <div class="flex-1 min-w-[220px]">
+                                    <div class="text-base font-semibold">{{ __('Voir un exemple en 1 clic') }}</div>
+                                    <div class="text-sm text-zinc-600">{{ __('Stokito crée un client, des produits et un devis d’exemple : vous voyez le PDF en 5 secondes. Vous les supprimez en 1 clic.') }}</div>
+                                </div>
+                                <button type="submit" class="bg-[#16a34a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-[#15803d]">{{ __('Créer l’exemple') }}</button>
+                            </form>
+                        @else
+                            <div class="mt-4 rounded-xl border-2 border-[#ffcc00] bg-[#fffbea] p-4">
+                                <div class="text-base font-semibold">{{ __('Votre devis d’exemple est prêt') }}</div>
+                                <div class="text-sm text-zinc-600">{{ __('Ouvrez-le en PDF, puis dans la liste des devis cliquez sur « Facturer » : le devis devient une facture en un clic.') }}</div>
+                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                    <a href="{{ route('devis.pdf', $exId) }}" target="_blank" rel="noopener" class="bg-[#16a34a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-[#15803d]">{{ __('Ouvrir le PDF du devis') }}</a>
+                                    <a href="{{ route('devis.index') }}" wire:navigate class="bg-white border border-zinc-300 px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-zinc-100">{{ __('Aller à la liste des devis') }}</a>
+                                    <form method="POST" action="{{ route('exemple.supprimer') }}" class="ms-auto">
+                                        @csrf
+                                        <button type="submit" class="text-sm font-semibold text-zinc-600 underline decoration-zinc-300 hover:text-zinc-900">{{ __('Supprimer les exemples') }}</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
+                    @endif
                     <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
                         @foreach ([[route('societe.edit'), '01', __('Complétez Ma Société'), __('Logo, adresse, identifiants : ils apparaissent sur vos PDF.')],
                                    [route('products.index'), '02', __('Ajoutez vos produits'), __('Un par un, ou importez votre fichier Excel en une fois.')],
