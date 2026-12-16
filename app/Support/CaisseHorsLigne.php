@@ -45,7 +45,7 @@ class CaisseHorsLigne
             'credit' => $credit,
             'modes' => SalesLists::MODES,
             'papier' => SalesLists::MODES_PAPIER,
-            'products' => Product::orderBy('name')->get(['id', 'name', 'reference', 'barcode', 'sale_price', 'tva_rate', 'unit', 'longueur', 'largeur'])
+            'products' => Product::orderBy('name')->get(['id', 'name', 'reference', 'barcode', 'sale_price', 'tva_rate', 'unit', 'longueur', 'largeur', 'stock_qty'])
                 ->map(function ($p) use ($s, $default) {
                     $dims = Units::dimensions($p->unit);
 
@@ -54,6 +54,7 @@ class CaisseHorsLigne
                         'price' => round((float) $p->sale_price, 2),
                         'tva' => $s->tva_franchise ? 0.0 : ($p->tva_rate !== null ? (float) $p->tva_rate : $default),
                         'unit' => (string) $p->unit,
+                        'stock' => round((float) $p->stock_qty, 3), // v3: shown on the device, less the sales not sent yet
                         'dims' => $dims,
                         'long' => $dims && (float) $p->longueur > 0 ? (float) $p->longueur : null,
                         'larg' => $dims === 2 && (float) $p->largeur > 0 ? (float) $p->largeur : null,

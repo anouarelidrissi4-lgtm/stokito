@@ -161,6 +161,7 @@ class CaisseHorsLigneTest extends TestCase
         $this->assertSame(2, $tole['dims']);
         $this->assertEquals(2, $tole['long']);
         $this->assertEquals(1.25, $tole['larg']);
+        $this->assertEquals(10, $tole['stock']);
     }
 
     public function test_offline_credit_sale_becomes_a_delivered_bl_with_its_payment(): void

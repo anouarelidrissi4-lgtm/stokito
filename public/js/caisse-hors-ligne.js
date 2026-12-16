@@ -3,7 +3,8 @@
    When the connection is back, the sales are sent to /caisse/hors-ligne/sync: a paid sale becomes a
    normal ticket (T-xxxxxx), a sale on credit becomes a BL in the client's name. A sale has a uuid,
    so sending it twice records it once.
-   v2: client on the sale, « Vente à crédit », products sold by length / m² (pieces x length x width). */
+   v2: client on the sale, « Vente à crédit », products sold by length / m² (pieces x length x width).
+   v3: stock on the products (catalogue stock less the sales not sent yet) and the summary of the day. */
 (function () {
     'use strict';
     var cfg = JSON.parse(document.getElementById('stk-cfg').textContent);
@@ -50,6 +51,18 @@
     function clients() { return (cat && cat.clients) || []; }
     function canCredit() { return !!(cat && cat.credit); }
 
+    // ------------------------------------------------------------ stock: catalogue stock less what left and is not on the server yet
+    function pendingQty() {
+        var out = {};
+        queue.forEach(function (t) {
+            if (t.status === 'ok') return; // already in the catalogue stock (refreshed after each send)
+            t.lignes.forEach(function (l) { if (l.product_id) out[l.product_id] = r3((out[l.product_id] || 0) + num(l.quantity)); });
+        });
+        return out;
+    }
+    function stockOf(p, pend) { return p.stock == null ? null : r3(num(p.stock) - ((pend || pendingQty())[p.id] || 0)); }
+    function inCart(id) { return r3(cart.reduce(function (s, l) { return s + (l.product_id === id ? num(l.quantity) : 0); }, 0)); }
+
     // ------------------------------------------------------------ length / m² lines
     function hasPieces(l) { return l.dims > 0 && num(l.nombre) > 0 && num(l.longueur) > 0 && (l.dims === 1 || num(l.largeur) > 0); }
     function piecesText(l) { return nb(l.nombre) + ' × ' + nb(l.longueur) + ' m' + (l.dims === 2 ? ' × ' + nb(l.largeur) + ' m' : ''); }
@@ -76,7 +89,7 @@
         cart.push(l);
         changed();
     }
-    function changed() { save(KEY_CART, cart); $('err').textContent = ''; $('credit-err').textContent = ''; renderCart(); renderDone(); }
+    function changed() { save(KEY_CART, cart); $('err').textContent = ''; $('credit-err').textContent = ''; renderCart(); renderGrid(); renderDone(); }
     function bump(i, d) {
         var l = cart[i]; if (!l) return;
         if (l.dims) { l.nombre = r3(num(l.nombre) + d); if (l.nombre <= 0) cart.splice(i, 1); else withQuantity(l); }
@@ -219,11 +232,19 @@
                 csrf = c.csrf; cat = c; save(KEY_CAT, c); renderCatalogueParts();
                 var pend = queue.filter(function (t) { return t.status === 'wait' || (manual && t.status === 'err'); });
                 if (!pend.length) return null;
-                return send(pend.slice(0, 50)).then(function () { return queue.some(function (t) { return t.status === 'wait'; }) ? 'more' : null; });
+                return send(pend.slice(0, 50)).then(refreshCatalogue).then(function () { return queue.some(function (t) { return t.status === 'wait'; }) ? 'more' : null; });
             })
             .then(function (more) { setBar(null); return more; })
             .catch(function (e) { setBar(e && e.user ? e.user : null, !!(e && e.user)); return null; })
             .then(function (more) { syncing = false; renderAll(); if (more) sync(manual); });
+    }
+
+    /** after a send: the server stock now includes those sales, so they must stop being taken off on the device */
+    function refreshCatalogue() {
+        return fetch(cfg.catalogue, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+            .then(function (c) { if (c && c.key === K) { csrf = c.csrf; cat = c; save(KEY_CAT, c); renderCatalogueParts(); } })
+            .catch(function () {});
     }
 
     function send(list) {
@@ -275,8 +296,11 @@
     function renderGrid() {
         var list = filtered($('q').value), g = $('grid');
         if (!cat) { g.innerHTML = '<div class="empty">Aucun produit sur cet appareil. Ouvrez cette page une fois avec internet pour charger le catalogue.</div>'; $('catinfo').textContent = ''; return; }
+        var pend = pendingQty();
         g.innerHTML = list.slice(0, 60).map(function (p) {
+            var st = stockOf(p, pend), left = st == null ? null : r3(st - inCart(p.id));
             return '<button type="button" class="prod" data-id="' + p.id + '"><b>' + esc(p.name) + '</b>' + (p.ref ? '<small>' + esc(p.ref) + '</small>' : '') +
+                (left == null ? '' : '<small class="stk' + (left <= 0 ? ' low' : '') + '">Stock : ' + esc(nb(left)) + '</small>') +
                 '<span>' + esc(money(p.price)) + (p.dims ? ' <small>/ ' + (p.dims === 2 ? 'm²' : 'm') + '</small>' : '') + '</span></button>';
         }).join('') || '<div class="empty">Aucun produit trouvé.</div>';
         $('catinfo').textContent = products().length + ' produits · ' + clients().length + ' clients sur cet appareil · catalogue du ' + dt(cat.at) + (list.length > 60 ? ' · tapez pour voir les autres' : '');
@@ -294,7 +318,11 @@
         }
     }
     function renderCart() {
+        var pend = pendingQty(), byId = {};
+        products().forEach(function (p) { byId[p.id] = p; });
         $('lines').innerHTML = cart.map(function (l, i) {
+            var p = byId[l.product_id], st = p ? stockOf(p, pend) : null;
+            var warn = st != null && inCart(l.product_id) > st ? '<div class="stk low">Stock sur l’appareil : ' + esc(nb(st)) + '</div>' : '';
             var dims = '';
             if (l.dims) {
                 dims = '<div class="dims">Nombre <input type="number" inputmode="decimal" step="any" min="0" data-f="nombre" data-i="' + i + '" value="' + esc(l.nombre) + '">' +
@@ -305,7 +333,7 @@
             var q = l.dims
                 ? '<div class="q"><button type="button" data-dec="' + i + '">−</button><span class="muted">pièces</span><button type="button" data-inc="' + i + '">+</button></div>'
                 : '<div class="q"><button type="button" data-dec="' + i + '">−</button><input type="number" inputmode="decimal" step="any" min="0" data-f="quantity" data-i="' + i + '" value="' + l.quantity + '"><button type="button" data-inc="' + i + '">+</button></div>';
-            return '<div class="line"><div class="n">' + esc(l.designation) + '<div class="muted">' + esc(money(l.prix_unitaire_ttc)) + (l.unit ? ' / ' + esc(l.unit) : '') + '</div></div>' +
+            return '<div class="line"><div class="n">' + esc(l.designation) + '<div class="muted">' + esc(money(l.prix_unitaire_ttc)) + (l.unit ? ' / ' + esc(l.unit) : '') + '</div>' + warn + '</div>' +
                 '<div class="t">' + esc(money(lineTotal(l))) + '</div>' + dims + q +
                 '<button type="button" class="x" data-rm="' + i + '">Retirer</button></div>';
         }).join('') || '<p class="muted">Touchez un produit pour l’ajouter.</p>';
@@ -354,7 +382,26 @@
                 '</td><td>' + st + '</td><td><button type="button" class="btn light" style="padding:4px 10px" data-print="' + t.uuid + '">' + (credit ? 'Bon' : 'Ticket') + '</button></td></tr>';
         }).join('') + '</tbody></table>' : '<p class="muted">Aucune vente hors ligne pour le moment.</p>';
     }
-    function renderAll() { renderNet(); renderBar(); renderGrid(); renderClient(); renderCart(); renderDone(); renderHist(); }
+    function renderResume() {
+        var today = new Date().toDateString(), n = 0, ca = 0, cash = 0, carte = 0, autres = 0, reste = 0, nbCredit = 0;
+        queue.forEach(function (t) {
+            if (new Date(t.created_at).toDateString() !== today) return;
+            n++; ca = r2(ca + t.total);
+            if (t.type === 'credit') {
+                nbCredit++;
+                var a = num(t.acompte);
+                reste = r2(reste + Math.max(0, t.total - a));
+                if (a > 0) { if (t.mode === 'especes') cash = r2(cash + a); else if (t.mode === 'carte') carte = r2(carte + a); else autres = r2(autres + a); }
+            } else if (t.mode === 'carte') carte = r2(carte + t.total);
+            else cash = r2(cash + t.total);
+        });
+        function tile(label, v, sub, cls) { return '<div class="tile' + (cls ? ' ' + cls : '') + '"><small>' + label + '</small><b>' + esc(money(v)) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>'; }
+        $('resume').innerHTML = n ? tile('Ventes', ca, n + ' vente' + (n > 1 ? 's' : '')) + tile('Espèces à avoir en caisse', cash, 'ventes + acomptes en espèces', 'cash') +
+            tile('Carte bancaire', carte, '') + (autres ? tile('Chèques et autres', autres, 'acomptes des ventes à crédit') : '') +
+            (nbCredit ? tile('À crédit (reste dû)', reste, nbCredit + ' vente' + (nbCredit > 1 ? 's' : '') + ' à crédit') : '')
+            : '<p class="muted">Aucune vente hors ligne aujourd’hui.</p>';
+    }
+    function renderAll() { renderNet(); renderBar(); renderGrid(); renderClient(); renderCart(); renderDone(); renderResume(); renderHist(); }
 
     // ------------------------------------------------------------ events
     $('co').textContent = cfg.company;
@@ -406,7 +453,7 @@
     // keep this page and its script for the next time without internet (also before the service worker controls the page)
     var me = document.querySelector('script[src*="caisse-hors-ligne.js"]');
     if ('caches' in window && navigator.onLine) caches.open(CACHE).then(function (c) {
-        return Promise.all([location.pathname, me ? me.getAttribute('src') : '/js/caisse-hors-ligne.js?v=2'].map(function (u) {
+        return Promise.all([location.pathname, me ? me.getAttribute('src') : '/js/caisse-hors-ligne.js?v=3'].map(function (u) {
             return c.match(u).then(function (hit) { return hit || fetch(u, { credentials: 'same-origin' }).then(function (r) { if (r.ok && !r.redirected) return c.put(u, r); }); });
         }));
     }).catch(function () {});

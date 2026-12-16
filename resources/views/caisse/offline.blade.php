@@ -77,6 +77,13 @@
         .credit label{display:block;font-size:13px;font-weight:600;margin-top:8px}
         .credit input,.credit select{width:100%;padding:9px;border:1px solid #bbb;border-radius:8px;background:#fff;margin-top:3px}
         .reste{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-top:10px}
+        .resume{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+        .tile{border:1px solid #e4e0d6;border-radius:12px;padding:10px 12px;background:#fffdf5}
+        .tile small{display:block;color:#666;font-size:12px;font-weight:600}
+        .tile b{display:block;font-size:20px;font-weight:900;margin-top:2px}
+        .tile span{font-size:12px;color:#777}
+        .tile.cash{background:#111;color:#fff;border-color:#111}.tile.cash small,.tile.cash span{color:#ffcc00}
+        .stk{font-size:12px;font-weight:600;color:#13703a}.stk.low{color:#b42318}
         .tag{display:inline-block;background:#111;color:#ffcc00;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px}
     </style>
 </head>
@@ -140,9 +147,11 @@
     </div>
 </div>
 <div class="card hist">
-    <h2>Ventes hors ligne de cet appareil</h2>
+    <h2>Aujourd’hui sur cet appareil</h2>
+    <div id="resume" class="resume"></div>
+    <h2 style="margin-top:16px">Ventes hors ligne de cet appareil</h2>
     <div id="hist"></div>
 </div>
-<script src="/js/caisse-hors-ligne.js?v=2"></script>
+<script src="/js/caisse-hors-ligne.js?v=3"></script>
 </body>
 </html>
