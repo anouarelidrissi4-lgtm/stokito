@@ -704,6 +704,11 @@ class Form extends Component
             $ancienne->refreshStatus();
         }
         $this->facture->refreshStatus();
+        // invoicing a delivery note that is still « Brouillon » means the goods left: mark it delivered so the stock moves (2026-12-17)
+        if ($this->bon_livraison_id && ($bl = BonLivraison::find($this->bon_livraison_id)) && $bl->status === 'draft') {
+            $bl->update(['status' => 'delivered']);
+            \App\Support\StockSync::bonLivraison($bl->fresh());
+        }
         \App\Support\StockSync::facture($this->facture->fresh());
 
         session()->flash('success', 'Facture enregistrée.');

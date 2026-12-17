@@ -26,7 +26,8 @@ class Form extends Component
 
     public $show_prices = true;
 
-    public $status = 'draft';
+    // a new delivery note starts « Livré » (2026-12-17): stock only moves for a delivered BL, and a BL left on Brouillon silently kept the stock unchanged
+    public $status = 'delivered';
 
     public $tva_rate = 20;
 
