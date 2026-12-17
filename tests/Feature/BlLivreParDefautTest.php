@@ -43,4 +43,29 @@ class BlLivreParDefautTest extends TestCase
         $this->assertSame('delivered', $bl->fresh()->status);
         $this->assertEquals(8, $p->fresh()->stock_qty);
     }
+
+    public function test_the_status_choice_is_gone_for_a_new_bl_but_kept_for_an_old_draft(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Tarik');
+
+        Livewire::test(\App\Livewire\BonLivraisons\Form::class)->assertDontSee('Brouillon');
+
+        $old = BonLivraison::create(['client_id' => $c->id, 'numero' => 'BL-9', 'date' => now(), 'tva_rate' => 20, 'status' => 'draft', 'remise_type' => 'percent', 'remise_value' => 0, 'total' => 0]);
+        Livewire::test(\App\Livewire\BonLivraisons\Form::class, ['bonLivraisonId' => $old->id])->assertSee('Brouillon');
+    }
+
+    public function test_a_quote_made_into_a_bl_takes_the_stock_out(): void
+    {
+        $this->companyUser('MA');
+        $c = $this->client('Tarik');
+        $p = Product::create(['name' => 'Filtre', 'reference' => 'F1', 'purchase_price' => 50, 'sale_price' => 100, 'stock_qty' => 10, 'unit' => 'piece']);
+        $d = \App\Models\Devis::create(['client_id' => $c->id, 'numero' => 'DEV-1', 'date' => now()->toDateString(), 'status' => 'draft', 'tva_rate' => 20, 'remise_type' => 'percent', 'remise_value' => 0]);
+        $d->items()->create(['product_id' => $p->id, 'quantity' => 3, 'unit_price' => 100, 'tva_rate' => 20, 'total' => 300]);
+
+        $bl = $d->fresh()->toBonLivraison();
+
+        $this->assertSame('delivered', $bl->status);
+        $this->assertEquals(7, $p->fresh()->stock_qty);
+    }
 }

@@ -181,7 +181,7 @@ class Devis extends Model
             'numero' => \App\Support\Tenant::nextNumero(BonLivraison::class, 'BL-'),
             'date' => now()->format('Y-m-d'),
             'show_prices' => true,
-            'status' => 'draft',
+            'status' => 'delivered',
             'tva_rate' => $this->tva_rate,
             'sans_tva' => (bool) $this->sans_tva,
             'remise_type' => $this->remise_type ?? 'percent',
@@ -195,6 +195,7 @@ class Devis extends Model
 
         $bl->load('items');
         $bl->recalculateTotals();
+        \App\Support\StockSync::bonLivraison($bl->fresh());   // delivered: the goods leave the stock (2026-12-17)
 
         return $bl;
     }

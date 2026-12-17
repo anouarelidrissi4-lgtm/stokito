@@ -90,13 +90,16 @@
                 @error('date') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div class="flex flex-wrap items-end gap-3">
+                {{-- no more status choice (2026-12-17): every BL takes its goods out of the stock. Only an old BL still on Brouillon keeps the select, to be delivered. --}}
+                @if ($bonLivraison && $bonLivraison->status === 'draft')
                 <div class="flex-1">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
                     <select wire:model="status" class="w-full rounded-md border-gray-300 text-sm">
                         <option value="draft">Brouillon</option>
-                        <option value="delivered">Livre</option>
+                        <option value="delivered">Livré</option>
                     </select>
                 </div>
+                @endif
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Tarif</label>
                     <label class="inline-flex items-center gap-2 cursor-pointer h-9">

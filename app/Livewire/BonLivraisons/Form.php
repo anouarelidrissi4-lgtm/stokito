@@ -694,6 +694,7 @@ class Form extends Component
             $this->bonLivraison->items()->delete();
         } else {
             $data['numero'] = \App\Support\Tenant::nextNumero(BonLivraison::class, 'BL-');
+            $data['status'] = 'delivered';   // no status choice any more: a new BL always takes its goods out of the stock
             $this->bonLivraison = BonLivraison::create($data);
         }
 
