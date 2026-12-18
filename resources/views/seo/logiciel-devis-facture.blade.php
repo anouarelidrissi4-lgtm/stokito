@@ -204,7 +204,7 @@
             </div>
         </div>
 
-        <p>Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a>, <a href="{{ route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros') }}">retard de paiement : pénalités et indemnité de 40 €</a> et <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}">acompte, avoir ou pro forma : quel document choisir</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}">durée de conservation des factures</a>.</p>
+        <p>Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a>, <a href="{{ route('blog.show', 'retard-de-paiement-penalites-indemnite-40-euros') }}">retard de paiement : pénalités et indemnité de 40 €</a> et <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}">acompte, avoir ou pro forma : quel document choisir</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}">durée de conservation des factures</a>. À lire aussi : <a href="{{ route('blog.show', 'numerotation-des-factures-regles-exemples') }}">numérotation des factures</a>.</p>
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

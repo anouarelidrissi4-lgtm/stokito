@@ -77,7 +77,7 @@
             <a href="{{ route('demo.login') }}" rel="nofollow" class="ind-btn bg-zinc-900 !text-white !no-underline">Tester la démo</a>
         </div>
 
-        <p>Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a> et <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}">acompte, avoir ou pro forma : quel document choisir</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}">durée de conservation des factures</a>.</p>
+        <p>Pour approfondir : <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}">mentions obligatoires sur une facture</a> et <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}">acompte, avoir ou pro forma : quel document choisir</a>. Voir aussi : <a href="{{ route('blog.show', 'duree-conservation-factures-documents-entreprise') }}">durée de conservation des factures</a>. À lire aussi : <a href="{{ route('blog.show', 'numerotation-des-factures-regles-exemples') }}">numérotation des factures</a>.</p>
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

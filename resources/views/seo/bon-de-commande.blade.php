@@ -163,6 +163,8 @@
             </div>
         </div>
 
+        <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'point-de-commande-seuil-de-reapprovisionnement-formule') }}" class="{{ $a }}">point de commande</a>.</p>
+
         <h2 id="faq" class="mt-16 mb-5 pt-4 border-t border-zinc-200 text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-zinc-900 scroll-mt-24">Questions fréquentes sur le bon de commande</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])
