@@ -23,8 +23,8 @@ class PhoneSignupTest extends TestCase
     private function signUp(array $set = [])
     {
         $c = Volt::test('pages.auth.register');
-        foreach (array_merge(['company' => 'Quincaillerie Test', 'country' => 'MA', 'name' => 'Karim', 'email' => '', 'phone' => '06 12 34 56 78',
-            'password' => 'Password-123!', 'password_confirmation' => 'Password-123!', 'terms' => true], $set) as $k => $v) {
+        foreach (array_merge(['company' => 'Quincaillerie Test', 'country' => 'MA', 'email' => '', 'phone' => '06 12 34 56 78',
+            'password' => 'Password-123!', 'terms' => true], $set) as $k => $v) {
             $c->set($k, $v);
         }
 

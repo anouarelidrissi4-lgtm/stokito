@@ -30,11 +30,9 @@ class RegistrationTest extends TestCase
         $component = Volt::test('pages.auth.register')
             ->set('company', 'Menuiserie Test')
             ->set('country', 'FR')
-            ->set('name', 'Test User')
             ->set('email', 'test@example.com')
             ->set('phone', '06 12 34 56 78')
             ->set('password', 'Password-123!')
-            ->set('password_confirmation', 'Password-123!')
             ->set('terms', true);
 
         $component->call('register');
@@ -56,8 +54,7 @@ class RegistrationTest extends TestCase
     public function test_terms_must_be_accepted(): void
     {
         Volt::test('pages.auth.register')
-            ->set('company', 'X')->set('country', 'FR')->set('name', 'Y')->set('email', 'y@example.com')
-            ->set('password', 'Password-123!')->set('password_confirmation', 'Password-123!')
+            ->set('company', 'X')->set('country', 'FR')->set('email', 'y@example.com')
             ->call('register')
             ->assertHasErrors(['terms']);
 

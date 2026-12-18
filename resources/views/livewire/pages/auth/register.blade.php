@@ -22,11 +22,9 @@ new #[Layout('layouts.guest')] class extends Component
 {
     public string $company = '';
     public string $country = 'FR';
-    public string $name = '';
     public string $email = '';
     public string $phone = '';
     public string $password = '';
-    public string $password_confirmation = '';
     public bool $terms = false;
     public string $website = ''; // honeypot, must stay empty
 
@@ -46,11 +44,10 @@ new #[Layout('layouts.guest')] class extends Component
         $v = $this->validate([
             'company' => ['required', 'string', 'max:120'],
             'country' => ['required', Rule::in(array_keys(Countries::ALL))],
-            'name' => ['required', 'string', 'max:120'],
             // one of the two is enough (2026-12-07)
             'email' => ['nullable', 'required_without:phone', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'max:40'],
-            'password' => ['required', 'string', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'string', Rules\Password::defaults()],
             'terms' => ['accepted'],
         ], ['email.required_without' => __('Donnez un numéro WhatsApp ou un email.')]);
 
@@ -69,6 +66,9 @@ new #[Layout('layouts.guest')] class extends Component
             }
         }
 
+        // short form (2026-12-18): the contact name is asked later, the company name stands in until then
+        $v['name'] = $v['company'];
+        $v['phone'] = $v['phone'] ?? '';
         $user = CompanySignup::create($v, 'self');
 
         event(new Registered($user));
@@ -99,58 +99,38 @@ new #[Layout('layouts.guest')] class extends Component
 
 <div>
     <h2 class="ind-h text-3xl leading-none mb-2">{{ __('Créer un compte gratuit') }}</h2>
-    <p class="text-sm text-zinc-500 mb-6">{{ __('Votre espace est prêt en une minute. Pas de carte bancaire.') }}</p>
+    <p class="text-sm text-zinc-500 mb-6">{{ __('Essai Premium de 15 jours, puis plan gratuit. Pas de carte bancaire.') }}</p>
 
-    <form wire:submit="register" data-clarity-mask="True" class="space-y-4" x-data x-init="(() => { const z = { 'Africa/Casablanca': 'MA', 'Europe/Paris': 'FR', 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH', 'Europe/Luxembourg': 'LU', 'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Douala': 'CM', 'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ' }[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (z) $wire.set('country', z) })()">
+    <form wire:submit="register" data-clarity-mask="True" class="space-y-4" x-data="{ byPhone: {{ $errors->has('phone') ? 'true' : 'false' }}, show: false }" x-init="(() => { const z = { 'Africa/Casablanca': 'MA', 'Europe/Paris': 'FR', 'Europe/Brussels': 'BE', 'Europe/Zurich': 'CH', 'Europe/Luxembourg': 'LU', 'Africa/Dakar': 'SN', 'Africa/Abidjan': 'CI', 'Africa/Douala': 'CM', 'Africa/Tunis': 'TN', 'Africa/Algiers': 'DZ' }[Intl.DateTimeFormat().resolvedOptions().timeZone]; if (z) $wire.set('country', z) })()">
         <input type="text" wire:model="website" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
-
-        <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-                <x-input-label for="company" :value="__('Nom de l’entreprise')" />
-                <x-text-input wire:model="company" id="company" class="block mt-1 w-full" type="text" required autofocus />
-                <x-input-error :messages="$errors->get('company')" class="mt-2" />
-            </div>
-            <div>
-                <x-input-label for="country" :value="__('Pays')" />
-                <select wire:model="country" id="country" class="block mt-1 w-full border border-zinc-200 rounded-none text-sm">
-                    @foreach ($countries as $code => $label)
-                        <option value="{{ $code }}">{{ $label }}</option>
-                    @endforeach
-                </select>
-                <x-input-error :messages="$errors->get('country')" class="mt-2" />
-            </div>
-        </div>
-
-        <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-                <x-input-label for="name" :value="__('Votre nom')" />
-                <x-text-input wire:model="name" id="name" class="block mt-1 w-full" type="text" required autocomplete="name" />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
-            </div>
-            <div>
-                <x-input-label for="phone" :value="__('Numéro WhatsApp')" />
-                <x-text-input wire:model="phone" id="phone" class="block mt-1 w-full" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" />
-                <x-input-error :messages="$errors->get('phone')" class="mt-2" />
-            </div>
-        </div>
 
         <div>
             <x-input-label for="email" :value="__('Email')" />
-            <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" autocomplete="username" />
-            <p class="mt-1 text-xs text-zinc-500">{{ __('Un numéro WhatsApp ou un email suffit.') }}</p>
+            <div x-show="!byPhone">
+                <x-text-input wire:model="email" id="email" class="block mt-1 w-full" type="email" autocomplete="username" autofocus />
+                <button type="button" class="mt-1 text-xs text-zinc-500 underline" x-on:click="byPhone = true; $nextTick(() => document.getElementById('phone').focus())">{{ __('Pas d’email ? Utiliser mon numéro WhatsApp') }}</button>
+            </div>
+            <div x-show="byPhone" x-cloak>
+                <x-text-input wire:model="phone" id="phone" class="block mt-1 w-full" type="tel" autocomplete="tel" placeholder="06 12 34 56 78" />
+                <button type="button" class="mt-1 text-xs text-zinc-500 underline" x-on:click="byPhone = false; $wire.set('phone', '')">{{ __('Utiliser plutôt mon email') }}</button>
+            </div>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-error :messages="$errors->get('phone')" class="mt-2" />
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-                <x-input-label for="password" :value="__('Password')" />
-                <x-text-input wire:model="password" id="password" class="block mt-1 w-full" type="password" required autocomplete="new-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <x-input-label for="password" :value="__('Password')" />
+            <div class="relative">
+                <input wire:model="password" id="password" x-bind:type="show ? 'text' : 'password'" required autocomplete="new-password" class="border-gray-300 focus:border-[#111] focus:ring-[#ffcc00] rounded-md shadow-sm block mt-1 w-full pr-20">
+                <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-zinc-600" x-on:click="show = !show" x-text="show ? '{{ __('Masquer') }}' : '{{ __('Afficher') }}'"></button>
             </div>
-            <div>
-                <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-                <x-text-input wire:model="password_confirmation" id="password_confirmation" class="block mt-1 w-full" type="password" required autocomplete="new-password" />
-            </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
+
+        <div>
+            <x-input-label for="company" :value="__('Nom de l’entreprise')" />
+            <x-text-input wire:model="company" id="company" class="block mt-1 w-full" type="text" required />
+            <x-input-error :messages="$errors->get('company')" class="mt-2" />
         </div>
 
         <label class="flex items-start gap-2 text-sm text-zinc-700 normal-case font-sans" style="font-family:inherit;text-transform:none;font-size:14px!important">
@@ -161,7 +141,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         <div class="flex items-center justify-between gap-3 pt-2">
             <a class="underline text-sm text-zinc-500" href="{{ route('login') }}" wire:navigate>{{ __('Déjà un compte ? Se connecter') }}</a>
-            <x-primary-button>{{ __('Créer mon compte') }}</x-primary-button>
+            <x-primary-button>{{ __('Commencer l’essai gratuit') }}</x-primary-button>
         </div>
     </form>
 </div>
