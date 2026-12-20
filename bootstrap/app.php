@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['stk_consent', '_fbp', '_fbc']);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
+            // Arabic: French texts left in the screens are translated (App\Support\ArabicUi)
+            \App\Http\Middleware\TranslateArabicUi::class,
             \App\Http\Middleware\EnsureProjectActive::class,
             \App\Http\Middleware\EnsureCodeVerified::class,
             \App\Http\Middleware\TrackLastSeen::class,
