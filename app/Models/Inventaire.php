@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Inventaire extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
 
     protected $fillable = ['numero', 'date', 'user_id', 'notes', 'nb_produits', 'nb_ecarts'];
 

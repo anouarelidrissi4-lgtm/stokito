@@ -93,6 +93,12 @@ class Plans
         return self::current() === 'premium' && ! auth()->user()?->isDemo();
     }
 
+    /** several stores (2026-12-20): Pro and Premium, never the shared demo */
+    public static function magasinsAllowed(): bool
+    {
+        return in_array(self::current(), ['pro', 'premium'], true) && ! auth()->user()?->isDemo();
+    }
+
     public static function aiNotIncluded(string $what): string
     {
         return $what.' est réservé au plan Premium (Administration › Abonnement).';

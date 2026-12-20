@@ -97,6 +97,10 @@
                         <x-sp-icon name="user" class="w-4 h-4 shrink-0" /><span class="truncate">{{ auth()->user()->name }}</span>
                     </span>
 
+                    @if (\App\Support\Magasins::enabled())
+                        <livewire:magasin-actif />
+                    @endif
+
                     @if (\App\Support\Impersonation::admin())
                         <livewire:changer-compte />
                     @endif

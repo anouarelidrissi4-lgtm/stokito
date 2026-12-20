@@ -113,7 +113,7 @@
                         <span class="ind-mono text-[10px] text-zinc-500 mt-0.5">{{ $p->reference }}</span>
                         <span class="mt-auto pt-1 flex items-end justify-between gap-1">
                             <b class="ind-mono text-sm">{{ $money($p->sale_price) }}</b>
-                            <span class="ind-mono text-[10px] px-1 {{ (float) $p->stock_qty <= 0 ? 'bg-[#b42318] text-white' : 'text-zinc-500' }}">{{ \App\Support\Fmt::qty($p->stock_qty) }}</span>
+                            <span class="ind-mono text-[10px] px-1 {{ (float) $p->stock_actif <= 0 ? 'bg-[#b42318] text-white' : 'text-zinc-500' }}">{{ \App\Support\Fmt::qty($p->stock_actif) }}</span>
                         </span>
                     </button>
                 @empty

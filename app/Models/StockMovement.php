@@ -11,7 +11,7 @@ class StockMovement extends Model
 
     protected $fillable = [
         'product_id', 'type', 'quantity',
-        'reference_type', 'reference_id', 'date', 'notes',
+        'reference_type', 'reference_id', 'date', 'notes', 'magasin_id',
     ];
 
     protected $casts = [

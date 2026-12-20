@@ -541,6 +541,8 @@ Route::post('superadmin/quitter-client', function () {
 
 Route::middleware(['auth'])->group(function () {
     Route::get('categories', \App\Livewire\Categories\Index::class)->name('categories.index');
+    Route::get('magasins', \App\Livewire\Magasins\Index::class)->name('magasins.index');
+    Route::get('transferts', \App\Livewire\Transferts\Index::class)->name('transferts.index');
     Route::get('inventaire', \App\Livewire\Inventaire\Index::class)->name('inventaire.index');
     Route::get('inventaire/nouveau', \App\Livewire\Inventaire\Form::class)->name('inventaire.create');
     Route::get('inventaire/{inventaireId}', \App\Livewire\Inventaire\Form::class)->whereNumber('inventaireId')->name('inventaire.show');

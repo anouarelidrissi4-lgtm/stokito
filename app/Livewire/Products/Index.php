@@ -144,7 +144,7 @@ class Index extends Component
         $this->sale_price = $p->sale_price;
         $this->wholesale_price = $p->wholesale_price;
         $this->tva_rate = $p->tva_rate;
-        $this->stock_qty = $p->stock_qty;
+        $this->stock_qty = \App\Support\Magasins::enabled() ? $p->stock_actif : $p->stock_qty;
         $this->stock_alert_threshold = $p->stock_alert_threshold;
         $this->type = $p->type ?? '';
         $this->conditionnement = $p->conditionnement ?? '';
@@ -244,6 +244,7 @@ class Index extends Component
             \Illuminate\Support\Facades\Storage::disk('public')->delete($old);
         }
 
+        $multi = \App\Support\Magasins::enabled() && $this->editingId;   // several stores: the figure typed is the one of the active store
         Product::updateOrCreate(['id' => $this->editingId], [
             'reference' => $this->reference,
             'barcode' => $this->barcode ?: null,
@@ -256,7 +257,7 @@ class Index extends Component
             'sale_price' => $this->sale_price,
             'wholesale_price' => $this->wholesale_price ?: null,
             'tva_rate' => $this->tva_rate === '' || $this->tva_rate === null ? null : $this->tva_rate,
-            'stock_qty' => $this->stock_qty,
+            'stock_qty' => $multi ? Product::whereKey($this->editingId)->value('stock_qty') : $this->stock_qty,
             'stock_alert_threshold' => $this->stock_alert_threshold,
             'image_path' => $newPath,
             'type' => trim($this->type) ?: null,
@@ -268,6 +269,9 @@ class Index extends Component
                 ? ($this->prix_achat_kg === '' || $this->prix_achat_kg === null ? null : $this->prix_achat_kg)
                 : ($this->editingId ? Product::find($this->editingId)?->prix_achat_kg : null),
         ]);
+        if ($multi && ($saved = Product::find($this->editingId))) {
+            \App\Support\Magasins::setStockOfActive($saved, (float) $this->stock_qty);
+        }
         $this->reset(['image', 'imagePath', 'removeImage']);
 
         $this->showModal = false;

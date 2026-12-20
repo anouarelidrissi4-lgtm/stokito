@@ -74,13 +74,14 @@ class Retours
             $retour = BonRetour::create(['client_id' => $bl->client_id, 'bon_livraison_id' => $bl->id,
                 'numero' => Tenant::nextNumero(BonRetour::class, 'RET-'), 'date' => $date, 'motif' => trim((string) $motif) ?: null,
                 'total_ht' => $t['ht'], 'total' => $ttc]);
+            $retour->forceFill(['magasin_id' => $bl->magasin_id])->save();   // the goods go back where they left
             foreach ($lignes as $l) {
                 $retour->items()->create($l);
                 if ($bl->created_at && $bl->created_at->lt(StockSync::SINCE)) {
                     continue;   // older delivery notes never took stock out
                 }
-                Product::whereKey($l['product_id'])->increment('stock_qty', $l['quantity']);
-                StockMovement::create(['product_id' => $l['product_id'], 'type' => 'entry', 'quantity' => $l['quantity'],
+                \App\Support\Magasins::bump((int) $l['product_id'], (float) $l['quantity'], $bl->magasin_id);
+                StockMovement::create(['product_id' => $l['product_id'], 'type' => 'entry', 'quantity' => $l['quantity'], 'magasin_id' => $bl->magasin_id,
                     'reference_type' => 'bon_retour', 'reference_id' => $retour->id, 'date' => $date, 'notes' => 'Retour '.$retour->numero.' (BL '.$bl->numero.')']);
             }
 
@@ -92,7 +93,7 @@ class Retours
     {
         DB::transaction(function () use ($retour) {
             foreach (StockMovement::where('reference_type', 'bon_retour')->where('reference_id', $retour->id)->get() as $m) {
-                Product::whereKey($m->product_id)->decrement('stock_qty', $m->quantity);
+                \App\Support\Magasins::reverse($m);
                 $m->delete();
             }
             $retour->delete();

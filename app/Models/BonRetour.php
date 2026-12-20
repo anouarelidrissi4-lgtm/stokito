@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 class BonRetour extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
 
     protected $table = 'bons_retour';
 

@@ -120,9 +120,9 @@ class AvoirStock
     {
         self::annuler($avoir);
         foreach ($quantites as $pid => $q) {
-            Product::whereKey($pid)->increment('stock_qty', $q);
+            Magasins::bump((int) $pid, (float) $q, $avoir->magasin_id);
             StockMovement::create([
-                'product_id' => $pid, 'type' => 'entry', 'quantity' => $q,
+                'product_id' => $pid, 'type' => 'entry', 'quantity' => $q, 'magasin_id' => $avoir->magasin_id,
                 'reference_type' => self::TYPE, 'reference_id' => $avoir->id,
                 'date' => $avoir->date->toDateString(),
                 'notes' => 'Avoir '.$avoir->numero.($avoir->facture ? ' (facture '.$avoir->facture->numero.')' : ''),
@@ -137,7 +137,7 @@ class AvoirStock
             \Illuminate\Support\Facades\DB::table('avoirs_clients')->where('id', $avoir->id)->update(['retour_json' => json_encode($q)]);
         }
         foreach (StockMovement::where('reference_type', self::TYPE)->where('reference_id', $avoir->id)->get() as $m) {
-            Product::whereKey($m->product_id)->decrement('stock_qty', $m->quantity);
+            Magasins::reverse($m);
             $m->delete();
         }
     }

@@ -43,6 +43,7 @@ class CaisseHorsLigne
             'at' => now()->toIso8601String(),
             'csrf' => csrf_token(),
             'credit' => $credit,
+            'magasin_id' => \App\Support\Magasins::activeId(),   // the store this catalogue (and its stock) is the one of
             'modes' => SalesLists::MODES,
             'papier' => SalesLists::MODES_PAPIER,
             'products' => Product::orderBy('name')->get(['id', 'name', 'reference', 'barcode', 'sale_price', 'tva_rate', 'unit', 'longueur', 'largeur', 'stock_qty'])
@@ -54,7 +55,7 @@ class CaisseHorsLigne
                         'price' => round((float) $p->sale_price, 2),
                         'tva' => $s->tva_franchise ? 0.0 : ($p->tva_rate !== null ? (float) $p->tva_rate : $default),
                         'unit' => (string) $p->unit,
-                        'stock' => round((float) $p->stock_qty, 3), // v3: shown on the device, less the sales not sent yet
+                        'stock' => round((float) $p->stock_actif, 3), // v3: shown on the device, less the sales not sent yet
                         'dims' => $dims,
                         'long' => $dims && (float) $p->longueur > 0 ? (float) $p->longueur : null,
                         'larg' => $dims === 2 && (float) $p->largeur > 0 ? (float) $p->largeur : null,
@@ -88,7 +89,7 @@ class CaisseHorsLigne
                 continue;
             }
             try {
-                $doc = $credit ? self::recordCredit($uuid, $t) : self::record($uuid, $t);
+                $doc = \App\Support\Magasins::using((int) ($t['magasin_id'] ?? 0), fn () => $credit ? self::recordCredit($uuid, $t) : self::record($uuid, $t));
                 $out[] = ['uuid' => $uuid, 'ok' => true, 'numero' => $doc->numero, 'id' => $doc->id];
             } catch (CaisseException $e) {
                 $out[] = ['uuid' => $uuid, 'ok' => false, 'error' => $e->getMessage()];

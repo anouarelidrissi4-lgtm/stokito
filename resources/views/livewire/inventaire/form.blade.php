@@ -45,21 +45,21 @@
                         @php
                             $v = $counted[$p->id] ?? '';
                             $has = $v !== '' && is_numeric($v);
-                            $gap = $has ? (int) round((float) $v) - (int) $p->stock_qty : null;
+                            $gap = $has ? (int) round((float) $v) - (int) $p->stock_actif : null;
                         @endphp
                         <tr wire:key="p-{{ $p->id }}" class="{{ $has ? ($gap ? 'bg-amber-50/60' : 'bg-emerald-50/40') : '' }}">
                             <td class="px-3 sm:px-4 py-2.5">
                                 <div class="text-sm font-medium text-slate-900 break-words">{{ $p->name }}</div>
                                 <div class="text-xs text-slate-500">{{ $p->reference }}{{ $p->category ? ' · '.$p->category->name : '' }}</div>
-                                <div class="sm:hidden text-xs font-semibold text-slate-600">Stock : {{ (int) $p->stock_qty }} {{ $p->unit }}</div>
+                                <div class="sm:hidden text-xs font-semibold text-slate-600">Stock : {{ (int) $p->stock_actif }} {{ $p->unit }}</div>
                                 @if (isset($moved[$p->id]))
                                     <div class="mt-1 text-xs font-semibold text-amber-700">
-                                        Le stock a changé depuis votre saisie ({{ (int) $seen[$p->id] }} → {{ (int) $p->stock_qty }}). Recomptez, ou
+                                        Le stock a changé depuis votre saisie ({{ (int) $seen[$p->id] }} → {{ (int) $p->stock_actif }}). Recomptez, ou
                                         <button type="button" wire:click="confirmCount({{ $p->id }})" class="underline">gardez cette quantité</button>.
                                     </div>
                                 @endif
                             </td>
-                            <td class="hidden sm:table-cell px-4 py-2.5 text-end text-sm text-slate-600 whitespace-nowrap">{{ (int) $p->stock_qty }} <span class="text-slate-400">{{ $p->unit }}</span></td>
+                            <td class="hidden sm:table-cell px-4 py-2.5 text-end text-sm text-slate-600 whitespace-nowrap">{{ (int) $p->stock_actif }} <span class="text-slate-400">{{ $p->unit }}</span></td>
                             <td class="px-1 sm:px-4 py-2.5 text-end">
                                 <input type="number" inputmode="numeric" step="1" wire:model.live.debounce.400ms="counted.{{ $p->id }}" class="w-20 sm:w-28 rounded-lg border-slate-300 text-base sm:text-sm text-end" placeholder="—">
                             </td>

@@ -145,7 +145,7 @@
     }
     function push(t) {
         var n = load(KEY_N, 0) + 1;
-        t.uuid = uuid(); t.num = 'HL-' + String(n).padStart(4, '0'); t.created_at = new Date().toISOString(); t.status = 'wait';
+        t.uuid = uuid(); t.num = 'HL-' + String(n).padStart(4, '0'); t.created_at = new Date().toISOString(); t.status = 'wait'; t.magasin_id = (cat && cat.magasin_id) || null;
         t.lignes = lines(); t.total = cartTotal();
         if (client) { t.client_id = client.id; t.client_name = client.name; }
         queue.push(t);
@@ -252,7 +252,7 @@
             method: 'POST', credentials: 'same-origin', cache: 'no-store',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
             body: JSON.stringify({ key: K, tickets: list.map(function (t) {
-                return { type: t.type || 'ticket', uuid: t.uuid, created_at: t.created_at, lignes: t.lignes, paiements: t.paiements, client_id: t.client_id || null,
+                return { type: t.type || 'ticket', uuid: t.uuid, created_at: t.created_at, magasin_id: t.magasin_id || null, lignes: t.lignes, paiements: t.paiements, client_id: t.client_id || null,
                     acompte: t.acompte || 0, mode: t.mode, echeance: t.echeance || '' };
             }) })
         }).then(function (r) {

@@ -239,7 +239,7 @@
                                 <td class="px-2 py-2" data-label="Quantité">
                                     @include('livewire.partials.line-qty', ['cls' => 'w-full min-w-[4.5rem] md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right'])
                                     @if (! empty($lp))
-                                        <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span class="{{ (float) $lp->stock_qty < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                        <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span class="{{ (float) $lp->stock_actif < (float) ($item['quantity'] ?? 0) ? 'text-red-600 font-semibold' : '' }}">Stock actuel : <b class="tabular-nums">{{ rtrim(rtrim(number_format((float) $lp->stock_actif, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
                                 @if ($useLength)

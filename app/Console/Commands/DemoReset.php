@@ -41,9 +41,9 @@ class DemoReset extends Command
         'caisse_attentes', 'bons_retour', 'commandes_clients', 'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
         'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
         'cheques_effets_fournisseurs', 'cheque_modeles', 'mouvements_bancaires', 'bons_de_chargement',
-        'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'stock_movements',
-        'rappels', 'documents_externes', 'inventaire_brouillons', 'inventaires', 'products', 'categories', 'brands', 'clients',
-        'fournisseurs', 'tresorerie_comptes', 'societe',
+        'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'transferts', 'stock_movements',
+        'rappels', 'documents_externes', 'inventaire_brouillons', 'inventaires', 'product_stocks', 'products', 'categories', 'brands', 'clients',
+        'fournisseurs', 'tresorerie_comptes', 'magasins', 'societe',
     ];
 
     protected array $children = [
@@ -58,6 +58,7 @@ class DemoReset extends Command
         'inventaire_items' => ['inventaire_id', 'inventaires'],
         'commande_client_items' => ['commande_client_id', 'commandes_clients'],
         'bon_retour_items' => ['bon_retour_id', 'bons_retour'],
+        'transfert_items' => ['transfert_id', 'transferts'],
     ];
 
     public function handle(): int

@@ -47,7 +47,7 @@ class StockSync
             }
             $date = $movements->first()?->date ?? now();
             foreach ($movements as $m) {
-                Product::whereKey($m->product_id)->decrement('stock_qty', $m->quantity);
+                \App\Support\Magasins::reverse($m);
                 $m->delete();
             }
 
@@ -59,11 +59,11 @@ class StockSync
                 if (! $item->product_id || (float) $item->quantity <= 0) {
                     continue;
                 }
-                Product::whereKey($item->product_id)->increment('stock_qty', $item->quantity);
+                \App\Support\Magasins::bump($item->product_id, (float) $item->quantity, $cf->magasin_id);
                 StockMovement::create([
                     'product_id' => $item->product_id, 'type' => 'entry', 'quantity' => $item->quantity,
                     'reference_type' => 'commande_fournisseur', 'reference_id' => $cf->id,
-                    'date' => $date, 'notes' => 'Bon de commande '.$cf->numero,
+                    'date' => $date, 'notes' => 'Bon de commande '.$cf->numero, 'magasin_id' => $cf->magasin_id,
                 ]);
             }
         });
@@ -77,8 +77,7 @@ class StockSync
 
         DB::transaction(function () use ($type, $doc, $active, $items) {
             foreach (StockMovement::where('reference_type', $type)->where('reference_id', $doc->id)->get() as $m) {
-                $q = Product::whereKey($m->product_id);
-                $m->type === 'exit' ? $q->increment('stock_qty', $m->quantity) : $q->decrement('stock_qty', $m->quantity);
+                \App\Support\Magasins::reverse($m);
                 $m->delete();
             }
 
@@ -90,10 +89,10 @@ class StockSync
                 if (! $item->product_id || (float) $item->quantity <= 0) {
                     continue;
                 }
-                Product::whereKey($item->product_id)->decrement('stock_qty', $item->quantity);
+                \App\Support\Magasins::bump($item->product_id, -(float) $item->quantity, $doc->magasin_id);
                 StockMovement::create([
                     'product_id' => $item->product_id, 'type' => 'exit', 'quantity' => $item->quantity,
-                    'reference_type' => $type, 'reference_id' => $doc->id,
+                    'reference_type' => $type, 'reference_id' => $doc->id, 'magasin_id' => $doc->magasin_id,
                     'date' => optional($doc->date)->toDateString() ?? now()->toDateString(),
                     'notes' => ($type === 'facture' ? 'Facture ' : 'BL ').$doc->numero,
                 ]);

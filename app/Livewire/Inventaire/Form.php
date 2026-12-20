@@ -62,7 +62,7 @@ class Form extends Component
             return;
         }
         $id = (int) $key;
-        $stock = Product::whereKey($id)->value('stock_qty');
+        $stock = Product::find($id)?->stock_actif;
         if ($value === '' || $value === null || $stock === null) {
             unset($this->counted[$id], $this->seen[$id]);
         } else {
@@ -79,7 +79,7 @@ class Form extends Component
     /** The quantity was checked again after the stock moved: keep it. */
     public function confirmCount(int $id): void
     {
-        $stock = Product::whereKey($id)->value('stock_qty');
+        $stock = Product::find($id)?->stock_actif;
         if ($stock !== null && isset($this->counted[$id])) {
             $this->seen[$id] = (int) $stock;
             $this->saveDraft();
@@ -108,8 +108,8 @@ class Form extends Component
     {
         foreach ($this->products()->get() as $p) {
             if (($this->counted[$p->id] ?? '') === '') {
-                $this->counted[$p->id] = (string) $p->stock_qty;
-                $this->seen[$p->id] = (int) $p->stock_qty;
+                $this->counted[$p->id] = (string) $p->stock_actif;
+                $this->seen[$p->id] = (int) $p->stock_actif;
             }
         }
         $this->saveDraft();
@@ -157,20 +157,24 @@ class Form extends Component
                 if (! $p) {
                     continue;
                 }
-                $ecart = $qty - (int) $p->stock_qty;
+                $ecart = $qty - (int) $p->stock_actif;
                 InventaireItem::create([
                     'inventaire_id' => $inv->id, 'product_id' => $p->id,
-                    'stock_systeme' => (int) $p->stock_qty, 'stock_compte' => $qty, 'ecart' => $ecart,
+                    'stock_systeme' => (int) $p->stock_actif, 'stock_compte' => $qty, 'ecart' => $ecart,
                     'purchase_price' => $p->purchase_price ?? 0,
                 ]);
                 if ($ecart !== 0) {
                     $gaps++;
                     StockMovement::create([
                         'product_id' => $p->id, 'type' => $ecart > 0 ? 'entry' : 'exit', 'quantity' => abs($ecart),
-                        'reference_type' => 'inventaire', 'reference_id' => $inv->id,
+                        'reference_type' => 'inventaire', 'reference_id' => $inv->id, 'magasin_id' => $inv->magasin_id,
                         'date' => now()->toDateString(), 'notes' => 'Inventaire '.$inv->numero,
                     ]);
-                    $p->update(['stock_qty' => $qty]);
+                    if (\App\Support\Magasins::enabled()) {
+                        \App\Support\Magasins::bump($p->id, (float) $ecart, $inv->magasin_id);
+                    } else {
+                        $p->update(['stock_qty' => $qty]);
+                    }
                 }
             }
             $inv->update(['nb_ecarts' => $gaps]);
@@ -206,8 +210,8 @@ class Form extends Component
         $values = $this->countedValues();
         $all = Product::whereIn('id', array_keys($values))->get(['id', 'stock_qty', 'purchase_price'])->keyBy('id');
         $values = array_intersect_key($values, $all->all()); // a product deleted since the draft is not counted
-        $gaps = collect($values)->filter(fn ($q, $id) => $q !== (int) $all[$id]->stock_qty);
-        $moved = collect($values)->keys()->filter(fn ($id) => isset($this->seen[$id]) && (int) $this->seen[$id] !== (int) $all[$id]->stock_qty);
+        $gaps = collect($values)->filter(fn ($q, $id) => $q !== (int) $all[$id]->stock_actif);
+        $moved = collect($values)->keys()->filter(fn ($id) => isset($this->seen[$id]) && (int) $this->seen[$id] !== (int) $all[$id]->stock_actif);
 
         return view('livewire.inventaire.form', [
             'products' => $this->products()->get(),
@@ -215,7 +219,7 @@ class Form extends Component
             'nbCounted' => count($values),
             'nbGaps' => $gaps->count(),
             'moved' => $moved->flip(),
-            'gapValue' => $gaps->sum(fn ($q, $id) => ($q - (int) $all[$id]->stock_qty) * (float) $all[$id]->purchase_price),
+            'gapValue' => $gaps->sum(fn ($q, $id) => ($q - (int) $all[$id]->stock_actif) * (float) $all[$id]->purchase_price),
             'seePrice' => $seePrice,
         ])->layout('layouts.app');
     }

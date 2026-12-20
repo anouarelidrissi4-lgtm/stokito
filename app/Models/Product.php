@@ -49,6 +49,17 @@ class Product extends Model
         };
     }
 
+    /** the stock of the store the user works in; the whole stock when the company has one store (2026-12-20) */
+    public function getStockActifAttribute(): float
+    {
+        return \App\Support\Magasins::stockOf($this);
+    }
+
+    protected static function booted(): void
+    {
+        static::created(fn (Product $p) => \App\Support\Magasins::placeStarting($p));
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

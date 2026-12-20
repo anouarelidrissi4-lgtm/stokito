@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class BonLivraison extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
     use Concerns\Corbeille;
     use Concerns\HasVatLines;
 

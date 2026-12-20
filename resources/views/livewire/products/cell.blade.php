@@ -15,6 +15,6 @@
     @case('vente'){{ \App\Support\Fmt::money($p->sale_price) }}@break
     @case('gros'){{ $p->wholesale_price !== null ? \App\Support\Fmt::money($p->wholesale_price) : '—' }}@break
     @case('tva'){{ $p->tva_rate !== null ? rtrim(rtrim(number_format((float) $p->tva_rate, 2, ',', ''), '0'), ',').' %' : ($tvaDefault !== null ? rtrim(rtrim(number_format((float) $tvaDefault, 2, ',', ''), '0'), ',').' %' : '—') }}@break
-    @case('stock')<span class="font-semibold {{ $p->stock_qty <= 0 ? 'text-red-600' : ($p->isLowStock() ? 'text-amber-600' : 'text-green-600') }}">{{ \App\Support\Fmt::qty($p->stock_qty) }}</span>@break
+    @case('stock')@php $sa = $p->stock_actif; @endphp<span class="font-semibold {{ $sa <= 0 ? 'text-red-600' : ($p->isLowStock() ? 'text-amber-600' : 'text-green-600') }}">{{ \App\Support\Fmt::qty($sa) }}</span>@if (\App\Support\Magasins::enabled()) <span class="text-[11px] text-zinc-400">(total {{ \App\Support\Fmt::qty($p->stock_qty) }})</span>@endif@break
     @case('seuil'){{ $p->stock_alert_threshold !== null ? \App\Support\Fmt::qty($p->stock_alert_threshold) : '—' }}@break
 @endswitch

@@ -46,6 +46,8 @@ class MenuItems
         'categories.index' => ['label' => 'Categories', 'route' => 'categories.index', 'active' => 'categories.index', 'permission' => 'gestion_categories', 'module' => null, 'admin_override' => false, 'section' => 'catalogue', 'order' => 20],
         'brands.index' => ['label' => 'Marques', 'route' => 'brands.index', 'active' => 'brands.index', 'permission' => 'gestion_marques', 'module' => null, 'admin_override' => false, 'section' => 'catalogue', 'order' => 30],
 
+        'transferts.index' => ['label' => 'Transferts de stock', 'route' => 'transferts.index', 'active' => 'transferts.*', 'permission' => 'inventaire', 'module' => null, 'admin_override' => false, 'section' => 'catalogue', 'order' => 41],
+        'magasins.index' => ['label' => 'Magasins', 'route' => 'magasins.index', 'active' => 'magasins.*', 'permission' => 'gestion_societe', 'module' => null, 'admin_override' => true, 'section' => 'administration', 'order' => 45],
         'inventaire.index' => ['label' => 'Inventaire', 'route' => 'inventaire.index', 'active' => 'inventaire.*', 'permission' => 'inventaire', 'module' => null, 'admin_override' => false, 'section' => 'catalogue', 'order' => 40],
 
         // Caisse has its own section since 2026-11-25 (was the first row of Ventes)

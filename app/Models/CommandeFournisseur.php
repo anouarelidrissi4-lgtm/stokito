@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class CommandeFournisseur extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
     use Concerns\Corbeille;
 
     protected $fillable = [

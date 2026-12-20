@@ -4,7 +4,7 @@
     $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone)])->values();
     // « Longueur » column only for companies that sell by the metre (like the other documents)
     $useLength = $products->contains(fn ($p) => \App\Support\Units::dimensions($p->unit) > 0);
-    $prodOptions = $products->map(fn ($p) => ['id' => $p->id, 'label' => $p->reference.' - '.$p->name, 'sub' => 'Stock : '.\App\Support\Fmt::qty($p->stock_qty).' '.$p->unit, 'search' => $p->reference])->values();
+    $prodOptions = $products->map(fn ($p) => ['id' => $p->id, 'label' => $p->reference.' - '.$p->name, 'sub' => 'Stock : '.\App\Support\Fmt::qty($p->stock_actif).' '.$p->unit, 'search' => $p->reference])->values();
 @endphp
 <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-5xl">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">

@@ -265,9 +265,9 @@ class Caisse
                     continue;
                 }
                 $qty = (float) $l->quantity;
-                $qty > 0 ? Product::whereKey($l->product_id)->decrement('stock_qty', $qty) : Product::whereKey($l->product_id)->increment('stock_qty', -$qty);
+                Magasins::bump((int) $l->product_id, -$qty, $t->magasin_id);
                 StockMovement::create([
-                    'product_id' => $l->product_id, 'type' => $qty > 0 ? 'exit' : 'entry', 'quantity' => abs($qty),
+                    'product_id' => $l->product_id, 'type' => $qty > 0 ? 'exit' : 'entry', 'quantity' => abs($qty), 'magasin_id' => $t->magasin_id,
                     'reference_type' => 'caisse_ticket', 'reference_id' => $t->id, 'date' => $now->toDateString(),
                     'notes' => ($type === 'vente' ? 'Caisse ' : 'Annulation caisse ').$t->numero,
                 ]);

@@ -447,8 +447,8 @@ class Form extends Component
             $product = $products[$item['product_id']];
             $quantity = (float) ($item['quantity'] ?? 0);
 
-            if ($quantity > (float) $product->stock_qty) {
-                $this->addError("items.{$index}.quantity", "Stock insuffisant pour \"{$product->name}\" (disponible : {$product->stock_qty}).");
+            if ($quantity > (float) $product->stock_actif) {
+                $this->addError("items.{$index}.quantity", "Stock insuffisant pour \"{$product->name}\" (disponible : {$product->stock_actif}).");
                 $ok = false;
             }
         }

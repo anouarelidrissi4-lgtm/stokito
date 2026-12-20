@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /** A cash-register ticket (sale or cancellation). Append-only, chained by hash — see App\Support\Caisse. */
 class CaisseTicket extends Model
 {
-    use AppendOnly, ScopedToDemoMode;
+    use AppendOnly, ScopedToDemoMode, \App\Models\Concerns\HasMagasin;
 
     protected $guarded = [];
 

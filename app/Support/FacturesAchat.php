@@ -99,9 +99,9 @@ class FacturesAchat
             if (! $i->product) {
                 continue;
             }
-            $i->product->increment('stock_qty', $i->quantity);
+            \App\Support\Magasins::bump((int) $i->product_id, (float) $i->quantity, $f->magasin_id);
             StockMovement::create(['product_id' => $i->product_id, 'type' => 'entry', 'quantity' => $i->quantity,
-                'reference_type' => 'facture_achat', 'reference_id' => $f->id, 'date' => $f->date ?? now(),
+                'reference_type' => 'facture_achat', 'reference_id' => $f->id, 'date' => $f->date ?? now(), 'magasin_id' => $f->magasin_id,
                 'notes' => 'Facture d’achat '.$f->numero]);
         }
         $f->update(['stock_entre' => true]);
@@ -114,7 +114,9 @@ class FacturesAchat
             return;
         }
         foreach (StockMovement::with('product')->where('reference_type', 'facture_achat')->where('reference_id', $f->id)->get() as $m) {
-            $m->product?->decrement('stock_qty', $m->quantity);
+            if ($m->product) {
+                \App\Support\Magasins::reverse($m);
+            }
             $m->delete();
         }
         $f->update(['stock_entre' => false]);

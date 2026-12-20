@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AvoirClient extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
     use Concerns\Corbeille;
 
     protected $table = 'avoirs_clients';

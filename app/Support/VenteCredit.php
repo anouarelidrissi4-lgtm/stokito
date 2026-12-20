@@ -80,8 +80,8 @@ class VenteCredit
                 $wanted[$l['product_id']] = ($wanted[$l['product_id']] ?? 0) + (float) $l['quantity'];
             }
             foreach (Product::whereIn('id', array_keys($wanted))->get() as $p) {
-                if ($wanted[$p->id] > (float) $p->stock_qty) {
-                    throw new CaisseException('Stock insuffisant pour « '.$p->name.' » (disponible : '.$p->stock_qty.').');
+                if ($wanted[$p->id] > (float) $p->stock_actif) {
+                    throw new CaisseException('Stock insuffisant pour « '.$p->name.' » (disponible : '.$p->stock_actif.').');
                 }
             }
         }

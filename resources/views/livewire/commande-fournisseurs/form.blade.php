@@ -255,7 +255,7 @@
                                     @endif
                                     @php($lp = ! empty($item['product_id']) ? $products->firstWhere('id', $item['product_id']) : null)
                                     @if ($lp)
-                                        <p class="mt-1 md:w-20 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span>Stock actuel : <b class="tabular-nums whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $lp->stock_qty, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
+                                        <p class="mt-1 md:w-20 md:ml-auto text-right text-[11px] leading-4 text-gray-500"><span>Stock actuel : <b class="tabular-nums whitespace-nowrap">{{ rtrim(rtrim(number_format((float) $lp->stock_actif, 2, ',', ' '), '0'), ',') }}</b>{{ $lp->unit ? ' '.$lp->unit : '' }}</span></p>
                                     @endif
                                 </td>
                                 @if ($useLength)

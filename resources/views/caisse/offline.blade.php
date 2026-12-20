@@ -152,6 +152,6 @@
     <h2 style="margin-top:16px">Ventes hors ligne de cet appareil</h2>
     <div id="hist"></div>
 </div>
-<script src="/js/caisse-hors-ligne.js?v=3"></script>
+<script src="/js/caisse-hors-ligne.js?v=4"></script>
 </body>
 </html>
