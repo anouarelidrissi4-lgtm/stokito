@@ -6,13 +6,16 @@
             @if ($enabled)
                 <a href="{{ route('transferts.index') }}" wire:navigate data-sp="magasins-transferts" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633]">Transferts de stock</a>
             @endif
-            @if ($allowed)
+            @if ($allowed && ! $full)
                 <button type="button" wire:click="ajouter" data-sp="magasin-ajouter" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] text-white text-sm font-semibold hover:bg-[#15803d]">+ Ajouter un magasin</button>
             @endif
         </div>
     </div>
     <p class="text-sm text-gray-500 mb-4">Chaque magasin a son propre stock. Le stock total d’un produit est la somme de ses magasins ; le magasin actif se choisit en haut de l’écran.</p>
 
+    @if ($allowed && $full)
+        <p class="mb-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900" data-sp="magasins-limite">Votre compte comprend {{ $limit }} magasins. Pour en ajouter d’autres, <a href="https://wa.me/212676035777?text={{ rawurlencode('Bonjour, je souhaite ajouter un magasin supplémentaire sur Stokito (compte : '.auth()->user()->identifiant().').') }}" target="_blank" rel="noopener" class="font-semibold underline">contactez-nous sur WhatsApp</a>.</p>
+    @endif
     @if (session('success'))<p class="mb-3 rounded-lg bg-green-50 border border-green-200 px-3 py-2 text-sm text-green-800">{{ session('success') }}</p>@endif
     @if (session('error'))<p class="mb-3 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-800">{{ session('error') }}</p>@endif
 

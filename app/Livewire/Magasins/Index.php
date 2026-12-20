@@ -74,6 +74,11 @@ class Index extends Component
             Magasin::findOrFail($this->editId)->update(['name' => trim($data['name']), 'address' => $data['address'] ?: null, 'phone' => $data['phone'] ?: null]);
         } else {
             abort_unless(Magasins::allowed(), 403);
+            if (Magasins::full()) {
+                $this->addError('name', 'Limite atteinte : '.Magasins::limit().' magasins. Contactez-nous pour en ajouter.');
+
+                return;
+            }
             Magasins::creer(['name' => trim($data['name']), 'address' => $data['address'] ?: null, 'phone' => $data['phone'] ?: null]);
         }
         $this->showModal = false;
@@ -103,6 +108,11 @@ class Index extends Component
     public function restaurer(int $id): void
     {
         $this->requirePermission('gestion_societe');
+        if (Magasins::full()) {
+            session()->flash('error', 'Limite atteinte : '.Magasins::limit().' magasins. Contactez-nous pour en ajouter.');
+
+            return;
+        }
         Magasin::findOrFail($id)->update(['actif' => true]);
     }
 
@@ -128,6 +138,6 @@ class Index extends Component
             $totaux[$m->id] = collect($map)->sum(fn ($rows) => (float) ($rows[$m->id] ?? 0));
         }
 
-        return view('livewire.magasins.index', ['magasins' => $magasins, 'lignes' => $lignes, 'allowed' => Magasins::allowed(), 'enabled' => Magasins::enabled()])->layout('layouts.app');
+        return view('livewire.magasins.index', ['magasins' => $magasins, 'lignes' => $lignes, 'allowed' => Magasins::allowed(), 'enabled' => Magasins::enabled(), 'full' => Magasins::full(), 'limit' => Magasins::limit()])->layout('layouts.app');
     }
 }

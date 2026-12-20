@@ -121,9 +121,22 @@ class Magasins
         return Plans::magasinsAllowed();
     }
 
+    /** stores a company may have (the default one included): 2, unless the owner raised it for this company (projects.max_magasins) */
+    public static function limit(): int
+    {
+        return max(2, (int) (auth()->user()?->project?->max_magasins ?? 0));
+    }
+
+    /** no room for one more store (archived stores do not count) */
+    public static function full(): bool
+    {
+        return max(1, self::choices()->count()) >= self::limit();
+    }
+
     /** the first extra store also creates the default one, which keeps all the existing stock */
     public static function creer(array $data): Magasin
     {
+        abort_if(self::full(), 403);
         $societe = \App\Models\Societe::current();
         if (self::all()->isEmpty()) {
             Magasin::create(['name' => 'Magasin principal', 'address' => $societe->address ?? null, 'phone' => $societe->phone ?? null, 'is_default' => true, 'actif' => true]);

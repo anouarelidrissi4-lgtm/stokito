@@ -277,6 +277,28 @@ class MagasinsTest extends TestCase
         $this->assertFalse((bool) $b->fresh()->actif);
     }
 
+    public function test_third_store_needs_the_owner(): void
+    {
+        [$a, $b] = $this->twoStores();
+        $this->assertTrue(Magasins::full());
+        Livewire::test(MagasinsPage::class)->call('ajouter')->set('name', 'Troisième')->call('enregistrer')->assertHasErrors('name');
+        $this->assertSame(2, Magasin::count());
+        $this->get(route('magasins.index'))->assertOk()->assertSee('contactez-nous sur WhatsApp');
+
+        // an archived store frees its place; the owner can raise the limit for a company
+        Livewire::test(MagasinsPage::class)->call('archiver', $b->id);
+        Magasins::flush();
+        $this->assertFalse(Magasins::full());
+        Livewire::test(MagasinsPage::class)->call('restaurer', $b->id);
+        Magasins::flush();
+        $this->user->project->forceFill(['max_magasins' => 3])->save();
+        $this->user->refresh();
+        Magasins::flush();
+        $this->assertFalse(Magasins::full());
+        Livewire::test(MagasinsPage::class)->call('ajouter')->set('name', 'Troisième')->call('enregistrer')->assertHasNoErrors();
+        $this->assertSame(3, Magasin::count());
+    }
+
     public function test_pages_open(): void
     {
         $this->twoStores();
