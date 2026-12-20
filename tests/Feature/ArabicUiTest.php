@@ -49,6 +49,28 @@ class ArabicUiTest extends TestCase
         $this->assertSame('{"data":{"q":"Supprimer"}}', $out['components'][0]['snapshot']);
     }
 
+    public function test_notifications_and_validation_messages_are_arabic(): void
+    {
+        $json = json_encode(['components' => [['snapshot' => '{}', 'effects' => ['html' => '<div></div>',
+            'dispatches' => [['name' => 'stk-toast', 'params' => ['type' => 'success', 'message' => 'Enregistré avec succès.']]]]]]]);
+        $out = json_decode(ArabicUi::livewireJson($json), true);
+        $this->assertSame('تم الحفظ بنجاح.', $out['components'][0]['effects']['dispatches'][0]['params']['message']);
+        $this->assertSame('success', $out['components'][0]['effects']['dispatches'][0]['params']['type']);
+        // Arabic validation message with a French field name given by a component
+        $this->assertSame('«التسمية» إلزامي.', ArabicUi::lookup('«désignation» إلزامي.'));
+        $this->app->setLocale('ar');
+        $this->assertStringContainsString('إلزامي', __('validation.required', ['attribute' => 'x']));
+        // the layout's own script texts
+        $this->assertStringContainsString("'تم حفظ كل شيء. يمكنك المتابعة.'", ArabicUi::html("<script>var m = 'Tout est enregistré. Vous pouvez continuer.';</script>"));
+    }
+
+    public function test_flash_message_of_the_previous_action_is_arabic(): void
+    {
+        $this->actingAs($this->companyUser('MA'));
+        $html = $this->withSession(['locale' => 'ar', 'success' => 'Client enregistré.'])->get(route('clients.index'))->assertOk()->getContent();
+        $this->assertStringContainsString('تم حفظ العميل.', $html);
+    }
+
     public function test_products_page_in_arabic_and_unchanged_in_french(): void
     {
         $u = $this->companyUser('MA');

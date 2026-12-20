@@ -13,6 +13,16 @@ class TranslateArabicUi
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // the message of the previous action, shown by the page (green card / red toast)
+        if (App::getLocale() === 'ar' && $request->hasSession()) {
+            foreach (['success', 'error'] as $key) {
+                $msg = $request->session()->get($key);
+                if (is_string($msg) && $msg !== '' && ($ar = ArabicUi::lookup($msg)) !== null) {
+                    $request->session()->put($key, $ar);
+                }
+            }
+        }
+
         $response = $next($request);
 
         if (App::getLocale() !== 'ar' || ! auth()->check()) {

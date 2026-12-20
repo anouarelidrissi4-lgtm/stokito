@@ -57,6 +57,10 @@ class ArabicUi
                 }
                 continue;
             }
+            if ($skip === 'script' && $part[0] !== '<') {
+                $parts[$i] = self::script($part);
+                continue;
+            }
             if ($skip !== null || $part[0] === '<') {
                 continue;
             }
@@ -84,7 +88,38 @@ class ArabicUi
             }
         }
 
+        // notifications sent with the response (stk-toast, stk-confirm)
+        foreach ($data['components'] as $k => $c) {
+            foreach (($c['effects']['dispatches'] ?? []) as $j => $d) {
+                foreach ((array) ($d['params'] ?? []) as $p => $v) {
+                    if (is_string($v) && $p !== 'type' && ($ar = self::lookup($v)) !== null) {
+                        $data['components'][$k]['effects']['dispatches'][$j]['params'][$p] = $ar;
+                        $changed = true;
+                    }
+                }
+            }
+        }
+
         return $changed ? json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : $json;
+    }
+
+    /** Fixed texts written by the layout's own scripts (notifications). */
+    private const SCRIPT_TEXTS = [
+        "'Tout est enregistré. Vous pouvez continuer.'" => "'تم حفظ كل شيء. يمكنك المتابعة.'",
+        "'Action non autorisée pour votre compte.'" => "'إجراء غير مسموح لحسابك.'",
+        "'Une erreur est survenue (' + f.status + '). Réessayez ou contactez le support.'" => "'حدث خطأ (' + f.status + '). أعد المحاولة أو تواصل مع الدعم.'",
+        'aria-label="Fermer"' => 'aria-label="إغلاق"',
+    ];
+
+    private static function script(string $js): string
+    {
+        foreach (self::SCRIPT_TEXTS as $fr => $ar) {
+            if (str_contains($js, $fr)) {
+                $js = str_replace($fr, $ar, $js);
+            }
+        }
+
+        return $js;
     }
 
     private static function textNode(string $raw): string
@@ -192,6 +227,19 @@ class ArabicUi
                 if ($hit) {
                     return implode($sep, $parts);
                 }
+            }
+        }
+        // an Arabic validation message with a French field name: «désignation» إلزامي.
+        if (str_contains($t, '«') && preg_match('/[\x{0600}-\x{06FF}]/u', $t)) {
+            $hit = false;
+            $out = preg_replace_callback('/«\s*([^«»]+?)\s*»/u', function ($m) use (&$hit, $depth) {
+                $ar = self::lookup($m[1], false, $depth + 1);
+                $hit = $hit || $ar !== null;
+
+                return '«'.($ar ?? $m[1]).'»';
+            }, $t);
+            if ($hit) {
+                return $out;
             }
         }
         if (! $patterns) {
