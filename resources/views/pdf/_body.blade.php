@@ -68,6 +68,7 @@
                 <div class="place">{{ $societe->city ? $societe->city.', le' : 'Le' }} <strong>{{ $date }}</strong></div>
                 <table class="meta">
                     <tr><td class="k">{{ $title }} N°</td><td class="v">{{ $numero }}</td></tr>
+                    @if (! empty($magasin))<tr><td class="k">Magasin</td><td>{{ $magasin }}</td></tr>@endif
                     <tr><td class="k">{{ $partyLabel }}</td><td class="v">{{ $partyName }}</td></tr>
                     @if ($party->address ?? false)<tr><td class="k">Adresse</td><td>{{ $party->address }}</td></tr>@endif
                     @if ($party->ice ?? false)<tr><td class="k">{{ $cty['client'] }}</td><td class="v">{{ $party->ice }}</td></tr>@endif

@@ -299,6 +299,18 @@ class MagasinsTest extends TestCase
         $this->assertSame(3, Magasin::count());
     }
 
+    public function test_pdf_shows_the_store_only_with_several_stores(): void
+    {
+        $bl = $this->bl([$this->p->id => 1]);
+        $this->assertNull(\App\Support\DocumentPdf::bonLivraisonData($bl)['magasin']);
+        [$a, $b] = $this->twoStores();
+        $this->assertSame('Magasin principal', \App\Support\DocumentPdf::bonLivraisonData($bl)['magasin']);   // made before the stores
+        $this->useStore($b);
+        $bl2 = $this->bl([$this->p->id => 1]);
+        $this->assertSame('Dépôt', \App\Support\DocumentPdf::bonLivraisonData($bl2)['magasin']);
+        $this->assertStringContainsString('%PDF', \App\Support\DocumentPdf::bonLivraison($bl2)->output());
+    }
+
     public function test_pages_open(): void
     {
         $this->twoStores();

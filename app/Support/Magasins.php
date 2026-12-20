@@ -133,6 +133,16 @@ class Magasins
         return max(1, self::choices()->count()) >= self::limit();
     }
 
+    /** the store printed on a document's PDF (2026-12-20): only with several stores; a document made before them is the default store's */
+    public static function pdfLabel($doc): ?string
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+
+        return self::name($doc->magasin_id ?? null) ?: null;
+    }
+
     /** the first extra store also creates the default one, which keeps all the existing stock */
     public static function creer(array $data): Magasin
     {
