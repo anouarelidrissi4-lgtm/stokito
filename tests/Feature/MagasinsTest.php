@@ -311,6 +311,17 @@ class MagasinsTest extends TestCase
         $this->assertStringContainsString('%PDF', \App\Support\DocumentPdf::bonLivraison($bl2)->output());
     }
 
+    public function test_quote_remembers_its_store_and_prints_it(): void
+    {
+        [$a, $b] = $this->twoStores();
+        $this->useStore($b);
+        $d = \App\Models\Devis::create(['client_id' => $this->client()->id, 'numero' => 'DEV-1', 'date' => now(), 'status' => 'draft',
+            'tva_rate' => 20, 'remise_type' => 'percent', 'remise_value' => 0, 'total' => 0]);
+        $this->assertSame($b->id, $d->magasin_id);
+        $this->assertSame('Dépôt', \App\Support\DocumentPdf::devisData($d)['magasin']);
+        $this->assertEquals(100, $this->p->fresh()->stock_qty);   // a quote never moves stock
+    }
+
     public function test_pages_open(): void
     {
         $this->twoStores();

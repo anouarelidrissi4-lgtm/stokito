@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Devis extends Model
 {
     use ScopedToDemoMode;
+    use \App\Models\Concerns\HasMagasin;
     use Concerns\Corbeille;
     use Concerns\HasVatLines;
 

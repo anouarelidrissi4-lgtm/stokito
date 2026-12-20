@@ -17,6 +17,7 @@ class DocumentPdf
             'title' => 'Devis',
             'sansTva' => (bool) $devis->sans_tva,
             'numero' => $devis->numero,
+            'magasin' => \App\Support\Magasins::pdfLabel($devis),
             'date' => $devis->date->format('d/m/Y'),
             'creeLe' => $devis->created_at,
             'dueDate' => null,
