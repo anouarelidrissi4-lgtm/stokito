@@ -106,29 +106,26 @@ class ExempleTest extends TestCase
         $this->assertSame(1, $real->items()->count());
     }
 
-    public function test_buttons_work_from_the_dashboard(): void
+    public function test_no_button_creates_examples_any_more(): void
     {
         $this->companyUser('FR');
 
-        $this->get(route('dashboard'))->assertOk()
-            ->assertSee('Voir un exemple en 1 clic')->assertSee(route('exemple.creer'), false);
-
-        $this->post(route('exemple.creer'))->assertRedirect(route('dashboard'));
-        $this->assertSame(1, Devis::where('is_example', true)->count());
-
-        $id = Devis::where('is_example', true)->value('id');
-        $this->get(route('dashboard'))->assertOk()
-            ->assertSee('Votre devis d’exemple est prêt')->assertSee(route('devis.pdf', $id), false);
-        $this->get(route('devis.pdf', $id))->assertOk();     // the PDF really renders
-
-        $this->post(route('exemple.supprimer'))->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Voir un exemple en 1 clic')->assertDontSee('Créer l’exemple');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('exemple.creer'));
         $this->assertSame(0, Devis::where('is_example', true)->count());
     }
 
-    public function test_demo_account_cannot_create_examples(): void
+    public function test_an_account_that_already_has_examples_can_delete_them_from_the_dashboard(): void
     {
-        $this->companyUser('FR', [], ['is_demo' => true]);
-        $this->post(route('exemple.creer'))->assertForbidden();
+        $this->companyUser('FR');
+        $d = ExampleData::create();
+
+        $this->get(route('dashboard'))->assertOk()
+            ->assertSee('Votre devis d’exemple est prêt')->assertSee(route('devis.pdf', $d->id), false);
+        $this->get(route('devis.pdf', $d->id))->assertOk();     // the PDF really renders
+
+        $this->post(route('exemple.supprimer'))->assertRedirect(route('dashboard'));
+        $this->assertSame(0, Devis::where('is_example', true)->count());
     }
 
     private function signup(int $hoursAgo, string $source = 'self', ?string $email = ''): \App\Models\User

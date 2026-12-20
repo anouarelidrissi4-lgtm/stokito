@@ -524,7 +524,6 @@ Route::get('dashboard', function () {
 
 // « Voir un exemple en 1 clic » (2026-12-17): example client, products and quote on the dashboard card, removable
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::post('exemple', [\App\Http\Controllers\ExempleController::class, 'creer'])->name('exemple.creer');
     Route::post('exemple/supprimer', [\App\Http\Controllers\ExempleController::class, 'supprimer'])->name('exemple.supprimer');
 });
 

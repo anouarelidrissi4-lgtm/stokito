@@ -63,16 +63,7 @@
                     <h2 class="ind-h text-2xl leading-tight mt-1">{{ __('Bienvenue ! Votre espace est prêt.') }}</h2>
                     @if ($u->hasPermission('devis_creer'))
                         @php $exId = \App\Models\Devis::where('is_example', true)->value('id'); @endphp
-                        @if (! $exId)
-                            <form method="POST" action="{{ route('exemple.creer') }}" class="mt-4 rounded-xl border-2 border-[#ffcc00] bg-[#fffbea] p-4 flex flex-wrap items-center gap-3">
-                                @csrf
-                                <div class="flex-1 min-w-[220px]">
-                                    <div class="text-base font-semibold">{{ __('Voir un exemple en 1 clic') }}</div>
-                                    <div class="text-sm text-zinc-600">{{ __('Stokito crée un client, des produits et un devis d’exemple : vous voyez le PDF en 5 secondes. Vous les supprimez en 1 clic.') }}</div>
-                                </div>
-                                <button type="submit" class="bg-[#16a34a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm hover:bg-[#15803d]">{{ __('Créer l’exemple') }}</button>
-                            </form>
-                        @else
+                        @if ($exId)
                             <div class="mt-4 rounded-xl border-2 border-[#ffcc00] bg-[#fffbea] p-4">
                                 <div class="text-base font-semibold">{{ __('Votre devis d’exemple est prêt') }}</div>
                                 <div class="text-sm text-zinc-600">{{ __('Ouvrez-le en PDF, puis dans la liste des devis cliquez sur « Facturer » : le devis devient une facture en un clic.') }}</div>
