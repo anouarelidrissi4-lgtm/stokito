@@ -393,6 +393,11 @@ Route::get('dashboard', function () {
         abort(403, "Vous n'avez acces a aucune page. Contactez votre administrateur.");
     }
 
+    // « simple home » of a company (projects.simple_home, 2026-12-20): 4 big buttons + stock/sales summary
+    if (auth()->user()->project?->simple_home) {
+        return view('dashboard-simple', \App\Support\SimpleHome::data());
+    }
+
     // A product with its own threshold always uses it; a product with no
     // threshold falls back to the company-wide default from "Ma Societe"
     // (when that default is set above 0).
