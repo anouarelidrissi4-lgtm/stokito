@@ -79,6 +79,11 @@ class User extends Authenticatable
      */
     public function hasPermission(string $key): bool
     {
+        // a company can have the Copilot hidden altogether (2026-12-20)
+        if ($key === 'copilot' && $this->project?->hide_copilot) {
+            return false;
+        }
+
         if ($this->isAdmin() || $this->isSuperAdmin()) {
             return true;
         }
