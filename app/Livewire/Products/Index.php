@@ -38,6 +38,9 @@ class Index extends Component
 
     public bool $removeImage = false;
 
+    /** « Formulaire simple »: the product form shows only name, prices, stock and alert (company setting, 2026-12-20) */
+    public bool $simple = false;
+
     /** columns of the list, in the user's order (2026-11-25) */
     public array $columns = [];
 
@@ -60,6 +63,18 @@ class Index extends Component
     {
         $this->requirePermission('produits_consulter');
         $this->columns = ProductColumns::for(auth()->user());
+        $this->simple = (bool) \App\Models\Societe::current()->produit_form_simple;
+    }
+
+    /** Switch the product form between simple and complete, for the whole company (who manages the company only). */
+    public function basculerSimple(): void
+    {
+        abort_unless(auth()->user()?->hasPermission('gestion_societe'), 403);
+        $s = \App\Models\Societe::current();
+        abort_unless($s->exists, 403);
+        $s->update(['produit_form_simple' => ! $s->produit_form_simple]);
+        \App\Models\Societe::flushCurrent();
+        $this->simple = (bool) $s->produit_form_simple;
     }
 
     /** "Colonnes" panel: show/hide + order, saved on the user (follows them on every device). */

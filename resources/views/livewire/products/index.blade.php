@@ -156,8 +156,14 @@
     @if ($showModal)
         <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showModal', false); bd = false">
             <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                <h2 class="text-lg font-semibold mb-4 text-gray-900">{{ $editingId ? 'Modifier' : 'Nouveau' }} produit</h2>
+                <div class="flex items-start justify-between gap-3 mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900">{{ $editingId ? 'Modifier' : 'Nouveau' }} produit</h2>
+                    @if (auth()->user()->hasPermission('gestion_societe'))
+                        <button type="button" wire:click="basculerSimple" class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">{{ $simple ? 'Formulaire complet' : 'Formulaire simple' }}</button>
+                    @endif
+                </div>
                 <div class="grid grid-cols-2 gap-3">
+                    @unless ($simple)
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Référence</label>
                         <input wire:model="reference" type="text" placeholder="Automatique si vide" class="w-full rounded-md border-gray-300 text-sm">
@@ -208,9 +214,11 @@
                         </div>
                         @error('newBrand') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Désignation</label>
                         <input wire:model="name" type="text" class="w-full rounded-md border-gray-300 text-sm">
+                        @unless ($simple)
                         <div class="mt-3 flex items-center gap-3">
                             @if ($image && method_exists($image, 'temporaryUrl'))
                                 <img src="{{ $image->temporaryUrl() }}" alt="" class="w-16 h-16 object-cover border border-zinc-200 rounded-lg">
@@ -228,8 +236,10 @@
                             <span wire:loading wire:target="image" class="text-xs text-gray-500">Envoi…</span>
                         </div>
                         @error('image') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                        @endunless
                         @error('name') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @unless ($simple)
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
                         @php $supOptions = $fournisseurs->map(fn ($f) => ['id' => $f->id, 'label' => $f->name, 'sub' => implode(' · ', array_filter([$f->phone, $f->ice])), 'search' => trim($f->name.' '.$f->phone.' '.$f->ice.' '.$f->email.' '.$f->address)])->values(); @endphp
@@ -239,10 +249,12 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Unité</label>
                         <x-unit-select model="unit" :value="$unit" />
                     </div>
-                    <div>
+                    @endunless
+                    <div @class(['order-last' => $simple])>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Seuil d'alerte</label>
                         <input wire:model="stock_alert_threshold" type="number" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
+                    @unless ($simple)
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
                         <input wire:model="type" type="text" list="product-types" placeholder="Ex. : Tube, Tôle, Profilé…" class="w-full rounded-md border-gray-300 text-sm">
@@ -277,6 +289,7 @@
                         @error('prix_achat_kg') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     @endif
+                    @endunless
                     @if (auth()->user()->hasPermission('produits_prix_achat'))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix d'achat</label>
@@ -287,6 +300,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix de vente TTC</label>
                         <input wire:model="sale_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
+                    @unless ($simple)
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix de vente Gros</label>
                         <input wire:model="wholesale_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
@@ -297,6 +311,7 @@
                         <datalist id="tva-rates-product">@foreach (\App\Support\Countries::for(\App\Models\Societe::current())['rates'] ?? [] as $r)<option value="{{ $r }}"></option>@endforeach</datalist>
                         @error('tva_rate') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Stock {{ $editingId ? '' : 'initial' }}</label>
                         <input wire:model="stock_qty" type="number" class="w-full rounded-md border-gray-300 text-sm">

@@ -31,7 +31,7 @@ class Societe extends Model
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
         'stock_threshold_default', 'facture_type', 'stock_verification',
-        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config',
+        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple',
     ];
 
     protected $casts = [
@@ -44,6 +44,7 @@ class Societe extends Model
         'show_ref_facture' => 'boolean',
         'show_ref_bl' => 'boolean',
         'bons_chargement_enabled' => 'boolean',
+        'produit_form_simple' => 'boolean',
         'menu_config' => 'array',
     ];
 
