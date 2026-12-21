@@ -14,6 +14,27 @@ use Illuminate\Support\Facades\Hash;
  */
 class CompanySignup
 {
+    /**
+     * Type d'activité chosen at sign-up: a listed trade (its product-form preset) or « autre » + the person's own words.
+     * Returns [label kept on the project, hidden product fields or null = all shown, own text or null].
+     */
+    public static function activite(?string $key, ?string $libre): array
+    {
+        $key = (string) $key;
+        $libre = trim((string) $libre);
+        if ($key === 'autre' && $libre !== '') {
+            $libre = mb_substr($libre, 0, 100);
+
+            return [$libre, null, $libre];
+        }
+        $pr = ProductFormFields::presets()[$key] ?? null;
+        if ($pr && $pr['group'] === 'activite') {
+            return [$pr['label'], ProductFormFields::hiddenFor($pr['shown']), null];
+        }
+
+        return [null, null, null];
+    }
+
     /** @param array{company:string,country:string,name:string,email:?string,phone:?string,password:string} $v already validated, email or phone given */
     public static function create(array $v, string $source): User
     {
@@ -28,7 +49,8 @@ class CompanySignup
 
         return DB::transaction(function () use ($v, $c, $source, $email, $login) {
             $project = Project::create(['name' => $v['company'], 'is_active' => true]);
-            $project->forceFill(['country_code' => $v['country'], 'contact_phone' => $v['phone'] ?: null, 'signup_source' => $source])->save();
+            [$activite, $hidden, $libre] = self::activite($v['activite'] ?? null, $v['activite_libre'] ?? null);
+            $project->forceFill(['country_code' => $v['country'], 'contact_phone' => $v['phone'] ?: null, 'signup_source' => $source, 'signup_activite' => $activite])->save();
 
             $user = new User(['name' => $v['name'], 'email' => $email, 'password' => Hash::make($v['password']), 'role' => 'admin', 'status' => 'active']);
             $user->forceFill(['project_id' => $project->id, 'is_demo' => false, 'is_superadmin' => false, 'phone' => $login])->save();
@@ -38,7 +60,8 @@ class CompanySignup
                 'currency' => $c['currency'], 'tva_rate_default' => $c['vat'], 'qty_decimals' => 2, 'price_decimals' => $c['decimals'],
                 'facture_type' => 'avec_entete', 'show_ref_facture' => true, 'show_ref_bl' => true, 'bons_chargement_enabled' => false,
             ]);
-            $societe->forceFill(['project_id' => $project->id, 'is_demo' => false, 'country_code' => $v['country']])->save();
+            $societe->forceFill(['project_id' => $project->id, 'is_demo' => false, 'country_code' => $v['country'],
+                'produit_form_hidden' => $hidden, 'produit_activite_libre' => $libre])->save();
 
             return $user;
         });

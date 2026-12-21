@@ -77,7 +77,7 @@
                     <tr class="{{ $r->is_active ? '' : 'opacity-50' }}">
                         <td class="px-2.5 py-3">
                             <div class="font-semibold text-slate-900">{{ $r->societe ?: $r->name }}</div>
-                            <div class="text-xs text-slate-500">{{ $flags[$r->country_code ?: 'MA']['name'] ?? '—' }} · {{ $r->signup_source === 'self' ? 'libre-service' : 'créé par admin' }}@if (! $r->is_active) · désactivé @endif</div>
+                            <div class="text-xs text-slate-500">{{ $flags[$r->country_code ?: 'MA']['name'] ?? '—' }} · {{ $r->signup_source === 'self' ? 'libre-service' : 'créé par admin' }}@if ($r->signup_activite) · {{ $r->signup_activite }}@endif @if (! $r->is_active) · désactivé @endif</div>
                             @if ($r->notes)<div class="mt-0.5 max-w-[18rem] truncate text-xs text-slate-600" title="{{ $r->notes }}">{{ $r->notes }}</div>@endif
                         </td>
                         <td class="px-2.5 py-3">
@@ -198,6 +198,20 @@
                                 @error('cPassword') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                             </div>
                         </div>
+                        <div>
+                            <label class="{{ $cl }}" for="cActivite">Type d'activité (facultatif)</label>
+                            <select wire:model.live="cActivite" id="cActivite" class="{{ $ci }}">
+                                <option value="">Choisir son activité</option>
+                                @foreach (\App\Support\ProductFormFields::activites() as $ak => $al)
+                                    <option value="{{ $ak }}">{{ $al }}</option>
+                                @endforeach
+                                <option value="autre">Autre (écrire mon activité)</option>
+                            </select>
+                            @if ($cActivite === 'autre')
+                                <input wire:model="cActiviteLibre" type="text" maxlength="100" class="{{ $ci }} mt-2" autocomplete="off" aria-label="Votre type d'activité" placeholder="Ex. : Électronique, Papeterie, Jouets…">
+                                @error('cActiviteLibre') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                            @endif
+                        </div>
                         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model="cMail" class="rounded border-gray-300"> Envoyer aussi l’email de bienvenue</label>
                         <p class="text-xs text-slate-500">Comme une inscription normale : Premium d’essai pendant {{ \App\Support\Plans::TRIAL_DAYS }} jours.</p>
                         <button type="submit" wire:loading.attr="disabled" wire:target="creerCompte" class="w-full h-11 rounded-lg bg-[#16a34a] text-sm font-semibold !text-white hover:bg-[#15803d] disabled:opacity-60">Créer le compte</button>
@@ -223,7 +237,7 @@
                     <div>
                         <div class="text-xs font-semibold text-slate-500">Gérer le client</div>
                         <h2 class="text-xl font-bold text-slate-900">{{ $nom }}</h2>
-                        <div class="text-sm text-slate-500">{{ $flags[$p->country_code ?: 'MA']['name'] ?? '—' }} · {{ $p->signup_source === 'self' ? 'inscrit seul (libre-service)' : 'créé par vous' }} · inscrit le {{ $p->created_at->format('d/m/Y à H:i') }}</div>
+                        <div class="text-sm text-slate-500">{{ $flags[$p->country_code ?: 'MA']['name'] ?? '—' }} · {{ $p->signup_source === 'self' ? 'inscrit seul (libre-service)' : 'créé par vous' }}@if ($p->signup_activite) · {{ $p->signup_activite }}@endif · inscrit le {{ $p->created_at->format('d/m/Y à H:i') }}</div>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         @if ($g['users']->where('is_superadmin', false)->isNotEmpty())

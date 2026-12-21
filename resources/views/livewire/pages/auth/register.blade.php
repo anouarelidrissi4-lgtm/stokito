@@ -4,6 +4,7 @@ use App\Models\User;
 use App\Support\CompanySignup;
 use App\Support\MetaCapi;
 use App\Support\Countries;
+use App\Support\ProductFormFields;
 use App\Support\PhoneLogin;
 use App\Support\VerificationCode;
 use Illuminate\Auth\Events\Registered;
@@ -25,6 +26,8 @@ new #[Layout('layouts.guest')] class extends Component
     public string $email = '';
     public string $phone = '';
     public string $password = '';
+    public string $activite = '';
+    public string $activite_libre = '';
     public bool $terms = false;
     public string $website = ''; // honeypot, must stay empty
 
@@ -48,6 +51,8 @@ new #[Layout('layouts.guest')] class extends Component
             'email' => ['nullable', 'required_without:phone', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'max:40'],
             'password' => ['required', 'string', Rules\Password::defaults()],
+            'activite' => ['nullable', Rule::in(array_merge(array_keys(ProductFormFields::activites()), ['autre']))],
+            'activite_libre' => ['nullable', 'string', 'max:100'],
             'terms' => ['accepted'],
         ], ['email.required_without' => __('Donnez un numéro WhatsApp ou un email.')]);
 
@@ -93,7 +98,7 @@ new #[Layout('layouts.guest')] class extends Component
 
     public function with(): array
     {
-        return ['countries' => Countries::options()];
+        return ['countries' => Countries::options(), 'activites' => ProductFormFields::activites()];
     }
 }; ?>
 
@@ -131,6 +136,22 @@ new #[Layout('layouts.guest')] class extends Component
             <x-input-label for="company" :value="__('Nom de l’entreprise')" />
             <x-text-input wire:model="company" id="company" class="block mt-1 w-full" type="text" required />
             <x-input-error :messages="$errors->get('company')" class="mt-2" />
+        </div>
+
+        <div x-data="{ act: $wire.entangle('activite') }">
+            <x-input-label for="activite" :value="__('Type d’activité')" />
+            <select id="activite" x-model="act" class="border-gray-300 focus:border-[#111] focus:ring-[#ffcc00] rounded-md shadow-sm block mt-1 w-full text-sm">
+                <option value="">{{ __('Choisir mon activité') }}</option>
+                @foreach ($activites as $k => $label)
+                    <option value="{{ $k }}">{{ __($label) }}</option>
+                @endforeach
+                <option value="autre">{{ __('Autre (écrire mon activité)') }}</option>
+            </select>
+            <div x-show="act === 'autre'" x-cloak>
+                <x-text-input wire:model="activite_libre" id="activite_libre" class="block mt-2 w-full" type="text" maxlength="100" :placeholder="__('Ex. : Électronique, Papeterie, Jouets…')" aria-label="{{ __('Votre type d’activité') }}" />
+            </div>
+            <p class="mt-1 text-xs text-zinc-500">{{ __('Facultatif : on n’affiche que les champs utiles à votre métier.') }}</p>
+            <x-input-error :messages="$errors->get('activite_libre')" class="mt-2" />
         </div>
 
         <label class="flex items-start gap-2 text-sm text-zinc-700 normal-case font-sans" style="font-family:inherit;text-transform:none;font-size:14px!important">

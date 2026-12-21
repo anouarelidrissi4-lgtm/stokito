@@ -67,6 +67,12 @@ class ProductFormFields
     }
 
     /** key of the « activité » preset that matches exactly these shown fields, '' when the choice is hand-made */
+    /** key => label of the trades offered in the sign-up forms and in Ma Société */
+    public static function activites(): array
+    {
+        return collect(self::presets())->where('group', 'activite')->map(fn ($p) => $p['label'])->all();
+    }
+
     public static function matching(array $shown): string
     {
         $a = array_values(array_unique($shown));

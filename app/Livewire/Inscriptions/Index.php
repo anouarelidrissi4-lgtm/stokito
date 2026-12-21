@@ -100,6 +100,10 @@ class Index extends Component
 
     public string $cPays = 'MA';
 
+    public string $cActivite = '';
+
+    public string $cActiviteLibre = '';
+
     public string $cPassword = '';
 
     public bool $cMail = true;
@@ -153,7 +157,7 @@ class Index extends Component
 
     public function nouveauCompte(): void
     {
-        $this->reset('cName', 'cEmail', 'cPhone', 'cSociete', 'cPays', 'cMail', 'cree');
+        $this->reset('cName', 'cEmail', 'cPhone', 'cSociete', 'cPays', 'cActivite', 'cActiviteLibre', 'cMail', 'cree');
         $this->cPassword = $this->motDePasse();
         $this->cOpen = true;
         $this->resetValidation();
@@ -179,6 +183,7 @@ class Index extends Component
         $this->cEmail = mb_strtolower(trim($this->cEmail));
         $this->cPhone = trim($this->cPhone);
         $this->cSociete = trim($this->cSociete);
+        $this->cActiviteLibre = trim($this->cActiviteLibre);
 
         $this->validate([
             'cName' => 'required|string|max:120',
@@ -193,13 +198,16 @@ class Index extends Component
             }],
             'cSociete' => 'nullable|string|max:120',
             'cPays' => ['required', Rule::in(array_keys(Countries::ALL))],
+            'cActivite' => ['nullable', Rule::in(array_merge(array_keys(\App\Support\ProductFormFields::activites()), ['autre']))],
+            'cActiviteLibre' => 'nullable|string|max:100',
             'cPassword' => 'required|string|min:8|max:60',
         ], ['cEmail.unique' => 'Un compte existe déjà avec cet email.'],
-            ['cName' => 'nom', 'cEmail' => 'email', 'cPhone' => 'numéro WhatsApp', 'cSociete' => 'société', 'cPays' => 'pays', 'cPassword' => 'mot de passe']);
+            ['cName' => 'nom', 'cEmail' => 'email', 'cPhone' => 'numéro WhatsApp', 'cSociete' => 'société', 'cPays' => 'pays', 'cPassword' => 'mot de passe', 'cActiviteLibre' => 'type d’activité']);
 
         $company = $this->cSociete ?: $this->cName;
         $user = CompanySignup::create(['company' => $company, 'country' => $this->cPays, 'name' => $this->cName,
-            'email' => $this->cEmail, 'phone' => $this->cPhone, 'password' => $this->cPassword], 'admin');
+            'email' => $this->cEmail, 'phone' => $this->cPhone, 'password' => $this->cPassword,
+            'activite' => $this->cActivite, 'activite_libre' => $this->cActiviteLibre], 'admin');
 
         $mail = false;
         $veutMail = $this->cMail && $this->cEmail !== '';
@@ -600,7 +608,7 @@ class Index extends Component
         return DB::table('projects as p')
             ->where('p.name', '!=', 'Demo')
             ->whereNotExists(fn ($q) => $q->from('users')->whereColumn('users.project_id', 'p.id')->where('users.is_demo', true))
-            ->select('p.id', 'p.name', 'p.country_code', 'p.contact_phone', 'p.signup_source', 'p.is_active', 'p.created_at', 'p.plan', 'p.plan_ends_at', 'p.plan_trial', 'p.notes')
+            ->select('p.id', 'p.name', 'p.country_code', 'p.contact_phone', 'p.signup_source', 'p.signup_activite', 'p.is_active', 'p.created_at', 'p.plan', 'p.plan_ends_at', 'p.plan_trial', 'p.notes')
             ->selectSub(DB::table('societe')->whereColumn('societe.project_id', 'p.id')->where('societe.is_demo', false)->limit(1)->select('societe.name'), 'societe')
             ->selectSub($first('name'), 'admin_name')
             ->selectSub($first('email'), 'admin_email')
