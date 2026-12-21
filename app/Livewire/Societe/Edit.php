@@ -85,6 +85,9 @@ class Edit extends Component
     /** « Type d'activité » dropdown: the activity preset matching the checklist ('' = custom) */
     public string $produit_activite = '';
 
+    /** the company's own type of activity, typed when the dropdown is on « Autre » */
+    public string $produit_activite_libre = '';
+
     // French invoice mentions (2026-11-24)
     public $tva_franchise = false;
 
@@ -141,7 +144,8 @@ class Edit extends Component
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
         $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
-        $this->produit_activite = \App\Support\ProductFormFields::matching($this->produit_form_shown);
+        $this->produit_activite_libre = (string) ($this->societe->produit_activite_libre ?? '');
+        $this->produit_activite = $this->activiteChoice();
         $this->tva_franchise = (bool) $this->societe->tva_franchise;
         $this->penalites_taux = $this->societe->penalites_taux ?? '';
         $this->indemnite_40 = (bool) $this->societe->indemnite_40;
@@ -172,7 +176,7 @@ class Edit extends Component
     /** « Type d'activité » dropdown changed */
     public function updatedProduitActivite(string $key): void
     {
-        if ($key !== '') {
+        if ($key !== '' && $key !== 'autre') {
             $this->produitPreset($key);
         }
     }
@@ -180,7 +184,18 @@ class Edit extends Component
     /** a box ticked by hand: the dropdown follows (or goes back to « Personnalisé ») */
     public function updatedProduitFormShown(): void
     {
-        $this->produit_activite = \App\Support\ProductFormFields::matching((array) $this->produit_form_shown);
+        $this->produit_activite = $this->activiteChoice();
+    }
+
+    /** dropdown value for the checklist as it is: a listed activity, « autre » (own text) or '' (custom) */
+    private function activiteChoice(): string
+    {
+        $m = \App\Support\ProductFormFields::matching((array) $this->produit_form_shown);
+        if ($m !== '') {
+            return $m;
+        }
+
+        return $this->produit_activite === 'autre' || trim($this->produit_activite_libre) !== '' ? 'autre' : '';
     }
 
     /** valid period typed in « Mes données » (empty = no period) */
@@ -238,6 +253,7 @@ class Edit extends Component
             'penalites_taux' => 'nullable|string|max:255',
             'nature_operation_default' => 'nullable|in:biens,services,mixte',
             'devis_validite_jours' => 'required|integer|min:1|max:365',
+            'produit_activite_libre' => 'nullable|string|max:100',
             'logo' => 'nullable|image|max:2048',
         ]);
 
@@ -281,6 +297,7 @@ class Edit extends Component
             'devis_validite_jours' => (int) $this->devis_validite_jours,
             'relances_auto' => (bool) $this->relances_auto,
             'produit_form_hidden' => \App\Support\ProductFormFields::hiddenFor((array) $this->produit_form_shown),
+            'produit_activite_libre' => $this->produit_activite === 'autre' ? (trim($this->produit_activite_libre) ?: null) : null,
         ];
 
         if ($this->logo) {

@@ -321,7 +321,13 @@
                     @foreach (collect(\App\Support\ProductFormFields::presets())->where('group', 'activite') as $pk => $pr)
                         <option value="{{ $pk }}">{{ $pr['label'] }}</option>
                     @endforeach
+                    <option value="autre">Autre (écrire mon activité)</option>
                 </select>
+                @if ($produit_activite === 'autre')
+                    <label class="block text-sm font-medium text-gray-700 mt-3 mb-1" for="produit_activite_libre">Votre type d'activité</label>
+                    <input id="produit_activite_libre" type="text" wire:model="produit_activite_libre" maxlength="100" placeholder="Ex. : Électronique, Papeterie, Jouets…" class="w-full rounded-md border-gray-300 text-sm">
+                    @error('produit_activite_libre') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                @endif
                 <p class="text-xs text-gray-400 mt-1">Choisissez votre activité : seuls les champs utiles à ce métier restent dans le formulaire produit. Vous pouvez ensuite cocher ou décocher à la main.</p>
             </div>
             <p class="text-xs font-semibold text-gray-500 mb-1">Raccourcis</p>
