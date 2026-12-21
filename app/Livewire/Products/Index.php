@@ -274,7 +274,7 @@ class Index extends Component
             'wholesale_price' => $this->wholesale_price ?: null,
             'tva_rate' => $this->tva_rate === '' || $this->tva_rate === null ? null : $this->tva_rate,
             'stock_qty' => $multi ? Product::whereKey($this->editingId)->value('stock_qty') : $this->stock_qty,
-            'stock_alert_threshold' => $this->stock_alert_threshold,
+            'stock_alert_threshold' => $this->stock_alert_threshold === '' || $this->stock_alert_threshold === null ? null : (int) $this->stock_alert_threshold,
             'image_path' => $newPath,
             'type' => trim($this->type) ?: null,
             'conditionnement' => trim($this->conditionnement) ?: null,
