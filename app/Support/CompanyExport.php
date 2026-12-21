@@ -50,6 +50,18 @@ class CompanyExport
         'caisse_tickets' => 'Caisse - tickets', 'caisse_ticket_lignes' => 'Caisse - lignes', 'caisse_paiements' => 'Caisse - paiements', 'caisse_clotures' => 'Caisse - clôtures',
     ];
 
+    /** table => date column that says in which period a record falls. Tables that are not listed here (clients, products, suppliers,
+     *  accounts, stores, employees, settings) are reference lists: they are always exported in full. Line tables follow their parent. */
+    public const DATE_COLUMNS = [
+        'devis' => 'date', 'commandes_clients' => 'date', 'bon_livraisons' => 'date', 'bons_de_chargement' => 'date', 'bons_retour' => 'date',
+        'factures' => 'date', 'avoirs_clients' => 'date', 'reglements_clients' => 'date',
+        'commande_fournisseurs' => 'date', 'factures_achat' => 'date', 'avoirs_fournisseurs' => 'date', 'reglements_fournisseurs' => 'date',
+        'cheques_effets_fournisseurs' => 'date_emission', 'depenses' => 'date', 'mouvements_bancaires' => 'date', 'stock_movements' => 'date',
+        'inventaires' => 'date', 'transferts' => 'date', 'employe_paies' => 'date_paiement', 'employe_avances' => 'date', 'employe_credits' => 'date',
+        'employe_presences' => 'date', 'rappels' => 'due_date', 'documents_externes' => 'created_at',
+        'caisse_tickets' => 'created_at', 'caisse_clotures' => 'created_at',
+    ];
+
     /** working data that is not part of the company's records (the till journal has its own signed archive) */
     public const SKIPPED = ['ai_scans', 'cheque_modeles', 'inventaire_brouillons', 'caisse_attentes', 'caisse_journal'];
 
@@ -91,14 +103,37 @@ class CompanyExport
 
     private array $names = [];
 
-    public function __construct(private User $user)
+    /** $from / $to: first and last day wanted (Y-m-d), null = no limit on that side (2026-12-21) */
+    public function __construct(private User $user, private ?string $from = null, private ?string $to = null)
     {
     }
 
-    /** number of ZIP files needed to hold every PDF */
-    public static function parts(): int
+    /**
+     * Keeps only real Y-m-d dates and puts them in order.
+     *
+     * @return array{du?: string, au?: string}
+     */
+    public static function range(mixed $from, mixed $to): array
     {
-        $docs = array_sum(array_map(fn ($q) => $q->count(), self::documentQueries()));
+        $ok = fn ($d) => is_string($d) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $d, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
+        $r = [];
+        if ($ok($from)) {
+            $r['du'] = $from;
+        }
+        if ($ok($to)) {
+            $r['au'] = $to;
+        }
+        if (isset($r['du'], $r['au']) && $r['du'] > $r['au']) {
+            [$r['du'], $r['au']] = [$r['au'], $r['du']];
+        }
+
+        return $r;
+    }
+
+    /** number of ZIP files needed to hold every PDF */
+    public static function parts(?string $from = null, ?string $to = null): int
+    {
+        $docs = array_sum(array_map(fn ($q) => $q->count(), self::documentQueries($from, $to)));
 
         return max(1, (int) ceil($docs / self::PDF_PER_PART));
     }
@@ -116,9 +151,10 @@ class CompanyExport
         if ($part === 1) {
             $this->addAttachments($zip);
         }
-        $parts = self::parts();
+        $parts = self::parts($this->from, $this->to);
         $zip->addFromString('LISEZMOI.txt', implode("\r\n", array_filter([
             'Sauvegarde Stokito du '.now()->format('d/m/Y H:i'),
+            $this->from || $this->to ? 'Période : '.($this->from ? 'du '.date('d/m/Y', strtotime($this->from)).' ' : '').($this->to ? 'au '.date('d/m/Y', strtotime($this->to)) : '').' (documents, règlements, dépenses, mouvements). Les listes de base (clients, produits, fournisseurs, comptes) sont complètes.' : null,
             '',
             'donnees.xlsx : tous vos enregistrements, une feuille par liste.',
             'PDF : vos devis, bons de livraison, factures et autres documents.',
@@ -167,16 +203,21 @@ class CompanyExport
         return self::LINKS[$column][2] ?? self::LABELS[$column] ?? ucfirst(str_replace('_', ' ', $column));
     }
 
-    private function query(string $table): \Illuminate\Database\Query\Builder
+    /** $scoped = false: the whole company, whatever the period (to find the name behind a link to a record outside the period) */
+    private function query(string $table, bool $scoped = true): \Illuminate\Database\Query\Builder
     {
         $link = self::CHILDREN[$table] ?? CompanyRemoval::TABLES[$table] ?? true;
         $q = DB::table($table);
         if ($link !== true) {
-            return $q->whereIn($table.'.'.$link[0], $this->query($link[1])->select($link[1].'.id'));
+            return $q->whereIn($table.'.'.$link[0], $this->query($link[1], $scoped)->select($link[1].'.id'));
         }
         $q->where($table.'.project_id', $this->user->project_id);
         if (Schema::hasColumn($table, 'is_demo')) {
             $q->where($table.'.is_demo', $this->user->isDemo());
+        }
+        if ($scoped && ($column = self::DATE_COLUMNS[$table] ?? null)) {
+            $q->when($this->from, fn ($w) => $w->whereDate($table.'.'.$column, '>=', $this->from))
+                ->when($this->to, fn ($w) => $w->whereDate($table.'.'.$column, '<=', $this->to));
         }
 
         return $q;
@@ -208,7 +249,7 @@ class CompanyExport
         }
         if (isset(self::LINKS[$column])) {
             [$table, $name] = self::LINKS[$column];
-            $this->names[$table] ??= $this->query($table)->pluck($table.'.'.$name, $table.'.id')->all();
+            $this->names[$table] ??= $this->query($table, false)->pluck($table.'.'.$name, $table.'.id')->all();
 
             return new Cell\StringCell((string) ($this->names[$table][$value] ?? ''), null);
         }
@@ -221,14 +262,16 @@ class CompanyExport
     }
 
     /** PDF folder => query of its documents, scoped to the company by the models */
-    private static function documentQueries(): array
+    private static function documentQueries(?string $from = null, ?string $to = null): array
     {
-        return [
+        $queries = [
             'Factures' => Facture::query(), 'Avoirs' => AvoirClient::query()->whereNotNull('facture_id'),
             'Devis' => Devis::query(), 'Bons de livraison' => BonLivraison::query(),
             'Commandes clients' => CommandeClient::query(), 'Bons de retour' => BonRetour::query(),
             'Bons de commande' => CommandeFournisseur::query(),
         ];
+
+        return array_map(fn ($q) => $q->when($from, fn ($w) => $w->whereDate('date', '>=', $from))->when($to, fn ($w) => $w->whereDate('date', '<=', $to)), $queries);
     }
 
     private function render(string $folder, $doc): ?\Barryvdh\DomPDF\PDF
@@ -250,7 +293,7 @@ class CompanyExport
         $left = self::PDF_PER_PART;
         $failed = [];
         $used = [];
-        foreach (self::documentQueries() as $folder => $query) {
+        foreach (self::documentQueries($this->from, $this->to) as $folder => $query) {
             $count = (clone $query)->count();
             if ($skip >= $count) {
                 $skip -= $count;

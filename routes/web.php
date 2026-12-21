@@ -997,12 +997,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('ma-societe/mes-donnees', function (\Illuminate\Http\Request $request) {
         $user = auth()->user();
         abort_unless($user->project_id && $user->isAdmin() && ! $user->isDemo(), 403);
-        $parts = \App\Support\CompanyExport::parts();
+        // optional period (2026-12-21): ?du=Y-m-d&au=Y-m-d ; without it, everything
+        $range = \App\Support\CompanyExport::range($request->query('du'), $request->query('au'));
+        $parts = \App\Support\CompanyExport::parts($range['du'] ?? null, $range['au'] ?? null);
         $part = min(max((int) $request->query('partie', 1), 1), $parts);
         set_time_limit(600);
-        $name = 'stokito-donnees-'.now()->format('Y-m-d').($parts > 1 ? '-partie-'.$part : '').'.zip';
+        $name = 'stokito-donnees-'.now()->format('Y-m-d').(isset($range['du']) ? '-du-'.$range['du'] : '').(isset($range['au']) ? '-au-'.$range['au'] : '').($parts > 1 ? '-partie-'.$part : '').'.zip';
 
-        return response()->download((new \App\Support\CompanyExport($user))->zip($part), $name)->deleteFileAfterSend();
+        return response()->download((new \App\Support\CompanyExport($user, $range['du'] ?? null, $range['au'] ?? null))->zip($part), $name)->deleteFileAfterSend();
     })->middleware('throttle:30,10')->name('societe.export');
     Route::get('abonnement', \App\Livewire\Abonnement\Index::class)->name('abonnement');
     Route::get('abonnement/payer', \App\Livewire\Abonnement\Checkout::class)->name('abonnement.checkout');

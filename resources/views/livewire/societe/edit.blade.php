@@ -381,6 +381,38 @@
                     <a href="{{ route('societe.export', $parts > 1 ? ['partie' => $i] : []) }}" class="inline-block bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $parts > 1 ? 'Télécharger la partie '.$i.' sur '.$parts : 'Télécharger toutes mes données' }}</a>
                 @endfor
             </div>
+            <div class="mt-6 border-t border-zinc-200 pt-5">
+                <h3 class="text-sm font-semibold text-gray-900 mb-1">Ou seulement une période</h3>
+                <p class="text-sm text-gray-600 mb-3">Choisissez les dates : le classeur Excel et les PDF ne contiennent que les documents, règlements, dépenses et mouvements de cette période. Les listes de base (clients, produits, fournisseurs, comptes) restent toujours complètes.</p>
+                <div class="flex flex-wrap items-end gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1" for="export_from">Du</label>
+                        <input id="export_from" type="date" wire:model.live="export_from" class="rounded-md border-gray-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1" for="export_to">Au</label>
+                        <input id="export_to" type="date" wire:model.live="export_to" class="rounded-md border-gray-300 text-sm">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button type="button" wire:click="exportPreset('mois')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">Ce mois</button>
+                    <button type="button" wire:click="exportPreset('mois-dernier')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">Mois dernier</button>
+                    <button type="button" wire:click="exportPreset('annee')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">Cette année</button>
+                    <button type="button" wire:click="exportPreset('annee-derniere')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">Année dernière</button>
+                    <button type="button" wire:click="exportPreset('aucune')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">Effacer</button>
+                </div>
+                @php($rg = $this->exportRange())
+                @if ($rg)
+                    @php($rgParts = \App\Support\CompanyExport::parts($rg['du'] ?? null, $rg['au'] ?? null))
+                    <div class="flex flex-wrap gap-2">
+                        @for ($i = 1; $i <= $rgParts; $i++)
+                            <a href="{{ route('societe.export', $rg + ($rgParts > 1 ? ['partie' => $i] : [])) }}" class="inline-block bg-[#16a34a] text-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Télécharger {{ isset($rg['du']) ? 'du '.\Illuminate\Support\Carbon::parse($rg['du'])->format('d/m/Y') : '' }} {{ isset($rg['au']) ? 'au '.\Illuminate\Support\Carbon::parse($rg['au'])->format('d/m/Y') : '' }}{{ $rgParts > 1 ? ' (partie '.$i.' sur '.$rgParts.')' : '' }}</a>
+                        @endfor
+                    </div>
+                @else
+                    <p class="text-xs text-gray-400">Choisissez au moins une date, ou un raccourci, pour télécharger une période.</p>
+                @endif
+            </div>
             <p class="text-xs text-gray-400 mt-3">La préparation peut prendre quelques minutes si vous avez beaucoup de documents.</p>
         </div>
     @endif

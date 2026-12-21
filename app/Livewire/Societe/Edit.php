@@ -74,6 +74,11 @@ class Edit extends Component
 
     public $caisse_enabled = false;
 
+    /** « Mes données »: optional period of the download (Y-m-d), 2026-12-21 */
+    public string $export_from = '';
+
+    public string $export_to = '';
+
     /** product-form fields shown to this company (Ma Société › Champs du formulaire produit, 2026-12-21) */
     public array $produit_form_shown = [];
 
@@ -176,6 +181,27 @@ class Edit extends Component
     public function updatedProduitFormShown(): void
     {
         $this->produit_activite = \App\Support\ProductFormFields::matching((array) $this->produit_form_shown);
+    }
+
+    /** valid period typed in « Mes données » (empty = no period) */
+    public function exportRange(): array
+    {
+        return \App\Support\CompanyExport::range($this->export_from, $this->export_to);
+    }
+
+    /** quick choices for the period of « Mes données » */
+    public function exportPreset(string $name): void
+    {
+        $now = now();
+        [$from, $to] = match ($name) {
+            'mois' => [$now->copy()->startOfMonth(), $now->copy()->endOfMonth()],
+            'mois-dernier' => [$now->copy()->subMonthNoOverflow()->startOfMonth(), $now->copy()->subMonthNoOverflow()->endOfMonth()],
+            'annee' => [$now->copy()->startOfYear(), $now->copy()->endOfYear()],
+            'annee-derniere' => [$now->copy()->subYear()->startOfYear(), $now->copy()->subYear()->endOfYear()],
+            default => [null, null],
+        };
+        $this->export_from = $from?->toDateString() ?? '';
+        $this->export_to = $to?->toDateString() ?? '';
     }
 
     public function removeLogo()
