@@ -31,7 +31,7 @@ class Societe extends Model
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
         'stock_threshold_default', 'facture_type', 'stock_verification',
-        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple',
+        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple', 'produit_form_hidden',
     ];
 
     protected $casts = [
@@ -45,8 +45,20 @@ class Societe extends Model
         'show_ref_bl' => 'boolean',
         'bons_chargement_enabled' => 'boolean',
         'produit_form_simple' => 'boolean',
+        'produit_form_hidden' => 'array',
         'menu_config' => 'array',
     ];
+
+    /** Keys of the product-form fields this company hides (2026-12-21); « Désignation » is never hidden. */
+    public function hiddenProductFields(): array
+    {
+        $h = $this->produit_form_hidden;
+        if ($h === null) {
+            return $this->produit_form_simple ? \App\Support\ProductFormFields::hiddenFor(\App\Support\ProductFormFields::SIMPLE_SHOWN) : [];
+        }
+
+        return array_values(array_intersect(array_keys(\App\Support\ProductFormFields::FIELDS), (array) $h));
+    }
 
     /** @var array<string, self> memo of current(), per user/project/demo flag */
     protected static array $currentCache = [];

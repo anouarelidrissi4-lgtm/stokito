@@ -159,16 +159,19 @@
                 <div class="flex items-start justify-between gap-3 mb-4">
                     <h2 class="text-lg font-semibold text-gray-900">{{ $editingId ? 'Modifier' : 'Nouveau' }} produit</h2>
                     @if (auth()->user()->hasPermission('gestion_societe'))
-                        <button type="button" wire:click="basculerSimple" class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">{{ $simple ? 'Formulaire complet' : 'Formulaire simple' }}</button>
+                        <a href="{{ route('societe.edit') }}#champs-produit" wire:navigate class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">Choisir les champs</a>
+                        <button type="button" wire:click="basculerSimple" class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">{{ $hiddenFields ? 'Tous les champs' : 'Formulaire simple' }}</button>
                     @endif
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    @unless ($simple)
+                    @unless (in_array('reference', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Référence</label>
                         <input wire:model="reference" type="text" placeholder="Automatique si vide" class="w-full rounded-md border-gray-300 text-sm">
                         @error('reference') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('barcode', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Code-barres</label>
                         <div class="flex gap-2">
@@ -177,6 +180,8 @@
                         </div>
                         @error('barcode') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('category', $hiddenFields))
                     <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
                         <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
@@ -194,6 +199,8 @@
                         </div>
                         @error('newCategory') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('brand', $hiddenFields))
                     <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Marque</label>
                         <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
@@ -218,7 +225,7 @@
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Désignation</label>
                         <input wire:model="name" type="text" class="w-full rounded-md border-gray-300 text-sm">
-                        @unless ($simple)
+                        @unless (in_array('photo', $hiddenFields))
                         <div class="mt-3 flex items-center gap-3">
                             @if ($image && method_exists($image, 'temporaryUrl'))
                                 <img src="{{ $image->temporaryUrl() }}" alt="" class="w-16 h-16 object-cover border border-zinc-200 rounded-lg">
@@ -239,48 +246,62 @@
                         @endunless
                         @error('name') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
-                    @unless ($simple)
+                    @unless (in_array('supplier', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Fournisseur</label>
                         @php $supOptions = $fournisseurs->map(fn ($f) => ['id' => $f->id, 'label' => $f->name, 'sub' => implode(' · ', array_filter([$f->phone, $f->ice])), 'search' => trim($f->name.' '.$f->phone.' '.$f->ice.' '.$f->email.' '.$f->address)])->values(); @endphp
 <x-search-select model="fournisseur_id" :options="$supOptions" placeholder="Aucun — ou chercher un fournisseur…" empty="Aucun fournisseur trouvé." />
                     </div>
+                    @endunless
+                    @unless (in_array('unit', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Unité</label>
                         <x-unit-select model="unit" :value="$unit" />
                     </div>
                     @endunless
-                    <div @class(['order-last' => $simple])>
+                    @unless (in_array('stock_alert', $hiddenFields))
+                    <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Seuil d'alerte</label>
                         <input wire:model="stock_alert_threshold" type="number" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
-                    @unless ($simple)
+                    @endunless
+                    @unless (in_array('type', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Type</label>
                         <input wire:model="type" type="text" list="product-types" placeholder="Ex. : Tube, Tôle, Profilé…" class="w-full rounded-md border-gray-300 text-sm">
                         <datalist id="product-types">@foreach ($types as $t)<option value="{{ $t }}">@endforeach</datalist>
                         @error('type') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('conditionnement', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Conditionnement</label>
                         <input wire:model="conditionnement" type="text" placeholder="Ex. : Barre de 6 m, Carton de 100…" class="w-full rounded-md border-gray-300 text-sm">
                         @error('conditionnement') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('poids', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Poids (KG/ML)</label>
                         <input wire:model.live.debounce.400ms="poids" type="number" step="0.001" min="0" placeholder="Poids par unité ou par mètre" class="w-full rounded-md border-gray-300 text-sm">
                         @error('poids') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('longueur', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Longueur (m)</label>
                         <input wire:model="longueur" type="number" step="0.001" min="0" placeholder="Produit en m² ou mètre linéaire" class="w-full rounded-md border-gray-300 text-sm">
                         @error('longueur') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('largeur', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Largeur (m)</label>
                         <input wire:model="largeur" type="number" step="0.001" min="0" placeholder="Produit en m²" class="w-full rounded-md border-gray-300 text-sm">
                         @error('largeur') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
+                    @endunless
+                    @unless (in_array('prix_achat_kg', $hiddenFields))
                     @if (auth()->user()->hasPermission('produits_prix_achat'))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix d'achat au KG</label>
@@ -290,21 +311,27 @@
                     </div>
                     @endif
                     @endunless
+                    @unless (in_array('purchase_price', $hiddenFields))
                     @if (auth()->user()->hasPermission('produits_prix_achat'))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix d'achat</label>
                         <input wire:model="purchase_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
                     @endif
+                    @endunless
+                    @unless (in_array('sale_price', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix de vente TTC</label>
                         <input wire:model="sale_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
-                    @unless ($simple)
+                    @endunless
+                    @unless (in_array('wholesale_price', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Prix de vente Gros</label>
                         <input wire:model="wholesale_price" type="number" step="0.01" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
+                    @endunless
+                    @unless (in_array('tva_rate', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">TVA du produit (%)</label>
                         <input wire:model="tva_rate" type="number" step="0.01" min="0" max="100" list="tva-rates-product" placeholder="Par défaut : {{ \App\Support\DocTotals::label(\App\Models\Societe::current()->tva_rate_default) }} %" class="w-full rounded-md border-gray-300 text-sm">
@@ -312,10 +339,12 @@
                         @error('tva_rate') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
                     @endunless
+                    @unless (in_array('stock_qty', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Stock {{ $editingId ? '' : 'initial' }}</label>
                         <input wire:model="stock_qty" type="number" class="w-full rounded-md border-gray-300 text-sm">
                     </div>
+                    @endunless
                 </div>
                 <div class="flex justify-end gap-2 mt-4">
                     <button wire:click="$set('showModal', false)" class="px-4 py-2 text-sm text-gray-600">Annuler</button>

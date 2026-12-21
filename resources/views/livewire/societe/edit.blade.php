@@ -310,6 +310,35 @@
         </div>
         @endif
 
+        <!-- Champs du formulaire produit -->
+        <div id="champs-produit" class="p-6">
+            <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-1">Champs du formulaire produit</h2>
+            <p class="text-sm text-gray-500 mb-3">Cochez les champs que vous voulez voir quand vous ajoutez un produit. Les champs décochés disparaissent du formulaire (les produits déjà enregistrés gardent leurs valeurs). La désignation est toujours demandée.</p>
+            <div class="mb-4 max-w-sm">
+                <label class="block text-sm font-medium text-gray-700 mb-1" for="produit_activite">Type d'activité</label>
+                <select id="produit_activite" wire:model.live="produit_activite" class="w-full rounded-md border-gray-300 text-sm">
+                    <option value="">Personnalisé (choix à la main)</option>
+                    @foreach (collect(\App\Support\ProductFormFields::presets())->where('group', 'activite') as $pk => $pr)
+                        <option value="{{ $pk }}">{{ $pr['label'] }}</option>
+                    @endforeach
+                </select>
+                <p class="text-xs text-gray-400 mt-1">Choisissez votre activité : seuls les champs utiles à ce métier restent dans le formulaire produit. Vous pouvez ensuite cocher ou décocher à la main.</p>
+            </div>
+            <p class="text-xs font-semibold text-gray-500 mb-1">Raccourcis</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                @foreach (collect(\App\Support\ProductFormFields::presets())->where('group', 'general') as $pk => $pr)
+                    <button type="button" wire:click="produitPreset('{{ $pk }}')" class="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:border-zinc-900">{{ $pr['label'] }}</button>
+                @endforeach
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                <label class="inline-flex items-center gap-2 text-sm text-gray-400"><input type="checkbox" checked disabled class="rounded border-gray-300"> Désignation (obligatoire)</label>
+                @foreach (\App\Support\ProductFormFields::FIELDS as $fk => $fl)
+                    <label class="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer"><input type="checkbox" wire:model="produit_form_shown" value="{{ $fk }}" class="rounded border-gray-300"> {{ $fl }}</label>
+                @endforeach
+            </div>
+            <p class="text-xs text-gray-400 mt-3">N'oubliez pas de cliquer sur « Enregistrer » en bas de la page.</p>
+        </div>
+
         <!-- Modules actifs -->
         <div class="p-6">
             <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-4">Modules actifs</h2>

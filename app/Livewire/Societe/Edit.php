@@ -74,6 +74,12 @@ class Edit extends Component
 
     public $caisse_enabled = false;
 
+    /** product-form fields shown to this company (Ma Société › Champs du formulaire produit, 2026-12-21) */
+    public array $produit_form_shown = [];
+
+    /** « Type d'activité » dropdown: the activity preset matching the checklist ('' = custom) */
+    public string $produit_activite = '';
+
     // French invoice mentions (2026-11-24)
     public $tva_franchise = false;
 
@@ -129,6 +135,8 @@ class Edit extends Component
         $this->show_ref_bl = $this->societe->show_ref_bl === null ? true : (bool) $this->societe->show_ref_bl;
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
+        $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
+        $this->produit_activite = \App\Support\ProductFormFields::matching($this->produit_form_shown);
         $this->tva_franchise = (bool) $this->societe->tva_franchise;
         $this->penalites_taux = $this->societe->penalites_taux ?? '';
         $this->indemnite_40 = (bool) $this->societe->indemnite_40;
@@ -145,6 +153,29 @@ class Edit extends Component
         $this->currency = $c['currency'];
         $this->tva_rate_default = $c['vat'];
         $this->price_decimals = $c['decimals'];
+    }
+
+    /** one-click choices for the product-form checklist (saved with « Enregistrer ») */
+    public function produitPreset(string $name): void
+    {
+        $p = \App\Support\ProductFormFields::presets()[$name] ?? null;
+        abort_unless($p, 404);
+        $this->produit_form_shown = $p['shown'];
+        $this->produit_activite = \App\Support\ProductFormFields::matching($p['shown']);
+    }
+
+    /** « Type d'activité » dropdown changed */
+    public function updatedProduitActivite(string $key): void
+    {
+        if ($key !== '') {
+            $this->produitPreset($key);
+        }
+    }
+
+    /** a box ticked by hand: the dropdown follows (or goes back to « Personnalisé ») */
+    public function updatedProduitFormShown(): void
+    {
+        $this->produit_activite = \App\Support\ProductFormFields::matching((array) $this->produit_form_shown);
     }
 
     public function removeLogo()
@@ -223,6 +254,7 @@ class Edit extends Component
             'nature_operation_default' => $this->nature_operation_default ?: null,
             'devis_validite_jours' => (int) $this->devis_validite_jours,
             'relances_auto' => (bool) $this->relances_auto,
+            'produit_form_hidden' => \App\Support\ProductFormFields::hiddenFor((array) $this->produit_form_shown),
         ];
 
         if ($this->logo) {
@@ -235,6 +267,7 @@ class Edit extends Component
 
         $wasCaisse = (bool) $this->societe->caisse_enabled;
         $this->societe->update($data);
+        Societe::flushCurrent();
         if (! $wasCaisse && $this->caisse_enabled) {
             \App\Support\Caisse::journal('ACTIVATION', 'Activation de la caisse (Stokito Caisse v'.\App\Support\Caisse::VERSION.')');
         }
