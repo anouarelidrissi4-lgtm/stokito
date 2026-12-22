@@ -130,6 +130,8 @@
 
         <p class="mb-5">À lire aussi : <a href="{{ route('blog.show', 'conditions-generales-de-vente-cgv-obligatoires-contenu') }}" class="{{ $a }}">CGV : obligations et contenu</a> et <a href="{{ route('blog.show', 'remise-rabais-ristourne-escompte-difference-facture') }}" class="{{ $a }}">remise, rabais, ristourne et escompte : les différences</a>.</p>
 
+        <p class="mb-5">À lire aussi : <a href="{{ route('blog.show', 'devis-obligatoire-mentions-validite-valeur-juridique') }}" class="{{ $a }}">devis obligatoire : mentions, validité et valeur juridique</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le modèle de devis</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

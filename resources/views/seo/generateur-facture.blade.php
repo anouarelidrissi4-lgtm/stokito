@@ -81,6 +81,8 @@
 
         <p>À lire aussi : <a href="{{ route('blog.show', 'remise-rabais-ristourne-escompte-difference-facture') }}">remise, rabais, ristourne et escompte : les différences</a> et <a href="{{ route('blog.show', 'conditions-generales-de-vente-cgv-obligatoires-contenu') }}">CGV : obligations et contenu</a>.</p>
 
+        <p>À lire aussi : <a href="{{ route('blog.show', 'devis-obligatoire-mentions-validite-valeur-juridique') }}">devis obligatoire : mentions, validité et valeur juridique</a>.</p>
+
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])
             <h3>{{ $q }}</h3>
