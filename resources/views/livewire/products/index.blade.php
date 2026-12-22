@@ -43,7 +43,7 @@
                     <x-barcode-scanner on-scan="onBarcodeSearch" label="Scanner" compact />
                 </div>
                 @if ($depots)
-                <select wire:model.live="depotFilter" aria-label="Dépôt" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                <select wire:model.live="depotFilter" aria-label="Filtrer par dépôt" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
                     <option value="">Tous les dépôts</option>
                     @foreach ($depots as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach
                     <option value="__none">Sans dépôt</option>
@@ -262,7 +262,7 @@
                     @endunless
                     @if ($depots)
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1" for="produit_depot">Dépôt</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="produit_depot">Dépôt du produit</label>
                         <select id="produit_depot" wire:model="depot" class="w-full rounded-md border-gray-300 text-sm">
                             <option value="">— Aucun —</option>
                             @foreach (array_unique(array_filter(array_merge($depots, [$depot]))) as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach

@@ -20,7 +20,7 @@ class ProductColumns
         'categorie' => ['Catégorie', 'left', true, null],
         'marque' => ['Marque', 'left', true, null],
         'fournisseur' => ['Fournisseur', 'left', true, null],
-        'depot' => ['Dépôt', 'left', true, null],   // only for companies that list depots
+        'depot' => ['Dépôt du produit', 'left', true, null],   // only for companies that list depots
         'unit' => ['Unité', 'left', false, null],
         'conditionnement' => ['Conditionnement', 'left', false, null],
         'poids' => ['Poids KG/ML', 'right', false, null],
