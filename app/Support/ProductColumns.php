@@ -20,6 +20,7 @@ class ProductColumns
         'categorie' => ['Catégorie', 'left', true, null],
         'marque' => ['Marque', 'left', true, null],
         'fournisseur' => ['Fournisseur', 'left', true, null],
+        'depot' => ['Dépôt', 'left', true, null],   // only for companies that list depots
         'unit' => ['Unité', 'left', false, null],
         'conditionnement' => ['Conditionnement', 'left', false, null],
         'poids' => ['Poids KG/ML', 'right', false, null],
@@ -92,6 +93,9 @@ class ProductColumns
 
     private static function allowed(string $key, User $user): bool
     {
+        if ($key === 'depot' && \App\Models\Societe::current()?->depotsList() === []) {
+            return false;
+        }
         $perm = self::ALL[$key][3];
 
         return $perm === null || $user->hasPermission($perm);

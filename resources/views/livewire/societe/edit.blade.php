@@ -310,6 +310,14 @@
         </div>
         @endif
 
+        <!-- Dépôts (emplacements) -->
+        <div id="depots" class="p-6">
+            <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-1">Dépôts (emplacements)</h2>
+            <p class="text-sm text-gray-500 mb-3">Vous avez un seul stock, mais plusieurs dépôts ou emplacements ? Écrivez-les ici, un par ligne. Un champ « Dépôt » apparaît alors dans la fiche produit, avec une colonne et un filtre dans la liste des produits. Le stock reste le même : le dépôt indique seulement où se trouve le produit. Laissez vide pour ne pas l'utiliser.</p>
+            <textarea wire:model="depots_text" rows="4" placeholder="Dépôt 1&#10;Dépôt 2&#10;Magasin principal" class="w-full max-w-md rounded-md border-gray-300 text-sm"></textarea>
+            <p class="text-xs text-gray-400 mt-1">30 dépôts au maximum. N'oubliez pas de cliquer sur « Enregistrer » en bas de la page.</p>
+        </div>
+
         <!-- Champs du formulaire produit -->
         <div id="champs-produit" class="p-6">
             <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-1">Champs du formulaire produit</h2>

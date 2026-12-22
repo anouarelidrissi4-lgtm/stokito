@@ -1,5 +1,5 @@
 <div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx x-data="{
-        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
+        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', depot: this.$wire.depotFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
     }">
     @php
         $canBuy = auth()->user()->hasPermission('produits_prix_achat');
@@ -42,6 +42,13 @@
                     <x-search-input type="search" placeholder="Référence, désignation ou code-barres" class="flex-1 min-w-0 w-full sm:w-72 rounded-md border-gray-300 text-sm" />
                     <x-barcode-scanner on-scan="onBarcodeSearch" label="Scanner" compact />
                 </div>
+                @if ($depots)
+                <select wire:model.live="depotFilter" aria-label="Dépôt" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                    <option value="">Tous les dépôts</option>
+                    @foreach ($depots as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach
+                    <option value="__none">Sans dépôt</option>
+                </select>
+                @endif
                 <div class="w-full sm:w-64" wire:key="cat-filter-{{ $categories->count() }}">
                     <x-search-select model="categoryFilter" :options="$categories->map(fn ($c) => ['id' => $c->id, 'label' => $c->name])" placeholder="Chercher une catégorie…" empty="Aucune catégorie trouvée." :live="true" />
                 </div>
@@ -253,6 +260,15 @@
 <x-search-select model="fournisseur_id" :options="$supOptions" placeholder="Aucun — ou chercher un fournisseur…" empty="Aucun fournisseur trouvé." />
                     </div>
                     @endunless
+                    @if ($depots)
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1" for="produit_depot">Dépôt</label>
+                        <select id="produit_depot" wire:model="depot" class="w-full rounded-md border-gray-300 text-sm">
+                            <option value="">— Aucun —</option>
+                            @foreach (array_unique(array_filter(array_merge($depots, [$depot]))) as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach
+                        </select>
+                    </div>
+                    @endif
                     @unless (in_array('unit', $hiddenFields))
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Unité</label>

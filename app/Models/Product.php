@@ -22,7 +22,7 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'brand_id', 'fournisseur_id', 'reference', 'barcode', 'name', 'image_path', 'unit',
         'purchase_price', 'sale_price', 'wholesale_price', 'tva_rate', 'stock_qty', 'stock_alert_threshold',
-        'type', 'conditionnement', 'poids', 'prix_achat_kg', 'longueur', 'largeur',
+        'type', 'conditionnement', 'poids', 'prix_achat_kg', 'longueur', 'largeur', 'depot',
     ];
 
     protected $casts = [

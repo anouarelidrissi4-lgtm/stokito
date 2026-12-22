@@ -88,6 +88,9 @@ class Edit extends Component
     /** the company's own type of activity, typed when the dropdown is on « Autre » */
     public string $produit_activite_libre = '';
 
+    /** depots of the company, one per line (2026-12-22); empty = feature off */
+    public string $depots_text = '';
+
     // French invoice mentions (2026-11-24)
     public $tva_franchise = false;
 
@@ -145,6 +148,7 @@ class Edit extends Component
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
         $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
         $this->produit_activite_libre = (string) ($this->societe->produit_activite_libre ?? '');
+        $this->depots_text = implode("\n", $this->societe->depotsList());
         $this->produit_activite = $this->activiteChoice();
         $this->tva_franchise = (bool) $this->societe->tva_franchise;
         $this->penalites_taux = $this->societe->penalites_taux ?? '';
@@ -229,6 +233,20 @@ class Edit extends Component
         session()->flash('success', 'Logo supprimé.');
     }
 
+    /** the typed depots as a clean list: trimmed, no empty line, no double (case ignored), 30 at most, 100 characters each */
+    private function depotsFromText(): array
+    {
+        $out = [];
+        foreach (preg_split('/\R/u', (string) $this->depots_text) as $line) {
+            $d = mb_substr(trim(preg_replace('/\s+/u', ' ', $line)), 0, 100);
+            if ($d !== '' && ! in_array(mb_strtolower($d), array_map('mb_strtolower', $out), true)) {
+                $out[] = $d;
+            }
+        }
+
+        return array_slice($out, 0, 30);
+    }
+
     public function save()
     {
         $this->validate([
@@ -297,6 +315,7 @@ class Edit extends Component
             'devis_validite_jours' => (int) $this->devis_validite_jours,
             'relances_auto' => (bool) $this->relances_auto,
             'produit_form_hidden' => \App\Support\ProductFormFields::hiddenFor((array) $this->produit_form_shown),
+            'depots' => $this->depotsFromText() ?: null,
             'produit_activite_libre' => $this->produit_activite === 'autre' ? (trim($this->produit_activite_libre) ?: null) : null,
         ];
 

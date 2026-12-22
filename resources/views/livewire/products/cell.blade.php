@@ -6,6 +6,7 @@
     @case('categorie'){{ $p->category?->name ?? '—' }}@break
     @case('marque'){{ $p->brand?->name ?? '—' }}@break
     @case('fournisseur'){{ $p->fournisseur?->name ?? '—' }}@break
+    @case('depot'){{ $p->depot ?: '—' }}@break
     @case('unit'){{ $p->unit ?: '—' }}@break
     @case('type'){{ $p->type ?: '—' }}@break
     @case('conditionnement'){{ $p->conditionnement ?: '—' }}@break

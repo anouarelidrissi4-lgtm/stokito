@@ -598,6 +598,7 @@ Route::middleware(['auth'])->group(function () {
         abort_unless(auth()->user()->hasPermission('produits_consulter'), 403);
         $search = trim((string) $request->query('q', ''));
         $cat = $request->query('categorie');
+        $depot = trim((string) $request->query('depot', ''));
         // columns in the order chosen in the list ("Colonnes" panel); default = the user's saved choice
         $all = \App\Support\ProductColumns::for(auth()->user());
         $labels = array_column($all, null, 'key');
@@ -606,6 +607,8 @@ Route::middleware(['auth'])->group(function () {
         $products = \App\Models\Product::with(['category', 'brand', 'fournisseur'])
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('reference', 'like', "%{$search}%")->orWhere('barcode', $search)))
             ->when($cat, fn ($q) => $q->where('category_id', $cat))
+            ->when($depot === '__none', fn ($q) => $q->whereNull('depot'))
+            ->when($depot !== '' && $depot !== '__none', fn ($q) => $q->where('depot', $depot))
             ->orderBy('name')->get();
 
         return view('products.print', [

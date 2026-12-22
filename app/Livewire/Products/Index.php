@@ -27,6 +27,9 @@ class Index extends Component
     #[\Livewire\Attributes\Url(as: 'q', except: '')]
     public string $search = '';
     public string $categoryFilter = '';
+
+    /** depot filter: '' = all, '__none' = products without depot (2026-12-22) */
+    public string $depotFilter = '';
     public bool $showModal = false;
     public bool $showImportModal = false;
     public ?int $editingId = null;
@@ -50,6 +53,11 @@ class Index extends Component
     }
 
     public function updatedCategoryFilter(): void
+    {
+        $this->shown = self::STEP;
+    }
+
+    public function updatedDepotFilter(): void
     {
         $this->shown = self::STEP;
     }
@@ -95,6 +103,7 @@ class Index extends Component
     public ?int $category_id = null;
     public ?int $brand_id = null;
     public ?int $fournisseur_id = null;
+    public string $depot = '';
 
     #[Validate('required|string|max:50')]
     public string $unit = 'Unité';
@@ -155,6 +164,7 @@ class Index extends Component
         $this->category_id = $p->category_id;
         $this->brand_id = $p->brand_id;
         $this->fournisseur_id = $p->fournisseur_id;
+        $this->depot = $p->depot ?? '';
         $this->unit = $p->unit;
         $this->purchase_price = auth()->user()->hasPermission('produits_prix_achat') ? $p->purchase_price : 0;
         $this->sale_price = $p->sale_price;
@@ -240,6 +250,7 @@ class Index extends Component
             'stock_qty' => 'required|integer|min:0',
             'stock_alert_threshold' => 'nullable|integer|min:0',
             'type' => 'nullable|string|max:100',
+            'depot' => 'nullable|string|max:100',
             'conditionnement' => 'nullable|string|max:100',
             'poids' => 'nullable|numeric|min:0',
             'longueur' => 'nullable|numeric|min:0|max:100000',
@@ -268,6 +279,10 @@ class Index extends Component
             'category_id' => $this->category_id,
             'brand_id' => $this->brand_id,
             'fournisseur_id' => $this->fournisseur_id,
+            // depot: only when the company lists depots, otherwise the value already saved stays
+            'depot' => \App\Models\Societe::current()?->depotsList() !== []
+                ? (trim($this->depot) ?: null)
+                : ($this->editingId ? Product::find($this->editingId)?->depot : null),
             'unit' => $this->unit,
             'purchase_price' => auth()->user()->hasPermission('produits_prix_achat') ? $this->purchase_price : ($this->editingId ? Product::find($this->editingId)?->purchase_price ?? 0 : 0),
             'sale_price' => $this->sale_price,
@@ -332,6 +347,7 @@ class Index extends Component
         $this->category_id = null;
         $this->brand_id = null;
         $this->fournisseur_id = null;
+        $this->depot = '';
         $this->unit = \App\Support\Units::DEFAULT;
         $this->purchase_price = 0;
         $this->sale_price = 0;
@@ -354,6 +370,8 @@ class Index extends Component
                 ->orWhere('reference', 'like', "%{$this->search}%")
                 ->orWhere('barcode', $this->search)))
             ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
+            ->when($this->depotFilter === '__none', fn ($q) => $q->whereNull('depot'))
+            ->when($this->depotFilter !== '' && $this->depotFilter !== '__none', fn ($q) => $q->where('depot', $this->depotFilter))
             ->orderBy('name')->orderBy('id');
     }
 
@@ -510,6 +528,7 @@ class Index extends Component
             'products' => $this->filteredQuery()->limit($this->shown)->get(),
             'categories' => Category::orderBy('name')->get(),
             'brands' => Brand::orderBy('name')->get(),
+            'depots' => \App\Models\Societe::current()?->depotsList() ?? [],
             'fournisseurs' => Fournisseur::orderBy('name')->get(),
             'types' => Product::whereNotNull('type')->distinct()->orderBy('type')->limit(50)->pluck('type'),
             'totals' => $this->totals(),

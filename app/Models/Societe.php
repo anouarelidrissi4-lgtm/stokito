@@ -31,7 +31,7 @@ class Societe extends Model
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
         'stock_threshold_default', 'facture_type', 'stock_verification',
-        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple', 'produit_form_hidden', 'produit_activite_libre',
+        'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple', 'produit_form_hidden', 'produit_activite_libre', 'depots',
     ];
 
     protected $casts = [
@@ -46,8 +46,15 @@ class Societe extends Model
         'bons_chargement_enabled' => 'boolean',
         'produit_form_simple' => 'boolean',
         'produit_form_hidden' => 'array',
+        'depots' => 'array',
         'menu_config' => 'array',
     ];
+
+    /** Names of the company's depots (Ma Société › Dépôts, 2026-12-22); empty = feature off */
+    public function depotsList(): array
+    {
+        return array_values(array_filter(array_map(fn ($d) => trim((string) $d), (array) $this->depots), fn ($d) => $d !== ''));
+    }
 
     /** Keys of the product-form fields this company hides (2026-12-21); « Désignation » is never hidden. */
     public function hiddenProductFields(): array
