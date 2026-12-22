@@ -39,6 +39,7 @@ class ProductSheet
         'prix_achat_kg' => 'Prix achat KG',
         'longueur' => 'Longueur (m)',
         'largeur' => 'Largeur (m)',
+        'depot' => 'Dépôt',   // exported only when the company lists depots (2026-12-22)
     ];
 
     /** extra header spellings accepted on import (normalised, see norm()) */
@@ -71,12 +72,13 @@ class ProductSheet
         $writer->openToFile($path);
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Produits');
-        foreach ([1 => 16, 2 => 16, 3 => 42, 4 => 18, 5 => 16, 6 => 22, 7 => 10, 8 => 13, 9 => 16, 10 => 17, 11 => 10, 12 => 13, 13 => 16, 14 => 20, 15 => 13, 16 => 14, 17 => 14, 18 => 13] as $col => $w) {
+        $withDepot = \App\Models\Societe::current()?->depotsList() !== [];
+        foreach ([1 => 16, 2 => 16, 3 => 42, 4 => 18, 5 => 16, 6 => 22, 7 => 10, 8 => 13, 9 => 16, 10 => 17, 11 => 10, 12 => 13, 13 => 16, 14 => 20, 15 => 13, 16 => 14, 17 => 14, 18 => 13, 19 => 18] as $col => $w) {
             $sheet->setColumnWidth($w, $col);
         }
-        $writer->addRow(Row::fromValues(array_values(self::HEADERS), (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('107C41')));
+        $writer->addRow(Row::fromValues(array_values($withDepot ? self::HEADERS : array_diff_key(self::HEADERS, ['depot' => 1])), (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('107C41')));
         foreach ($products as $p) {
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(Row::fromValues(array_merge([
                 (string) $p->reference,
                 (string) ($p->barcode ?? ''),
                 (string) $p->name,
@@ -95,7 +97,7 @@ class ProductSheet
                 $withPurchase && $p->prix_achat_kg !== null ? (float) $p->prix_achat_kg : '',
                 $p->longueur !== null ? (float) $p->longueur : '',
                 $p->largeur !== null ? (float) $p->largeur : '',
-            ]));
+            ], $withDepot ? [(string) ($p->depot ?? '')] : [])));
         }
         $writer->close();
 

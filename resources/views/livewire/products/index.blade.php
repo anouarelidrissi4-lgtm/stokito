@@ -392,6 +392,9 @@
                                 @if (count($importReport['errors']) > 6)<li>…</li>@endif
                             </ul>
                         @endif
+                        @if (! empty($importReport['depots_added']))
+                            <p class="mt-1 text-xs">Dépôts ajoutés à votre liste : {{ implode(', ', array_slice($importReport['depots_added'], 0, 8)) }}</p>
+                        @endif
                         @if ($importReport['unknown'])
                             <p class="mt-1 text-xs">Colonnes non reconnues (ignorées) : {{ implode(', ', array_slice($importReport['unknown'], 0, 6)) }}</p>
                         @endif

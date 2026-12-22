@@ -427,6 +427,14 @@ class Index extends Component
         }
 
         $canBuy = auth()->user()->hasPermission('produits_prix_achat');
+        // depots: names matched without case; a new name is added to the company list (30 at most), nothing when the company uses no depots
+        $depotList = \App\Models\Societe::current()?->depotsList() ?? [];
+        $depotOn = $depotList !== [];
+        $depotKnown = [];
+        foreach ($depotList as $d) {
+            $depotKnown[mb_strtolower($d)] = $d;
+        }
+        $depotsAdded = [];
         $created = $updated = 0;
         $errors = [];
         $cats = $brands = $fourns = [];
@@ -446,6 +454,17 @@ class Index extends Component
             }
             if (($v = $str($r['barcode'] ?? null)) !== '') {
                 $data['barcode'] = $v;
+            }
+            if ($depotOn && ($v = mb_substr($str($r['depot'] ?? null), 0, 100)) !== '') {
+                if (isset($depotKnown[mb_strtolower($v)])) {
+                    $data['depot'] = $depotKnown[mb_strtolower($v)];
+                } elseif (count($depotKnown) < 30) {
+                    $depotKnown[mb_strtolower($v)] = $v;
+                    $depotsAdded[] = $v;
+                    $data['depot'] = $v;
+                } else {
+                    $errors[] = __('Ligne :n : dépôt non ajouté (30 dépôts au maximum)', ['n' => $r['_line']]);
+                }
             }
             foreach (['type', 'conditionnement'] as $f) {
                 if (($v = $str($r[$f] ?? null)) !== '') {
@@ -495,7 +514,11 @@ class Index extends Component
             }
         }
 
-        $this->importReport = ['created' => $created, 'updated' => $updated, 'errors' => $errors, 'unknown' => $sheet['unknown'], 'empty' => ! $sheet['rows']];
+        if ($depotsAdded) {
+            \App\Models\Societe::current()->update(['depots' => array_values($depotKnown)]);
+            \App\Models\Societe::flushCurrent();
+        }
+        $this->importReport = ['depots_added' => $depotsAdded, 'created' => $created, 'updated' => $updated, 'errors' => $errors, 'unknown' => $sheet['unknown'], 'empty' => ! $sheet['rows']];
         $this->importFile = null;
         if ($created || $updated) {
             session()->flash('success', __(':c produit(s) créé(s), :u mis à jour.', ['c' => $created, 'u' => $updated]));
