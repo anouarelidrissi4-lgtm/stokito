@@ -128,6 +128,8 @@
 
         <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'facture-acompte-avoir-pro-forma-difference') }}" class="{{ $a }}">acompte, avoir ou pro forma : quel document choisir</a> et <a href="{{ route('blog.show', 'mentions-obligatoires-facture-2026') }}" class="{{ $a }}">mentions obligatoires sur une facture</a>. Voir aussi : <a href="{{ route('blog.show', 'tva-travaux-renovation-taux-10-5-5-20-devis-facture') }}" class="{{ $a }}">TVA des travaux de rénovation</a>.</p>
 
+        <p class="mb-5">À lire aussi : <a href="{{ route('blog.show', 'conditions-generales-de-vente-cgv-obligatoires-contenu') }}" class="{{ $a }}">CGV : obligations et contenu</a> et <a href="{{ route('blog.show', 'remise-rabais-ristourne-escompte-difference-facture') }}" class="{{ $a }}">remise, rabais, ristourne et escompte : les différences</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le modèle de devis</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])

@@ -195,6 +195,8 @@
 
         <p class="mb-5">Pour approfondir : <a href="{{ route('blog.show', 'marge-marque-coefficient-prix-de-vente') }}" class="{{ $a }}">taux de marge, taux de marque et coefficient</a>. Voir aussi : <a href="{{ route('blog.show', 'stock-dormant-surstock-comment-reduire') }}" class="{{ $a }}">stock dormant et surstock</a>. À lire aussi : <a href="{{ route('blog.show', 'methode-abc-pareto-gestion-de-stock') }}" class="{{ $a }}">méthode ABC (Pareto)</a>.</p>
 
+        <p class="mb-5">À lire aussi : <a href="{{ route('blog.show', 'remise-rabais-ristourne-escompte-difference-facture') }}" class="{{ $a }}">remise, rabais, ristourne et escompte : les différences</a>.</p>
+
         <h2 id="faq" class="{{ $h2 }}">Questions fréquentes sur le calcul de marge</h2>
         <div class="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white" x-data="{ open: 0 }">
             @foreach ($faqs as $i => [$q, $ans])
