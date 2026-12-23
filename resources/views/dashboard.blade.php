@@ -1,4 +1,5 @@
 <x-app-layout>
+    <x-trial-welcome />
     @php
         $u = auth()->user();
         $max = max(1, $months->max('total'));
