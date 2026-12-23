@@ -45,6 +45,9 @@ class Index extends Component
     public string $reference = '';
     public string $notes = '';
 
+    /** name typed in « + Nouvelle catégorie » */
+    public string $newCategory = '';
+
     public $justificatif;
     public ?string $justificatifPath = null;
     public bool $removeJustificatif = false;
@@ -110,18 +113,54 @@ class Index extends Component
     protected function resetForm(): void
     {
         $this->resetErrorBag();
-        $this->reset(['editId', 'libelle', 'fournisseur_id', 'montant_ttc', 'montant_tva', 'tresorerie_compte_id', 'reference', 'notes', 'justificatif', 'justificatifPath', 'removeJustificatif']);
+        $this->reset(['editId', 'newCategory', 'libelle', 'fournisseur_id', 'montant_ttc', 'montant_tva', 'tresorerie_compte_id', 'reference', 'notes', 'justificatif', 'justificatifPath', 'removeJustificatif']);
         $this->date = now()->format('Y-m-d');
         $this->categorie = 'autre';
         $this->mode_paiement = 'especes';
         $this->taux_tva = (string) (float) (Societe::current()->tva_rate_default ?? 20);
     }
 
+    /** OWN-CATEGORIES: the company's own category (café, scotch…), added on the fly and selected. */
+    public function addCategory(): void
+    {
+        $this->resetErrorBag('newCategory');
+        $name = trim(preg_replace('/\s+/u', ' ', $this->newCategory));
+        if ($name === '' || mb_strlen($name) > 40) {
+            $this->addError('newCategory', 'Nom de catégorie invalide (40 caractères max).');
+
+            return;
+        }
+        $all = Depense::categories();
+        $found = array_search(mb_strtolower($name), array_map('mb_strtolower', $all), true);
+        if ($found !== false) {
+            $this->categorie = (string) $found;
+            $this->newCategory = '';
+
+            return;
+        }
+        $societe = Societe::current();
+        $own = (array) ($societe->depense_categories ?? []);
+        if (count($own) >= 30) {
+            $this->addError('newCategory', 'Trop de catégories (30 maximum).');
+
+            return;
+        }
+        $base = 'x:'.(substr(\Illuminate\Support\Str::slug($name), 0, 28) ?: substr(md5($name), 0, 8));
+        $key = $base;
+        for ($i = 2; isset($all[$key]); $i++) {
+            $key = $base.'-'.$i;
+        }
+        $own[$key] = $name;
+        $societe->forceFill(['depense_categories' => $own])->save();
+        $this->categorie = $key;
+        $this->newCategory = '';
+    }
+
     public function save(): void
     {
         $this->validate([
             'date' => 'required|date',
-            'categorie' => 'required|in:'.implode(',', array_keys(Depense::CATEGORIES)),
+            'categorie' => 'required|in:'.implode(',', array_keys(Depense::categories())),
             'libelle' => 'required|string|max:255',
             'fournisseur_id' => 'nullable|integer',
             'montant_ttc' => 'required|numeric|min:0.01|max:99999999',
@@ -240,6 +279,7 @@ class Index extends Component
         return view('livewire.depenses.index', [
             'depenses' => (clone $base)->with(['fournisseur', 'tresorerieCompte'])->latest('date')->latest('id')->paginate(...$this->scrollPage()),
             'totTtc' => $totTtc,
+            'totJour' => (float) Depense::whereDate('date', now()->toDateString())->sum('montant_ttc'),
             'totTva' => $totTva,
             'parCategorie' => $parCategorie,
             'moisOptions' => $moisOptions,

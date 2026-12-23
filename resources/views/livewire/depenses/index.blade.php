@@ -15,7 +15,11 @@
     </div>
 
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4" data-sp="dep-today">
+            <div class="text-xs font-semibold text-slate-500">Aujourd’hui</div>
+            <div class="mt-1 text-2xl font-bold text-slate-900">{{ $money($totJour) }} <span class="text-sm font-medium text-slate-400">{{ $currency }}</span></div>
+        </div>
         <div class="bg-white rounded-xl border border-slate-200 p-4">
             <div class="text-xs font-semibold text-slate-500">Total TTC</div>
             <div class="mt-1 text-2xl font-bold text-slate-900">{{ $money($totTtc) }} <span class="text-sm font-medium text-slate-400">{{ $currency }}</span></div>
@@ -28,7 +32,7 @@
             <div class="text-xs font-semibold text-slate-500">Par catégorie</div>
             <div class="mt-1 space-y-0.5 text-sm">
                 @forelse ($parCategorie->take(4) as $c)
-                    <div class="flex justify-between gap-2"><span class="truncate text-slate-600">{{ \App\Models\Depense::CATEGORIES[$c->categorie] ?? $c->categorie }}</span><span class="font-semibold text-slate-900 whitespace-nowrap">{{ $money($c->total) }}</span></div>
+                    <div class="flex justify-between gap-2"><span class="truncate text-slate-600">{{ \App\Models\Depense::categories()[$c->categorie] ?? $c->categorie }}</span><span class="font-semibold text-slate-900 whitespace-nowrap">{{ $money($c->total) }}</span></div>
                 @empty
                     <div class="text-slate-400">—</div>
                 @endforelse
@@ -46,7 +50,7 @@
             </select>
             <select wire:model.live="filtreCategorie" class="rounded-md border-gray-300 text-sm">
                 <option value="">Toutes les catégories</option>
-                @foreach (\App\Models\Depense::CATEGORIES as $k => $label)
+                @foreach (\App\Models\Depense::categories() as $k => $label)
                     <option value="{{ $k }}">{{ $label }}</option>
                 @endforeach
             </select>
@@ -111,10 +115,18 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
                         <select wire:model="categorie" class="w-full rounded-md border-gray-300 text-sm">
-                            @foreach (\App\Models\Depense::CATEGORIES as $k => $label)
+                            @foreach (\App\Models\Depense::categories() as $k => $label)
                                 <option value="{{ $k }}">{{ $label }}</option>
                             @endforeach
                         </select>
+                        <div x-data="{ add: false }" class="mt-1">
+                            <button type="button" x-show="!add" x-on:click="add = true" class="text-xs text-slate-500 underline">+ Nouvelle catégorie</button>
+                            <div x-show="add" x-cloak class="flex gap-1">
+                                <input wire:model="newCategory" wire:keydown.enter.prevent="addCategory" type="text" maxlength="40" placeholder="Ex. : Café, scotch…" class="min-w-0 flex-1 rounded-md border-gray-300 text-sm">
+                                <button type="button" wire:click="addCategory" x-on:click="add = false" class="rounded-md bg-[#16a34a] px-2 text-xs font-semibold text-white">Ajouter</button>
+                            </div>
+                            @error('newCategory') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Libellé</label>

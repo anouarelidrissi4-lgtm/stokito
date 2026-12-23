@@ -59,7 +59,7 @@ class DepenseRecurrente extends Model
 
     public function categorieLabel(): string
     {
-        return Depense::CATEGORIES[$this->categorie] ?? ucfirst((string) $this->categorie);
+        return Depense::categories()[$this->categorie] ?? ucfirst((string) $this->categorie);
     }
 
     public function frequenceLabel(): string

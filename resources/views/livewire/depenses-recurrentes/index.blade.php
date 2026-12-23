@@ -87,7 +87,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
                         <select wire:model="categorie" class="w-full rounded-md border-gray-300 text-sm">
-                            @foreach (\App\Models\Depense::CATEGORIES as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
+                            @foreach (\App\Models\Depense::categories() as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach
                         </select>
                     </div>
                     <div>

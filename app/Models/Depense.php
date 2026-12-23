@@ -28,6 +28,7 @@ class Depense extends Model
         'telecom' => 'Téléphone et Internet',
         'transport' => 'Carburant et transport',
         'fournitures' => 'Fournitures et petit matériel',
+        'repas' => 'Repas et café',
         'entretien' => 'Entretien et réparations',
         'assurance' => 'Assurances',
         'impots' => 'Impôts et taxes',
@@ -93,9 +94,20 @@ class Depense extends Model
         return round((float) $this->montant_ttc - (float) $this->montant_tva, 2);
     }
 
+    /** The listed categories, then the company's own ones (café, scotch…), « Autre » last. OWN-CATEGORIES (2026-12-23) */
+    public static function categories(): array
+    {
+        $base = self::CATEGORIES;
+        $autre = $base['autre'];
+        unset($base['autre']);
+        $own = array_filter((array) (Societe::current()->depense_categories ?? []), 'is_string');
+
+        return $base + $own + ['autre' => $autre];
+    }
+
     public function categorieLabel(): string
     {
-        return self::CATEGORIES[$this->categorie] ?? ucfirst((string) $this->categorie);
+        return self::categories()[$this->categorie] ?? ucfirst((string) $this->categorie);
     }
 
     /** VAT included in a TTC amount at the given rate (%). */

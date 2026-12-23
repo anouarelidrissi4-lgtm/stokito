@@ -106,7 +106,7 @@ class Index extends Component
     {
         $this->validate([
             'libelle' => 'required|string|max:255',
-            'categorie' => 'required|in:'.implode(',', array_keys(Depense::CATEGORIES)),
+            'categorie' => 'required|in:'.implode(',', array_keys(Depense::categories())),
             'fournisseur_id' => 'nullable|integer',
             'montant_ttc' => 'required|numeric|min:0.01|max:99999999',
             'montant_tva' => 'nullable|numeric|min:0|lte:montant_ttc',
