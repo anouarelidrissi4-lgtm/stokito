@@ -8,6 +8,7 @@ use App\Models\Employe;
 use App\Models\EmployePresence;
 use App\Models\Facture;
 use App\Models\FactureAchat;
+use App\Models\ChantierSortie;
 
 /**
  * What a chantier brings in and costs (2026-12-23), all excluding VAT.
@@ -51,6 +52,19 @@ class ChantierStats
         return ['rows' => $rows, 'total' => round($total, 2)];
     }
 
+    /** Everything the chantier page and the PDF report show. SORTIES-AND-REPORT (2026-12-23) */
+    public static function report(Chantier $c): array
+    {
+        return [
+            's' => self::totals($c),
+            'factures' => Facture::with('client')->where('chantier_id', $c->id)->where('status', '!=', 'brouillon')->orderByDesc('date')->get(),
+            'achats' => FactureAchat::with('fournisseur')->where('chantier_id', $c->id)->orderByDesc('date')->get(),
+            'depenses' => Depense::where('chantier_id', $c->id)->orderByDesc('date')->get(),
+            'mo' => self::mainOeuvre($c->id),
+            'sorties' => ChantierSortie::with('product')->where('chantier_id', $c->id)->orderByDesc('date')->orderByDesc('id')->get(),
+        ];
+    }
+
     public static function totals(Chantier $c): array
     {
         $rev = Facture::where('chantier_id', $c->id)->where('status', '!=', 'brouillon')
@@ -58,8 +72,9 @@ class ChantierStats
         $achats = (float) FactureAchat::where('chantier_id', $c->id)->sum('total_ht');
         $depenses = (float) Depense::where('chantier_id', $c->id)->selectRaw('COALESCE(SUM(montant_ttc - montant_tva),0) as ht')->value('ht');
         $mo = self::mainOeuvre($c->id)['total'];
+        $sorties = round((float) ChantierSortie::where('chantier_id', $c->id)->selectRaw('COALESCE(SUM(quantity * cout_unitaire),0) as t')->value('t'), 2);
 
-        $couts = round($achats + $depenses + $mo, 2);
+        $couts = round($achats + $depenses + $mo + $sorties, 2);
         $revenus = round((float) $rev->ht, 2);
         $budget = $c->budget !== null ? (float) $c->budget : null;
         $pct = $budget && $budget > 0 ? round($couts / $budget * 100, 1) : null;
@@ -67,7 +82,7 @@ class ChantierStats
         return [
             'revenus_ht' => $revenus, 'revenus_ttc' => round((float) $rev->ttc, 2), 'encaisse' => round((float) $rev->paye, 2),
             'reste' => round((float) $rev->ttc - (float) $rev->paye, 2),
-            'achats' => round($achats, 2), 'depenses' => round($depenses, 2), 'main_oeuvre' => $mo, 'couts' => $couts,
+            'achats' => round($achats, 2), 'depenses' => round($depenses, 2), 'main_oeuvre' => $mo, 'sorties' => $sorties, 'couts' => $couts,
             'marge' => round($revenus - $couts, 2),
             'budget' => $budget, 'budget_pct' => $pct,
             'alerte' => $pct === null ? null : ($pct > 100 ? 'depasse' : ($pct >= 90 ? 'proche' : null)),

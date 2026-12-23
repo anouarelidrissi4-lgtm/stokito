@@ -100,6 +100,11 @@ class Index extends Component
     public function delete(int $id): void
     {
         $c = Chantier::findOrFail($id);
+        if (\App\Models\ChantierSortie::where('chantier_id', $c->id)->exists()) {
+            $this->addError('delete', 'Ce chantier a des sorties de stock : supprimez-les d’abord (le stock sera remis).');
+
+            return;
+        }
         DB::transaction(function () use ($c) {
             // what was tagged stays, without a chantier
             foreach (['depenses', 'factures', 'factures_achat', 'employe_presences'] as $table) {

@@ -46,6 +46,7 @@ class CompanyRemoval
         'employe_paies' => true,
         'depenses' => true,
         'chantiers' => true,
+        'chantier_sorties' => true,
         'depenses_recurrentes' => true,
         'employes' => true,
         'transferts' => true,

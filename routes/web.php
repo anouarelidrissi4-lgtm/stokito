@@ -577,6 +577,13 @@ Route::middleware(['auth'])->group(function () {
     // chantiers (2026-12-23)
     Route::get('chantiers', \App\Livewire\Chantiers\Index::class)->name('chantiers.index');
     Route::get('chantiers/{chantier}', \App\Livewire\Chantiers\Show::class)->whereNumber('chantier')->name('chantiers.show');
+    Route::get('chantiers/{chantier}/pdf', function (int $chantier) {
+        abort_unless(auth()->user()->hasPermission('chantiers'), 403);
+        $c = \App\Models\Chantier::with('client')->findOrFail($chantier);
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.chantier', ['c' => $c, 'societe' => \App\Models\Societe::current()] + \App\Support\ChantierStats::report($c))
+            ->stream('chantier-'.\Illuminate\Support\Str::slug($c->nom).'.pdf');
+    })->whereNumber('chantier')->name('chantiers.pdf');
     // printable sales lists (2026-11-26), same filters as the screen
     foreach (['devis' => ['devis', 'devis_consulter'], 'bon-livraisons' => ['bl', 'bl_consulter'], 'factures' => ['factures', 'factures_consulter'],
               'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients'],

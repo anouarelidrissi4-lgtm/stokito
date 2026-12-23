@@ -1,6 +1,12 @@
 <div class="p-4 sm:p-6 lg:p-8 max-w-6xl">
     @php $money = fn ($v) => \App\Support\Fmt::money($v); $th = 'px-4 py-3 text-start text-xs font-semibold text-slate-500'; $thr = 'px-4 py-3 text-end text-xs font-semibold text-slate-500'; @endphp
-    <a href="{{ route('chantiers.index') }}" wire:navigate class="text-sm text-slate-500 hover:underline">← Tous les chantiers</a>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <a href="{{ route('chantiers.index') }}" wire:navigate class="text-sm text-slate-500 hover:underline">← Tous les chantiers</a>
+        <a href="{{ route('chantiers.pdf', $c->id) }}" target="_blank" class="sp-dl inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Rapport PDF</a>
+    </div>
+    @if (session('success'))
+        <div class="mt-3 rounded-lg bg-green-50 border border-green-200 px-4 py-2 text-sm text-green-800">{{ session('success') }}</div>
+    @endif
     <div class="mt-2 mb-6">
         <h1 class="text-2xl font-bold text-slate-900">{{ $c->nom }} @if ($c->statut === 'termine') <span class="ms-1 align-middle rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">Terminé</span> @endif</h1>
         <p class="text-sm text-slate-500">{{ collect([$c->client?->name, $c->adresse, $c->date_debut?->format('d/m/Y'), $c->date_fin?->format('d/m/Y')])->filter()->implode(' · ') }}</p>
@@ -102,5 +108,41 @@
             @endforelse
         </tbody></table></div>
         <p class="px-4 py-3 text-xs text-slate-500 border-t border-slate-100">Main d’œuvre estimée : jours pointés sur ce chantier × tarif journalier de l’employé (semaine ÷ 6, mois ÷ 26).</p>
+    </div>
+
+    {{-- stock exits --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden mb-5" data-sp="sorties">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between"><h2 class="font-semibold text-slate-900">Sorties de stock</h2><span class="text-sm text-slate-500">{{ $money($s['sorties']) }}</span></div>
+        <form wire:submit="sortir" class="p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start border-b border-slate-100">
+            <div class="sm:col-span-5">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Produit</label>
+                <x-search-select model="product_id" :options="$productOptions" placeholder="Rechercher un produit…" empty="Aucun produit trouvé." />
+                @error('product_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Quantité</label>
+                <input wire:model="quantite" type="number" step="0.001" min="0" class="w-full rounded-md border-gray-300 text-sm">
+                @error('quantite') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+            </div>
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">Date</label>
+                <input wire:model="date_sortie" type="date" class="w-full rounded-md border-gray-300 text-sm">
+            </div>
+            <div class="sm:col-span-3 sm:pt-5">
+                <button type="submit" class="w-full rounded-lg bg-[#16a34a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#15803d]">Sortir du stock</button>
+            </div>
+        </form>
+        <div class="overflow-x-auto"><table class="min-w-full divide-y divide-slate-100"><thead class="bg-slate-50"><tr>
+            <th class="{{ $th }}">Date</th><th class="{{ $th }}">Produit</th><th class="{{ $thr }}">Quantité</th><th class="{{ $thr }}">Coût unitaire</th><th class="{{ $thr }}">Coût</th><th class="px-4 py-3"></th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+            @forelse ($sorties as $so)
+                <tr wire:key="so-{{ $so->id }}"><td class="px-4 py-2 text-sm text-slate-600">{{ $so->date?->format('d/m/Y') }}</td><td class="px-4 py-2 text-sm font-semibold">{{ $so->product?->name }}</td>
+                    <td class="px-4 py-2 text-sm text-end">{{ \App\Support\Fmt::qty($so->quantity) }}</td><td class="px-4 py-2 text-sm text-end">{{ $money($so->cout_unitaire) }}</td><td class="px-4 py-2 text-sm text-end">{{ $money($so->cout) }}</td>
+                    <td class="px-4 py-2 text-end"><button type="button" wire:click="supprimerSortie({{ $so->id }})" wire:confirm="Supprimer cette sortie ? Le stock sera remis." class="text-sm text-red-600 hover:underline">Supprimer</button></td></tr>
+            @empty
+                <tr><td colspan="6" class="px-4 py-6 text-center text-sm text-slate-400">Aucune sortie de stock pour ce chantier.</td></tr>
+            @endforelse
+        </tbody></table></div>
+        <p class="px-4 py-3 text-xs text-slate-500 border-t border-slate-100">Matériaux pris dans le stock pour ce chantier, valorisés au prix d’achat du jour. Ne comptez pas deux fois un achat déjà lié au chantier.</p>
     </div>
 </div>
