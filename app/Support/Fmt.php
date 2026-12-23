@@ -16,8 +16,14 @@ class Fmt
     public static function qty(int|float|string|null $value): string
     {
         $decimals = Societe::current()->qty_decimals ?? 2;
+        $number = (float) $value;
 
-        return number_format((float) $value, $decimals, ',', self::THOUSANDS);
+        // QTY-INTEGER-SIMPLE (2026-12-23): a whole quantity shows without « ,00 » (52 stays 52, 1,5 stays 1,50)
+        if ($decimals > 0 && round($number, $decimals) == floor(round($number, $decimals))) {
+            $decimals = 0;
+        }
+
+        return number_format($number, $decimals, ',', self::THOUSANDS);
     }
 
     /**
