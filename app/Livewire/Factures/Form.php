@@ -229,6 +229,7 @@ class Form extends Component
             $this->tarif_gros = (bool) $devis->tarif_gros;
             $this->devis_numero = $devis->numero;
             $this->objet = (string) ($devis->objet ?? '');
+            $this->chantier_id = $devis->chantier_id ?? '';   // CHANTIER-FROM-DEVIS
             $this->client_id = $devis->client_id;
             $this->tva_rate = (float) $devis->tva_rate;
             $this->remise_type = $devis->remise_type ?? 'percent';

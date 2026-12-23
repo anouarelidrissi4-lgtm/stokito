@@ -34,6 +34,9 @@ class Form extends Component
 
     public $objet = '';
 
+    /** CHANTIER */
+    public $chantier_id = '';
+
     #[Validate('required|in:percent,fixed')]
     public $remise_type = 'fixed';
 
@@ -115,6 +118,7 @@ class Form extends Component
             $this->status = $this->devis->status;
             $this->notes = $this->devis->notes ?? '';
             $this->objet = $this->devis->objet ?? '';
+            $this->chantier_id = $this->devis->chantier_id ?? '';
             $this->remise_type = $this->devis->remise_type ?? 'percent';
             $this->remise_value = $this->devis->remise_value ?? 0;
             $this->items = $this->devis->items->map(fn ($i) => [
@@ -534,6 +538,7 @@ class Form extends Component
             'status' => $this->status,
             'notes' => $this->notes,
             'objet' => mb_substr(trim((string) $this->objet), 0, 255) ?: null,
+            'chantier_id' => \App\Models\Chantier::ownId($this->chantier_id),
             'remise_type' => $this->remise_type,
             'remise_value' => $this->remise_value ?: 0,
         ];

@@ -19,7 +19,7 @@ class Devis extends Model
         'tarif_gros',
         'sans_tva',
         'client_id', 'numero', 'date', 'valid_until', 'status', 'sent_at',
-        'total_ht', 'tva_rate', 'total_ttc', 'notes', 'objet',
+        'total_ht', 'tva_rate', 'total_ttc', 'notes', 'objet', 'chantier_id',
         'remise_type', 'remise_value',
     ];
 
