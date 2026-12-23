@@ -31,6 +31,11 @@ class Pos extends Component
 
     public ?int $lastTicketId = null;
 
+    /** PRICE-CHECK (2026-12-23): scan or tap shows the price and stock, nothing is added to the ticket */
+    public bool $priceMode = false;
+
+    public ?array $priced = null;
+
     public function mount(): void
     {
         self::guard();
@@ -46,6 +51,11 @@ class Pos extends Component
     {
         $p = Product::find($id);
         if (! $p) {
+            return;
+        }
+        if ($this->priceMode) {
+            $this->showPrice($p);
+
             return;
         }
         $line = Caisse::lineFor($p);
@@ -136,6 +146,18 @@ class Pos extends Component
         }, $this->cart);
     }
 
+    public function togglePriceMode(): void
+    {
+        $this->priceMode = ! $this->priceMode;
+        $this->priced = null;
+    }
+
+    private function showPrice(Product $p): void
+    {
+        $this->priced = ['name' => $p->name, 'reference' => (string) $p->reference, 'price' => \App\Support\Fmt::money($p->sale_price),
+            'stock' => \App\Support\Fmt::qty($p->stock_qty), 'unit' => (string) ($p->unit ?? '')];
+    }
+
     /** Enter in the search box or a barcode scan: exact barcode / reference adds the product. */
     public function addByCode(string $code = ''): void
     {
@@ -144,6 +166,13 @@ class Pos extends Component
             return;
         }
         $p = Product::where('barcode', $code)->first() ?? Product::where('reference', $code)->first();
+        if ($this->priceMode && ! $p && ($this->search === '' || $this->results()->count() !== 1)) {
+            $this->priced = ['name' => null, 'code' => $code];
+            $this->search = '';
+            $this->dispatch('pos-search', q: '');
+
+            return;
+        }
         if ($p) {
             $this->addProduct($p->id);
             $this->search = '';

@@ -101,7 +101,26 @@
                         placeholder="Rechercher ou scanner : désignation, référence, code-barres…" class="{{ $input }} !py-2.5 !text-base">
                 </div>
                 <x-barcode-scanner on-scan="addByCode" label="Scanner" />
+                <button type="button" wire:click="togglePriceMode" class="h-9 px-3 shrink-0 rounded-md border text-sm font-semibold whitespace-nowrap {{ $priceMode ? 'bg-[#ffcc00] border-[#111] text-[#111]' : 'border-gray-300 text-gray-700 hover:bg-gray-50' }}">{{ __('Vérifier un prix') }}</button>
             </div>
+            {{-- PRICE-CHECK (2026-12-23) --}}
+            @if ($priceMode)
+                <div class="mt-3 border-2 border-[#111] bg-[#fff3c4] p-4 rounded-lg" data-sp="price-check">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-xs font-semibold">{{ __('Mode vérification : rien n’est ajouté au ticket.') }}</p>
+                        <button type="button" wire:click="togglePriceMode" class="text-xs underline">{{ __('Quitter') }}</button>
+                    </div>
+                    @if ($priced === null)
+                        <p class="mt-3 text-sm text-zinc-600">{{ __('Scannez un produit pour voir son prix.') }}</p>
+                    @elseif ($priced['name'] === null)
+                        <p class="mt-3 text-sm font-semibold text-red-700">{{ __('Aucun produit avec ce code.') }} <span class="ind-mono">{{ $priced['code'] }}</span></p>
+                    @else
+                        <p class="mt-3 text-base font-semibold leading-snug">{{ $priced['name'] }}</p>
+                        <p class="ind-mono text-4xl font-bold mt-1">{{ $priced['price'] }}</p>
+                        <p class="text-sm text-zinc-700 mt-1">{{ __('Prix TTC') }} · {{ __('Stock') }} : {{ $priced['stock'] }} {{ $priced['unit'] }}</p>
+                    @endif
+                </div>
+            @endif
             <div class="mt-3 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
                 @forelse ($products as $p)
                     <button type="button" wire:click="addProduct({{ $p->id }})" wire:key="p{{ $p->id }}"
