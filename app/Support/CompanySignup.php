@@ -61,7 +61,9 @@ class CompanySignup
                 'facture_type' => 'avec_entete', 'show_ref_facture' => true, 'show_ref_bl' => true, 'bons_chargement_enabled' => false,
             ]);
             $societe->forceFill(['project_id' => $project->id, 'is_demo' => false, 'country_code' => $v['country'],
-                'produit_form_hidden' => $hidden, 'produit_activite_libre' => $libre])->save();
+                'produit_form_hidden' => $hidden, 'produit_activite_libre' => $libre,
+                // BTP-SHOWS-CHANTIERS: a building contractor sees the « Chantiers » menu from the start
+                'menu_config' => ($v['activite'] ?? null) === 'btp' ? ['items' => ['chantiers.index' => ['masque' => false]]] : null])->save();
 
             return $user;
         });

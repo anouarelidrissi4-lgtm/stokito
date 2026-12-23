@@ -1533,6 +1533,8 @@ return [
 'Pilotez votre stock, vos ventes et vos achats au meme endroit.' => 'تحكم في مخزونك ومبيعاتك ومشترياتك في مكان واحد.',
 'Pièces auto' => 'قطع الغيار',
 'Pièces auto, mécanique' => 'قطع غيار السيارات والميكانيك',
+'Café, restaurant' => 'مقهى، مطعم',
+'Bâtiment, travaux (BTP)' => 'البناء والأشغال (مقاولات)',
 'Plafond autorisé' => 'السقف المسموح',
 'Plafonds Clients' => 'سقوف ائتمان العملاء',
 'Plafonds autorisés' => 'السقوف المسموح بها',

@@ -63,6 +63,12 @@ class ProductFormFields
                 ['reference', 'barcode', 'category', 'brand', 'photo', 'supplier'], ['purchase_price', 'sale_price', 'wholesale_price'], $stock)],
             'auto' => ['label' => 'Pièces auto, mécanique', 'group' => 'activite', 'shown' => array_merge(
                 ['reference', 'barcode', 'category', 'brand', 'photo', 'supplier'], $prix, $stock)],
+            // cafés, restaurants: drinks and dishes sold by the piece, photo for the till, no barcode / brand
+            'cafe' => ['label' => 'Café, restaurant', 'group' => 'activite', 'shown' => array_merge(
+                ['reference', 'category', 'photo', 'supplier', 'unit'], ['purchase_price', 'sale_price', 'tva_rate'], $stock)],
+            // building contractors: materials and services bought for the sites (Chantiers menu is switched on at sign-up)
+            'btp' => ['label' => 'Bâtiment, travaux (BTP)', 'group' => 'activite', 'shown' => array_merge(
+                ['reference', 'category', 'supplier', 'unit'], ['purchase_price', 'sale_price', 'tva_rate'], $stock)],
         ];
     }
 
