@@ -10,6 +10,8 @@ Route::middleware('guest')->group(function () {
     // /register are redirected to the login page instead of 404ing.
     // free self-service sign-up (2026-11-23)
     Volt::route('register', 'pages.auth.register')->name('register');
+    // sign-up with the WhatsApp number only, no code (2026-12-23)
+    Volt::route('whatsapp', 'pages.auth.register-whatsapp')->name('register.whatsapp');
 
     Volt::route('login', 'pages.auth.login')
         ->name('login');
