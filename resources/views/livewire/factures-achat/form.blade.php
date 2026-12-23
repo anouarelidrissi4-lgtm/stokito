@@ -250,6 +250,16 @@
         </div>
 
 
+        @if (($chs = \App\Models\Chantier::orderBy('nom')->get(['id', 'nom']))->isNotEmpty())
+                <div class="mb-4 max-w-md">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Chantier <span class="text-gray-400 font-normal">(facultatif)</span></label>
+            <select wire:model="chantier_id" class="w-full rounded-md border-gray-300 text-sm">
+                <option value="">— Aucun chantier —</option>
+                @foreach ($chs as $ch) <option value="{{ $ch->id }}">{{ $ch->nom }}</option> @endforeach
+            </select>
+        </div>
+        @endif
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Notes</label>

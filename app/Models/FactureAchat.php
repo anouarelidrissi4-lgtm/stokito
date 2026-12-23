@@ -18,7 +18,7 @@ class FactureAchat extends Model
 
     protected $fillable = [
         'numero', 'numero_fournisseur', 'fournisseur_id', 'date', 'due_date', 'tva_rate', 'remise_type', 'remise_value',
-        'total_ht', 'total_ttc', 'montant_paye', 'status', 'stock_entre', 'document_path', 'notes',
+        'total_ht', 'total_ttc', 'montant_paye', 'status', 'stock_entre', 'document_path', 'notes', 'chantier_id',
     ];
 
     protected static function booted(): void

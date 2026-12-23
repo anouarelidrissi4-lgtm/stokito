@@ -20,7 +20,7 @@ class EmployePresence extends Model
         'F' => ['Férié', 'F'],
     ];
 
-    protected $fillable = ['employe_id', 'date', 'statut'];
+    protected $fillable = ['employe_id', 'date', 'statut', 'chantier_id'];
 
     protected $casts = ['date' => 'date'];
 

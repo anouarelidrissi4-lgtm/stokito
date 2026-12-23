@@ -29,6 +29,15 @@
                     <label class="block text-xs font-semibold text-slate-500 mb-1">Jour</label>
                     <input type="date" wire:model.live="jour" class="rounded-md border-gray-300 text-sm">
                 </div>
+                @if (($chs = \App\Models\Chantier::where('statut', 'en_cours')->orderBy('nom')->get(['id', 'nom']))->isNotEmpty())
+                                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Chantier du jour</label>
+                    <select wire:model.live="chantier" class="rounded-md border-gray-300 text-sm">
+                        <option value="">— Aucun chantier —</option>
+                        @foreach ($chs as $ch) <option value="{{ $ch->id }}">{{ $ch->nom }}</option> @endforeach
+                    </select>
+                </div>
+                @endif
                 <button type="button" wire:click="toutPresent" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-[#16a34a] text-sm font-semibold text-white hover:bg-[#15803d]">✓ Tout le monde présent</button>
                 <p class="text-xs text-slate-500">Marque « présent » les employés pas encore pointés ce jour-là.</p>
             </div>

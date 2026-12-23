@@ -574,6 +574,9 @@ Route::middleware(['auth'])->group(function () {
     })->whereNumber('depense')->name('depenses.justificatif');
     Route::get('depenses/recurrentes', \App\Livewire\DepensesRecurrentes\Index::class)->name('depenses.recurrentes');
     Route::get('depenses/recurrentes/ajouter', \App\Livewire\DepensesRecurrentes\Index::class)->name('depenses.recurrentes.create');
+    // chantiers (2026-12-23)
+    Route::get('chantiers', \App\Livewire\Chantiers\Index::class)->name('chantiers.index');
+    Route::get('chantiers/{chantier}', \App\Livewire\Chantiers\Show::class)->whereNumber('chantier')->name('chantiers.show');
     // printable sales lists (2026-11-26), same filters as the screen
     foreach (['devis' => ['devis', 'devis_consulter'], 'bon-livraisons' => ['bl', 'bl_consulter'], 'factures' => ['factures', 'factures_consulter'],
               'reglements-clients' => ['reglements', 'gestion_reglements_clients'], 'soldes-clients' => ['soldes', 'soldes_clients'], 'plafonds-clients' => ['plafonds', 'plafonds_clients'],

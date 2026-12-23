@@ -46,6 +46,9 @@ class Form extends Component
 
     public $objet = '';
 
+    /** CHANTIER */
+    public $chantier_id = '';
+
     public $adresse_livraison = '';
 
     public $nature_operation = '';
@@ -133,6 +136,7 @@ class Form extends Component
             $this->status = $this->facture->status;
             $this->notes = $this->facture->notes ?? '';
             $this->objet = $this->facture->objet ?? '';
+            $this->chantier_id = $this->facture->chantier_id ?? '';
             $this->adresse_livraison = $this->facture->adresse_livraison ?? '';
             $this->nature_operation = $this->facture->nature_operation ?? '';
             $this->remise_type = $this->facture->remise_type ?? 'percent';
@@ -661,6 +665,7 @@ class Form extends Component
             'status' => $this->status,
             'notes' => $this->notes,
             'objet' => mb_substr(trim((string) $this->objet), 0, 255) ?: null,
+            'chantier_id' => \App\Models\Chantier::ownId($this->chantier_id),
             'adresse_livraison' => trim((string) $this->adresse_livraison) ?: null,
             'nature_operation' => in_array($this->nature_operation, ['biens', 'services', 'mixte'], true) ? $this->nature_operation : null,
             'remise_type' => $this->remise_type,

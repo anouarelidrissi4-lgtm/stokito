@@ -48,6 +48,9 @@ class Index extends Component
     /** name typed in « + Nouvelle catégorie » */
     public string $newCategory = '';
 
+    /** CHANTIER: the site this expense belongs to */
+    public $chantier_id = '';
+
     public $justificatif;
     public ?string $justificatifPath = null;
     public bool $removeJustificatif = false;
@@ -106,6 +109,7 @@ class Index extends Component
         $this->tresorerie_compte_id = $d->tresorerie_compte_id ?? '';
         $this->reference = (string) $d->reference;
         $this->notes = (string) $d->notes;
+        $this->chantier_id = $d->chantier_id ?? '';
         $this->justificatifPath = $d->justificatif_path;
         $this->showModal = true;
     }
@@ -113,7 +117,7 @@ class Index extends Component
     protected function resetForm(): void
     {
         $this->resetErrorBag();
-        $this->reset(['editId', 'newCategory', 'libelle', 'fournisseur_id', 'montant_ttc', 'montant_tva', 'tresorerie_compte_id', 'reference', 'notes', 'justificatif', 'justificatifPath', 'removeJustificatif']);
+        $this->reset(['editId', 'newCategory', 'chantier_id', 'libelle', 'fournisseur_id', 'montant_ttc', 'montant_tva', 'tresorerie_compte_id', 'reference', 'notes', 'justificatif', 'justificatifPath', 'removeJustificatif']);
         $this->date = now()->format('Y-m-d');
         $this->categorie = 'autre';
         $this->mode_paiement = 'especes';
@@ -207,6 +211,7 @@ class Index extends Component
                 'tresorerie_compte_id' => $this->tresorerie_compte_id ?: null,
                 'reference' => trim($this->reference) ?: null,
                 'notes' => trim($this->notes) ?: null,
+                'chantier_id' => \App\Models\Chantier::ownId($this->chantier_id),
                 'justificatif_path' => $newPath,
             ])->save();
             $d->syncTresorerie();

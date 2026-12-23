@@ -26,6 +26,9 @@ class Pointage extends Component
 
     public string $jour = '';
 
+    /** CHANTIER of the day: the site the clicks below are recorded on */
+    public string $chantier = '';
+
     public function mount(): void
     {
         $this->requirePermission('personnel');
@@ -77,12 +80,13 @@ class Pointage extends Component
     private function write(int $employeId, string $date, ?string $statut): void
     {
         $p = EmployePresence::where('employe_id', $employeId)->whereDate('date', $date)->first();
+        $ch = \App\Models\Chantier::ownId($this->chantier);
         if (! $statut) {
             $p?->delete();
         } elseif ($p) {
-            $p->update(['statut' => $statut]);
+            $p->update(['statut' => $statut] + ($ch ? ['chantier_id' => $ch] : []));
         } else {
-            EmployePresence::create(['employe_id' => $employeId, 'date' => $date, 'statut' => $statut]);
+            EmployePresence::create(['employe_id' => $employeId, 'date' => $date, 'statut' => $statut, 'chantier_id' => $ch]);
         }
     }
 

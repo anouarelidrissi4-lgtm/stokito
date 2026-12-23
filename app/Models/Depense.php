@@ -48,7 +48,7 @@ class Depense extends Model
 
     protected $fillable = [
         'date', 'categorie', 'libelle', 'fournisseur_id', 'montant_ttc', 'montant_tva',
-        'mode_paiement', 'tresorerie_compte_id', 'reference', 'justificatif_path', 'notes', 'user_id', 'depense_recurrente_id',
+        'mode_paiement', 'tresorerie_compte_id', 'reference', 'justificatif_path', 'notes', 'user_id', 'depense_recurrente_id', 'chantier_id',
     ];
 
     protected $casts = [

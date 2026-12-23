@@ -41,7 +41,7 @@ class CompanyExport
         'commande_fournisseurs' => 'Bons de commande', 'commande_fournisseur_items' => 'Bons de commande - lignes',
         'factures_achat' => 'Factures d’achat', 'facture_achat_items' => 'Factures d’achat - lignes', 'avoirs_fournisseurs' => 'Avoirs fournisseurs',
         'reglements_fournisseurs' => 'Règlements fournisseurs', 'cheques_effets_fournisseurs' => 'Chèques fournisseurs',
-        'depenses' => 'Dépenses', 'depenses_recurrentes' => 'Dépenses récurrentes',
+        'depenses' => 'Dépenses', 'chantiers' => 'Chantiers', 'depenses_recurrentes' => 'Dépenses récurrentes',
         'tresorerie_comptes' => 'Comptes', 'mouvements_bancaires' => 'Mouvements de trésorerie', 'stock_movements' => 'Mouvements de stock',
         'inventaires' => 'Inventaires', 'inventaire_items' => 'Inventaires - lignes',
         'magasins' => 'Magasins', 'product_stocks' => 'Stock par magasin', 'transferts' => 'Transferts de stock', 'transfert_items' => 'Transferts - lignes',

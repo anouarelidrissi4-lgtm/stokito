@@ -128,6 +128,15 @@
                             @error('newCategory') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
+                    @if (($chs = \App\Models\Chantier::orderBy('nom')->get(['id', 'nom']))->isNotEmpty())
+                                        <div class="col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Chantier <span class="text-gray-400 font-normal">(facultatif)</span></label>
+                        <select wire:model="chantier_id" class="w-full rounded-md border-gray-300 text-sm">
+                            <option value="">— Aucun chantier —</option>
+                            @foreach ($chs as $ch) <option value="{{ $ch->id }}">{{ $ch->nom }}</option> @endforeach
+                        </select>
+                    </div>
+                    @endif
                     <div class="col-span-2">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Libellé</label>
                         <input wire:model="libelle" type="text" placeholder="Ex. : Loyer du dépôt, gasoil camion…" class="w-full rounded-md border-gray-300 text-sm">

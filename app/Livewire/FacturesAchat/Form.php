@@ -41,6 +41,9 @@ class Form extends Component
 
     public $notes = '';
 
+    /** CHANTIER */
+    public $chantier_id = '';
+
     public array $items = [];
 
     /** purchase orders billed by this invoice */
@@ -125,6 +128,7 @@ class Form extends Component
                 $this->remise_type = 'fixed';
             }
             $this->notes = (string) $f->notes;
+            $this->chantier_id = $f->chantier_id ?? '';
             $this->items = $f->items->map(fn ($i) => [...$this->dimensionsOf($i), 'product_id' => $i->product_id, 'quantity' => (float) $i->quantity, 'unit_price' => (float) $i->unit_price])->toArray();
             $this->commandeIds = $f->commandes->pluck('id')->all();
             $this->documentPath = $f->document_path;
@@ -517,6 +521,7 @@ class Form extends Component
                 'fournisseur_id' => $this->fournisseur_id, 'numero_fournisseur' => trim((string) $this->numero_fournisseur) ?: null,
                 'date' => $this->date, 'due_date' => $this->due_date ?: null, 'tva_rate' => $this->tva_rate,
                 'remise_type' => $this->remise_type, 'remise_value' => $this->remise_value ?: 0, 'notes' => trim((string) $this->notes) ?: null,
+                'chantier_id' => \App\Models\Chantier::ownId($this->chantier_id),
             ];
             if ($creating) {
                 $data['numero'] = \App\Support\Tenant::nextNumero(FactureAchat::class, 'FA-');

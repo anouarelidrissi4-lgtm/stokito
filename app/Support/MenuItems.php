@@ -82,6 +82,7 @@ class MenuItems
         'avoirs-fournisseurs.index' => ['label' => 'Liste des avoirs', 'route' => 'avoirs-fournisseurs.index', 'active' => 'avoirs-fournisseurs.index', 'permission' => 'gestion_avoirs_fournisseurs', 'module' => null, 'admin_override' => false, 'section' => 'achats', 'order' => 50],
         'soldes-fournisseurs.index' => ['label' => 'Soldes Fournisseurs', 'route' => 'soldes-fournisseurs.index', 'active' => 'soldes-fournisseurs.index', 'permission' => 'soldes_fournisseurs', 'module' => null, 'admin_override' => false, 'section' => 'achats', 'order' => 60],
 
+        'chantiers.index' => ['label' => 'Chantiers', 'route' => 'chantiers.index', 'active' => 'chantiers.*', 'permission' => 'chantiers', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 5, 'masque' => true],
         'depenses.index' => ['label' => 'Dépenses', 'route' => 'depenses.index', 'active' => 'depenses.index', 'permission' => 'depenses', 'module' => null, 'admin_override' => false, 'section' => 'tresorerie', 'order' => 5],
 
         'depenses.recurrentes' => ['label' => 'Dépenses récurrentes', 'route' => 'depenses.recurrentes', 'active' => 'depenses.recurrentes*', 'permission' => 'depenses', 'module' => null, 'admin_override' => false, 'section' => 'tresorerie', 'order' => 6],

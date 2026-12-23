@@ -318,6 +318,16 @@
                 @error('remise_value') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                 @endunless
 
+                @if (($chs = \App\Models\Chantier::orderBy('nom')->get(['id', 'nom']))->isNotEmpty())
+                                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Chantier <span class="text-gray-400 font-normal">(facultatif)</span></label>
+                    <select wire:model="chantier_id" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">— Aucun chantier —</option>
+                        @foreach ($chs as $ch) <option value="{{ $ch->id }}">{{ $ch->nom }}</option> @endforeach
+                    </select>
+                </div>
+                @endif
+
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-4">Objet <span class="text-gray-400 font-normal">(facultatif, imprimé sous le titre)</span></label>
                 <input wire:model="objet" type="text" maxlength="255" placeholder="Ex. Fourniture d’une échelle métallique" class="w-full rounded-md border-gray-300 text-sm">
 

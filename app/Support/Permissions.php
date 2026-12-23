@@ -56,6 +56,7 @@ class Permissions
         'rappels' => 'Rappels',
         'soldes_fournisseurs' => 'Soldes Fournisseurs',
         'personnel' => 'Personnel : employés, pointage, avances, paie',
+        'chantiers' => 'Chantiers : suivi des coûts et de la marge',
         'soldes_clients' => "Voir l'etat des soldes clients",
         'dossier_client' => 'Voir le dossier client',
         'dossier_fournisseur' => 'Voir le dossier fournisseur',
