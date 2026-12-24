@@ -32,7 +32,7 @@ class ExampleData
     public static function showCard(): bool
     {
         $u = auth()->user();
-        if (! $u || $u->is_demo || $u->is_superadmin) {
+        if (! $u || $u->is_demo || $u->is_superadmin || $u->project?->hide_start_card) {   // hide_start_card: account set up for the client
             return false;
         }
         $s = self::state();
