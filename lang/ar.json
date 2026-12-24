@@ -651,5 +651,7 @@
     "Pièces auto, mécanique": "قطع غيار السيارات والميكانيك",
     "Café, restaurant": "مقهى، مطعم",
     "Bâtiment, travaux (BTP)": "البناء والأشغال (مقاولات)",
+    "Installer Stokito sur le téléphone": "تثبيت Stokito على الهاتف",
+    "Dans Chrome, touchez le menu ⋮ puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »). Si Stokito est déjà installé, ouvrez-le depuis son icône.": "في Chrome اضغط على القائمة ⋮ ثم «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»). إذا كان Stokito مثبتاً من قبل، افتحه من أيقونته.",
     "Ligne :n : dépôt non ajouté (30 dépôts au maximum)": "السطر :n : لم تتم إضافة المستودع (30 مستودعاً كحد أقصى)"
 }

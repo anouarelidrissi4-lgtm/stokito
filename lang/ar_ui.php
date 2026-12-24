@@ -1535,6 +1535,8 @@ return [
 'Pièces auto, mécanique' => 'قطع غيار السيارات والميكانيك',
 'Café, restaurant' => 'مقهى، مطعم',
 'Bâtiment, travaux (BTP)' => 'البناء والأشغال (مقاولات)',
+'Installer Stokito sur le téléphone' => 'تثبيت Stokito على الهاتف',
+'Dans Chrome, touchez le menu ⋮ puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »). Si Stokito est déjà installé, ouvrez-le depuis son icône.' => 'في Chrome اضغط على القائمة ⋮ ثم «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»). إذا كان Stokito مثبتاً من قبل، افتحه من أيقونته.',
 'Plafond autorisé' => 'السقف المسموح',
 'Plafonds Clients' => 'سقوف ائتمان العملاء',
 'Plafonds autorisés' => 'السقوف المسموح بها',
