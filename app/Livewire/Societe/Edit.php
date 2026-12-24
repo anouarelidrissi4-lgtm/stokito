@@ -63,6 +63,7 @@ class Edit extends Component
     public $facture_type = 'avec_entete';
 
     public $pdf_color = '#ffcc00';
+    public $pdf_layout = '';
 
     public $stock_verification = false;
 
@@ -141,6 +142,7 @@ class Edit extends Component
         $this->stock_threshold_default = $this->societe->stock_threshold_default ?? 0;
         $this->facture_type = $this->societe->facture_type ?? 'avec_entete';
         $this->pdf_color = $this->societe->pdf_color ?: '#ffcc00';
+        $this->pdf_layout = (string) ($this->societe->pdf_layout ?? '');
         $this->stock_verification = (bool) $this->societe->stock_verification;
         $this->show_ref_facture = $this->societe->show_ref_facture === null ? true : (bool) $this->societe->show_ref_facture;
         $this->show_ref_bl = $this->societe->show_ref_bl === null ? true : (bool) $this->societe->show_ref_bl;
@@ -268,6 +270,7 @@ class Edit extends Component
             'stock_threshold_default' => 'nullable|integer|min:0',
             'facture_type' => 'required|in:sans_entete,avec_entete',
             'pdf_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'pdf_layout' => ['nullable', 'in:cadres'],
             'penalites_taux' => 'nullable|string|max:255',
             'nature_operation_default' => 'nullable|in:biens,services,mixte',
             'devis_validite_jours' => 'required|integer|min:1|max:365',
@@ -301,6 +304,7 @@ class Edit extends Component
             'stock_threshold_default' => $this->stock_threshold_default ?: 0,
             'facture_type' => $this->facture_type,
             'pdf_color' => strtolower($this->pdf_color) === '#ffcc00' ? null : strtolower($this->pdf_color),
+            'pdf_layout' => $this->pdf_layout === 'cadres' ? 'cadres' : null,
             'stock_verification' => $this->stock_verification,
             'show_ref_facture' => $this->show_ref_facture,
             'show_ref_bl' => $this->show_ref_bl,

@@ -30,6 +30,16 @@
             </div>
         </div>
 
+        <!-- Modèle des bons (2026-12-24) -->
+        <div class="p-6">
+            <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-1">Modèle des bons</h2>
+            <p class="text-sm text-gray-500 mb-3">La présentation de vos bons de livraison et bons de commande en PDF.</p>
+            <select wire:model="pdf_layout" class="w-full sm:w-96 rounded-md border-gray-300 text-sm">
+                <option value="">Classique</option>
+                <option value="cadres">À encadrés (logo, cadres, magasinier / livreur / net à payer)</option>
+            </select>
+        </div>
+
         <!-- Couleur des documents (2026-11-26) -->
         <div class="p-6" x-data="{ c: @entangle('pdf_color') }">
             <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wide mb-1">Couleur des documents</h2>

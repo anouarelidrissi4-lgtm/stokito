@@ -5,11 +5,16 @@
 @include('pdf._head')
 </head>
 <body>
+@php $cadres = $societe->usesCadres($docs[0]['title'] ?? ''); @endphp
+@if ($cadres)
+@include('pdf._footer_cadres', ['title' => $docs[0]['title'] ?? ''])
+@else
 @include('pdf._footer')
 @include('pdf._watermark', $docs[0] ?? [])
+@endif
 @foreach ($docs as $doc)
     <div @if (! $loop->last) style="page-break-after: always;" @endif>
-        @include('pdf._body', $doc)
+        @include($cadres ? 'pdf._cadres' : 'pdf._body', $doc)
     </div>
 @endforeach
 </body>

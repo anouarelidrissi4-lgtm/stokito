@@ -27,7 +27,7 @@ class Societe extends Model
 
     protected $fillable = [
         'name', 'activite', 'rib', 'country', 'country_code', 'city', 'address', 'phone', 'phone2', 'fax', 'email', 'ice',
-        'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'pdf_color',
+        'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'pdf_color', 'pdf_layout',
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
         'stock_threshold_default', 'facture_type', 'stock_verification',
@@ -132,6 +132,12 @@ class Societe extends Model
         $tint = sprintf('#%02x%02x%02x', ...array_map(fn ($c) => (int) round(255 - (255 - $c) * 0.22), [$r, $g, $b]));
 
         return ['accent' => $hex, 'on' => $lum > 0.4 ? '#111111' : '#ffffff', 'tint' => $tint];
+    }
+
+    /** « Modèle à encadrés » (Ma Société): only for the delivery note and the purchase order (2026-12-24) */
+    public function usesCadres(?string $title): bool
+    {
+        return $this->pdf_layout === 'cadres' && in_array($title, ['Bon de Livraison', 'Bon de commande'], true);
     }
 
     public function logoDataUri(): ?string
