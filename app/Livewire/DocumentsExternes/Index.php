@@ -23,7 +23,13 @@ class Index extends Component
     #[Validate('required|string|max:255')]
     public $title = '';
 
-    #[Validate('required|file|max:10240')]
+    /** The file is served from our own address, so only types a browser cannot run as a page (2026-12-25). */
+    public const TYPES = 'jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,odt,ods,csv,txt';
+
+    #[Validate('required|file|mimes:'.self::TYPES.'|max:10240', message: [
+        'file.mimes' => 'Envoyez un PDF, une photo (JPG, PNG), un fichier Word ou Excel.',
+        'file.max' => 'Fichier trop lourd (10 Mo maximum).',
+    ])]
     public $file;
 
     public $notes = '';

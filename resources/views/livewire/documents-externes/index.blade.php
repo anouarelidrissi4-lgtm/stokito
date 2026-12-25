@@ -48,7 +48,7 @@
                 @error('title') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
 
                 <label class="block text-sm font-medium text-gray-700 mb-1 mt-2">Fichier</label>
-                <input wire:model="file" type="file" class="w-full rounded-md border-gray-300 text-sm mb-1">
+                <input wire:model="file" type="file" accept=".{{ str_replace(',', ',.', \App\Livewire\DocumentsExternes\Index::TYPES) }}" class="w-full rounded-md border-gray-300 text-sm mb-1">
                 @error('file') <p class="text-red-600 text-xs mb-2">{{ $message }}</p> @enderror
                 <div wire:loading wire:target="file" class="text-xs text-gray-400">Televersement en cours...</div>
 
