@@ -217,6 +217,7 @@ class DocumentPdf
                 'quantity' => $i->quantity,
                 'unit_price' => $i->unit_price,
                 'tva_rate' => $i->tva_rate ?? $bl->tva_rate,
+                'remise' => $prices ? ($i->remiseLabel() ?: '') : '',
                 'total' => $i->unit_price !== null ? $i->net() : null,
             ]),
             'showPrices' => $prices,

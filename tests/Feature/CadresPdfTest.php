@@ -19,19 +19,23 @@ class CadresPdfTest extends TestCase
 
     private function setup_yordis(?string $layout): void
     {
-        $this->companyUser('MA', ['name' => 'Société Yordis', 'address' => 'Parc Mohammedia', 'city' => 'Mohammedia', 'ice' => '004019863000006',
+        $this->companyUser('MA', ['name' => 'Société Yordis', 'address' => 'Parc Mohammedia', 'city' => 'Mohammedia', 'ice' => '004019863000006', 'identifiant_fiscal' => '34210150',
             'phone' => '0675066656', 'phone2' => '0662417988', 'pdf_layout' => $layout]);
         if (($logo = getenv('PREVIEW_LOGO')) && is_file($logo)) {
             Storage::disk('public')->put('logos/yordis.png', file_get_contents($logo));
             Societe::current()->update(['logo_path' => 'logos/yordis.png']);
+        }
+        if (($cachet = getenv('PREVIEW_CACHET')) && is_file($cachet)) {
+            Storage::disk('public')->put('logos/yordis-cachet.png', file_get_contents($cachet));
+            Societe::current()->update(['cachet_path' => 'logos/yordis-cachet.png']);
         }
     }
 
     private function bl(): BonLivraison
     {
         $client = $this->client('Khalfaoui Abdelhaq');
-        $client->forceFill(['address' => 'Casablanca Derb Omar MAROC', 'phone' => '0661352941', 'ice' => '004019863000006', 'code' => '34210150'])->save();
-        $bl = BonLivraison::create(['numero' => '0000289', 'client_id' => $client->id, 'date' => '2026-12-23', 'status' => 'draft', 'total' => 45036.5, 'total_ht' => 37530.42, 'tva_rate' => 20, 'show_prices' => true]);
+        $client->forceFill(['address' => 'Casablanca Derb Omar MAROC', 'phone' => '0661352941'])->save();
+        $bl = BonLivraison::create(['numero' => '0000289', 'client_id' => $client->id, 'date' => '2026-12-23', 'status' => 'draft', 'total' => 45036.5, 'total_ht' => 45036.5, 'tva_rate' => 0, 'sans_tva' => true, 'show_prices' => true]);
         foreach ([['Ayo Couscous Moyen 1kg', 50, 120.5], ['اسقمري زيت', 64, 80], ['TABLIT', 30, 99.9]] as [$n, $q, $p]) {
             $pr = $this->product('P'.uniqid(), 100, 5, $p);
             $pr->update(['name' => $n]);
@@ -54,10 +58,11 @@ class CadresPdfTest extends TestCase
         $this->setup_yordis('cadres');
         $bl = $this->bl();
         $html = view('pdf.document', ['societe' => Societe::current()] + DocumentPdf::bonLivraisonData($bl))->render();
-        foreach (['Magasinier', 'Livreur', 'Net à payer', 'Bon livraison N°', '0000289', 'Khalfaoui Abdelhaq', 'Code Client', '34210150'] as $t) {
+        foreach (['Magasinier', 'Livreur', 'Net à payer', 'Bon livraison N°', '0000289', 'Khalfaoui Abdelhaq', 'Code Client', '34210150', 'Qté. Carton', 'Qté. Pcs', 'Remise %', 'PU. TTC'] as $t) {
             $this->assertStringContainsString($t, $html);
         }
         $this->assertStringNotContainsString('class="topbar"', $html);
+        $this->assertStringContainsString('45036.50 DH', $html);   // their format: no space in thousands, dot decimals
         $pdf = DocumentPdf::bonLivraison($bl);
         $this->assertStringContainsString('%PDF', $pdf->output());
         $this->save('bl.pdf', $pdf);
@@ -110,5 +115,27 @@ class CadresPdfTest extends TestCase
     {
         $this->assertNotNull(\App\Support\ArabicUi::lookup('Modèle des bons'));
         $this->assertNotNull(\App\Support\ArabicUi::lookup('Classique'));
+    }
+
+    public function test_stamp_is_printed_in_the_magasinier_box_when_the_company_has_one(): void
+    {
+        $this->setup_yordis('cadres');
+        $bl = $this->bl();
+        Societe::current()->update(['cachet_path' => null]);
+        $without = view('pdf.document', ['societe' => Societe::current()] + DocumentPdf::bonLivraisonData($bl))->render();
+        Storage::disk('public')->put('logos/c.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+        Societe::current()->update(['cachet_path' => 'logos/c.png']);
+        $with = view('pdf.document', ['societe' => Societe::current()->fresh()] + DocumentPdf::bonLivraisonData($bl))->render();
+        $this->assertGreaterThan(strlen($without) + 100, strlen($with));
+        $this->assertStringContainsString('data:image/png;base64', $with);
+    }
+
+    public function test_numbers_are_shown_on_seven_digits_without_prefix(): void
+    {
+        $this->setup_yordis('cadres');
+        $bl = $this->bl();
+        $bl->update(['numero' => 'BL-00012']);
+        $html = view('pdf.document', ['societe' => Societe::current()] + DocumentPdf::bonLivraisonData($bl->fresh()))->render();
+        $this->assertStringContainsString('0000012', $html);
     }
 }

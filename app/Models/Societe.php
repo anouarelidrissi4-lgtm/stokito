@@ -27,7 +27,7 @@ class Societe extends Model
 
     protected $fillable = [
         'name', 'activite', 'rib', 'country', 'country_code', 'city', 'address', 'phone', 'phone2', 'fax', 'email', 'ice',
-        'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'pdf_color', 'pdf_layout',
+        'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'cachet_path', 'pdf_color', 'pdf_layout',
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
         'stock_threshold_default', 'facture_type', 'stock_verification',
@@ -138,6 +138,16 @@ class Societe extends Model
     public function usesCadres(?string $title): bool
     {
         return $this->pdf_layout === 'cadres' && in_array($title, ['Bon de Livraison', 'Bon de commande'], true);
+    }
+
+    /** the company stamp printed in the « Magasinier » box of the « à encadrés » documents (2026-12-25) */
+    public function cachetDataUri(): ?string
+    {
+        if (! $this->cachet_path || ! Storage::disk('public')->exists($this->cachet_path)) {
+            return null;
+        }
+
+        return 'data:'.(Storage::disk('public')->mimeType($this->cachet_path) ?: 'image/png').';base64,'.base64_encode(file_get_contents(Storage::disk('public')->path($this->cachet_path)));
     }
 
     public function logoDataUri(): ?string
