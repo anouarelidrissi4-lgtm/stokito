@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\SetLocale::class,
             // Arabic: French texts left in the screens are translated (App\Support\ArabicUi)
             \App\Http\Middleware\TranslateArabicUi::class,
+            // superadmin: second code after the password
+            \App\Http\Middleware\EnsureSecondFactor::class,
             \App\Http\Middleware\EnsureProjectActive::class,
             \App\Http\Middleware\EnsureCodeVerified::class,
             \App\Http\Middleware\TrackLastSeen::class,

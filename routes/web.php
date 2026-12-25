@@ -539,6 +539,16 @@ Route::post('logout', function () {
     return redirect('/');
 })->middleware('auth')->name('logout');
 
+// second code at sign-in, superadmin only (2026-12-25)
+Route::middleware('auth')->prefix('securite')->group(function () {
+    $c = \App\Http\Controllers\SecondFactorController::class;
+    Route::get('code', [$c, 'code'])->name('securite.code');
+    Route::post('code', [$c, 'verify'])->middleware('throttle:20,1')->name('securite.code.verifier');
+    Route::get('2fa', [$c, 'show'])->name('securite.2fa');
+    Route::post('2fa/activer', [$c, 'enable'])->middleware('throttle:20,1')->name('securite.2fa.activer');
+    Route::post('2fa/couper', [$c, 'disable'])->middleware('throttle:20,1')->name('securite.2fa.couper');
+});
+
 // leave a client account opened from « Inscriptions » (2026-12-05)
 Route::post('superadmin/quitter-client', function () {
     $project = \App\Support\Impersonation::stop();
