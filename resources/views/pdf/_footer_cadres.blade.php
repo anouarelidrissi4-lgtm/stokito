@@ -18,7 +18,7 @@
             <td style="font-size: 9.5px; color: #6b7280; text-align: right; padding-top: 6px;">Page <span class="cd-pg"></span></td>
         </tr></table>
     @else
-        <div style="border: 1px solid #55607a; border-radius: 4px; padding: 11px 12px;">
+        <div style="border: 1px solid #55607a; border-radius: 4px; padding: 20px 12px;">
             <table style="width: 100%; border-collapse: collapse;"><tr>
                 <td style="font-size: 13.5px; color: #6b7280;">{{ $societe->name }}{{ $societe->address ? ' , '.$societe->address : '' }}</td>
                 <td style="font-size: 13.5px; color: #6b7280; text-align: right;">{{ $phonesF ? 'TéL:'.str_replace(' / ', ' / ', $phonesF) : '' }}</td>

@@ -58,7 +58,7 @@ class CadresPdfTest extends TestCase
         $this->setup_yordis('cadres');
         $bl = $this->bl();
         $html = view('pdf.document', ['societe' => Societe::current()] + DocumentPdf::bonLivraisonData($bl))->render();
-        foreach (['Magasinier', 'Livreur', 'Net à payer', 'Bon livraison N°', '0000289', 'Khalfaoui Abdelhaq', 'Code Client', '34210150', 'Qté. Carton', 'Qté. Pcs', 'Remise %', 'PU. TTC'] as $t) {
+        foreach (['Magasinier', 'Livreur', 'Net à payer', 'BON LIVRAISON N°', '0000289', 'Khalfaoui Abdelhaq', 'Code Client', '34210150', 'Qté. Carton', 'Qté. Pcs', 'Remise %', 'PU. TTC'] as $t) {
             $this->assertStringContainsString($t, $html);
         }
         $this->assertStringNotContainsString('class="topbar"', $html);
@@ -94,12 +94,33 @@ class CadresPdfTest extends TestCase
         $this->assertStringNotContainsString('Net à payer', $html);
     }
 
-    public function test_invoices_keep_the_classic_layout_even_with_cadres(): void
+    public function test_invoice_uses_cadres_but_quote_and_credit_note_stay_classic(): void
     {
         $this->setup_yordis('cadres');
         $this->assertTrue(Societe::current()->usesCadres('Bon de Livraison'));
         $this->assertTrue(Societe::current()->usesCadres('Bon de commande'));
-        $this->assertFalse(Societe::current()->usesCadres('Facture'));
+        $this->assertTrue(Societe::current()->usesCadres('Facture'));
+        $this->assertFalse(Societe::current()->usesCadres('Devis'));
+        $this->assertFalse(Societe::current()->usesCadres('Avoir'));
+    }
+
+    public function test_invoice_in_cadres_layout(): void
+    {
+        $this->setup_yordis('cadres');
+        $client = $this->client('BONA HASSAN');
+        $client->forceFill(['address' => 'SIDI MOMEN CASA', 'phone' => '0665855218'])->save();
+        $f = \App\Models\Facture::create(['numero' => 'FAC-00003', 'client_id' => $client->id, 'date' => '2026-12-25', 'due_date' => '2027-01-24', 'status' => 'brouillon', 'total_ht' => 75, 'total_ttc' => 90, 'tva_rate' => 20, 'montant_paye' => 0]);
+        $pr = $this->product('P-00001', 100, 5, 7.5);
+        $pr->update(['name' => 'COUSCOUS AYO 1KG FAN']);
+        $f->items()->create(['product_id' => $pr->id, 'quantity' => 10, 'unit_price' => 7.5, 'total' => 75]);
+        $html = view('pdf.document', ['societe' => Societe::current()] + DocumentPdf::factureData($f))->render();
+        foreach (['FACTURE N° :', '0000003', 'Total HT', 'Net à payer', 'Arrêtée la présente facture', 'Quatre-vingt-dix', 'Visa client', 'Échéance'] as $t) {
+            $this->assertStringContainsString($t, $html);
+        }
+        $this->assertStringNotContainsString('class="topbar"', $html);
+        $pdf = DocumentPdf::facture($f);
+        $this->assertStringContainsString('%PDF', $pdf->output());
+        $this->save('facture.pdf', $pdf);
     }
 
     public function test_choice_is_saved_from_ma_societe(): void
