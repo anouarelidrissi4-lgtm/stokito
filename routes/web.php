@@ -610,7 +610,8 @@ Route::middleware(['auth'])->group(function () {
         $cat = $request->query('categorie');
         $depot = trim((string) $request->query('depot', ''));
         // columns in the order chosen in the list ("Colonnes" panel); default = the user's saved choice
-        $all = \App\Support\ProductColumns::for(auth()->user());
+        $all = array_values(array_filter(\App\Support\ProductColumns::for(auth()->user()), fn ($c) => $c['key'] !== 'photo'));   // no thumbnails on paper
+        $photo = (string) $request->query('photo', '');
         $labels = array_column($all, null, 'key');
         $keys = $request->filled('cols') ? explode(',', (string) $request->query('cols')) : array_column(array_filter($all, fn ($c) => $c['visible']), 'key');
         $cols = array_values(array_filter(array_map(fn ($k) => $labels[$k] ?? null, array_unique($keys))));
@@ -619,6 +620,8 @@ Route::middleware(['auth'])->group(function () {
             ->when($cat, fn ($q) => $q->where('category_id', $cat))
             ->when($depot === '__none', fn ($q) => $q->whereNull('depot'))
             ->when($depot !== '' && $depot !== '__none', fn ($q) => $q->where('depot', $depot))
+            ->when($photo === 'avec', fn ($q) => $q->whereNotNull('image_path'))
+            ->when($photo === 'sans', fn ($q) => $q->whereNull('image_path'))
             ->orderBy('name')->get();
 
         return view('products.print', [

@@ -30,6 +30,9 @@ class Index extends Component
 
     /** depot filter: '' = all, '__none' = products without depot (2026-12-22) */
     public string $depotFilter = '';
+
+    /** photo filter: '' = all, 'avec' / 'sans' (2026-12-25) */
+    public string $photoFilter = '';
     public bool $showModal = false;
     public bool $showImportModal = false;
     public ?int $editingId = null;
@@ -58,6 +61,11 @@ class Index extends Component
     }
 
     public function updatedDepotFilter(): void
+    {
+        $this->shown = self::STEP;
+    }
+
+    public function updatedPhotoFilter(): void
     {
         $this->shown = self::STEP;
     }
@@ -372,6 +380,8 @@ class Index extends Component
             ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
             ->when($this->depotFilter === '__none', fn ($q) => $q->whereNull('depot'))
             ->when($this->depotFilter !== '' && $this->depotFilter !== '__none', fn ($q) => $q->where('depot', $this->depotFilter))
+            ->when($this->photoFilter === 'avec', fn ($q) => $q->whereNotNull('image_path'))
+            ->when($this->photoFilter === 'sans', fn ($q) => $q->whereNull('image_path'))
             ->orderBy('name')->orderBy('id');
     }
 
@@ -552,6 +562,7 @@ class Index extends Component
             'categories' => Category::orderBy('name')->get(),
             'brands' => Brand::orderBy('name')->get(),
             'depots' => \App\Models\Societe::current()?->depotsList() ?? [],
+            'hasPhotos' => in_array('photo', array_column($this->columns, 'key'), true),
             'fournisseurs' => Fournisseur::orderBy('name')->get(),
             'types' => Product::whereNotNull('type')->distinct()->orderBy('type')->limit(50)->pluck('type'),
             'totals' => $this->totals(),

@@ -13,6 +13,7 @@ class ProductColumns
 {
     /** key => [label, align, visible by default, permission or null] */
     public const ALL = [
+        'photo' => ['Photo', 'left', true, null],   // only for companies that have product photos (2026-12-25)
         'ref' => ['Réf.', 'left', true, null],
         'name' => ['Désignation', 'left', true, null],
         'barcode' => ['Code-barres', 'left', false, null],
@@ -62,6 +63,10 @@ class ProductColumns
                 $out[$key] = $default;
             }
         }
+        // a choice saved before the photo column existed: the photo comes first, not at the end
+        if (isset($out['photo']) && ! in_array('photo', array_column($list, 'key'), true)) {
+            $out = ['photo' => $out['photo']] + $out;
+        }
         // a list without its name column is useless
         $out['name'] = $out['name'] ?? true;
         if (! array_filter($out)) {
@@ -94,6 +99,9 @@ class ProductColumns
     private static function allowed(string $key, User $user): bool
     {
         if ($key === 'depot' && \App\Models\Societe::current()?->depotsList() === []) {
+            return false;
+        }
+        if ($key === 'photo' && ! \App\Models\Product::whereNotNull('image_path')->exists()) {
             return false;
         }
         $perm = self::ALL[$key][3];

@@ -1,5 +1,5 @@
 <div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx x-data="{
-        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', depot: this.$wire.depotFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
+        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', depot: this.$wire.depotFilter || '', photo: this.$wire.photoFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
     }">
     @php
         $canBuy = auth()->user()->hasPermission('produits_prix_achat');
@@ -47,6 +47,13 @@
                     <option value="">Tous les dépôts</option>
                     @foreach ($depots as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach
                     <option value="__none">Sans dépôt</option>
+                </select>
+                @endif
+                @if ($hasPhotos)
+                <select wire:model.live="photoFilter" aria-label="Filtrer par photo" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                    <option value="">Photo : tous</option>
+                    <option value="avec">Avec photo</option>
+                    <option value="sans">Sans photo</option>
                 </select>
                 @endif
                 <div class="w-full sm:w-64" wire:key="cat-filter-{{ $categories->count() }}">
@@ -407,4 +414,13 @@
             </div>
         </div>
     @endif
+    {{-- the photo of a product, bigger (2026-12-25) --}}
+    <div x-data="{ src: '', name: '' }" x-on:photo-zoom.window="src = $event.detail.src; name = $event.detail.name" x-on:keydown.escape.window="src = ''" x-show="src" x-cloak x-on:click="src = ''"
+        class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4 print:hidden" role="dialog" aria-label="Photo">
+        <div class="bg-white rounded-xl shadow-2xl p-4 text-center" style="max-width:min(92vw,460px)" x-on:click.stop>
+            <img :src="src || null" :alt="name" style="max-width:100%;max-height:65vh;margin:0 auto;object-fit:contain">
+            <div class="mt-3 text-sm font-semibold text-zinc-900" x-text="name"></div>
+            <button type="button" x-on:click="src = ''" class="mt-3 px-4 py-2 rounded-lg border border-zinc-200 text-sm text-zinc-700 hover:bg-zinc-100">Fermer</button>
+        </div>
+    </div>
 </div>
