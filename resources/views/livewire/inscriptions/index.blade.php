@@ -293,7 +293,7 @@
                             </div>
                             @unless ($mNoEnd)
                                 <label class="flex items-start gap-2 text-sm">
-                                    <input type="checkbox" wire:model="mTrial" class="mt-0.5 rounded border-gray-300">
+                                    <input type="checkbox" wire:model.live="mTrial" class="mt-0.5 rounded border-gray-300">
                                     <span>Essai gratuit <span class="block text-xs text-slate-500">Coché : affiché « essai » (pas encore payé). Décoché : abonnement payé.</span></span>
                                 </label>
                             @endunless

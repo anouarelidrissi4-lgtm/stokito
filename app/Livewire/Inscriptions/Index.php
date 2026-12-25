@@ -257,11 +257,19 @@ class Index extends Component
         }
     }
 
-    /** choosing a paid plan proposes 3 months from today when the date is today or already past (it was saved as « until today » and the client fell back to Free) */
+    /** choosing a paid plan proposes 1 year from today when the date is today or already past (it was saved as « until today » and the client fell back to Free) */
     public function updatedMPlan(): void
     {
         if ($this->mPlan !== 'free' && ! $this->mNoEnd && $this->dateSaisie()->lte(today())) {
-            $this->mUntil = today()->addMonthsNoOverflow(3)->format('Y-m-d');
+            $this->mUntil = today()->addMonthsNoOverflow(12)->format('Y-m-d');
+        }
+    }
+
+    /** unticking « essai » while the date is still a trial date (15 days at most) is a paid activation: 1 year proposed */
+    public function updatedMTrial(): void
+    {
+        if (! $this->mTrial && $this->mPlan !== 'free' && ! $this->mNoEnd && $this->dateSaisie()->lte(today()->addDays(15))) {
+            $this->mUntil = today()->addMonthsNoOverflow(12)->format('Y-m-d');
         }
     }
 
