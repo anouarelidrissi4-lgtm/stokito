@@ -10,6 +10,7 @@
             [route('seo.logiciel-inventaire'), __('Logiciel d’inventaire gratuit')],
             [route('seo.logiciel-devis-facture'), __('Logiciel devis facture gratuit')],
             [route('seo.caisse'), __('Logiciel de caisse gratuit')],
+            [route('seo.caisse-hors-ligne'), __('Caisse sans internet')],
             [route('seo.scanner-facture'), __('Scanner de factures fournisseurs')],
             [route('seo.facturation-auto-entrepreneur'), __('Facturation auto-entrepreneur')],
             [route('seo.facturation-btp'), __('Facturation BTP')],

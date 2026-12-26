@@ -135,7 +135,7 @@
         <h2 id="limites">Ce que la caisse Stokito ne fait pas</h2>
         <ul>
             <li>Elle n’est <strong>pas certifiée NF525</strong>, et l’éditeur ne délivre <strong>pas encore d’attestation individuelle</strong>. Si votre entreprise est assujettie à la TVA et encaisse des particuliers en France, utilisez pour ces encaissements un logiciel certifié ou attesté. Sans attestation, la caisse Stokito convient aux entreprises en <strong>franchise en base de TVA</strong> et à celles qui vendent <strong>uniquement à des professionnels</strong>, qui ne sont pas concernées par l’obligation.</li>
-            <li>Hors connexion, elle prend les <strong>espèces, la carte, la vente à crédit et les devis</strong>, pas les chèques. Il faut l’avoir ouverte une première fois avec internet.</li>
+            <li>Hors connexion, elle prend les <strong>espèces, la carte, la vente à crédit et les devis</strong>, pas les chèques. Il faut l’avoir ouverte une première fois avec internet. Voir la <a href="{{ route('seo.caisse-hors-ligne') }}">caisse sans internet</a>.</li>
             <li>Elle n’est pas reliée au terminal de paiement : le paiement par carte se saisit sur l’écran de caisse.</li>
             <li>Elle ne commande pas l’ouverture d’un tiroir-caisse.</li>
         </ul>

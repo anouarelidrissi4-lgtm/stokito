@@ -661,5 +661,6 @@
     "La caisse fonctionne même sans internet.": "الصندوق يعمل حتى بدون إنترنت.",
     "Vente en espèces, par carte ou à crédit, et devis : tout reste sur l’appareil et part dès que la connexion revient. Ouvrez-la une première fois avec internet.": "البيع نقدًا أو بالبطاقة أو بالدَّين، وعروض الأسعار: يبقى كل شيء على الجهاز ويُرسل عند عودة الاتصال. افتحوه أول مرة مع الإنترنت.",
     "La caisse fonctionne-t-elle sans internet ?": "هل يعمل الصندوق بدون إنترنت؟",
-    "Oui. Ouvrez la caisse une première fois avec internet : le mode hors ligne continue ensuite sans connexion (ventes en espèces, par carte ou à crédit, et devis) et les envoie dès que la connexion revient. Les factures et les achats demandent une connexion.": "نعم. افتحوا الصندوق أول مرة مع الإنترنت: بعدها يستمر وضع عدم الاتصال (البيع نقدًا أو بالبطاقة أو بالدَّين، وعروض الأسعار) ويرسلها عند عودة الاتصال. الفواتير والمشتريات تحتاج إلى اتصال."
+    "Oui. Ouvrez la caisse une première fois avec internet : le mode hors ligne continue ensuite sans connexion (ventes en espèces, par carte ou à crédit, et devis) et les envoie dès que la connexion revient. Les factures et les achats demandent une connexion.": "نعم. افتحوا الصندوق أول مرة مع الإنترنت: بعدها يستمر وضع عدم الاتصال (البيع نقدًا أو بالبطاقة أو بالدَّين، وعروض الأسعار) ويرسلها عند عودة الاتصال. الفواتير والمشتريات تحتاج إلى اتصال.",
+    "Caisse sans internet": "الصندوق بدون إنترنت"
 }

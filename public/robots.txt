@@ -8,6 +8,7 @@ Allow: /logiciel-gestion-de-stock-gratuit
 Allow: /logiciel-devis-facture-gratuit
 Allow: /scanner-facture-fournisseur
 Allow: /logiciel-de-caisse-gratuit
+Allow: /logiciel-de-caisse-hors-ligne
 Allow: /modele-bon-de-commande
 Allow: /modele-bon-de-livraison
 Allow: /generateur-code-barre
