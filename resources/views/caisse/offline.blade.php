@@ -125,6 +125,7 @@
                 <button type="button" class="btn dark go" id="credit-open">Vente à crédit</button>
                 <button type="button" class="btn go" id="go">Encaisser</button>
             </div>
+            <button type="button" class="btn light go" id="devis-go" hidden>Faire un devis</button>
             <div class="credit" id="credit" hidden>
                 <h3>Vente à crédit</h3>
                 <div class="muted">Elle devient un bon de livraison au nom du client dès que la connexion revient.</div>
@@ -142,16 +143,21 @@
                     <button type="button" class="btn go" id="credit-go">Enregistrer à crédit</button>
                 </div>
             </div>
-            <p class="muted">La vente est gardée sur cet appareil. Elle reçoit son numéro de ticket définitif dès que la connexion revient.</p>
+            <p class="muted">La vente ou le devis reste sur cet appareil et reçoit son numéro définitif dès que la connexion revient.</p>
         </div>
     </div>
 </div>
+<details class="card hist">
+    <summary style="cursor:pointer;font-weight:800;font-size:17px">Clients</summary>
+    <input id="cq" class="search" type="search" placeholder="Chercher un client" autocomplete="off" style="margin-top:10px">
+    <div id="clist"></div>
+</details>
 <div class="card hist">
     <h2>Aujourd’hui sur cet appareil</h2>
     <div id="resume" class="resume"></div>
-    <h2 style="margin-top:16px">Ventes hors ligne de cet appareil</h2>
+    <h2 style="margin-top:16px">Ventes et devis hors ligne de cet appareil</h2>
     <div id="hist"></div>
 </div>
-<script src="/js/caisse-hors-ligne.js?v=4"></script>
+<script src="/js/caisse-hors-ligne.js?v=5"></script>
 </body>
 </html>

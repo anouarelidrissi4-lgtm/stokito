@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\BonLivraison;
 use App\Models\CaisseTicket;
 use App\Models\Client;
+use App\Models\Devis;
 use App\Models\Product;
 use App\Models\Societe;
 use Illuminate\Database\QueryException;
@@ -43,6 +44,7 @@ class CaisseHorsLigne
             'at' => now()->toIso8601String(),
             'csrf' => csrf_token(),
             'credit' => $credit,
+            'devis' => auth()->user()->hasPermission('devis_creer'),
             'magasin_id' => \App\Support\Magasins::activeId(),   // the store this catalogue (and its stock) is the one of
             'modes' => SalesLists::MODES,
             'papier' => SalesLists::MODES_PAPIER,
@@ -82,20 +84,24 @@ class CaisseHorsLigne
 
                 continue;
             }
-            $credit = ($t['type'] ?? 'ticket') === 'credit';
-            if ($done = self::already($uuid, $credit)) {
+            $type = in_array($t['type'] ?? '', ['credit', 'devis'], true) ? $t['type'] : 'ticket';
+            if ($done = self::already($uuid, $type)) {
                 $out[] = ['uuid' => $uuid, 'ok' => true, 'numero' => $done->numero, 'id' => $done->id, 'duplicate' => true];
 
                 continue;
             }
             try {
-                $doc = \App\Support\Magasins::using((int) ($t['magasin_id'] ?? 0), fn () => $credit ? self::recordCredit($uuid, $t) : self::record($uuid, $t));
+                $doc = \App\Support\Magasins::using((int) ($t['magasin_id'] ?? 0), fn () => match ($type) {
+                    'credit' => self::recordCredit($uuid, $t),
+                    'devis' => self::recordDevis($uuid, $t),
+                    default => self::record($uuid, $t),
+                });
                 $out[] = ['uuid' => $uuid, 'ok' => true, 'numero' => $doc->numero, 'id' => $doc->id];
             } catch (CaisseException $e) {
                 $out[] = ['uuid' => $uuid, 'ok' => false, 'error' => $e->getMessage()];
             } catch (QueryException $e) {
                 // two tabs sent the same sale at the same moment: the unique index kept one
-                $done = self::already($uuid, $credit);
+                $done = self::already($uuid, $type);
                 if (! $done) {
                     report($e);
                 }
@@ -107,10 +113,13 @@ class CaisseHorsLigne
         return $out;
     }
 
-    protected static function already(string $uuid, bool $credit): CaisseTicket|BonLivraison|null
+    protected static function already(string $uuid, string $type): CaisseTicket|BonLivraison|Devis|null
     {
-        return $credit ? BonLivraison::withTrashed()->where('offline_uuid', $uuid)->first()
-            : CaisseTicket::where('offline_uuid', $uuid)->first();
+        return match ($type) {
+            'credit' => BonLivraison::withTrashed()->where('offline_uuid', $uuid)->first(),
+            'devis' => Devis::withTrashed()->where('offline_uuid', $uuid)->first(),
+            default => CaisseTicket::where('offline_uuid', $uuid)->first(),
+        };
     }
 
     /** @throws CaisseException */
@@ -137,7 +146,7 @@ class CaisseHorsLigne
             }
             $p = $products[(int) ($l['product_id'] ?? 0)] ?? null;
             if (! $p && $needProducts) {
-                throw new CaisseException('Le produit « '.mb_substr((string) ($l['designation'] ?? '?'), 0, 80).' » n’existe plus : refaites cette vente à crédit dans la caisse normale.');
+                throw new CaisseException('Le produit « '.mb_substr((string) ($l['designation'] ?? '?'), 0, 80).' » n’existe plus : refaites cette opération dans Stokito en ligne.');
             }
             $line = $p ? Caisse::lineFor($p) : ['product_id' => null, 'reference' => mb_substr((string) ($l['reference'] ?? ''), 0, 100),
                 'designation' => (string) ($l['designation'] ?? ''), 'remise_pct' => 0, 'tva_rate' => 0];
@@ -209,5 +218,46 @@ class CaisseHorsLigne
         $echeance = ! empty($t['echeance']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $t['echeance']) ? (string) $t['echeance'] : null;
 
         return VenteCredit::enregistrer($cart, $client, $acompte, $mode, $echeance, ['offline_uuid' => $uuid, 'offline_at' => $at]);
+    }
+
+    /** A quote made without internet (2026-12-26): a draft, with the prices shown on the device; the stock does not move. */
+    protected static function recordDevis(string $uuid, array $t): Devis
+    {
+        if (! auth()->user()->hasPermission('devis_creer')) {
+            throw new CaisseException('Votre compte ne peut pas créer de devis.');
+        }
+        $at = self::soldAt($t);
+        $client = Client::find((int) ($t['client_id'] ?? 0));
+        if (! $client) {
+            throw new CaisseException('Le client de ce devis n’existe plus.');
+        }
+        $cart = array_values(array_filter(self::cart($t, true), fn ($l) => $l['quantity'] > 0 && $l['prix_unitaire_ttc'] >= 0));
+        if (! $cart) {
+            throw new CaisseException('Le devis est vide.');
+        }
+        $lignes = VenteCredit::lignes($cart);
+
+        return DB::transaction(function () use ($lignes, $client, $uuid, $at) {
+            $devis = Devis::create([
+                'client_id' => $client->id,
+                'numero' => Tenant::nextNumero(Devis::class, 'DEV-'),
+                'date' => $at->toDateString(),
+                'valid_until' => $at->copy()->addDays((int) (Societe::current()->devis_validite_jours ?: 30))->toDateString(),
+                'status' => 'draft',
+                'tva_rate' => max(array_column($lignes, 'tva_rate')),
+                'sans_tva' => false,
+                'remise_type' => 'fixed',
+                'remise_value' => 0,
+                'total_ht' => 0,
+                'total_ttc' => 0,
+            ]);
+            $devis->forceFill(['offline_uuid' => $uuid, 'offline_at' => $at])->save();
+            foreach ($lignes as $line) {
+                $devis->items()->create($line);
+            }
+            $devis->recalculateTotals();
+
+            return $devis->fresh();
+        });
     }
 }

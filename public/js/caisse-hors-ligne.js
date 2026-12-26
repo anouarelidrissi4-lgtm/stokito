@@ -4,7 +4,8 @@
    normal ticket (T-xxxxxx), a sale on credit becomes a BL in the client's name. A sale has a uuid,
    so sending it twice records it once.
    v2: client on the sale, « Vente à crédit », products sold by length / m² (pieces x length x width).
-   v3: stock on the products (catalogue stock less the sales not sent yet) and the summary of the day. */
+   v3: stock on the products (catalogue stock less the sales not sent yet) and the summary of the day.
+   v4: quote (devis) made without internet, and the list of customers. */
 (function () {
     'use strict';
     var cfg = JSON.parse(document.getElementById('stk-cfg').textContent);
@@ -50,12 +51,14 @@
     function products() { return (cat && cat.products) || []; }
     function clients() { return (cat && cat.clients) || []; }
     function canCredit() { return !!(cat && cat.credit); }
+    function canDevis() { return !!(cat && cat.devis); }
+    function kind(t) { return t.type === 'devis' ? 'devis' : t.type === 'credit' ? 'bon' : 'ticket'; }
 
     // ------------------------------------------------------------ stock: catalogue stock less what left and is not on the server yet
     function pendingQty() {
         var out = {};
         queue.forEach(function (t) {
-            if (t.status === 'ok') return; // already in the catalogue stock (refreshed after each send)
+            if (t.status === 'ok' || t.type === 'devis') return; // a quote takes nothing out; a sent sale is already in the catalogue stock (refreshed after each send)
             t.lignes.forEach(function (l) { if (l.product_id) out[l.product_id] = r3((out[l.product_id] || 0) + num(l.quantity)); });
         });
         return out;
@@ -153,7 +156,7 @@
         save(KEY_N, n);
         cart = []; save(KEY_CART, cart);
         client = null; save(KEY_CLIENT, null); $('client').value = '';
-        lastDone = t.uuid; creditOpen = false;
+        lastDone = t.uuid; creditOpen = false; $('err').textContent = '';
         $('recu').value = ''; $('acompte').value = ''; $('echeance').value = ''; $('q').value = '';
         renderAll(); $('q').focus();
         sync(false);
@@ -181,20 +184,26 @@
         if (acompte < 0 || acompte - total > 0.004) { err.textContent = 'Le montant payé tout de suite doit être entre 0 et ' + money(total) + '.'; return; }
         push({ type: 'credit', acompte: acompte, mode: acompte > 0 ? m : 'especes', echeance: acompte > 0 && isPapier(m) ? $('echeance').value : '', recu: acompte, rendu: 0 });
     }
+    function faireDevis() {
+        var err = $('err');
+        if (!checkCart(err)) return;
+        if (!client) { err.textContent = 'Choisissez le client du devis.'; $('client').focus(); return; }
+        push({ type: 'devis', mode: 'especes', recu: 0, rendu: 0 });
+    }
     function isPapier(m) { return ((cat && cat.papier) || []).indexOf(m) >= 0; }
 
     // ------------------------------------------------------------ provisional ticket / BL
     function printTicket(t) {
         var w = window.open('', '_blank', 'width=420,height=700');
         if (!w) { alert('Autorisez les fenêtres pour imprimer le ticket.'); return; }
-        var credit = t.type === 'credit';
+        var credit = t.type === 'credit', devis = t.type === 'devis';
         var rows = t.lignes.map(function (l) {
             var q = l.dims && l.nombre && l.longueur ? piecesText(l) + ' = ' + nb(l.quantity) : nb(l.quantity);
             return '<tr><td colspan="2">' + esc(l.designation) + '</td></tr><tr><td>' + esc(q) + ' x ' + esc(money(l.prix_unitaire_ttc)) +
                 '</td><td class="r">' + esc(money(lineTotal(l))) + '</td></tr>';
         }).join('');
-        var title = t.status === 'ok' ? (credit ? 'Bon de livraison ' : 'Ticket ') + esc(t.numero) : (credit ? 'BON DE LIVRAISON PROVISOIRE ' : 'TICKET PROVISOIRE ') + esc(t.num);
-        var pay = credit
+        var title = t.status === 'ok' ? (devis ? 'Devis ' : credit ? 'Bon de livraison ' : 'Ticket ') + esc(t.numero) : (devis ? 'DEVIS PROVISOIRE ' : credit ? 'BON DE LIVRAISON PROVISOIRE ' : 'TICKET PROVISOIRE ') + esc(t.num);
+        var pay = devis ? '' : credit
             ? '<tr><td>Payé</td><td class="r">' + esc(money(t.acompte || 0)) + '</td></tr><tr class="b"><td>Reste à payer</td><td class="r">' + esc(money(r2(t.total - (t.acompte || 0)))) + '</td></tr>'
             : '<tr><td>' + (t.mode === 'especes' ? 'Espèces reçues' : 'Carte bancaire') + '</td><td class="r">' + esc(money(t.recu)) + '</td></tr>' +
               (t.rendu > 0 ? '<tr class="b"><td>Rendu</td><td class="r">' + esc(money(t.rendu)) + '</td></tr>' : '');
@@ -204,12 +213,12 @@
             '.box{border:2px solid #000;padding:3px;margin:4px 0;font-weight:bold;text-align:center}@media print{@page{size:80mm auto;margin:0}}</style></head><body><div class="t">' +
             '<div class="c b big">' + esc(cfg.company) + '</div>' + (cfg.address ? '<div class="c">' + esc(cfg.address) + '</div>' : '') +
             (cfg.phone ? '<div class="c">Tél. ' + esc(cfg.phone) + '</div>' : '') + '<div class="sep"></div>' +
-            '<div class="box">' + title + '</div>' + (t.status === 'ok' ? '' : '<div class="c">Vente hors ligne : le numéro définitif est attribué à la synchronisation.</div>') +
+            '<div class="box">' + title + '</div>' + (t.status === 'ok' ? '' : '<div class="c">Fait hors ligne : le numéro définitif est attribué à la synchronisation.</div>') +
             '<div>' + esc(dt(t.created_at)) + ' · ' + esc(cfg.user) + '</div>' + (t.client_name ? '<div class="b">Client : ' + esc(t.client_name) + '</div>' : '') +
             (credit ? '<div class="b">Vente à crédit</div>' : '') +
             '<div class="sep"></div><table>' + rows + '</table><div class="sep"></div>' +
             '<table><tr class="b big"><td>TOTAL TTC</td><td class="r">' + esc(money(t.total)) + '</td></tr>' + pay + '</table>' +
-            '<div class="sep"></div><div class="c">Merci de votre visite</div></div><script>window.onload=function(){window.print()}<\/script></body></html>');
+            '<div class="sep"></div><div class="c">' + (devis ? 'Devis, à confirmer' : 'Merci de votre visite') + '</div></div><script>window.onload=function(){window.print()}<\/script></body></html>');
         w.document.close();
     }
 
@@ -287,8 +296,8 @@
         var b = $('bar'), wait = queue.filter(function (t) { return t.status === 'wait'; }).length, err = queue.filter(function (t) { return t.status === 'err'; }).length;
         var parts = [];
         if (barMsg) parts.push('<span>' + barMsg.msg + '</span>');
-        if (wait) parts.push('<b>' + wait + ' vente' + (wait > 1 ? 's' : '') + ' à envoyer</b>' + (navigator.onLine ? '' : ' · elles partiront dès que la connexion revient'));
-        if (err) parts.push('<b>' + err + ' vente' + (err > 1 ? 's' : '') + ' refusée' + (err > 1 ? 's' : '') + '</b> (voir la liste)');
+        if (wait) parts.push('<b>' + wait + ' à envoyer</b>' + (navigator.onLine ? '' : ' · envoi dès que la connexion revient'));
+        if (err) parts.push('<b>' + err + ' envoi' + (err > 1 ? 's' : '') + ' refusé' + (err > 1 ? 's' : '') + '</b> (voir la liste)');
         if ((wait || err) && navigator.onLine) parts.push('<button type="button" class="btn dark" id="syncbtn"' + (syncing ? ' disabled' : '') + '>' + (syncing ? 'Envoi…' : 'Envoyer maintenant') + '</button>');
         b.innerHTML = parts.join(' ');
         b.className = 'bar' + (parts.length ? ' show' : '') + ((barMsg && barMsg.err) || err ? ' err' : '');
@@ -307,8 +316,18 @@
     }
     function renderCatalogueParts() {
         $('stk-clients').innerHTML = clients().map(function (c) { return '<option value="' + esc(clientLabel(c)) + '">'; }).join('');
+        renderClients();
         var modes = (cat && cat.modes) || { especes: 'Espèces' }, sel = $('acompte-mode'), cur = sel.value || 'especes';
         sel.innerHTML = Object.keys(modes).map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? ' selected' : '') + '>' + esc(modes[k]) + '</option>'; }).join('');
+    }
+    function renderClients() {
+        var q = $('cq').value.trim().toLowerCase();
+        var list = clients().filter(function (c) { return !q || clientLabel(c).toLowerCase().indexOf(q) >= 0; });
+        $('clist').innerHTML = list.length ? '<table><tbody>' + list.slice(0, 50).map(function (c) {
+            return '<tr><td>' + esc(c.name) + (c.code ? ' <span class="muted">' + esc(c.code) + '</span>' : '') + '</td><td>' +
+                (c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^0-9+]/g, '')) + '">' + esc(c.phone) + '</a>' : '') +
+                '</td><td><button type="button" class="btn light" style="padding:4px 10px" data-client="' + c.id + '">Choisir</button></td></tr>';
+        }).join('') + '</tbody></table>' + (list.length > 50 ? '<p class="muted">Tapez pour voir les autres.</p>' : '') : '<p class="muted">Aucun client trouvé.</p>';
     }
     function renderClient() {
         var inp = $('client');
@@ -344,6 +363,8 @@
         $('credit-open').hidden = !canCredit();
         $('acts').style.gridTemplateColumns = canCredit() ? '' : '1fr';
         $('acts').hidden = creditOpen;
+        $('devis-go').hidden = !canDevis() || creditOpen;
+        $('devis-go').disabled = !cart.length;
         $('credit').hidden = !creditOpen;
         document.querySelector('.modes').style.display = creditOpen ? 'none' : '';
         $('cashbox').style.display = mode === 'especes' && !creditOpen ? '' : 'none';
@@ -365,27 +386,27 @@
     function renderDone() {
         var t = lastDone && queue.filter(function (x) { return x.uuid === lastDone; })[0];
         if (!t) { $('done').innerHTML = ''; return; }
-        var credit = t.type === 'credit';
-        $('done').innerHTML = '<div class="done"><h3>' + (credit ? 'Vente à crédit ' : 'Vente ') + esc(t.status === 'ok' ? t.numero : t.num) + ' enregistrée</h3><div>Total ' + esc(money(t.total)) +
+        var credit = t.type === 'credit', devis = t.type === 'devis';
+        $('done').innerHTML = '<div class="done"><h3>' + (devis ? 'Devis ' : credit ? 'Vente à crédit ' : 'Vente ') + esc(t.status === 'ok' ? t.numero : t.num) + (devis ? ' enregistré' : ' enregistrée') + '</h3><div>Total ' + esc(money(t.total)) +
             (t.client_name ? ' · ' + esc(t.client_name) : '') +
             (credit ? ' · <b>Reste à payer : ' + esc(money(r2(t.total - (t.acompte || 0)))) + '</b>' : (t.rendu > 0 ? ' · <b>Rendu : ' + esc(money(t.rendu)) + '</b>' : '')) + '</div><div class="muted">' +
-            (t.status === 'ok' ? 'Envoyée au serveur.' : 'Gardée sur cet appareil, envoyée dès que la connexion revient.') + '</div>' +
-            '<div class="acts"><button type="button" class="btn dark" data-print="' + t.uuid + '">Imprimer ' + (credit ? 'le bon' : 'le ticket') + '</button><button type="button" class="btn light" id="newsale">Nouvelle vente</button></div></div>';
+            (t.status === 'ok' ? 'Envoi fait.' : 'Sur cet appareil, envoi dès que la connexion revient.') + '</div>' +
+            '<div class="acts"><button type="button" class="btn dark" data-print="' + t.uuid + '">Imprimer le ' + kind(t) + '</button><button type="button" class="btn light" id="newsale">Nouvelle vente</button></div></div>';
     }
     function renderHist() {
         var list = queue.slice().reverse();
         $('hist').innerHTML = list.length ? '<table><thead><tr><th>Vente</th><th>Date</th><th>Client</th><th>Total</th><th>État</th><th></th></tr></thead><tbody>' + list.map(function (t) {
             var credit = t.type === 'credit';
-            var st = t.status === 'ok' ? '<span class="st-ok">Envoyée : ' + (credit ? 'bon ' : 'ticket ') + esc(t.numero) + '</span>'
-                : t.status === 'err' ? '<span class="st-err">Refusée : ' + esc(t.error) + '</span>' : '<span class="st-wait">En attente d’envoi</span>';
-            return '<tr><td>' + esc(t.num) + (credit ? '<span class="tag">crédit</span>' : '') + '</td><td>' + esc(dt(t.created_at)) + '</td><td>' + esc(t.client_name || '—') + '</td><td>' + esc(money(t.total)) +
-                '</td><td>' + st + '</td><td><button type="button" class="btn light" style="padding:4px 10px" data-print="' + t.uuid + '">' + (credit ? 'Bon' : 'Ticket') + '</button></td></tr>';
-        }).join('') + '</tbody></table>' : '<p class="muted">Aucune vente hors ligne pour le moment.</p>';
+            var st = t.status === 'ok' ? '<span class="st-ok">Envoi fait : ' + kind(t) + ' ' + esc(t.numero) + '</span>'
+                : t.status === 'err' ? '<span class="st-err">Refus : ' + esc(t.error) + '</span>' : '<span class="st-wait">En attente d’envoi</span>';
+            return '<tr><td>' + esc(t.num) + (credit ? '<span class="tag">crédit</span>' : t.type === 'devis' ? '<span class="tag">devis</span>' : '') + '</td><td>' + esc(dt(t.created_at)) + '</td><td>' + esc(t.client_name || '—') + '</td><td>' + esc(money(t.total)) +
+                '</td><td>' + st + '</td><td><button type="button" class="btn light" style="padding:4px 10px" data-print="' + t.uuid + '">' + (t.type === 'devis' ? 'Devis' : credit ? 'Bon' : 'Ticket') + '</button></td></tr>';
+        }).join('') + '</tbody></table>' : '<p class="muted">Rien fait hors ligne pour le moment.</p>';
     }
     function renderResume() {
         var today = new Date().toDateString(), n = 0, ca = 0, cash = 0, carte = 0, autres = 0, reste = 0, nbCredit = 0;
         queue.forEach(function (t) {
-            if (new Date(t.created_at).toDateString() !== today) return;
+            if (t.type === 'devis' || new Date(t.created_at).toDateString() !== today) return; // a quote is not a sale
             n++; ca = r2(ca + t.total);
             if (t.type === 'credit') {
                 nbCredit++;
@@ -407,6 +428,8 @@
     $('co').textContent = cfg.company;
     $('back').href = cfg.pos;
     $('q').addEventListener('input', renderGrid);
+    $('cq').addEventListener('input', renderClients);
+    $('devis-go').addEventListener('click', faireDevis);
     $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); byCode(this.value); } });
     $('recu').addEventListener('input', renderRendu);
     $('recu').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); encaisser(); } });
@@ -423,6 +446,10 @@
         else if (d.inc) bump(+d.inc, 1);
         else if (d.dec) bump(+d.dec, -1);
         else if (d.rm) { cart.splice(+d.rm, 1); changed(); }
+        else if (d.client) {
+            var c = clients().filter(function (x) { return String(x.id) === d.client; })[0];
+            if (c) { client = { id: c.id, name: c.name }; save(KEY_CLIENT, client); $('client').setCustomValidity(''); $('err').textContent = ''; renderClient(); window.scrollTo(0, 0); }
+        }
         else if (d.mode) { mode = d.mode; document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('sel', b === el); }); renderCart(); }
         else if (d.cash) { $('recu').value = d.cash; renderRendu(); }
         else if (d.print) { var t = queue.filter(function (x) { return x.uuid === d.print; })[0]; if (t) printTicket(t); }
