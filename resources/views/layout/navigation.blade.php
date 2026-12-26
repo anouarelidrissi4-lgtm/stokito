@@ -72,6 +72,7 @@
 @if (! $user->project_id)
     <nav class="p-3 space-y-1">
         <a href="{{ route('profile') }}" wire:navigate class="{{ $linkClass(request()->routeIs('profile')) }}"><x-sp-icon name="user" class="w-4 h-4" /> {{ __('Profil') }}</a>
+        @include('layout.logout')
     </nav>
 @else
     @php
@@ -162,6 +163,7 @@
             <a href="{{ route('profile') }}" wire:navigate class="{{ $linkClass(request()->routeIs('profile')) }}">
                 <x-sp-icon name="user" class="w-[18px] h-[18px]" /> <span class="truncate">{{ $user->name }}</span>
             </a>
+            @include('layout.logout')
         </div>
     </nav>
 @endif

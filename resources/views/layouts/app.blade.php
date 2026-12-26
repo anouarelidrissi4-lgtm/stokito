@@ -93,9 +93,6 @@
                         </div>
                     </div>
 
-                    <span class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 border border-zinc-200 text-zinc-600 text-xs max-w-[200px] rounded-lg">
-                        <x-sp-icon name="user" class="w-4 h-4 shrink-0" /><span class="truncate">{{ auth()->user()->name }}</span>
-                    </span>
 
                     @if (\App\Support\Magasins::enabled())
                         <livewire:magasin-actif />
@@ -104,13 +101,6 @@
                     @if (\App\Support\Impersonation::admin())
                         <livewire:changer-compte />
                     @endif
-
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="h-9 w-9 sm:w-auto sm:px-3 flex items-center justify-center gap-1.5 rounded-lg text-zinc-500 text-sm font-medium hover:bg-zinc-100 hover:text-zinc-900" title="{{ __('Deconnexion') }}">
-                            <x-sp-icon name="logout" class="w-5 h-5" /><span class="hidden sm:inline">{{ __('Deconnexion') }}</span>
-                        </button>
-                    </form>
                 </div>
             </header>
 
