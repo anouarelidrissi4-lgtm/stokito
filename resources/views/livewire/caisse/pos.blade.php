@@ -92,15 +92,16 @@
     <div class="grid lg:grid-cols-[1fr_420px] gap-4 items-start">
         {{-- products --}}
         <div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
                 {{-- the browser owns the text: a slow reply can no longer erase the letters typed meanwhile (2026-11-28) --}}
-                <div class="flex-1 min-w-0" wire:ignore x-data="{ q: @js($search), t: null }" x-on:pos-search.window="q = $event.detail.q">
+                <div class="basis-full min-w-0" wire:ignore x-data="{ q: @js($search), t: null }" x-on:pos-search.window="q = $event.detail.q">
                     <input type="text" x-model="q" autofocus autocomplete="off"
                         x-on:input="clearTimeout(t); t = setTimeout(() => $wire.set('search', q), 300)"
                         x-on:keydown.enter.prevent="clearTimeout(t); $wire.set('search', q, false); $wire.addByCode()"
                         placeholder="Rechercher ou scanner : désignation, référence, code-barres…" class="{{ $input }} !py-2.5 !text-base">
                 </div>
                 <x-barcode-scanner on-scan="addByCode" label="Scanner" />
+                <x-lecteur-codes />
                 <button type="button" wire:click="togglePriceMode" class="h-9 px-3 shrink-0 rounded-md border text-sm font-semibold whitespace-nowrap {{ $priceMode ? 'bg-[#ffcc00] border-[#111] text-[#111]' : 'border-gray-300 text-gray-700 hover:bg-gray-50' }}">{{ __('Vérifier un prix') }}</button>
             </div>
             {{-- PRICE-CHECK (2026-12-23) --}}

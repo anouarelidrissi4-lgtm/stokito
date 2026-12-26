@@ -133,3 +133,82 @@ document.addEventListener('livewire:init', () => {
     window.Livewire.hook('commit', ({ succeed }) => succeed(() => setTimeout(() => window.Alpine.store('rows')?.prune(), 50)));
 });
 document.addEventListener('livewire:navigated', () => window.Alpine?.store('rows')?.clear());
+
+// Barcode reader on the till (2026-12-26). A USB or Bluetooth reader types like a very fast keyboard:
+// its burst is caught wherever the cursor is, so a scan never lands in a quantity or presses the focused button.
+const AZERTY = { '&': '1', 'é': '2', '"': '3', "'": '4', '(': '5', '-': '6', 'è': '7', '_': '8', 'ç': '9', 'à': '0' };
+document.addEventListener('alpine:init', () => {
+    Alpine.data('lecteurCodes', () => ({
+        help: false,
+        lu: null,
+        buf: '',
+        first: 0,
+        last: 0,
+        field: null,
+        before: '',
+        timer: null,
+        swallow: 0,
+        chain: Promise.resolve(),
+
+        init() {
+            this.onKey = (e) => this.key(e);
+            window.addEventListener('keydown', this.onKey, true);
+        },
+        destroy() {
+            window.removeEventListener('keydown', this.onKey, true);
+            clearTimeout(this.timer);
+        },
+
+        key(e) {
+            if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+            const now = performance.now();
+            if (e.key === 'Enter' || e.key === 'Tab') {
+                // a burst already handled by the timer: its late Enter must not press a button
+                if (now < this.swallow) { this.stop(e); this.swallow = 0; return; }
+                if (this.isScan(4) && now - this.last < 120) { this.stop(e); this.finish(); } else this.reset();
+                return;
+            }
+            if (e.key.length !== 1) return;
+            if (!this.buf || now - this.last > 120) {
+                this.reset();
+                this.first = now;
+                const el = document.activeElement;
+                this.field = el && el.matches('input:not([type=checkbox]):not([type=radio]), textarea') ? el : null;
+                this.before = this.field ? this.field.value : '';
+            }
+            this.buf += e.key;
+            this.last = now;
+            // some readers send no Enter: a long burst that stops is a scan too
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => {
+                if (!this.isScan(8)) return;
+                this.swallow = performance.now() + 400;
+                this.finish();
+            }, 150);
+        },
+
+        // nobody types this fast: 50 ms per character at most
+        isScan(min) { return this.buf.length >= min && (this.last - this.first) / (this.buf.length - 1) <= 50; },
+        stop(e) { e.preventDefault(); e.stopImmediatePropagation(); },
+        reset() { clearTimeout(this.timer); this.buf = ''; this.field = null; },
+
+        finish() {
+            // a reader set to QWERTY on a French keyboard types &é"'( instead of 12345
+            const raw = this.buf.trim();
+            const code = [...raw].every((c) => c in AZERTY) ? [...raw].map((c) => AZERTY[c]).join('') : raw;
+            const field = this.field, before = this.before;
+            this.reset();
+            if (field && field.isConnected) {
+                field.value = before;
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            if (this.help) { this.lu = code; return; }
+            if (this.$wire.payOpen || this.$wire.creditOpen) return;   // payment on screen: the scan is ignored
+            this.chain = this.chain.then(async () => {
+                window.dispatchEvent(new CustomEvent('pos-search', { detail: { q: code } }));
+                this.$wire.set('search', code, false);
+                await this.$wire.addByCode();
+            }).catch(() => {});
+        },
+    }));
+});
