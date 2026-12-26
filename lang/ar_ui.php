@@ -2,6 +2,11 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Faut-il diminuer le stock ?' => 'هل يجب إنقاص المخزون؟',
+'La marchandise de ce document sort-elle de votre stock ?' => 'هل تخرج سلعة هذه الوثيقة من مخزونك؟',
+'Oui, diminuer' => 'نعم، أنقِص',
+'Ne pas diminuer le stock avec ce document' => 'عدم إنقاص المخزون بهذه الوثيقة',
+'Demander avant de diminuer le stock (BL et factures)' => 'السؤال قبل إنقاص المخزون (وصل التسليم والفواتير)',
 '(200 × 105 mm, format officiel de Bank Al-Maghrib) : seuls les champs à remplir sont imprimés, chacun à sa place.' => '(200 × 105 مم، الصيغة الرسمية لبنك المغرب): تُطبع الخانات المطلوب تعبئتها فقط، كل واحدة في مكانها.',
 '(HT)' => '(بدون ضريبة)',
 '(ICE refusé : clé incorrecte)' => '(ICE مرفوض: مفتاح غير صحيح)',

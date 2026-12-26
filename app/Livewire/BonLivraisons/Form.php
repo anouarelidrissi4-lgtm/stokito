@@ -10,6 +10,7 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use \App\Livewire\Concerns\AsksStock;
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use \App\Livewire\Concerns\HasLineVat;
@@ -118,6 +119,7 @@ class Form extends Component
             $this->status = $this->bonLivraison->status;
             $this->tva_rate = $this->bonLivraison->tva_rate ?? 20;
             $this->avecTva = ! $this->bonLivraison->sans_tva;
+            $this->sans_stock = (bool) $this->bonLivraison->sans_stock;
             $this->tarif_gros = (bool) $this->bonLivraison->tarif_gros;
             $this->remise_type = $this->bonLivraison->remise_type ?? 'percent';
             $this->remise_value = $this->bonLivraison->remise_value ?? 0;
@@ -431,7 +433,7 @@ class Form extends Component
      */
     protected function checkStockAvailability(): bool
     {
-        if (! \App\Models\Societe::current()->stock_verification) {
+        if (! \App\Models\Societe::current()->stock_verification || $this->sans_stock) {
             return true;
         }
 
@@ -673,6 +675,16 @@ class Form extends Component
             return;
         }
 
+        if ($this->sans_stock && $this->bonLivraison && \App\Support\AvoirStock::existePourBl($this->bonLivraison->id)) {
+            $this->addError('items', 'Un avoir a remis de la marchandise de ce bon en stock : il doit continuer à diminuer le stock.');
+
+            return;
+        }
+
+        if ($this->questionStock(true, ! $this->bonLivraison)) {
+            return;
+        }
+
         if (! $this->checkStockAvailability()) {
             return;
         }
@@ -685,6 +697,7 @@ class Form extends Component
             'status' => $this->status,
             'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
             'sans_tva' => ! $this->avecTva,
+            'sans_stock' => $this->sans_stock,
             'remise_type' => $this->remise_type,
             'remise_value' => $this->remise_value ?: 0,
         ];

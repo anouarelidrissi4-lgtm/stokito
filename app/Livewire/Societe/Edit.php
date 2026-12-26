@@ -67,6 +67,8 @@ class Edit extends Component
 
     public $stock_verification = false;
 
+    public $demander_stock = false;
+
     public $show_ref_facture = true;
 
     public $show_ref_bl = true;
@@ -144,6 +146,7 @@ class Edit extends Component
         $this->pdf_color = $this->societe->pdf_color ?: '#ffcc00';
         $this->pdf_layout = (string) ($this->societe->pdf_layout ?? '');
         $this->stock_verification = (bool) $this->societe->stock_verification;
+        $this->demander_stock = (bool) $this->societe->demander_stock;
         $this->show_ref_facture = $this->societe->show_ref_facture === null ? true : (bool) $this->societe->show_ref_facture;
         $this->show_ref_bl = $this->societe->show_ref_bl === null ? true : (bool) $this->societe->show_ref_bl;
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
@@ -306,6 +309,7 @@ class Edit extends Component
             'pdf_color' => strtolower($this->pdf_color) === '#ffcc00' ? null : strtolower($this->pdf_color),
             'pdf_layout' => $this->pdf_layout === 'cadres' ? 'cadres' : null,
             'stock_verification' => $this->stock_verification,
+            'demander_stock' => (bool) $this->demander_stock,
             'show_ref_facture' => $this->show_ref_facture,
             'show_ref_bl' => $this->show_ref_bl,
             'bons_chargement_enabled' => $this->bons_chargement_enabled,

@@ -80,6 +80,9 @@ class Retours
                 if ($bl->created_at && $bl->created_at->lt(StockSync::SINCE)) {
                     continue;   // older delivery notes never took stock out
                 }
+                if ($bl->sans_stock) {
+                    continue;   // « Non » at the stock question: nothing left, nothing comes back
+                }
                 \App\Support\Magasins::bump((int) $l['product_id'], (float) $l['quantity'], $bl->magasin_id);
                 StockMovement::create(['product_id' => $l['product_id'], 'type' => 'entry', 'quantity' => $l['quantity'], 'magasin_id' => $bl->magasin_id,
                     'reference_type' => 'bon_retour', 'reference_id' => $retour->id, 'date' => $date, 'notes' => 'Retour '.$retour->numero.' (BL '.$bl->numero.')']);

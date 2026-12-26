@@ -11,6 +11,7 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use \App\Livewire\Concerns\AsksStock;
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use \App\Livewire\Concerns\HasLineVat;
@@ -132,6 +133,7 @@ class Form extends Component
             $this->due_date = optional($this->facture->due_date)->format('Y-m-d') ?? '';
             $this->tva_rate = $this->facture->tva_rate;
             $this->avecTva = ! $this->facture->sans_tva;
+            $this->sans_stock = (bool) $this->facture->sans_stock;
             $this->tarif_gros = (bool) $this->facture->tarif_gros;
             $this->status = $this->facture->status;
             $this->notes = $this->facture->notes ?? '';
@@ -567,7 +569,7 @@ class Form extends Component
      */
     protected function checkStockAvailability(): bool
     {
-        if (! \App\Models\Societe::current()->stock_verification || $this->caisse_ticket_id) {
+        if (! \App\Models\Societe::current()->stock_verification || $this->caisse_ticket_id || $this->sans_stock) {
             return true; // a till invoice does not take stock
         }
 
@@ -636,6 +638,16 @@ class Form extends Component
             return;
         }
 
+        if ($this->sans_stock && $this->facture && \App\Support\AvoirStock::existePourFacture($this->facture->id)) {
+            $this->addError('items', 'Un avoir a remis de la marchandise de cette facture en stock : elle doit continuer à diminuer le stock.');
+
+            return;
+        }
+
+        if ($this->questionStock(! $this->bon_livraison_id && ! $this->caisse_ticket_id, ! $this->facture)) {
+            return;
+        }
+
         if (! $this->checkStockAvailability()) {
             return;
         }
@@ -663,6 +675,7 @@ class Form extends Component
             'due_date' => $this->due_date ?: null,
             'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
             'sans_tva' => ! $this->avecTva,
+            'sans_stock' => $this->sans_stock,
             'status' => $this->status,
             'notes' => $this->notes,
             'objet' => mb_substr(trim((string) $this->objet), 0, 255) ?: null,

@@ -30,12 +30,13 @@ class Societe extends Model
         'identifiant_fiscal', 'registre_commerce', 'patente', 'cnss', 'conditions_paiement', 'assurance_pro', 'logo_path', 'cachet_path', 'pdf_color', 'pdf_layout',
         'currency', 'tva_rate_default', 'qty_decimals', 'price_decimals',
         'tva_franchise', 'penalites_taux', 'indemnite_40', 'escompte_neant', 'tva_debits', 'nature_operation_default', 'devis_validite_jours', 'relances_auto',
-        'stock_threshold_default', 'facture_type', 'stock_verification',
+        'stock_threshold_default', 'facture_type', 'stock_verification', 'demander_stock',
         'show_ref_facture', 'show_ref_bl', 'bons_chargement_enabled', 'caisse_enabled', 'menu_config', 'produit_form_simple', 'produit_form_hidden', 'produit_activite_libre', 'depots', 'depense_categories',
     ];
 
     protected $casts = [
         'stock_verification' => 'boolean',
+        'demander_stock' => 'boolean',
         'tva_franchise' => 'boolean',
         'indemnite_40' => 'boolean',
         'escompte_neant' => 'boolean',

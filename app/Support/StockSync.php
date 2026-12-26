@@ -25,12 +25,12 @@ class StockSync
 
     public static function bonLivraison(BonLivraison $bl, bool $deleting = false): void
     {
-        self::sync('bon_livraison', $bl, ! $deleting && $bl->status === 'delivered', $bl->items()->get());
+        self::sync('bon_livraison', $bl, ! $deleting && $bl->status === 'delivered' && ! $bl->sans_stock, $bl->items()->get());
     }
 
     public static function facture(Facture $f, bool $deleting = false): void
     {
-        self::sync('facture', $f, ! $deleting && ! $f->bon_livraison_id && ! $f->caisse_ticket_id, $f->items()->get());
+        self::sync('facture', $f, ! $deleting && ! $f->bon_livraison_id && ! $f->caisse_ticket_id && ! $f->sans_stock, $f->items()->get());
     }
 
     /**

@@ -405,6 +405,8 @@
             </div>
         </div>
 
+        @include('livewire.partials.stock-question', ['existe' => (bool) $facture?->exists, 'concerne' => ! $bon_livraison_id && ! $caisse_ticket_id])
+
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('factures.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>
             <button wire:click="save" class="bg-[#16a34a] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $facture?->exists ? 'Mise à jour' : 'Enregistrer' }}</button>
