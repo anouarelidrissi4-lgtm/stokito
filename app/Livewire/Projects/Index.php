@@ -98,6 +98,15 @@ class Index extends Component
         session()->flash('success', $p->name.' : plan '.\App\Support\Plans::LABELS[$plan].($p->plan_ends_at ? ' jusqu’au '.$p->plan_ends_at->format('d/m/Y') : '').'.');
     }
 
+    /** module « Prévente & Livraison », sold apart (2026-12-26) */
+    public function togglePrevente($id)
+    {
+        abort_unless(auth()->user()->isSuperAdmin(), 403);
+        $p = Project::findOrFail($id);
+        $p->forceFill(['prevente' => ! $p->prevente])->save();
+        session()->flash('success', $p->name.' : module Prévente '.($p->prevente ? 'activé' : 'désactivé').'.');
+    }
+
     public function toggleActive($id)
     {
         $project = Project::findOrFail($id);

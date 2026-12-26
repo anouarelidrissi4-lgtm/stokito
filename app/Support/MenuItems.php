@@ -82,6 +82,7 @@ class MenuItems
         'avoirs-fournisseurs.index' => ['label' => 'Liste des avoirs', 'route' => 'avoirs-fournisseurs.index', 'active' => 'avoirs-fournisseurs.index', 'permission' => 'gestion_avoirs_fournisseurs', 'module' => null, 'admin_override' => false, 'section' => 'achats', 'order' => 50],
         'soldes-fournisseurs.index' => ['label' => 'Soldes Fournisseurs', 'route' => 'soldes-fournisseurs.index', 'active' => 'soldes-fournisseurs.index', 'permission' => 'soldes_fournisseurs', 'module' => null, 'admin_override' => false, 'section' => 'achats', 'order' => 60],
 
+        'equipe.index' => ['label' => 'Équipe terrain', 'route' => 'equipe.index', 'active' => 'equipe.*', 'permission' => 'gestion_societe', 'module' => null, 'admin_override' => true, 'section' => 'ventes', 'order' => 4],
         'chantiers.index' => ['label' => 'Chantiers', 'route' => 'chantiers.index', 'active' => 'chantiers.*', 'permission' => 'chantiers', 'module' => null, 'admin_override' => false, 'section' => 'ventes', 'order' => 5, 'masque' => true],
         'depenses.index' => ['label' => 'Dépenses', 'route' => 'depenses.index', 'active' => 'depenses.index', 'permission' => 'depenses', 'module' => null, 'admin_override' => false, 'section' => 'tresorerie', 'order' => 5],
 
@@ -145,6 +146,9 @@ class MenuItems
         $unsectioned = [];
 
         foreach (self::ALL as $key => $item) {
+            if ($key === 'equipe.index' && ! Prevente::enabled()) {
+                continue;   // module switched on per company by the superadmin (2026-12-26)
+            }
             $override = $itemOverrides[$key] ?? [];
             $resolved = array_merge($item, $override);
             $resolved['key'] = $key;
@@ -184,6 +188,10 @@ class MenuItems
     {
         // the demo shows nothing of the AI nor the cheque writing (2026-12-08)
         if ($user->isDemo() && in_array($item['route'], ['copilot', 'scanner.facture', 'cheques.ecrire'], true)) {
+            return false;
+        }
+
+        if ($item['route'] === 'equipe.index' && ! $user->isAdmin()) {
             return false;
         }
 

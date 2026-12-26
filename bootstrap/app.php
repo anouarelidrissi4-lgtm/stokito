@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureSecondFactor::class,
             \App\Http\Middleware\EnsureProjectActive::class,
             \App\Http\Middleware\EnsureCodeVerified::class,
+            // prévendeur, livreur, vendeur: their own page only
+            \App\Http\Middleware\TerrainSeulement::class,
             \App\Http\Middleware\TrackLastSeen::class,
             \App\Http\Middleware\ProtegeTelechargements::class,
             \App\Http\Middleware\SecurityHeaders::class,

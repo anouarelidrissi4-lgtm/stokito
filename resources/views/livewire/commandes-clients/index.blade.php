@@ -4,7 +4,7 @@
         <button type="button" onclick="window.print()" class="sp-dl inline-flex items-center gap-1.5 h-10 px-4 rounded-md border border-zinc-300 bg-white text-sm font-semibold text-zinc-800 hover:border-zinc-900 print:hidden"><x-sp-icon name="printer" class="w-4 h-4" /> Imprimer</button>
     </div>
 
-    <div class="print:hidden"><x-doc-filters number-label="Num commande" :client-options="$clientOptions" :product-options="$productOptions" :choix="\App\Models\CommandeClient::STATUTS + ['toutes' => 'Toutes']" /></div>
+    <div class="print:hidden"><x-doc-filters number-label="Num commande" :client-options="$clientOptions" :product-options="$productOptions" :choix="\App\Models\CommandeClient::statuts() + ['toutes' => 'Toutes']" /></div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-sp="doc-cards">
         <div class="rounded-lg border border-zinc-200 bg-white px-5 py-4 shadow-sm"><p class="text-sm text-zinc-600">Nombre de commandes</p><p class="mt-1 text-2xl font-bold tabular-nums text-zinc-900">{{ $totals[0] }}</p></div>
@@ -44,7 +44,7 @@
                         <td class="px-3 py-3 whitespace-nowrap text-gray-900">{{ $c->numero }}</td>
                         <td class="px-3 py-3 whitespace-nowrap text-gray-700">{{ $c->date_prevue?->format('d/m/Y') ?? '—' }}</td>
                         <td class="px-3 py-3 text-end tabular-nums whitespace-nowrap font-bold text-gray-900">{{ \App\Support\Fmt::money($c->total) }}</td>
-                        <td class="px-3 py-3 text-center"><span @class(['rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap', 'bg-amber-100 text-amber-700' => $c->status === 'attente', 'bg-green-100 text-green-700' => $c->status === 'livree', 'bg-red-100 text-red-700' => $c->status === 'annulee'])>{{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}</span></td>
+                        <td class="px-3 py-3 text-center"><span @class(['rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap', 'bg-amber-100 text-amber-700' => $c->status === 'attente', 'bg-blue-100 text-blue-800' => $c->status === 'chargee', 'bg-green-100 text-green-700' => $c->status === 'livree', 'bg-red-100 text-red-700' => $c->status === 'annulee'])>{{ \App\Models\CommandeClient::STATUTS[$c->status] ?? $c->status }}</span></td>
                         <td class="px-3 py-3 text-center">@if ($c->bonLivraison)<a href="{{ route('bon-livraisons.edit', $c->bonLivraison->id) }}" wire:navigate class="rounded-md bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700 whitespace-nowrap">{{ $c->bonLivraison->numero }}</a>@else<span class="rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap bg-zinc-600 text-white">Non livrée</span>@endif</td>
                         <td class="px-3 py-3 text-end whitespace-nowrap" x-on:click.stop>@include('livewire.commandes-clients._actions')</td>
                     </tr>

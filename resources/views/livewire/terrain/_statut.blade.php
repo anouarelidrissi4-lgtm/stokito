@@ -1,0 +1,1 @@
+<span @class(['inline-block rounded-md px-2 py-0.5 text-xs font-bold whitespace-nowrap', 'bg-amber-100 text-amber-800' => $s === 'attente', 'bg-blue-100 text-blue-800' => $s === 'chargee', 'bg-green-100 text-green-700' => $s === 'livree', 'bg-red-100 text-red-700' => $s === 'annulee'])>{{ \App\Models\CommandeClient::STATUTS[$s] ?? $s }}</span>

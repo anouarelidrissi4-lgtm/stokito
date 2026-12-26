@@ -584,6 +584,23 @@ Route::middleware(['auth'])->group(function () {
     })->whereNumber('depense')->name('depenses.justificatif');
     Route::get('depenses/recurrentes', \App\Livewire\DepensesRecurrentes\Index::class)->name('depenses.recurrentes');
     Route::get('depenses/recurrentes/ajouter', \App\Livewire\DepensesRecurrentes\Index::class)->name('depenses.recurrentes.create');
+    // module « Prévente & Livraison » (2026-12-26)
+    Route::get('terrain', fn () => redirect()->route(\App\Support\Prevente::PAGES[auth()->user()->terrain_role] ?? 'dashboard'))->name('terrain.accueil');
+    Route::get('terrain/commandes', \App\Livewire\Terrain\Prevendeur::class)->name('terrain.prevente');
+    Route::get('terrain/livraisons', \App\Livewire\Terrain\Livreur::class)->name('terrain.livraisons');
+    Route::get('terrain/stock', \App\Livewire\Terrain\Stock::class)->name('terrain.stock');
+    Route::get('equipe', \App\Livewire\Equipe\Index::class)->name('equipe.index');
+    Route::get('equipe/{prevendeur}/releve/{mois}/pdf', function (int $prevendeur, string $mois) {
+        abort_unless(auth()->user()->isAdmin() && \App\Support\Prevente::enabled(), 403);
+        [$du, $au] = \App\Support\Prevente::mois($mois);
+        $u = \App\Models\User::where('project_id', auth()->user()->project_id)->find($prevendeur);
+        $lignes = \App\Support\Prevente::livrees($du, $au, $prevendeur);
+        abort_if(! $u && $lignes->isEmpty(), 404);
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.releve-prevendeur', ['societe' => \App\Models\Societe::current(), 'nom' => $u?->name ?? 'Compte supprimé', 'du' => $du, 'au' => $au, 'lignes' => $lignes])
+            ->stream('releve-'.\Illuminate\Support\Str::slug($u?->name ?? 'prevendeur').'-'.$du->format('Y-m').'.pdf');
+    })->whereNumber('prevendeur')->name('equipe.releve.pdf');
+
     // chantiers (2026-12-23)
     Route::get('chantiers', \App\Livewire\Chantiers\Index::class)->name('chantiers.index');
     Route::get('chantiers/{chantier}', \App\Livewire\Chantiers\Show::class)->whereNumber('chantier')->name('chantiers.show');

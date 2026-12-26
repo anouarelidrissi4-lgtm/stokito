@@ -11,13 +11,19 @@ class CommandeClient extends Model
     use ScopedToDemoMode;
     use Concerns\Corbeille;
 
-    public const STATUTS = ['attente' => 'En attente', 'livree' => 'Livrée', 'annulee' => 'Annulée'];
+    public const STATUTS = ['attente' => 'En attente', 'chargee' => 'Chargée', 'livree' => 'Livrée', 'annulee' => 'Annulée'];
+
+    /** « Chargée » only exists with the module « Prévente & Livraison » */
+    public static function statuts(): array
+    {
+        return \App\Support\Prevente::enabled() ? self::STATUTS : array_diff_key(self::STATUTS, ['chargee' => 1]);
+    }
 
     protected $table = 'commandes_clients';
 
     protected $fillable = ['client_id', 'bon_livraison_id', 'numero', 'date', 'date_prevue', 'status', 'notes', 'total_ht', 'total'];
 
-    protected $casts = ['date' => 'date', 'date_prevue' => 'date'];
+    protected $casts = ['date' => 'date', 'date_prevue' => 'date', 'chargee_le' => 'datetime', 'commission_pct' => 'float', 'prevendeur_id' => 'integer', 'livreur_id' => 'integer'];
 
     public function client()
     {

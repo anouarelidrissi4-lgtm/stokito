@@ -63,7 +63,13 @@ class Index extends Component
     {
         $this->requirePermission('bl_creer');
         abort_unless(in_array($status, ['attente', 'annulee', 'livree'], true), 422);
-        CommandeClient::findOrFail($id)->update(['status' => $status]);
+        $c = CommandeClient::findOrFail($id);
+        if ($c->status === 'chargee') {   // in the livreur's vehicle: he delivers it or records the refusal
+            session()->flash('error', 'Cette commande est chargée chez le livreur.');
+
+            return;
+        }
+        $c->update(['status' => $status]);
     }
 
     public function supprimer(int $id): void

@@ -41,6 +41,7 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
+            'commission_pct' => 'float',
         ];
     }
 
@@ -89,6 +90,11 @@ class User extends Authenticatable
 
         if ($this->isAdmin() || $this->isSuperAdmin()) {
             return true;
+        }
+
+        // field staff only use their own page (module « Prévente & Livraison », 2026-12-26)
+        if ($this->terrain_role) {
+            return false;
         }
 
         // deleting is for the administrator only, whatever rights were ticked on the user (2026-12-14)
