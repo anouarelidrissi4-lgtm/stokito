@@ -78,7 +78,7 @@ class Prospect extends Model
     /** WhatsApp text: short blocks separated by blank lines, name in bold, three bullets (2026-12-14) */
     public function message(): string
     {
-        $found = $this->nom === 'Sans nom' ? 'L9it l-ma7al dyalek f Google Maps.' : 'L9it *'.$this->nom.'* f Google Maps.';
+        $found = $this->nom === 'Sans nom' ? 'L9it l-ma7al dyalek f l-internet.' : 'L9it *'.$this->nom.'* f l-internet.';
         $bullets = implode("\n", array_map(fn ($l) => '• '.$l, $this->lignesMetier()));
 
         return "Salam, ana Anouar mn Stokito.\n".$found."\n\n"
