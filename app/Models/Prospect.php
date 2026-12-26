@@ -83,7 +83,7 @@ class Prospect extends Model
 
         return "Salam, ana Anouar mn Stokito.\n".$found."\n\n"
             ."Stokito hiya app dyal stock, devis o factures. Kat-3awnek:\n".$bullets."\n\n"
-            ."Kan9tare7 3lik tjerreb chher fabor, n9ad lik l-7sab dyalek.\n\n"
+            ."Kan9tare7 3lik tjerreb 15 jours fabor, n9ad lik l-7sab dyalek.\n\n"
             ."Ila 7tajiti ay mosa3ada, mer7ba.\n"
             .'Ila ma mhtemch, golha liya w ma n3awdch nberztek, w sme7 liya.';
     }
