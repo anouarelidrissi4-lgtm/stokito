@@ -95,18 +95,6 @@
             </div>
         @endif
 
-        {{-- user guide --}}
-        <div class="flex flex-wrap items-center gap-3 border border-zinc-200 bg-white shadow-sm px-4 py-3 rounded-xl">
-            <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900 shrink-0"><x-sp-icon name="doc" class="w-5 h-5" /></span>
-            <div class="flex-1 min-w-[200px]">
-                <div class="text-sm font-semibold text-slate-900">{{ __("Guide d'utilisation") }}</div>
-                <div class="text-xs text-slate-500">{{ __('Tout Stokito expliqué pas à pas, à garder ou à partager avec votre équipe.') }}</div>
-            </div>
-            @foreach (\App\Support\Guides::links() as $g)
-                <a href="{{ $g['href'] }}" target="_blank" rel="noopener" class="inline-flex items-center bg-white border border-zinc-200 px-3 py-1.5 text-sm font-bold hover:bg-zinc-50 rounded-lg" @if ($g['rtl']) dir="rtl" @endif>{{ $g['label'] }}</a>
-            @endforeach
-        </div>
-
         @include('dashboard._period')
 
         {{-- KPIs (2026-11-25): big filled cards like the user's reference, only Stokito colours (ink / yellow / white) --}}

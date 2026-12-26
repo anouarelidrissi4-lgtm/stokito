@@ -20,14 +20,18 @@ class GuideLinksTest extends TestCase
             ->assertDontSee('guide-stokito-en.pdf', false);
     }
 
-    public function test_a_moroccan_company_keeps_the_three_guides(): void
+    /** since 2026-12-26 the dashboard has no guide card: the menu link opens the guide of the interface language */
+    public function test_a_moroccan_company_gets_the_guide_of_its_language_in_the_menu(): void
     {
         $this->companyUser('MA');
 
         $this->get('/dashboard')->assertOk()
             ->assertSee('/docs/guide-stokito-fr.pdf', false)
-            ->assertSee('/docs/guide-stokito-ar.pdf', false)
-            ->assertSee('/docs/guide-stokito-en.pdf', false)
             ->assertDontSee('guide-stokito-fr-france.pdf', false);
+
+        foreach (['ar', 'en'] as $langue) {
+            $this->get(route('locale.switch', $langue));
+            $this->get('/dashboard')->assertOk()->assertSee('/docs/guide-stokito-'.$langue.'.pdf', false);
+        }
     }
 }
