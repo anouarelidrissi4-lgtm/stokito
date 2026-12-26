@@ -100,7 +100,7 @@
             <li>Pas de <strong>plusieurs dépôts</strong>.</li>
             <li>Pas de situations de travaux, retenue de garantie ni autoliquidation.</li>
             <li>Pas d’application sur l’App Store ou Google Play : l’application web s’installe depuis le navigateur.</li>
-            <li>Une <strong>connexion Internet</strong> est nécessaire.</li>
+            <li>Une <strong>connexion Internet</strong> est nécessaire, sauf pour la caisse, qui a un mode hors ligne.</li>
         </ul>
 
         <h2 id="essayer">Essayer</h2>

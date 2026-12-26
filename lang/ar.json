@@ -657,5 +657,9 @@
     "Bâtiment, travaux (BTP)": "البناء والأشغال (مقاولات)",
     "Installer Stokito sur le téléphone": "تثبيت Stokito على الهاتف",
     "Dans Chrome, touchez le menu ⋮ puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »). Si Stokito est déjà installé, ouvrez-le depuis son icône.": "في Chrome اضغط على القائمة ⋮ ثم «تثبيت التطبيق» (أو «إضافة إلى الشاشة الرئيسية»). إذا كان Stokito مثبتاً من قبل، افتحه من أيقونته.",
-    "Ligne :n : dépôt non ajouté (30 dépôts au maximum)": "السطر :n : لم تتم إضافة المستودع (30 مستودعاً كحد أقصى)"
+    "Ligne :n : dépôt non ajouté (30 dépôts au maximum)": "السطر :n : لم تتم إضافة المستودع (30 مستودعاً كحد أقصى)",
+    "La caisse fonctionne même sans internet.": "الصندوق يعمل حتى بدون إنترنت.",
+    "Espèces, carte ou vente à crédit : les ventes restent sur l’appareil et partent dès que la connexion revient. Ouvrez-la une première fois avec internet.": "نقدًا أو بالبطاقة أو بيع بالدَّين: تبقى المبيعات محفوظة على الجهاز وتُرسل عند عودة الاتصال. افتحوه أول مرة مع الإنترنت.",
+    "La caisse fonctionne-t-elle sans internet ?": "هل يعمل الصندوق بدون إنترنت؟",
+    "Oui. Ouvrez la caisse une première fois avec internet : le mode hors ligne continue ensuite à vendre sans connexion (espèces, carte ou vente à crédit) et envoie les ventes dès que la connexion revient. Les factures, les devis et les achats demandent une connexion.": "نعم. افتحوا الصندوق أول مرة مع الإنترنت: بعدها يستمر وضع عدم الاتصال في البيع (نقدًا أو بالبطاقة أو بالدَّين) ويرسل المبيعات عند عودة الاتصال. الفواتير وعروض الأسعار والمشتريات تحتاج إلى اتصال."
 }
