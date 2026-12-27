@@ -662,5 +662,12 @@
     "Vente en espèces, par carte ou à crédit, et devis : tout reste sur l’appareil et part dès que la connexion revient. Ouvrez-la une première fois avec internet.": "البيع نقدًا أو بالبطاقة أو بالدَّين، وعروض الأسعار: يبقى كل شيء على الجهاز ويُرسل عند عودة الاتصال. افتحوه أول مرة مع الإنترنت.",
     "La caisse fonctionne-t-elle sans internet ?": "هل يعمل الصندوق بدون إنترنت؟",
     "Oui. Ouvrez la caisse une première fois avec internet : le mode hors ligne continue ensuite sans connexion (ventes en espèces, par carte ou à crédit, et devis) et les envoie dès que la connexion revient. Les factures et les achats demandent une connexion.": "نعم. افتحوا الصندوق أول مرة مع الإنترنت: بعدها يستمر وضع عدم الاتصال (البيع نقدًا أو بالبطاقة أو بالدَّين، وعروض الأسعار) ويرسلها عند عودة الاتصال. الفواتير والمشتريات تحتاج إلى اتصال.",
-    "Caisse sans internet": "الصندوق بدون إنترنت"
+    "Caisse sans internet": "الصندوق بدون إنترنت",
+    "Faites le devis, livrez, facturez, encaissez : le stock se met à jour tout seul. Et vous relancez vos clients sur WhatsApp.": "أنشئ عرض السعر، سلّم، أصدر الفاتورة واقبض: المخزون يتحدّث وحده. وتذكّر عملاءك بالدفع عبر واتساب.",
+    "Plan gratuit · Sans carte bancaire · Rien à installer": "خطة مجانية · بدون بطاقة بنكية · بدون تثبيت",
+    "Une caisse pour le comptoir,": "صندوق للبيع في المحل،",
+    "même sans internet.": "حتى بدون إنترنت.",
+    "Scannez, encaissez, imprimez le ticket : chaque vente sort du stock. Si internet coupe, la caisse hors ligne continue et envoie les ventes dès que la connexion revient.": "امسح المنتج، اقبض، اطبع التذكرة: كل عملية بيع تُخصم من المخزون. وإذا انقطع الإنترنت، يستمر الصندوق في العمل ويرسل المبيعات عند عودة الاتصال.",
+    "Comprise dans le plan gratuit": "متضمن في الخطة المجانية",
+    "Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit chaque ligne et retrouve vos produits. Vous vérifiez, puis vous enregistrez.": "صوّر فاتورة المورّد أو اختر ملف PDF. يقرأ Stokito كل سطر ويجد منتجاتك. راجع ثم احفظ."
 }

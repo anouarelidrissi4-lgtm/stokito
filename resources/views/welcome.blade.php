@@ -91,6 +91,7 @@
         .gd-stack[data-on="2"] .gd-b2 { translate: -60px -22px; }
         @keyframes gdFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
         @media (prefers-reduced-motion: reduce) { .gd-book { animation: none; transition: none; } }
+        @media (max-width: 639px) { .hero-cta { flex-wrap: nowrap; gap: 8px; } .hero-cta a { padding-inline: 13px; font-size: 14.5px; white-space: nowrap; } }
         .hero-bar { animation: heroBar 7s linear forwards; }
         @keyframes heroBar { from { width: 0 } to { width: 100% } }
         .hero-mark { animation: heroFloat 6s ease-in-out infinite; }
@@ -212,19 +213,21 @@
 
 {{-- ============ HERO: slider (2026-11-25, after the user's reference: dark band, big title, product visual in brand rings, timed tabs) ============ --}}
 @php
+    // 2026-12-27: short texts, today's screens (France in EUR, Morocco in MAD), offline till, sign-up button on every slide
+    $heroPays = $ma ? 'ma' : 'fr';
     $heroSlides = [
         ['tab' => __('Stock et factures'), 'eyebrow' => __('Logiciel de gestion de stock en ligne'), 'title' => __('Votre stock, vos devis et vos factures.'), 'accent' => __('Au même endroit.'),
-         'text' => __('Stokito suit chaque produit du devis jusqu’à l’encaissement. Le stock se met à jour tout seul, vos factures portent vos identifiants, la TVA et le montant en lettres, et vous relancez vos clients sur WhatsApp.'),
+         'text' => __('Faites le devis, livrez, facturez, encaissez : le stock se met à jour tout seul. Et vous relancez vos clients sur WhatsApp.'), 'note' => __('Plan gratuit · Sans carte bancaire · Rien à installer'),
          'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('demo.login'), __('Tester la démo')],
-         'img' => $ma ? 'screen-dashboard' : 'screen-dashboard-fr', 'w' => 1600, 'h' => 996, 'url' => 'stokito.com/dashboard', 'badge' => [__('CA du mois'), '1 104,66 €']],
-        ['tab' => __('Caisse'), 'eyebrow' => __('Caisse'), 'title' => __('Une caisse pour le comptoir, reliée au stock.'), 'accent' => null,
-         'text' => __('Scannez, encaissez en espèces, par carte ou par chèque : le rendu de monnaie se calcule et le ticket s’imprime. Chaque vente sort du stock et compte dans votre tableau de bord.'),
-         'cta' => [route('seo.caisse'), __('Essayer la caisse')], 'cta2' => null,
-         'img' => 'screen-caisse-pos', 'w' => 1272, 'h' => 800, 'url' => 'stokito.com/caisse', 'badge' => ['Total TTC', '61,00 €']],
+         'img' => 'hero-dashboard-'.$heroPays, 'w' => 1440, 'h' => 900, 'url' => 'stokito.com/dashboard'],
+        ['tab' => __('Caisse'), 'eyebrow' => __('Caisse'), 'title' => __('Une caisse pour le comptoir,'), 'accent' => __('même sans internet.'),
+         'text' => __('Scannez, encaissez, imprimez le ticket : chaque vente sort du stock. Si internet coupe, la caisse hors ligne continue et envoie les ventes dès que la connexion revient.'), 'note' => __('Comprise dans le plan gratuit'),
+         'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('seo.caisse-hors-ligne'), __('En savoir plus')],
+         'img' => 'hero-caisse-'.$heroPays, 'w' => 1440, 'h' => 900, 'url' => 'stokito.com/caisse'],
         ['tab' => __('Scanner IA'), 'eyebrow' => __('Scanner IA'), 'title' => __('Une photo de la facture. Le bon de commande se remplit.'), 'accent' => null,
-         'text' => __('Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit le fournisseur, la date, le numéro et chaque ligne, puis retrouve vos produits. Vous vérifiez, vous enregistrez : à la réception, le stock monte tout seul.'),
-         'cta' => [route('seo.scanner-facture'), __('En savoir plus')], 'cta2' => null,
-         'img' => 'screen-scanner-facture', 'w' => 992, 'h' => 1092, 'url' => 'stokito.com/commande-fournisseurs', 'badge' => ['FA-24-11872', '✓ 4 / 4']],
+         'text' => __('Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit chaque ligne et retrouve vos produits. Vous vérifiez, puis vous enregistrez.'), 'note' => __('Inclus dans le plan Premium'),
+         'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('seo.scanner-facture'), __('En savoir plus')],
+         'img' => 'screen-scanner-facture', 'w' => 992, 'h' => 1092, 'url' => 'stokito.com/commande-fournisseurs'],
     ];
 @endphp
 <section class="hero-bg relative overflow-hidden text-white" style="background-image:none"
@@ -247,13 +250,14 @@
                             <h1><span class="block text-sm font-semibold text-[#ffcc00]">{{ $s['eyebrow'] }}</span><span class="block mt-4 hero-title text-4xl sm:text-5xl xl:text-6xl">{{ $s['title'] }} @if ($s['accent'])<span class="text-[#ffcc00]">{{ $s['accent'] }}</span>@endif</span></h1>
                         @else
                             <p class="text-sm font-semibold text-[#ffcc00]">{{ $s['eyebrow'] }}</p>
-                            <h2 class="mt-4 hero-title text-4xl sm:text-5xl xl:text-6xl">{{ $s['title'] }}</h2>
+                            <h2 class="mt-4 hero-title text-4xl sm:text-5xl xl:text-6xl">{{ $s['title'] }} @if ($s['accent'])<span class="text-[#ffcc00]">{{ $s['accent'] }}</span>@endif</h2>
                         @endif
                         <p class="mt-6 text-lg text-zinc-300 max-w-xl leading-relaxed">{{ $s['text'] }}</p>
-                        <div class="mt-8 flex flex-wrap items-center gap-3">
+                        <div class="hero-cta mt-8 flex flex-wrap items-center gap-3">
                             <a href="{{ $s['cta'][0] }}" class="inline-flex items-center gap-2 h-12 px-6 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold shadow-[0_4px_0_#c99f00] hover:translate-y-px hover:shadow-[0_3px_0_#c99f00] transition">{{ $s['cta'][1] }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
                             @if ($s['cta2'])<a href="{{ $s['cta2'][0] }}" class="inline-flex items-center h-12 px-6 rounded-lg border border-white/25 text-white font-semibold hover:bg-white/10 transition">{{ $s['cta2'][1] }}</a>@endif
                         </div>
+                        <p class="mt-5 text-sm text-zinc-400">{{ $s['note'] }}</p>
                     </div>
                     <div class="lg:col-span-6" aria-hidden="true">
                         <div class="relative mx-auto w-full max-w-[400px] lg:max-w-[580px] aspect-square">
@@ -267,7 +271,7 @@
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
                                     <span class="ms-3 text-[11px] text-zinc-500 truncate" dir="ltr">{{ $s['url'] }}</span>
                                 </div>
-                                <img src="/images/screens/{{ $s['img'] }}.webp?v=20261125m" width="{{ $s['w'] }}" height="{{ $s['h'] }}" alt="" class="block w-full aspect-[16/10] object-cover object-left-top" @if ($k > 0) loading="lazy" @endif>
+                                <img src="/images/screens/{{ $s['img'] }}.webp?v=20261227" width="{{ $s['w'] }}" height="{{ $s['h'] }}" alt="" class="block w-full aspect-[16/10] object-cover object-left-top" @if ($k > 0) loading="lazy" @endif>
                             </div>
                         </div>
                     </div>
@@ -283,9 +287,6 @@
                 </button>
             @endforeach
         </div>
-        <a href="#scanner" class="mt-8 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10">
-            {{ __('Scannez vos factures fournisseurs') }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span>
-        </a>
     </div>
     {{-- sectors marquee, inside the hero (white, see-through) --}}
     <div class="relative border-t border-white/10 py-4 overflow-hidden">
