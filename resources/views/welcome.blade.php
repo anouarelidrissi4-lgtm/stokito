@@ -68,17 +68,7 @@
 
         /* ---------- industrial / dépôt art direction (2026-11-23) ---------- */
         .ind-btn:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #111; }
-        .sp-ind .ind-h, .hero-title { font-family: 'Poppins', 'Tajawal', sans-serif; }
-        .hero-title { font-weight: 800; line-height: 1.06; letter-spacing: -0.03em; }
-        .hero-dots { background-image: radial-gradient(rgba(255,204,0,.45) 1.6px, transparent 1.7px); background-size: 22px 22px; }
-        .hero-bg { background-color: #0d0d0e; background-image:
-            radial-gradient(900px 620px at 85% 8%, rgba(255,204,0,.30), transparent 60%),
-            radial-gradient(700px 500px at 5% 105%, rgba(255,204,0,.14), transparent 60%),
-            linear-gradient(160deg, #0b0b0c 0%, #141414 45%, #1e1a0c 100%); }
-        [dir=rtl] .hero-bg { background-image:
-            radial-gradient(900px 620px at 15% 8%, rgba(255,204,0,.30), transparent 60%),
-            radial-gradient(700px 500px at 95% 105%, rgba(255,204,0,.14), transparent 60%),
-            linear-gradient(200deg, #0b0b0c 0%, #141414 45%, #1e1a0c 100%); }
+        .sp-ind .ind-h { font-family: 'Poppins', 'Tajawal', sans-serif; }
         .gd-book { transition: translate .55s cubic-bezier(.2,.8,.2,1), rotate .55s cubic-bezier(.2,.8,.2,1), box-shadow .3s; animation: gdFloat 6s ease-in-out infinite; }
         .gd-b2 { translate: -78px 10px; rotate: -12deg; animation-delay: -2s; }
         .gd-b1 { translate: -8px -8px; rotate: -3deg; animation-delay: -4s; }
@@ -91,12 +81,76 @@
         .gd-stack[data-on="2"] .gd-b2 { translate: -60px -22px; }
         @keyframes gdFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
         @media (prefers-reduced-motion: reduce) { .gd-book { animation: none; transition: none; } }
-        @media (max-width: 639px) { .hero-cta { flex-wrap: nowrap; gap: 8px; } .hero-cta a { padding-inline: 13px; font-size: 14.5px; white-space: nowrap; } }
-        .hero-bar { animation: heroBar 7s linear forwards; }
-        @keyframes heroBar { from { width: 0 } to { width: 100% } }
-        .hero-mark { animation: heroFloat 6s ease-in-out infinite; }
-        @keyframes heroFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
-        @media (prefers-reduced-motion: reduce) { .hero-mark, .hero-bar { animation: none !important; } .hero-bar { width: 100%; } }
+        /* ---------- hero 2026-12-27: yellow shop, a shelf and one sheet of paper ---------- */
+        .hd-y.hd-y { color: #111; }
+        .hd-y.hd-y nav a { color: rgba(17,17,17,.82); } .hd-y.hd-y nav a:hover { color: #000; }
+        .hd-y.hd-y .hd-b { border-color: rgba(17,17,17,.35); color: #111; } .hd-y.hd-y .hd-b:hover { background: rgba(17,17,17,.08); border-color: #111; color: #111; }
+        .hd-y.hd-y .hd-logo, .hd-y.hd-y .hd-go { background: #111; color: #ffcc00; } .hd-y.hd-y .hd-go { color: #fff; } .hd-y.hd-y .hd-go:hover { background: #000; }
+        .hy { background: #ffcc00; color: #111; position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: min(calc(100svh + 48px), 1040px); }
+        .hy-in { flex: 1; width: 100%; max-width: 80rem; margin-inline: auto; padding: 84px 24px 0; display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 48px; align-items: center; }
+        .hy h1 { font-family: 'Poppins','Tajawal',sans-serif; }
+        .hy h1 .k { display: block; font-size: 17px; font-weight: 600; }
+        .hy h1 .t { display: block; margin-top: 10px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; font-size: clamp(40px, min(4.9vw, 7.7vh), 72px); text-wrap: balance; } .hy h1 .t span { display: block; text-wrap: balance; }
+        [dir=rtl] .hy h1 .t { letter-spacing: 0; line-height: 1.18; }
+        .hy-p { margin-top: 18px; font-size: 18px; line-height: 1.55; max-width: 34em; font-weight: 500; }
+        .hy-cta { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+        .hy-cta a { display: inline-flex; align-items: center; height: 54px; padding-inline: 26px; border-radius: 10px; font-weight: 600; font-size: 17px; white-space: nowrap; transition: background .15s, color .15s; }
+        .hy-cta .a { background: #111; color: #fff; } .hy-cta .a:hover { background: #000; color: #ffcc00; }
+        .hy-cta .b { border: 2px solid #111; } .hy-cta .b:hover { background: #111; color: #ffcc00; }
+        .hy-n { margin-top: 16px; font-size: 15px; font-weight: 500; }
+        .hy-n a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+        .hy a:focus-visible, .hy button:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
+        /* the sheet */
+        .hy-st { perspective: 1500px; display: flex; justify-content: center; padding-block: 48px 18px; }
+        .hy-tilt { position: relative; width: 100%; max-width: 452px; transform-style: preserve-3d; transform: rotateX(var(--rx,5deg)) rotateY(var(--ry,-11deg)) rotateZ(1.6deg); transition: transform .35s ease-out; }
+        [dir=rtl] .hy-tilt { transform: rotateX(var(--rx,5deg)) rotateY(calc(var(--ry,-11deg) * -1)) rotateZ(-1.6deg); }
+        .hy-sheet, .hy-back { background: #fff; border-radius: 3px; }
+        .hy-sheet { position: relative; padding: 24px 26px 22px; box-shadow: 0 1px 0 #e8e4d6, 22px 30px 34px -6px rgba(96,66,0,.42), 4px 6px 8px rgba(96,66,0,.2); }
+        .hy-back { position: absolute; inset: 0; padding: 7px 26px; font: 700 14px 'Poppins','Tajawal',sans-serif; opacity: 0; transition: transform .6s cubic-bezier(.2,.9,.25,1), opacity .25s; box-shadow: 8px 12px 20px rgba(96,66,0,.28); }
+        .hy-back.on { opacity: 1; } .hy-back.b1.on { transform: translate(8px,-54px) rotate(2.6deg); } .hy-back.b2.on { transform: translate(-8px,-31px) rotate(-1.8deg); }
+        .hy-hd { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+        .hy-hd input { flex: 1; min-width: 0; width: 100%; border: 0; border-bottom: 2px dashed #c9c4b4; padding: 2px 0 5px; background: none; font: 700 17px 'Poppins','Tajawal',sans-serif; color: #111; border-radius: 0; }
+        .hy-hd input::placeholder { color: #77736a; opacity: 1; } .hy-hd input:focus { outline: 0; box-shadow: none; border-bottom: 2px solid #111; }
+        .hy-doc { text-align: end; line-height: 1.15; } .hy-doc b { display: block; font: 800 21px/1.1 'Poppins','Tajawal',sans-serif; white-space: nowrap; } .hy-doc span { font-size: 13px; color: #55524a; }
+        .hy-tb { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+        .hy-tb th { background: #ffcc00; text-align: start; font-weight: 600; padding: 6px 8px; font-size: 13px; } .hy-tb td { height: 30px; padding: 0 8px; border-bottom: 1px solid #e9e6dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hy-tb .q { width: 46px; text-align: center; } .hy-tb .m { width: 108px; text-align: end; font-variant-numeric: tabular-nums; }
+        .hy-tt { margin-top: 12px; margin-inline-start: auto; width: 236px; font-size: 14px; font-variant-numeric: tabular-nums; } .hy-tt div { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; padding: 2px 8px; }
+        [dir=rtl] .hy-tt { width: 290px; } [dir=rtl] .hy-tt .g { font-size: 17px; } .hy-tt .g { margin-top: 5px; padding: 6px 8px; font: 800 19px 'Poppins','Tajawal',sans-serif; border-top: 2px solid #111; }
+        .hy-go { margin-top: 14px; width: 100%; height: 46px; border-radius: 8px; background: #111; color: #fff; font-weight: 600; font-size: 16px; transition: opacity .2s, background .15s; } .hy-go:hover { background: #000; color: #ffcc00; } .hy-go:disabled { background: #eeebe1; color: #6b675d; }
+        .hy-stamp { position: absolute; inset-inline-start: 30px; bottom: 92px; padding: 3px 16px; border: 4px solid #111; border-radius: 8px; font: 800 30px/1.25 'Poppins','Tajawal',sans-serif; transform: rotate(-11deg); opacity: 0; pointer-events: none; } .hy-stamp.on { opacity: .9; }
+        /* the shelf */
+        .hy-shelf { position: relative; margin-top: 6px; }
+        .hy-shelf::before { content: ''; position: absolute; inset-inline: 0; top: calc(var(--p) * .62); height: calc(var(--p) * .4); background: #f0bb00; }
+        .hy-rail { position: absolute; inset-inline: 0; top: var(--p); bottom: 0; background: #111; }
+        .hy-row { --g: 0px; position: relative; display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); max-width: 84rem; margin-inline: auto; padding-inline: 16px; }
+        .hy { --p: clamp(150px, min(16.5vw, 22.4vh), 236px); }
+        .hy-it { display: block; text-align: center; padding: 0; background: none; cursor: pointer; color: #111; min-width: 0; }
+        .hy-it img { display: block; width: calc(var(--p) * 1.08); height: calc(var(--p) * 1.08); max-width: none; margin: 0 auto calc(var(--p) * -.08); position: relative; left: 50%; transform: translateX(-50%); transform-origin: 50% 90%; transition: scale .22s cubic-bezier(.2,1.6,.4,1); user-select: none; margin-inline: 0; }
+        [dir=rtl] .hy-it img { left: auto; right: 50%; transform: translateX(50%); }
+        .hy-it:hover img, .hy-it:focus-visible img { scale: 1.07; }
+        .hy-it:focus-visible { outline: 0 !important; } .hy-it:focus-visible .hy-tag { outline: 3px solid #ffcc00; outline-offset: 2px; }
+        .hy-tag { position: relative; display: inline-block; width: calc(100% - 18px); max-width: 186px; margin: 13px 0 14px; padding: 7px 10px 8px; background: #fff; border-radius: 3px; text-align: start; line-height: 1.25; transition: background .5s; }
+        .hy-tag.hit { background: #ffcc00; transition: none; }
+        .hy-tag i { display: block; font-style: normal; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hy-tag span { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; white-space: nowrap; } .hy-tag b { font: 800 17px 'Poppins','Tajawal',sans-serif; } .hy-tag em { font-style: normal; font-variant-numeric: tabular-nums; }
+        .hy-fly { position: fixed; z-index: 60; pointer-events: none; margin: 0; }
+        .hy-mq { background: #111; color: #a8a498; border-top: 1px solid #2c2b28; padding-block: 13px; overflow: hidden; }
+        @media (min-width: 1024px) and (max-height: 760px) { .hy-sheet { padding-block: 18px 16px; } .hy-tb td { height: 26px; } .hy-tb { margin-top: 10px; } .hy-in { padding-top: 78px; } }
+        @media (max-width: 1023px) {
+            .hy { --p: 158px; min-height: 0; }
+            .hy-in { grid-template-columns: minmax(0,1fr); gap: 34px; padding: 88px 18px 0; }
+            .hy h1 .k { font-size: 15px; } .hy h1 .t { font-size: clamp(33px, 10.5vw, 64px); }
+            .hy-p { margin-top: 16px; font-size: 17px; }
+            .hy-cta { flex-wrap: nowrap; gap: 9px; margin-top: 22px; } .hy-cta a { height: 52px; padding-inline: 15px; font-size: 15px; }
+            .hy-tilt { --rx: 3deg; --ry: -5deg; max-width: 440px; } .hy-sheet { padding: 18px 18px 16px; } .hy-st { padding-block: 58px 18px; }
+            .hy-hd input { font-size: 16px; } .hy-doc b { font-size: 18px; } .hy-tb td { height: 27px; } .hy-tb .m { width: 96px; }
+            .hy-back.b1.on { transform: translate(3px,-56px) rotate(1.6deg); } .hy-back.b2.on { transform: translate(-2px,-31px) rotate(-1.2deg); }
+            .hy-scroll { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; } .hy-scroll::-webkit-scrollbar { display: none; }
+            .hy-row { width: 1080px; max-width: none; padding-inline: 8px; } .hy-it { scroll-snap-align: center; }
+            .hy-tag span { display: block; } .hy-tag b { display: block; } .hy-tt { width: 226px; } .hy-tt .g { font-size: 17px; } [dir=rtl] .hy-tt { width: 280px; } .hy-stamp { inset-inline-start: 14px; bottom: 96px; padding: 1px 9px; border-width: 3px; font-size: 21px; } [dir=rtl] .hy-stamp { bottom: 188px; } .hy-tb .q { width: 38px; }
+        }
+        @media (prefers-reduced-motion: reduce) { .hy *, .hy-tilt { transition: none !important; } }
         /* ---------- small card loops (8s) ---------- */
         .lp-loop * { animation-duration: 8s; animation-iteration-count: infinite; }
         .c-line { opacity: 0; animation-name: cLine; }
@@ -152,12 +206,12 @@
 <body class="antialiased sp-ind text-zinc-900" x-data="{ menu: false }">
 
 {{-- ============ HEADER (solid, no glass) ============ --}}
-<header class="fixed top-0 inset-x-0 z-40 text-white border-b transition-colors duration-300" x-data="{ sc: false }" x-init="sc = window.scrollY > 40" @scroll.window="sc = window.scrollY > 40" :class="(sc || menu) ? 'bg-[#0d0d0e]/90 backdrop-blur border-white/10' : 'bg-transparent border-transparent'">
+<header class="fixed top-0 inset-x-0 z-40 hd-y text-white border-b border-transparent transition-colors duration-300" x-data="{ sc: false }" x-init="sc = window.scrollY > 40" @scroll.window="sc = window.scrollY > 40" :class="{ 'hd-y border-transparent': !(sc || menu), 'bg-[#0d0d0e]/90 backdrop-blur border-white/10': sc || menu }">
     <div class="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center gap-3 shrink-0">
-            <span class="grid place-items-center w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span>
+            <span class="grid place-items-center hd-logo w-9 h-9 rounded-lg bg-[#ffcc00] text-zinc-900"><x-sp-icon name="cube" class="w-5 h-5" /></span>
             <span class="text-base font-medium">Stokito</span>
-            <span class="hidden 2xl:inline ind-mono text-[11px] text-white/50 border border-white/20 px-1.5 py-0.5 rounded-lg">v2026</span>
+            <span class="hidden 2xl:inline hd-b ind-mono text-[11px] text-white/50 border border-white/20 px-1.5 py-0.5 rounded-lg">v2026</span>
         </a>
         <nav class="hidden xl:flex items-center gap-6 whitespace-nowrap text-sm font-medium text-white/75">
             <a href="#parcours" class="hidden 2xl:inline hover:text-white">{{ __('Comment ça marche') }}</a>
@@ -173,7 +227,7 @@
         </nav>
         <div class="flex items-center gap-2">
             <div x-data="{ open: false }" class="relative">
-                <button @click="open = !open" type="button" class="h-9 px-2.5 border border-white/20 text-xs font-medium text-white/80 hover:bg-white/10 rounded-lg">{{ strtoupper($locale) }}</button>
+                <button @click="open = !open" type="button" class="hd-b h-9 px-2.5 border border-white/20 text-xs font-medium text-white/80 hover:bg-white/10 rounded-lg">{{ strtoupper($locale) }}</button>
                 <div x-show="open" @click.outside="open = false" x-cloak class="absolute {{ $rtl ? 'left-0' : 'right-0' }} mt-2 w-36 bg-white text-zinc-900 border border-zinc-200 text-sm rounded-lg">
                     <a href="{{ route('locale.switch', 'fr') }}" class="block px-3 py-2 hover:bg-zinc-100">Français</a>
                     @if ($ma)
@@ -182,10 +236,10 @@
                     @endif
                 </div>
             </div>
-            @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="hidden sm:flex h-9 px-3 items-center gap-1.5 border border-white/20 text-sm font-semibold hover:border-[#25d366] hover:text-[#25d366] rounded-lg">{!! $waIcon !!} <span class="hidden 2xl:inline">WhatsApp</span></a>@endif
-            @guest<a href="{{ route('login') }}" class="flex h-9 px-2.5 sm:px-3 items-center whitespace-nowrap border border-white/20 text-sm font-medium hover:bg-white/10 rounded-lg">{{ __('Se connecter') }}</a>@endguest
-            <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="{{ auth()->check() ? 'flex' : 'hidden sm:flex' }} h-9 px-3 sm:px-4 items-center whitespace-nowrap bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633] rounded-lg">@auth<span class="sm:hidden">{{ __('Mon espace') }}</span><span class="hidden sm:inline">{{ __('Tableau de bord') }}</span>@else{{ __('Créer un compte gratuit') }}@endauth</a>
-            <button type="button" @click="menu = !menu" class="xl:hidden p-2 border border-white/20 rounded-lg" aria-label="Menu">
+            @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" class="hd-b hidden sm:flex h-9 px-3 items-center gap-1.5 border border-white/20 text-sm font-semibold hover:border-[#25d366] hover:text-[#25d366] rounded-lg">{!! $waIcon !!} <span class="hidden 2xl:inline">WhatsApp</span></a>@endif
+            @guest<a href="{{ route('login') }}" class="hd-b flex h-9 px-2.5 sm:px-3 items-center whitespace-nowrap border border-white/20 text-sm font-medium hover:bg-white/10 rounded-lg">{{ __('Se connecter') }}</a>@endguest
+            <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="{{ auth()->check() ? 'flex' : 'hidden sm:flex' }} hd-go h-9 px-3 sm:px-4 items-center whitespace-nowrap bg-[#ffcc00] text-zinc-900 text-sm font-semibold hover:bg-[#ffd633] rounded-lg">@auth<span class="sm:hidden">{{ __('Mon espace') }}</span><span class="hidden sm:inline">{{ __('Tableau de bord') }}</span>@else{{ __('Créer un compte gratuit') }}@endauth</a>
+            <button type="button" @click="menu = !menu" class="hd-b xl:hidden p-2 border border-white/20 rounded-lg" aria-label="Menu">
                 <x-sp-icon name="menu" class="w-6 h-6" x-show="!menu" /><x-sp-icon name="x" class="w-6 h-6" x-show="menu" x-cloak />
             </button>
         </div>
@@ -211,96 +265,170 @@
 
 @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" aria-label="WhatsApp" class="fixed bottom-5 {{ $rtl ? 'left-5' : 'right-5' }} z-40 h-14 w-14 grid place-items-center bg-[#25d366] text-white border border-zinc-200 shadow-md shadow-zinc-900/5 rounded-lg"><span class="[&>svg]:h-7 [&>svg]:w-7">{!! $waIcon !!}</span></a>@endif
 
-{{-- ============ HERO: slider (2026-11-25, after the user's reference: dark band, big title, product visual in brand rings, timed tabs) ============ --}}
+{{-- ============ HERO (2026-12-27): a shop shelf in 3D and one sheet of paper. Tap a product, it goes on the quote; the quote becomes delivery note, invoice, paid. ============ --}}
 @php
-    // 2026-12-27: short texts, today's screens (France in EUR, Morocco in MAD), offline till, sign-up button on every slide
-    $heroPays = $ma ? 'ma' : 'fr';
-    $heroSlides = [
-        ['tab' => __('Stock et factures'), 'eyebrow' => __('Logiciel de gestion de stock en ligne'), 'title' => __('Votre stock, vos devis et vos factures.'), 'accent' => __('Au même endroit.'),
-         'text' => __('Faites le devis, livrez, facturez, encaissez : le stock se met à jour tout seul. Et vous relancez vos clients sur WhatsApp.'), 'note' => __('Plan gratuit · Sans carte bancaire · Rien à installer'),
-         'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('demo.login'), __('Tester la démo')],
-         'img' => 'hero-dashboard-'.$heroPays, 'w' => 1440, 'h' => 900, 'url' => 'stokito.com/dashboard'],
-        ['tab' => __('Caisse'), 'eyebrow' => __('Caisse'), 'title' => __('Une caisse pour le comptoir,'), 'accent' => __('même sans internet.'),
-         'text' => __('Scannez, encaissez, imprimez le ticket : chaque vente sort du stock. Si internet coupe, la caisse hors ligne continue et envoie les ventes dès que la connexion revient.'), 'note' => __('Comprise dans le plan gratuit'),
-         'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('seo.caisse-hors-ligne'), __('En savoir plus')],
-         'img' => 'hero-caisse-'.$heroPays, 'w' => 1440, 'h' => 900, 'url' => 'stokito.com/caisse'],
-        ['tab' => __('Scanner IA'), 'eyebrow' => __('Scanner IA'), 'title' => __('Une photo de la facture. Le bon de commande se remplit.'), 'accent' => null,
-         'text' => __('Prenez en photo la facture de votre fournisseur, ou choisissez le PDF. Stokito lit chaque ligne et retrouve vos produits. Vous vérifiez, puis vous enregistrez.'), 'note' => __('Inclus dans le plan Premium'),
-         'cta' => [route('register'), __('Créer un compte gratuit')], 'cta2' => [route('seo.scanner-facture'), __('En savoir plus')],
-         'img' => 'screen-scanner-facture', 'w' => 992, 'h' => 1092, 'url' => 'stokito.com/commande-fournisseurs'],
+    $hyCur = $ma ? 'DH' : '€';
+    $hyFmt = fn ($n) => number_format($n, 2, ',', ' ').' '.$hyCur;
+    // image, name, price EUR, price MAD, stock, quantity in the example
+    $hyItems = [
+        ['peinture', __('Peinture blanche 4 L'), 32.5, 185, 18, 2],
+        ['vis', __('Vis 5,5 × 50, boîte de 100'), 9.8, 65, 42, 0],
+        ['disque', __('Disque à tronçonner 115'), 1.4, 9, 120, 10],
+        ['vanne', __('Vanne laiton 1/2"'), 8.6, 55, 25, 0],
+        ['diluant', __('Diluant synthétique 1 L'), 6.9, 35, 30, 0],
+        ['cable', __('Câble 3G 2,5 mm², 100 m'), 94, 690, 9, 1],
     ];
+    $hySteps = [
+        ['t' => __('Devis'), 'n' => 'DEV-00012', 'b' => __('Livrer')],
+        ['t' => __('Bon de livraison'), 'n' => 'BL-00012', 'b' => __('Facturer')],
+        ['t' => __('Facture'), 'n' => 'FAC-00012', 'b' => __('Encaisser')],
+        ['t' => __('Facture'), 'n' => 'FAC-00012', 'b' => __('Nouveau devis')],
+    ];
+    $hyLines = array_values(array_filter($hyItems, fn ($i) => $i[5] > 0));
+    $hyHt = array_sum(array_map(fn ($i) => $i[5] * $i[$ma ? 3 : 2], $hyLines));
 @endphp
-<section class="hero-bg relative overflow-hidden text-white" style="background-image:none"
-    x-data="{ i: 0, n: {{ count($heroSlides) }}, t: null,
-        start() { clearInterval(this.t); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.t = setInterval(() => this.i = (this.i + 1) % this.n, 7000) },
-        go(k) { this.i = k; this.start() } }"
-    x-init="start()" @mouseenter="clearInterval(t)" @mouseleave="start()">
-    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-        
-    </div>
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 pb-10">
-        <div class="grid">
-            @foreach ($heroSlides as $k => $s)
-                <div class="[grid-area:1/1] grid lg:grid-cols-12 gap-10 lg:gap-12 items-center transition-all duration-700"
-                    :class="i === {{ $k }} ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible translate-y-3'"
-                    @if ($k > 0) x-cloak @endif>
-                    <div class="lg:col-span-6">
-                        @if ($k === 0)
-                            {{-- SEO 2026-11-27: l'eyebrow « Logiciel de gestion de stock en ligne » fait partie du H1 (même rendu) --}}
-                            <h1><span class="block text-sm font-semibold text-[#ffcc00]">{{ $s['eyebrow'] }}</span><span class="block mt-4 hero-title text-4xl sm:text-5xl xl:text-6xl">{{ $s['title'] }} @if ($s['accent'])<span class="text-[#ffcc00]">{{ $s['accent'] }}</span>@endif</span></h1>
-                        @else
-                            <p class="text-sm font-semibold text-[#ffcc00]">{{ $s['eyebrow'] }}</p>
-                            <h2 class="mt-4 hero-title text-4xl sm:text-5xl xl:text-6xl">{{ $s['title'] }} @if ($s['accent'])<span class="text-[#ffcc00]">{{ $s['accent'] }}</span>@endif</h2>
-                        @endif
-                        <p class="mt-6 text-lg text-zinc-300 max-w-xl leading-relaxed">{{ $s['text'] }}</p>
-                        <div class="hero-cta mt-8 flex flex-wrap items-center gap-3">
-                            <a href="{{ $s['cta'][0] }}" class="inline-flex items-center gap-2 h-12 px-6 rounded-lg bg-[#ffcc00] text-zinc-900 font-semibold shadow-[0_4px_0_#c99f00] hover:translate-y-px hover:shadow-[0_3px_0_#c99f00] transition">{{ $s['cta'][1] }} <span aria-hidden="true">{{ $rtl ? '←' : '→' }}</span></a>
-                            @if ($s['cta2'])<a href="{{ $s['cta2'][0] }}" class="inline-flex items-center h-12 px-6 rounded-lg border border-white/25 text-white font-semibold hover:bg-white/10 transition">{{ $s['cta2'][1] }}</a>@endif
-                        </div>
-                        <p class="mt-5 text-sm text-zinc-400">{{ $s['note'] }}</p>
+<section class="hy" id="hy">
+    <div class="hy-in">
+        <div>
+            {{-- SEO 2026-11-27: « Logiciel de gestion de stock en ligne » fait partie du H1 --}}
+            <h1><span class="k">{{ __('Logiciel de gestion de stock en ligne') }}</span> <span class="t"><span>{{ __('Votre stock, vos devis et vos factures.') }}</span> <span>{{ __('Au même endroit.') }}</span></span></h1>
+            <p class="hy-p">{{ __('Faites le devis, livrez, facturez, encaissez : le stock se met à jour tout seul. Et vous relancez vos clients sur WhatsApp.') }}</p>
+            <div class="hy-cta">
+                <a class="a" href="{{ route('register') }}">{{ __('Créer un compte gratuit') }}</a>
+                <a class="b" href="{{ route('demo.login') }}">{{ __('Tester la démo') }}</a>
+            </div>
+            <p class="hy-n">{{ __('Plan gratuit, sans carte bancaire.') }} <a href="{{ route('seo.caisse-hors-ligne') }}">{{ __('La caisse marche même sans internet') }}</a></p>
+        </div>
+        <div class="hy-st" role="group" aria-label="{{ __('Exemple : un devis qui devient une facture') }}">
+            <div class="hy-tilt">
+                <div class="hy-back b1" aria-hidden="true">{{ __('Devis') }}</div>
+                <div class="hy-back b2" aria-hidden="true">{{ __('Bon de livraison') }}</div>
+                <div class="hy-sheet">
+                    <div class="hy-hd">
+                        <input type="text" maxlength="26" autocomplete="off" spellcheck="false" placeholder="{{ __('Nom de votre magasin') }}" aria-label="{{ __('Nom de votre magasin') }}">
+                        <p class="hy-doc"><b data-t>{{ __('Devis') }}</b><span data-n dir="ltr">DEV-00012</span></p>
                     </div>
-                    <div class="lg:col-span-6" aria-hidden="true">
-                        <div class="relative mx-auto w-full max-w-[400px] lg:max-w-[580px] aspect-square">
-                            <svg class="hero-mark absolute inset-0 w-full h-full" viewBox="0 0 24 24" fill="none" stroke-linejoin="round" stroke-linecap="round">
-                                <path d="M12 1.2 2.4 6.3v11.4l9.6 5.1 9.6-5.1V6.3z" fill="#1c1c20"/>
-                                <path d="M12 1.2 2.4 6.3v11.4l9.6 5.1 9.6-5.1V6.3z" stroke="#ffcc00" stroke-width="1.1"/>
-                                <path d="M2.4 6.3 12 11.4l9.6-5.1M12 11.4v11.4" stroke="#ffcc00" stroke-opacity=".45" stroke-width=".55"/>
-                            </svg>
-                            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full lg:w-[96%] rounded-xl bg-white shadow-2xl shadow-black/50 ring-1 ring-white/10 overflow-hidden">
-                                <div class="h-7 flex items-center gap-1.5 px-3 bg-zinc-100 border-b border-zinc-200">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
-                                    <span class="ms-3 text-[11px] text-zinc-500 truncate" dir="ltr">{{ $s['url'] }}</span>
-                                </div>
-                                <img src="/images/screens/{{ $s['img'] }}.webp?v=20261227" width="{{ $s['w'] }}" height="{{ $s['h'] }}" alt="" class="block w-full aspect-[16/10] object-cover object-left-top" @if ($k > 0) loading="lazy" @endif>
-                            </div>
-                        </div>
+                    <table class="hy-tb">
+                        <thead><tr><th>{{ __('Produit') }}</th><th class="q">{{ __('Qté') }}</th><th class="m">{{ __('Total') }}</th></tr></thead>
+                        <tbody>
+                            @for ($r = 0; $r < 6; $r++)
+                                <tr @if ($r === 5) hidden @endif>@if (isset($hyLines[$r]))<td>{{ $hyLines[$r][1] }}</td><td class="q">{{ $hyLines[$r][5] }}</td><td class="m">{{ $hyFmt($hyLines[$r][5] * $hyLines[$r][$ma ? 3 : 2]) }}</td>@else<td></td><td class="q"></td><td class="m"></td>@endif</tr>
+                            @endfor
+                        </tbody>
+                    </table>
+                    <div class="hy-tt">
+                        <div><span>{{ __('Total HT') }}</span><span data-ht>{{ $hyFmt($hyHt) }}</span></div>
+                        <div><span>{{ __('TVA') }} 20 %</span><span data-tva>{{ $hyFmt($hyHt * .2) }}</span></div>
+                        <div class="g"><span>{{ __('Total TTC') }}</span><span data-ttc>{{ $hyFmt($hyHt * 1.2) }}</span></div>
                     </div>
+                    <span class="hy-stamp" aria-hidden="true">{{ __('Payé') }}</span>
+                    <button type="button" class="hy-go">{{ __('Livrer') }}</button>
                 </div>
-            @endforeach
-        </div>
-        {{-- timed tabs --}}
-        <div class="mt-10 grid grid-cols-3 gap-3 max-w-lg" role="tablist">
-            @foreach ($heroSlides as $k => $s)
-                <button type="button" role="tab" @click="go({{ $k }})" :aria-selected="i === {{ $k }}" class="text-start group">
-                    <span class="block h-1 rounded-full bg-white/15 overflow-hidden"><span class="block h-full bg-[#ffcc00] w-0" :class="i === {{ $k }} ? 'hero-bar' : (i > {{ $k }} ? 'w-full' : 'w-0')"></span></span>
-                    <span class="mt-2 block text-sm font-medium transition-colors" :class="i === {{ $k }} ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-200'">{{ $s['tab'] }}</span>
-                </button>
-            @endforeach
+            </div>
         </div>
     </div>
-    {{-- sectors marquee, inside the hero (white, see-through) --}}
-    <div class="relative border-t border-white/10 py-4 overflow-hidden">
+    <div class="hy-scroll">
+        <div class="hy-shelf">
+            <div class="hy-rail"></div>
+            <div class="hy-row">
+                @foreach ($hyItems as $it)
+                    <button type="button" class="hy-it" data-name="{{ $it[1] }}" data-price="{{ $it[$ma ? 3 : 2] }}" data-stock="{{ $it[4] }}" aria-label="{{ __('Ajouter au devis') }} : {{ $it[1] }}">
+                        <img src="/images/hero/{{ $it[0] }}.webp" width="560" height="560" alt="" draggable="false"@if ($it[0] === 'vis') style="top:-10px"@endif>
+                        <span class="hy-tag"><i>{{ $it[1] }}</i><span><b>{{ $hyFmt($it[$ma ? 3 : 2]) }}</b><em>{{ __('Stock') }} <span data-s style="display:inline">{{ $it[4] }}</span></em></span></span>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    <div class="hy-mq">
         <div class="flex w-max lp-marquee">
             @foreach ([1, 2] as $copy)
-                <div class="flex items-center gap-8 px-4">
-                    @foreach ($sectors as $sec)
-                        <span class="flex items-center gap-8 whitespace-nowrap text-base font-medium text-white/50">{{ __($sec) }}<span class="text-white/25">·</span></span>
-                    @endforeach
+                <div class="flex items-center gap-8 px-4" @if ($copy === 2) aria-hidden="true" @endif>
+                    @foreach ($sectors as $sec)<span class="whitespace-nowrap text-base font-medium">{{ __($sec) }}</span>@endforeach
                 </div>
             @endforeach
         </div>
     </div>
 </section>
+<script>
+(function () {
+    var R = document.getElementById('hy'), q = function (s) { return R.querySelector(s); }, qa = function (s) { return [].slice.call(R.querySelectorAll(s)); };
+    var cur = @json($hyCur), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var T = {!! json_encode($hySteps, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}, hint = @json(__('Touchez un produit du rayon'));
+    var its = qa('.hy-it'), rows = qa('.hy-tb tbody tr'), go = q('.hy-go'), sheet = q('.hy-sheet'), tilt = q('.hy-tilt'), stamp = q('.hy-stamp'), backs = qa('.hy-back');
+    var lines = [], stage = 0, auto = !calm, shown = 0, raf = 0;
+    function money(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur; }
+    function totals(v) { q('[data-ht]').textContent = money(v); q('[data-tva]').textContent = money(v * .2); q('[data-ttc]').textContent = money(v * 1.2); }
+    function draw() {
+        rows[5].hidden = lines.length < 6;
+        rows.forEach(function (tr, i) {
+            var l = lines[i], c = tr.children;
+            c[0].textContent = l ? l.name : ''; c[1].textContent = l ? l.q : ''; c[2].textContent = l ? money(l.q * l.p) : '';
+        });
+        var to = lines.reduce(function (a, l) { return a + l.q * l.p; }, 0), from = shown, t0 = performance.now();
+        shown = to; cancelAnimationFrame(raf);
+        if (calm || from === to) { totals(to); }
+        else { (function step(t) { var k = Math.min(1, Math.max(0, (t - t0) / 380)); totals(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) { raf = requestAnimationFrame(step); } })(t0); }
+        q('[data-t]').textContent = T[stage].t; q('[data-n]').textContent = T[stage].n;
+        go.disabled = !lines.length; go.textContent = lines.length ? T[stage].b : hint;
+        backs[0].classList.toggle('on', stage > 0); backs[1].classList.toggle('on', stage > 1); stamp.classList.toggle('on', stage === 3);
+    }
+    function reset() { lines = []; stage = 0; draw(); }
+    function put(it, n) {
+        var l = lines.filter(function (x) { return x.it === it; })[0];
+        if (l) { l.q += n; } else { l = { it: it, name: it.dataset.name, p: +it.dataset.price, q: n }; lines.push(l); }
+        draw();
+        if (!calm) { rows[lines.indexOf(l)].animate([{ background: '#ffcc00' }, { background: '#fff' }], { duration: 700, easing: 'ease-out' }); }
+    }
+    function add(it, n) {
+        if (stage > 0) { reset(); }
+        if (calm) { put(it, n); return; }
+        var im = it.querySelector('img'), a = im.getBoundingClientRect(), i = lines.length;
+        lines.forEach(function (l, k) { if (l.it === it) { i = k; } });
+        var b = rows[Math.min(i, 4)].getBoundingClientRect(), f = im.cloneNode();
+        f.className = 'hy-fly'; f.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+        document.body.appendChild(f);
+        var dx = b.left + b.width * .3 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+        im.animate([{ opacity: 0, scale: .7 }, { opacity: 0, scale: .7, offset: .45 }, { opacity: 1, scale: 1 }], { duration: 720, easing: 'cubic-bezier(.2,1.3,.4,1)' });
+        f.animate([
+            { transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)' },
+            { transform: 'translate(' + dx * .5 + 'px,' + (Math.min(dy, 0) - 70) + 'px) rotate(-14deg) scale(.86)', offset: .55, easing: 'cubic-bezier(.6,0,.9,.6)' },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(8deg) scale(.14)' }
+        ], { duration: 680 }).onfinish = function () { f.remove(); if (stage === 0) { put(it, n); } };
+    }
+    function next() {
+        if (stage === 3) { reset(); return; }
+        stage++; draw();
+        if (stage === 1) {
+            lines.forEach(function (l, i) {
+                setTimeout(function () {
+                    var s = l.it.querySelector('[data-s]'), v = +l.it.dataset.stock - l.q, tag = l.it.querySelector('.hy-tag');
+                    if (v < 1) { v = 24; }
+                    l.it.dataset.stock = v; s.textContent = v; tag.classList.add('hit'); setTimeout(function () { tag.classList.remove('hit'); }, 900);
+                }, calm ? 0 : 250 + i * 220);
+            });
+        }
+        if (calm) { return; }
+        if (stage < 3) { sheet.animate([{ transform: 'translateY(46px) rotate(3deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
+        else { stamp.animate([{ transform: 'rotate(-20deg) scale(2.4)', opacity: 0 }, { transform: 'rotate(-11deg) scale(.94)', opacity: 1, offset: .7 }, { transform: 'rotate(-11deg) scale(1)', opacity: .9 }], { duration: 300, easing: 'ease-in' }); }
+    }
+    its.forEach(function (it) { it.addEventListener('click', function () { auto = false; add(it, 1); }); });
+    go.addEventListener('click', function () { auto = false; next(); });
+    R.addEventListener('pointerdown', function (e) { if (e.target.closest('.hy-st, .hy-shelf')) { auto = false; } });
+    its.forEach(function (it) { it.addEventListener('focus', function () { auto = false; }); });
+    if (matchMedia('(hover: hover) and (min-width: 1024px)').matches) {
+        if (!calm) { R.addEventListener('pointermove', function (e) {
+            tilt.style.setProperty('--ry', (-11 + (e.clientX / innerWidth - .5) * 12).toFixed(2) + 'deg'); tilt.style.setProperty('--rx', (5 - (e.clientY / innerHeight - .5) * 8).toFixed(2) + 'deg');
+        }); }
+    }
+    if (calm) { lines = [[0, 2], [2, 10], [5, 1]].map(function (x) { var it = its[x[0]]; return { it: it, name: it.dataset.name, p: +it.dataset.price, q: x[1] }; }); draw(); return; }
+    reset();
+    // one short example, once, when the sheet is on screen; it stops at the first touch
+    var plan = [[500, function () { add(its[0], 2); }], [900, function () { add(its[2], 10); }], [900, function () { add(its[innerWidth < 1024 ? 1 : 5], 1); }], [1700, next], [2000, next], [1500, next]];
+    function play(i) { if (i < plan.length) { setTimeout(function () { if (auto) { plan[i][1](); play(i + 1); } }, plan[i][0]); } }
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); if (auto) { play(0); } } }, { threshold: .75 }).observe(sheet);
+})();
+</script>
 
 {{-- ============ HOW IT WORKS: 4 stations ============ --}}
 {{-- Video "Tout Stokito en 6 minutes" (YouTube, 2026-12-09): thumbnail first, the player loads only on click --}}
