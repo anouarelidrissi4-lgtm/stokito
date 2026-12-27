@@ -101,6 +101,10 @@ class DocumentPdf
 
     public static function facture(Facture $facture): \Barryvdh\DomPDF\PDF
     {
+        if (FactureEntete::enabled()) {
+            return FactureEntete::pdf([$facture]);
+        }
+
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', ['societe' => \App\Models\Societe::current()] + self::factureData($facture));
     }
 
@@ -149,6 +153,9 @@ class DocumentPdf
     public static function many(string $type, $docs): \Barryvdh\DomPDF\PDF
     {
         $societe = \App\Models\Societe::current();
+        if ($type === 'facture' && FactureEntete::enabled($societe)) {
+            return FactureEntete::pdf($docs, $societe);
+        }
         $data = collect($docs)->map(fn ($d) => match ($type) {
             'devis' => self::devisData($d), 'facture' => self::factureData($d), default => self::bonLivraisonData($d),
         })->all();
