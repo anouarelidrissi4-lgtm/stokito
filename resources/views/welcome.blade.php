@@ -30,7 +30,7 @@
     $screens = [
         ['dashboard', 'Tableau de bord'], ['devis_form', 'Devis'], ['factures', 'Factures'], ['inventaire', 'Inventaire'], ['products', 'Produits'],
     ];
-    $sectors = ['Quincailleries', 'Négoce de matériaux', 'Grossistes', 'Distributeurs', 'Pièces auto', 'Sanitaire et plomberie', 'Électricité', 'Fournitures de bureau', 'Peinture et droguerie', 'Matériel agricole'];
+    $sectors = ['Quincailleries', 'Parapharmacies', 'Entreprises de BTP', 'Pièces auto', 'Négoce de matériaux', 'Alimentation générale', 'Grossistes', 'Distributeurs', 'Sanitaire et plomberie', 'Électricité', 'Cafés et restaurants', 'Peinture et droguerie', 'Fournitures de bureau', 'Matériel agricole'];
     $waIcon = '<svg viewBox="0 0 24 24" class="h-4 w-4 fill-current" aria-hidden="true"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.2 4.78 1.2h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm5.8 14.01c-.24.68-1.4 1.3-1.93 1.38-.49.08-1.12.11-1.81-.11-.42-.13-.95-.31-1.64-.6-2.89-1.25-4.78-4.15-4.92-4.34-.14-.19-1.18-1.57-1.18-3 0-1.42.75-2.12 1.01-2.41.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.58.81 2.01.88 2.16.07.15.12.32.02.51-.09.19-.14.31-.28.48-.14.17-.29.37-.41.5-.14.14-.28.3-.12.58.16.28.72 1.19 1.55 1.93 1.07.95 1.96 1.25 2.24 1.39.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.27.37-.22.62-.13.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.12.07.68-.17 1.36z"/></svg>';
 @endphp
 <!DOCTYPE html>
@@ -87,7 +87,7 @@
         .hd-y.hd-y .hd-b { border-color: rgba(17,17,17,.35); color: #111; } .hd-y.hd-y .hd-b:hover { background: rgba(17,17,17,.08); border-color: #111; color: #111; }
         .hd-y.hd-y .hd-logo, .hd-y.hd-y .hd-go { background: #111; color: #ffcc00; } .hd-y.hd-y .hd-go { color: #fff; } .hd-y.hd-y .hd-go:hover { background: #000; }
         .hy { background: #ffcc00; color: #111; position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: min(calc(100svh + 48px), 1040px); }
-        .hy-in { flex: 1; width: 100%; max-width: 80rem; margin-inline: auto; padding: 84px 24px 0; display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 48px; align-items: center; }
+        .hy-in { flex: 1; width: 100%; max-width: 80rem; margin-inline: auto; padding: 80px 24px 0; display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: 48px; align-items: center; }
         .hy h1 { font-family: 'Poppins','Tajawal',sans-serif; }
         .hy h1 .k { display: block; font-size: 17px; font-weight: 600; }
         .hy h1 .t { display: block; margin-top: 10px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; font-size: clamp(40px, min(4.9vw, 7.7vh), 72px); text-wrap: balance; } .hy h1 .t span { display: block; text-wrap: balance; }
@@ -101,7 +101,7 @@
         .hy-n a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
         .hy a:focus-visible, .hy button:focus-visible { outline: 3px solid #111; outline-offset: 3px; }
         /* the sheet */
-        .hy-st { perspective: 1500px; display: flex; justify-content: center; padding-block: 48px 18px; }
+        .hy-st { perspective: 1500px; display: flex; justify-content: center; padding-block: 44px 8px; }
         .hy-tilt { position: relative; width: 100%; max-width: 452px; transform-style: preserve-3d; transform: rotateX(var(--rx,5deg)) rotateY(var(--ry,-11deg)) rotateZ(1.6deg); transition: transform .35s ease-out; }
         [dir=rtl] .hy-tilt { transform: rotateX(var(--rx,5deg)) rotateY(calc(var(--ry,-11deg) * -1)) rotateZ(-1.6deg); }
         .hy-sheet, .hy-back { background: #fff; border-radius: 3px; }
@@ -116,27 +116,31 @@
         .hy-tb th { background: #ffcc00; text-align: start; font-weight: 600; padding: 6px 8px; font-size: 13px; } .hy-tb td { height: 30px; padding: 0 8px; border-bottom: 1px solid #e9e6dc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .hy-tb .q { width: 46px; text-align: center; } .hy-tb .m { width: 108px; text-align: end; font-variant-numeric: tabular-nums; }
         .hy-tt { margin-top: 12px; margin-inline-start: auto; width: 236px; font-size: 14px; font-variant-numeric: tabular-nums; } .hy-tt div { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; padding: 2px 8px; }
-        [dir=rtl] .hy-tt { width: 290px; } [dir=rtl] .hy-tt .g { font-size: 17px; } .hy-tt .g { margin-top: 5px; padding: 6px 8px; font: 800 19px 'Poppins','Tajawal',sans-serif; border-top: 2px solid #111; }
+        [dir=rtl] .hy-tt { width: 290px; } [dir=rtl] .hy-stamp { bottom: 196px; } [dir=rtl] .hy-tt .g { font-size: 17px; } .hy-tt .g { margin-top: 5px; padding: 6px 8px; font: 800 19px 'Poppins','Tajawal',sans-serif; border-top: 2px solid #111; }
         .hy-go { margin-top: 14px; width: 100%; height: 46px; border-radius: 8px; background: #111; color: #fff; font-weight: 600; font-size: 16px; transition: opacity .2s, background .15s; } .hy-go:hover { background: #000; color: #ffcc00; } .hy-go:disabled { background: #eeebe1; color: #6b675d; }
         .hy-stamp { position: absolute; inset-inline-start: 30px; bottom: 92px; padding: 3px 16px; border: 4px solid #111; border-radius: 8px; font: 800 30px/1.25 'Poppins','Tajawal',sans-serif; transform: rotate(-11deg); opacity: 0; pointer-events: none; } .hy-stamp.on { opacity: .9; }
+        /* the trades */
+        .hy-tabs { order: 2; position: relative; background: #111; padding: 0 16px 8px; } .hy-tabs > div { display: flex; justify-content: center; gap: 6px; width: max-content; min-width: 100%; }
+        .hy-tabs button { height: 38px; padding: 0 16px; border-radius: 8px; color: #d9d5c9; font-size: 15px; font-weight: 600; white-space: nowrap; transition: background .15s, color .15s; } .hy-tabs button:hover { color: #ffcc00; } .hy-tabs button[aria-pressed=true] { background: #ffcc00; color: #111; } .hy .hy-tabs button:focus-visible { outline-color: #ffcc00; outline-offset: 2px; }
+        .hy-scroll { order: 1; } .hy-mq { order: 3; }
         /* the shelf */
         .hy-shelf { position: relative; margin-top: 6px; }
         .hy-shelf::before { content: ''; position: absolute; inset-inline: 0; top: calc(var(--p) * .62); height: calc(var(--p) * .4); background: #f0bb00; }
         .hy-rail { position: absolute; inset-inline: 0; top: var(--p); bottom: 0; background: #111; }
         .hy-row { --g: 0px; position: relative; display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); max-width: 84rem; margin-inline: auto; padding-inline: 16px; }
-        .hy { --p: clamp(150px, min(16.5vw, 22.4vh), 236px); }
+        .hy { --p: clamp(150px, min(16.5vw, 20.4vh), 230px); }
         .hy-it { display: block; text-align: center; padding: 0; background: none; cursor: pointer; color: #111; min-width: 0; }
         .hy-it img { display: block; width: calc(var(--p) * 1.08); height: calc(var(--p) * 1.08); max-width: none; margin: 0 auto calc(var(--p) * -.08); position: relative; left: 50%; transform: translateX(-50%); transform-origin: 50% 90%; transition: scale .22s cubic-bezier(.2,1.6,.4,1); user-select: none; margin-inline: 0; }
         [dir=rtl] .hy-it img { left: auto; right: 50%; transform: translateX(50%); }
         .hy-it:hover img, .hy-it:focus-visible img { scale: 1.07; }
         .hy-it:focus-visible { outline: 0 !important; } .hy-it:focus-visible .hy-tag { outline: 3px solid #ffcc00; outline-offset: 2px; }
-        .hy-tag { position: relative; display: inline-block; width: calc(100% - 18px); max-width: 186px; margin: 13px 0 14px; padding: 7px 10px 8px; background: #fff; border-radius: 3px; text-align: start; line-height: 1.25; transition: background .5s; }
+        .hy-tag { position: relative; display: inline-block; width: calc(100% - 18px); max-width: 186px; margin: 10px 0 8px; padding: 6px 10px 7px; background: #fff; border-radius: 3px; text-align: start; line-height: 1.25; transition: background .5s; }
         .hy-tag.hit { background: #ffcc00; transition: none; }
         .hy-tag i { display: block; font-style: normal; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .hy-tag span { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 13px; white-space: nowrap; } .hy-tag b { font: 800 17px 'Poppins','Tajawal',sans-serif; } .hy-tag em { font-style: normal; font-variant-numeric: tabular-nums; }
         .hy-fly { position: fixed; z-index: 60; pointer-events: none; margin: 0; }
         .hy-mq { background: #111; color: #a8a498; border-top: 1px solid #2c2b28; padding-block: 13px; overflow: hidden; }
-        @media (min-width: 1024px) and (max-height: 760px) { .hy-sheet { padding-block: 18px 16px; } .hy-tb td { height: 26px; } .hy-tb { margin-top: 10px; } .hy-in { padding-top: 78px; } }
+        @media (min-width: 1024px) and (max-height: 760px) { .hy { --p: clamp(118px, 20.4vh, 150px); } .hy-tb tr:nth-child(5):has(td:first-child:empty) { display: none; } .hy-go { height: 40px; margin-top: 10px; } .hy-tt { margin-top: 8px; } .hy-tag { margin-block: 7px 5px; } .hy-sheet { padding-block: 18px 16px; } .hy-tb td { height: 26px; } .hy-tb { margin-top: 10px; } .hy-in { padding-top: 78px; } }
         @media (max-width: 1023px) {
             .hy { --p: 158px; min-height: 0; }
             .hy-in { grid-template-columns: minmax(0,1fr); gap: 34px; padding: 88px 18px 0; }
@@ -144,11 +148,12 @@
             .hy-p { margin-top: 16px; font-size: 17px; }
             .hy-cta { flex-wrap: nowrap; gap: 9px; margin-top: 22px; } .hy-cta a { height: 52px; padding-inline: 15px; font-size: 15px; }
             .hy-tilt { --rx: 3deg; --ry: -5deg; max-width: 440px; } .hy-sheet { padding: 18px 18px 16px; } .hy-st { padding-block: 58px 18px; }
-            .hy-hd input { font-size: 16px; } .hy-doc b { font-size: 18px; } .hy-tb td { height: 27px; } .hy-tb .m { width: 96px; }
+            .hy-hd input { font-size: 16px; } .hy-doc b { font-size: 18px; } .hy-tb td { height: 27px; } .hy-tb .m { width: 106px; }
             .hy-back.b1.on { transform: translate(3px,-56px) rotate(1.6deg); } .hy-back.b2.on { transform: translate(-2px,-31px) rotate(-1.2deg); }
             .hy-scroll { overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; } .hy-scroll::-webkit-scrollbar { display: none; }
+            .hy-tabs { order: 0; background: none; padding: 2px 18px 6px; overflow-x: auto; scrollbar-width: none; } .hy-tabs::-webkit-scrollbar { display: none; } .hy-tabs button { height: 42px; color: #111; border: 2px solid rgba(17,17,17,.28); } .hy-tabs button:hover { color: #111; border-color: #111; } .hy-tabs button[aria-pressed=true] { background: #111; border-color: #111; color: #ffcc00; } .hy .hy-tabs button:focus-visible { outline-color: #111; }
             .hy-row { width: 1080px; max-width: none; padding-inline: 8px; } .hy-it { scroll-snap-align: center; }
-            .hy-tag span { display: block; } .hy-tag b { display: block; } .hy-tt { width: 226px; } .hy-tt .g { font-size: 17px; } [dir=rtl] .hy-tt { width: 280px; } .hy-stamp { inset-inline-start: 14px; bottom: 96px; padding: 1px 9px; border-width: 3px; font-size: 21px; } [dir=rtl] .hy-stamp { bottom: 188px; } .hy-tb .q { width: 38px; }
+            .hy-tag span { display: block; } .hy-tag b { display: block; } .hy-tt { width: 226px; } .hy-tt .g { font-size: 17px; } [dir=rtl] .hy-tt { width: 280px; } .hy-stamp { inset-inline-start: 14px; bottom: 96px; padding: 1px 9px; border-width: 3px; font-size: 21px; } [dir=rtl] .hy-stamp { bottom: 188px; } .hy-tb .q { width: 40px; padding-inline: 2px; }
         }
         @media (prefers-reduced-motion: reduce) { .hy *, .hy-tilt { transition: none !important; } }
         /* ---------- small card loops (8s) ---------- */
@@ -265,26 +270,40 @@
 
 @if ($ma)<a href="{{ $wa }}" target="_blank" rel="noopener" aria-label="WhatsApp" class="fixed bottom-5 {{ $rtl ? 'left-5' : 'right-5' }} z-40 h-14 w-14 grid place-items-center bg-[#25d366] text-white border border-zinc-200 shadow-md shadow-zinc-900/5 rounded-lg"><span class="[&>svg]:h-7 [&>svg]:w-7">{!! $waIcon !!}</span></a>@endif
 
-{{-- ============ HERO (2026-12-27): a shop shelf in 3D and one sheet of paper. Tap a product, it goes on the quote; the quote becomes delivery note, invoice, paid. ============ --}}
+{{-- ============ HERO (2026-12-27): a shop shelf in 3D (one per trade, it changes by itself) and one sheet of paper. Tap a product, it goes on the quote; the quote becomes delivery note, invoice, paid. ============ --}}
 @php
     $hyCur = $ma ? 'DH' : '€';
     $hyFmt = fn ($n) => number_format($n, 2, ',', ' ').' '.$hyCur;
-    // image, name, price EUR, price MAD, stock, quantity in the example
-    $hyItems = [
-        ['peinture', __('Peinture blanche 4 L'), 32.5, 185, 18, 2],
-        ['vis', __('Vis 5,5 × 50, boîte de 100'), 9.8, 65, 42, 0],
-        ['disque', __('Disque à tronçonner 115'), 1.4, 9, 120, 10],
-        ['vanne', __('Vanne laiton 1/2"'), 8.6, 55, 25, 0],
-        ['diluant', __('Diluant synthétique 1 L'), 6.9, 35, 30, 0],
-        ['cable', __('Câble 3G 2,5 mm², 100 m'), 94, 690, 9, 1],
+    // one shelf per trade (2026-12-27: Stokito is for every trade, not only hardware). image, name, price EUR, price MAD, stock, quantity in the example
+    $hyTrades = [
+        'droguerie' => [__('Droguerie'), 20, [
+            ['peinture', __('Peinture blanche 4 L'), 32.5, 185, 18, 2], ['vis', __('Vis 5,5 × 50, boîte de 100'), 9.8, 65, 42, 3], ['disque', __('Disque à tronçonner 115'), 1.4, 9, 120, 10],
+            ['vanne', __('Vanne laiton 1/2"'), 8.6, 55, 25, 2], ['diluant', __('Diluant synthétique 1 L'), 6.9, 35, 30, 2], ['cable', __('Câble 3G 2,5 mm², 100 m'), 94, 690, 9, 1]]],
+        'parapharmacie' => [__('Parapharmacie'), 20, [
+            ['solaire', __('Crème solaire 50+'), 14.9, 149, 32, 2], ['serum', __('Sérum vitamine C 30 ml'), 24.5, 189, 14, 1], ['shampooing', __('Shampooing doux 500 ml'), 8.9, 79, 27, 3],
+            ['creme', __('Crème visage 50 ml'), 19.9, 165, 21, 1], ['vitamine', __('Vitamine C, 60 comprimés'), 11.9, 95, 40, 2], ['savon', __('Savon lait d’amande'), 3.5, 25, 64, 6]]],
+        'btp' => [__('BTP'), 20, [
+            ['ciment', __('Ciment, sac de 25 kg'), 7.9, 45, 180, 20], ['casque', __('Casque de chantier'), 12.5, 75, 24, 4], ['brique', __('Brique creuse 6 trous'), 0.95, 4.5, 950, 300],
+            ['etancheite', __('Étanchéité, rouleau 10 m²'), 48, 390, 16, 2], ['carrelage', __('Carrelage 60 × 60, m²'), 18.9, 95, 220, 35], ['fer', __('Fer à béton Ø 12, 6 m'), 8.7, 72, 140, 25]]],
+        'auto' => [__('Pièces auto'), 20, [
+            ['filtre', __('Filtre à huile'), 8.5, 60, 45, 2], ['frein', __('Disque de frein ventilé'), 34, 280, 18, 2], ['batterie', __('Batterie 12 V 60 Ah'), 79, 750, 11, 1],
+            ['huile', __('Huile moteur 5W-30, 5 L'), 29.9, 320, 26, 1], ['bougie', __('Bougie d’allumage'), 6.9, 45, 80, 4], ['pneu', __('Pneu 205/55 R16'), 64, 620, 20, 4]]],
+        'alimentation' => [__('Alimentation'), $ma ? 10 : 5.5, [
+            ['cafe', __('Café moulu 250 g'), 4.2, 28, 60, 12], ['olive', __('Huile d’olive 1 L'), 9.9, 85, 34, 6], ['tomate', __('Double concentré de tomate'), 1.6, 9, 150, 24],
+            ['lait', __('Lait entier 1 L'), 1.15, 8.5, 90, 12], ['miel', __('Miel 500 g'), 8.9, 70, 22, 3], ['pates', __('Pâtes penne 500 g'), 1.3, 7.5, 110, 20]]],
     ];
+    // ?metier=btp opens on that trade (handy for ads); otherwise each visit starts on another one
+    $hyKey = request()->query('metier');
+    $hyKey = is_string($hyKey) && isset($hyTrades[$hyKey]) ? $hyKey : array_rand($hyTrades);
+    [, $hyTva, $hyItems] = $hyTrades[$hyKey];
+    $hyShow = array_values(array_map(fn ($t, $k) => ['k' => $k, 'tva' => $t[1], 'i' => array_map(fn ($i) => ['s' => $i[0], 'n' => $i[1], 'p' => $i[$ma ? 3 : 2], 'st' => $i[4], 'q' => $i[5]], $t[2])], $hyTrades, array_keys($hyTrades)));
     $hySteps = [
         ['t' => __('Devis'), 'n' => 'DEV-00012', 'b' => __('Livrer')],
         ['t' => __('Bon de livraison'), 'n' => 'BL-00012', 'b' => __('Facturer')],
         ['t' => __('Facture'), 'n' => 'FAC-00012', 'b' => __('Encaisser')],
         ['t' => __('Facture'), 'n' => 'FAC-00012', 'b' => __('Nouveau devis')],
     ];
-    $hyLines = array_values(array_filter($hyItems, fn ($i) => $i[5] > 0));
+    $hyLines = [$hyItems[0], $hyItems[2], $hyItems[5]];
     $hyHt = array_sum(array_map(fn ($i) => $i[5] * $i[$ma ? 3 : 2], $hyLines));
 @endphp
 <section class="hy" id="hy">
@@ -318,8 +337,8 @@
                     </table>
                     <div class="hy-tt">
                         <div><span>{{ __('Total HT') }}</span><span data-ht>{{ $hyFmt($hyHt) }}</span></div>
-                        <div><span>{{ __('TVA') }} 20 %</span><span data-tva>{{ $hyFmt($hyHt * .2) }}</span></div>
-                        <div class="g"><span>{{ __('Total TTC') }}</span><span data-ttc>{{ $hyFmt($hyHt * 1.2) }}</span></div>
+                        <div><span>{{ __('TVA') }} <span data-tr>{{ str_replace('.', ',', $hyTva) }}</span> %</span><span data-tva>{{ $hyFmt($hyHt * $hyTva / 100) }}</span></div>
+                        <div class="g"><span>{{ __('Total TTC') }}</span><span data-ttc>{{ $hyFmt($hyHt * (1 + $hyTva / 100)) }}</span></div>
                     </div>
                     <span class="hy-stamp" aria-hidden="true">{{ __('Payé') }}</span>
                     <button type="button" class="hy-go">{{ __('Livrer') }}</button>
@@ -327,14 +346,19 @@
             </div>
         </div>
     </div>
+    <div class="hy-tabs" role="group" aria-label="{{ __('Choisissez votre métier') }}">
+        <div>
+            @foreach ($hyTrades as $k => $t)<button type="button" data-k="{{ $k }}" aria-pressed="{{ $k === $hyKey ? 'true' : 'false' }}">{{ $t[0] }}</button>@endforeach
+        </div>
+    </div>
     <div class="hy-scroll">
         <div class="hy-shelf">
             <div class="hy-rail"></div>
             <div class="hy-row">
                 @foreach ($hyItems as $it)
-                    <button type="button" class="hy-it" data-name="{{ $it[1] }}" data-price="{{ $it[$ma ? 3 : 2] }}" data-stock="{{ $it[4] }}" aria-label="{{ __('Ajouter au devis') }} : {{ $it[1] }}">
-                        <img src="/images/hero/{{ $it[0] }}.webp" width="560" height="560" alt="" draggable="false"@if ($it[0] === 'vis') style="top:-10px"@endif>
-                        <span class="hy-tag"><i>{{ $it[1] }}</i><span><b>{{ $hyFmt($it[$ma ? 3 : 2]) }}</b><em>{{ __('Stock') }} <span data-s style="display:inline">{{ $it[4] }}</span></em></span></span>
+                    <button type="button" class="hy-it" data-name="{{ $it[1] }}" data-q="{{ $it[5] }}" data-price="{{ $it[$ma ? 3 : 2] }}" data-stock="{{ $it[4] }}" aria-label="{{ __('Ajouter au devis') }} : {{ $it[1] }}">
+                        <img src="/images/hero/{{ $it[0] }}.webp" width="560" height="560" alt="" draggable="false">
+                        <span class="hy-tag"><i data-i>{{ $it[1] }}</i><span><b data-p>{{ $hyFmt($it[$ma ? 3 : 2]) }}</b><em>{{ __('Stock') }} <span data-s style="display:inline">{{ $it[4] }}</span></em></span></span>
                     </button>
                 @endforeach
             </div>
@@ -355,10 +379,11 @@
     var R = document.getElementById('hy'), q = function (s) { return R.querySelector(s); }, qa = function (s) { return [].slice.call(R.querySelectorAll(s)); };
     var cur = @json($hyCur), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var T = {!! json_encode($hySteps, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}, hint = @json(__('Touchez un produit du rayon'));
+    var S = {!! json_encode($hyShow, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) !!}, add_ = @json(__('Ajouter au devis')), cur_ = @json($hyKey), tva = {{ $hyTva }}, seen = false, run = 0, demo = false;
     var its = qa('.hy-it'), rows = qa('.hy-tb tbody tr'), go = q('.hy-go'), sheet = q('.hy-sheet'), tilt = q('.hy-tilt'), stamp = q('.hy-stamp'), backs = qa('.hy-back');
     var lines = [], stage = 0, auto = !calm, shown = 0, raf = 0;
     function money(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur; }
-    function totals(v) { q('[data-ht]').textContent = money(v); q('[data-tva]').textContent = money(v * .2); q('[data-ttc]').textContent = money(v * 1.2); }
+    function totals(v) { q('[data-ht]').textContent = money(v); q('[data-tva]').textContent = money(v * tva / 100); q('[data-ttc]').textContent = money(v * (1 + tva / 100)); }
     function draw() {
         rows[5].hidden = lines.length < 6;
         rows.forEach(function (tr, i) {
@@ -373,6 +398,29 @@
         go.disabled = !lines.length; go.textContent = lines.length ? T[stage].b : hint;
         backs[0].classList.toggle('on', stage > 0); backs[1].classList.toggle('on', stage > 1); stamp.classList.toggle('on', stage === 3);
     }
+    var tabs = qa('.hy-tabs button'), ctr = q('.hy-tabs'), scr = q('.hy-scroll');
+    function idx() { for (var i = 0; i < S.length; i++) { if (S[i].k === cur_) { return i; } } return 0; }
+    function load(t) { return Promise.all(t.i.map(function (p) { var m = new Image(); m.src = '/images/hero/' + p.s + '.webp'; return m.decode ? m.decode().catch(function () {}) : 0; })); }
+    // change the trade: the shelf empties, the new products drop on it
+    function trade(k, then) {
+        cur_ = k; var t = S[idx()], me = ++run;
+        tabs.forEach(function (b) { var on = b.dataset.k === k; b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (on) { ctr.scrollTo({ left: b.offsetLeft - (ctr.clientWidth - b.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } });
+        load(t).then(function () {
+            if (me !== run) { return; }
+            tva = t.tva; q('[data-tr]').textContent = String(tva).replace('.', ',');
+            reset(); scr.scrollTo({ left: 0 });
+            its.forEach(function (it, i) {
+                var p = t.i[i], im = it.querySelector('img');
+                function set() { im.src = '/images/hero/' + p.s + '.webp'; it.dataset.name = p.n; it.dataset.price = p.p; it.dataset.stock = p.st; it.dataset.q = p.q; it.setAttribute('aria-label', add_ + ' : ' + p.n); it.querySelector('[data-i]').textContent = p.n; it.querySelector('[data-p]').textContent = money(p.p); it.querySelector('[data-s]').textContent = p.st; }
+                if (calm) { set(); return; }
+                im.animate([{ translate: '0 0', opacity: 1 }, { translate: '0 26px', opacity: 0 }], { duration: 170, delay: i * 45, fill: 'both', easing: 'ease-in' }).onfinish = function () {
+                    this.cancel(); if (me !== run) { return; } set();
+                    im.animate([{ translate: '0 -90px', opacity: 0, easing: 'cubic-bezier(.5,0,.9,.6)' }, { translate: '0 0', opacity: 1, offset: .62, easing: 'ease-out' }, { translate: '0 -9px', offset: .8, easing: 'ease-in' }, { translate: '0 0' }], { duration: 430 });
+                };
+            });
+            if (then) { setTimeout(function () { if (me === run) { then(); } }, calm ? 0 : 850); }
+        });
+    }
     function reset() { lines = []; stage = 0; draw(); }
     function put(it, n) {
         var l = lines.filter(function (x) { return x.it === it; })[0];
@@ -385,7 +433,7 @@
         if (calm) { put(it, n); return; }
         var im = it.querySelector('img'), a = im.getBoundingClientRect(), i = lines.length;
         lines.forEach(function (l, k) { if (l.it === it) { i = k; } });
-        var b = rows[Math.min(i, 4)].getBoundingClientRect(), f = im.cloneNode();
+        var b = rows[Math.min(i, 4)].getBoundingClientRect(), f = im.cloneNode(), at = run;
         f.className = 'hy-fly'; f.style.cssText = 'left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
         document.body.appendChild(f);
         var dx = b.left + b.width * .3 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
@@ -394,7 +442,7 @@
             { transform: 'none', easing: 'cubic-bezier(.2,.7,.4,1)' },
             { transform: 'translate(' + dx * .5 + 'px,' + (Math.min(dy, 0) - 70) + 'px) rotate(-14deg) scale(.86)', offset: .55, easing: 'cubic-bezier(.6,0,.9,.6)' },
             { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(8deg) scale(.14)' }
-        ], { duration: 680 }).onfinish = function () { f.remove(); if (stage === 0) { put(it, n); } };
+        ], { duration: 680 }).onfinish = function () { f.remove(); if (stage === 0) { if (at === run) { put(it, n); } } };
     }
     function next() {
         if (stage === 3) { reset(); return; }
@@ -403,7 +451,7 @@
             lines.forEach(function (l, i) {
                 setTimeout(function () {
                     var s = l.it.querySelector('[data-s]'), v = +l.it.dataset.stock - l.q, tag = l.it.querySelector('.hy-tag');
-                    if (v < 1) { v = 24; }
+                    if (v < 1) { v += 200; }
                     l.it.dataset.stock = v; s.textContent = v; tag.classList.add('hit'); setTimeout(function () { tag.classList.remove('hit'); }, 900);
                 }, calm ? 0 : 250 + i * 220);
             });
@@ -412,7 +460,7 @@
         if (stage < 3) { sheet.animate([{ transform: 'translateY(46px) rotate(3deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
         else { stamp.animate([{ transform: 'rotate(-20deg) scale(2.4)', opacity: 0 }, { transform: 'rotate(-11deg) scale(.94)', opacity: 1, offset: .7 }, { transform: 'rotate(-11deg) scale(1)', opacity: .9 }], { duration: 300, easing: 'ease-in' }); }
     }
-    its.forEach(function (it) { it.addEventListener('click', function () { auto = false; add(it, 1); }); });
+    its.forEach(function (it) { it.addEventListener('click', function () { auto = false; if (demo) { demo = false; run++; reset(); } add(it, 1); }); });
     go.addEventListener('click', function () { auto = false; next(); });
     R.addEventListener('pointerdown', function (e) { if (e.target.closest('.hy-st, .hy-shelf')) { auto = false; } });
     its.forEach(function (it) { it.addEventListener('focus', function () { auto = false; }); });
@@ -421,12 +469,23 @@
             tilt.style.setProperty('--ry', (-11 + (e.clientX / innerWidth - .5) * 12).toFixed(2) + 'deg'); tilt.style.setProperty('--rx', (5 - (e.clientY / innerHeight - .5) * 8).toFixed(2) + 'deg');
         }); }
     }
-    if (calm) { lines = [[0, 2], [2, 10], [5, 1]].map(function (x) { var it = its[x[0]]; return { it: it, name: it.dataset.name, p: +it.dataset.price, q: x[1] }; }); draw(); return; }
+    if (calm) { lines = [0, 2, 5].map(function (x) { var it = its[x]; return { it: it, name: it.dataset.name, p: +it.dataset.price, q: +it.dataset.q }; }); draw(); }
+    // the example of one trade: three products, delivered, invoiced, paid; then the next trade. It stops at the first touch.
+    function ex(i) { return function () { demo = true; add(its[i], +its[i].dataset.q); }; }
+    function play(more) {
+        var small = innerWidth < 1024, me = run, plan = [[350, ex(0)], [800, ex(small ? 1 : 2)], [800, ex(small ? 2 : 5)], [1300, next], [1600, next], [1200, next]];
+        (function step(i) {
+            if (i === plan.length) { if (more) { setTimeout(function () { wait(function () { if (me === run) { trade(S[(idx() + 1) % S.length].k, function () { play(true); }); } }); }, 2300); } return; }
+            setTimeout(function () { wait(function () { if (me === run) { plan[i][1](); step(i + 1); } }); }, plan[i][0]);
+        })(0);
+    }
+    // runs only while the sheet is on screen, and never after a touch
+    function wait(f) { if (!auto) { return; } if (seen) { if (!document.hidden) { f(); return; } } setTimeout(function () { wait(f); }, 400); }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { auto = !calm; trade(b.dataset.k, calm ? null : function () { play(false); }); }); });
+    if (calm) { return; }
     reset();
-    // one short example, once, when the sheet is on screen; it stops at the first touch
-    var plan = [[500, function () { add(its[0], 2); }], [900, function () { add(its[2], 10); }], [900, function () { add(its[innerWidth < 1024 ? 1 : 5], 1); }], [1700, next], [2000, next], [1500, next]];
-    function play(i) { if (i < plan.length) { setTimeout(function () { if (auto) { plan[i][1](); play(i + 1); } }, plan[i][0]); } }
-    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); if (auto) { play(0); } } }, { threshold: .75 }).observe(sheet);
+    new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }, { threshold: .6 }).observe(sheet);
+    play(true);
 })();
 </script>
 
