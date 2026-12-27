@@ -94,6 +94,7 @@
             <h3>{{ $q }}</h3>
             <p>{{ $a }}</p>
         @endforeach
+        <p>À lire : <a href="{{ route('blog.show', 'coupure-internet-magasin-continuer-a-vendre') }}" class="{{ $link }}">coupure d’internet au magasin, comment continuer à vendre</a>.</p>
         <p>Voir aussi : <a href="{{ route('seo.caisse') }}" class="{{ $link }}">logiciel de caisse gratuit</a> et <a href="{{ route('seo.logiciel-gratuit') }}" class="{{ $link }}">logiciel de gestion de stock gratuit</a>.</p>
     </article>
 </div>

@@ -116,6 +116,7 @@ Route::get('llms.txt', function () {
         '- [Méthode ABC en gestion de stock]('.route('blog.show', 'methode-abc-pareto-gestion-de-stock').')',
         '- [Point de commande : formule et exemple]('.route('blog.show', 'point-de-commande-seuil-de-reapprovisionnement-formule').')',
         '- [Indicateurs de gestion de stock : 8 KPI et formules]('.route('blog.show', 'indicateurs-gestion-de-stock-kpi-formules').')',
+        '- [Coupure d’internet au magasin : continuer à vendre]('.route('blog.show', 'coupure-internet-magasin-continuer-a-vendre').')',
         '- [TVA travaux de rénovation : 10 %, 5,5 % ou 20 %]('.route('blog.show', 'tva-travaux-renovation-taux-10-5-5-20-devis-facture').')',
         '- [Délai moyen de paiement clients (DSO) : formule et exemple]('.route('blog.show', 'delai-moyen-paiement-clients-dso-formule').')',
         '- [BFR d’un commerce : formule, exemple et leviers]('.route('blog.show', 'bfr-besoin-en-fonds-de-roulement-commerce-calcul').')',
