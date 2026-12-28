@@ -90,6 +90,22 @@ class FactureEnteteTest extends TestCase
         $this->assertSame(4, $this->pagesPdf($deux));
     }
 
+    public function test_the_company_stamp_is_printed(): void
+    {
+        $this->societe();
+        $sans = strlen(DocumentPdf::facture($this->facture([['TABLIT', 2, 50]]))->output());
+        $png = ($f = getenv('PREVIEW_CACHET')) && is_file($f) ? file_get_contents($f)
+            : base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        Storage::disk('public')->put('logos/cachet-test.png', $png);
+        Societe::current()->forceFill(['cachet_path' => 'logos/cachet-test.png'])->save();
+        foreach ([1, 8, 9] as $n) {
+            $pdf = DocumentPdf::facture($this->facture(array_fill(0, $n, ['Nutabella 900g', 50, 83.33]), 10 + $n));
+            $this->assertSame(1, $this->pagesPdf($pdf), "$n lines");
+            $this->assertGreaterThan($sans, strlen($pdf->output()));
+            $this->save("cachet-$n.pdf", $pdf);
+        }
+    }
+
     public function test_without_a_letterhead_nothing_changes_and_delivery_notes_keep_their_model(): void
     {
         $this->societe(false);

@@ -91,9 +91,15 @@
         @foreach ([77.3, 231.8, 332.3, 450.4] as $x){!! $box($x - 0.375, 229.7, 0.75, 29.6, '#992bff') !!}@endforeach
         {!! $box(22.8, 229.35, 546.1, 0.75, '#992bff') !!}
 
+        @php
+            // the stamp goes under the amount in words; when the table is too long for that, beside it
+            $tampon = $page['fin'] && ($cachet ?? null);
+            $aCote = $tampon && $fin > 575;
+        @endphp
+        @if ($tampon)<img src="{{ $cachet }}" style="left:{{ $aCote ? 420 : 63 }}pt; top:{{ $aCote ? $fin + 14 : 677 }}pt; width:130pt; height:86pt;">@endif
         @if ($page['fin'] && $doc['lettres'] !== '')
             {!! $t('ARRETE LA PRESENTE FACTURE A LA SOMME DE :', 60.2, $fin + 39.3, 12.57, 'os', $gras) !!}
-            <div style="left:54.2pt; top:{{ $fin + 54.7 }}pt; width:500pt; white-space:normal; font-family:os; font-weight:bold; font-size:12.57pt; line-height:16pt;">{{ $doc['lettres'] }}</div>
+            <div style="left:54.2pt; top:{{ $fin + 54.7 }}pt; width:{{ $aCote ? 350 : 500 }}pt; white-space:normal; font-family:os; font-weight:bold; font-size:12.57pt; line-height:16pt;">{{ $doc['lettres'] }}</div>
         @endif
     @endforeach
 @endforeach

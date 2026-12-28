@@ -31,6 +31,8 @@ class FactureEntete
 
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.facture_entete', [
             'fond' => 'data:image/png;base64,'.base64_encode(Storage::disk('public')->get($societe->facture_fond_path)),
+            // the company stamp, the same as on the delivery notes (2026-12-28)
+            'cachet' => $societe->cachetDataUri(),
             'docs' => collect($factures)->map(fn (Facture $f) => self::data($f, $societe))->all(),
         ])->setPaper('a4')->setOption('isFontSubsettingEnabled', true);
     }
