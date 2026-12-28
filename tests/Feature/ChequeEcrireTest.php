@@ -136,6 +136,26 @@ class ChequeEcrireTest extends TestCase
         $c->call('corriger')->assertSet('etape', 'modifier')->call('corriger', 'beneficiaire')->assertSet('etape', 'beneficiaire');
     }
 
+    public function test_suppliers_and_clients_are_listed_to_choose_from(): void
+    {
+        $this->companyUser('MA', ['city' => 'Ouezzane']);
+        Fournisseur::create(['name' => 'Sonasid', 'phone' => '0522000000']);
+        $this->client('Naturajungle');
+
+        $c = Livewire::test(Ecrire::class)->assertDontSee('data-sp="cheque-liste"', false)
+            ->call('repondre', 'cih')->assertSet('etape', 'beneficiaire')->assertSee('data-sp="cheque-liste"', false)
+            ->assertViewHas('tiers', fn ($t) => $t->pluck('type', 'label')->all() === ['Sonasid' => 'Fournisseur', 'Naturajungle' => 'Client'])
+            ->call('choisirBeneficiaire', 'Naturajungle')->assertSet('beneficiaire', 'Naturajungle')->assertSet('etape', 'montant')
+            ->assertDontSee('data-sp="cheque-liste"', false)
+            ->call('repondre', '1500')->assertSee('est un client')->assertDontSee('L’ajouter aux fournisseurs');
+        // nothing to choose outside the question
+        $c->call('choisirBeneficiaire', 'Sonasid')->assertSet('beneficiaire', 'Naturajungle');
+        // the field of « Remplir à la main » has the same list
+        $c->set('manuel', true)->assertSee('Choisir dans la liste, ou écrire le nom')->assertViewHas('tiers', fn ($t) => $t->count() === 2);
+        // a typed name takes the client's spelling
+        Livewire::test(Ecrire::class)->call('repondre', 'cih')->call('repondre', 'naturajungle')->assertSet('beneficiaire', 'Naturajungle');
+    }
+
     public function test_one_line_fills_several_answers_and_the_model_pdf(): void
     {
         $this->companyUser('MA', ['city' => 'Ouezzane']);

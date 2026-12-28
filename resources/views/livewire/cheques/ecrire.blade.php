@@ -115,8 +115,22 @@
                         @endforeach
                     @endif
                 </div>
+                @if ($etape === 'beneficiaire' && $tiers->isNotEmpty())
+                    <div wire:key="liste-tiers" data-sp="cheque-liste" class="max-h-64 overflow-y-auto rounded-lg border border-zinc-200 divide-y divide-zinc-100"
+                         x-data="{ list: @js($tiers),
+                            norm(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') },
+                            get results() { const q = this.norm($wire.reponse).trim(); return this.list.filter(o => !q || this.norm(o.label + ' ' + (o.search || '')).includes(q)).slice(0, 60) } }"
+                         x-show="results.length">
+                        <template x-for="o in results" :key="o.key">
+                            <button type="button" @click="$wire.choisirBeneficiaire(o.label)" class="flex w-full items-center justify-between gap-2 px-3 py-2 text-start hover:bg-zinc-100">
+                                <span class="min-w-0"><span class="block truncate text-sm font-medium text-zinc-900" x-text="o.label"></span><span x-show="o.sub" class="block text-xs text-zinc-500" x-text="o.sub"></span></span>
+                                <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" :class="o.type === 'Client' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'" x-text="o.type"></span>
+                            </button>
+                        </template>
+                    </div>
+                @endif
                 <form wire:submit="repondre" class="flex gap-2">
-                    <input wire:model="reponse" maxlength="200" autocomplete="off" aria-label="Votre réponse" placeholder="Écrivez ici… (ex. attijari 15000 dh Atlas)" class="min-w-0 flex-1 rounded-full border-gray-300 text-sm">
+                    <input wire:model="reponse" maxlength="200" autocomplete="off" aria-label="Votre réponse" placeholder="{{ $etape === 'beneficiaire' ? 'Cherchez un nom, ou écrivez-le…' : 'Écrivez ici… (ex. attijari 15000 dh Atlas)' }}" class="min-w-0 flex-1 rounded-full border-gray-300 text-sm">
                     <button type="submit" aria-label="Envoyer" class="h-10 w-10 shrink-0 rounded-full bg-[#ffcc00] text-lg font-bold text-zinc-900 hover:bg-[#ffd633]">➤</button>
                 </form>
             </div>
@@ -139,7 +153,9 @@
                 <p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900">Première fois avec « {{ $banque }} » : faites un <b>essai sur papier blanc</b>, placez les zones avec « Régler les positions », puis enregistrez. Le bouton « Imprimer sur le chèque » apparaît ensuite. Sur votre vrai chèque, seul le texte s’imprime.</p>
             @endif
 
-            @if (! $chequeId && ! $apercu['errors'] && ! $fournisseurConnu)
+            @if (! $chequeId && ! $apercu['errors'] && $estClient)
+                <p class="text-sm text-gray-600">« {{ trim($beneficiaire) }} » est un client : le chèque s’imprime, mais il n’est pas gardé dans la liste des chèques fournisseurs.</p>
+            @elseif (! $chequeId && ! $apercu['errors'] && ! $fournisseurConnu)
                 <p class="text-sm text-gray-600">« {{ trim($beneficiaire) }} » n’est pas dans vos fournisseurs : le chèque s’imprime, mais ne sera pas gardé dans la liste.
                     @if (auth()->user()->hasPermission('gestion_fournisseurs'))<button type="button" wire:click="creerFournisseur" class="font-semibold underline">L’ajouter aux fournisseurs</button>@endif</p>
             @endif
@@ -151,8 +167,7 @@
                         <datalist id="ec-banques">@foreach ($banques as $b)<option value="{{ $b }}">@endforeach</datalist></div>
                     <div><label for="ec-montant" class="{{ $lbl }}">Montant</label><input id="ec-montant" wire:model.live.debounce.500ms="montant" type="number" step="0.01" min="0" inputmode="decimal" class="{{ $field }}"></div>
                     <div><label for="ec-benef" class="{{ $lbl }}">À l’ordre de</label>
-                        <input id="ec-benef" wire:model.live.debounce.500ms="beneficiaire" list="ec-benefs" maxlength="80" autocomplete="off" class="{{ $field }}">
-                        <datalist id="ec-benefs">@foreach ($beneficiaires as $b)<option value="{{ $b }}">@endforeach</datalist></div>
+                        <x-name-picker id="ec-benef" model="beneficiaire" :options="$tiers" class="{{ $field }}" /></div>
                     <div><label for="ec-lieu" class="{{ $lbl }}">Fait à</label><input id="ec-lieu" wire:model.live.debounce.500ms="lieu" maxlength="40" class="{{ $field }}"></div>
                     <div><label for="ec-date" class="{{ $lbl }}">Le</label><input id="ec-date" wire:model.live="date" type="date" class="{{ $field }}"></div>
                     <div><label for="ec-num" class="{{ $lbl }}">N° du chèque</label><input id="ec-num" wire:model.live.debounce.500ms="numero" maxlength="30" inputmode="numeric" autocomplete="off" class="{{ $field }}"></div>

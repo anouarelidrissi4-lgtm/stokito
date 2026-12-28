@@ -2,6 +2,8 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Cherchez un nom, ou écrivez-le…' => 'ابحث عن اسم أو اكتبه…',
+'Choisir dans la liste, ou écrire le nom' => 'اختر من اللائحة أو اكتب الاسم',
 'Équipe terrain' => 'الفريق الميداني',
 'Prévendeur' => 'بائع مسبق',
 'Livreur' => 'موزع',

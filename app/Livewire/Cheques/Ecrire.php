@@ -4,6 +4,7 @@ namespace App\Livewire\Cheques;
 
 use App\Models\ChequeEffetFournisseur;
 use App\Models\ChequeModele;
+use App\Models\Client;
 use App\Models\Fournisseur;
 use App\Models\Societe;
 use App\Support\Banks;
@@ -232,7 +233,7 @@ class Ecrire extends Component
             $etape === 'numero' => preg_match('/\d+/', $texte, $m) === 1 && $this->noter('numero', $m[0]),
             $ligne && ! in_array($etape, ['lieu'], true) => $this->noterLigne($lu),
             $etape === 'banque' => $this->noterBanque($lu['banque'] ?? null, $texte, $lu),
-            $etape === 'beneficiaire' => $this->noter('beneficiaire', $this->nomFournisseur($texte)),
+            $etape === 'beneficiaire' => $this->noter('beneficiaire', $this->nomConnu($texte)),
             $etape === 'montant' => isset($lu['montant']) && $this->noter('montant', $lu['montant']),
             in_array($etape, ['date', 'echeance'], true) => ($v = $lu['date'] ?? $lu['echeance'] ?? null) !== null && $this->noter($etape, $v),
             default => $this->noter($etape, mb_substr($texte, 0, 40)),
@@ -282,11 +283,48 @@ class Ecrire extends Component
         return $this->noter('banque', $trouvee ?? mb_substr($texte, 0, 100));
     }
 
-    protected function nomFournisseur(string $texte): string
+    /** the supplier's or client's own spelling when the typed name is one of them */
+    protected function nomConnu(string $texte): string
     {
         $norm = fn ($v) => \App\Support\InvoiceScanner::norm($v);
 
-        return Fournisseur::pluck('name')->first(fn ($n) => $norm($n) === $norm($texte)) ?? mb_substr($texte, 0, 80);
+        return $this->tiers()->pluck('label')->first(fn ($n) => $norm($n) === $norm($texte)) ?? mb_substr($texte, 0, 80);
+    }
+
+    /** who a cheque can be written to: the suppliers, then the clients for who may see them */
+    protected function tiers(): \Illuminate\Support\Collection
+    {
+        $ligne = fn (string $key, string $nom, string $type, $phone, $ice) => [
+            'key' => $key, 'label' => $nom, 'type' => $type, 'sub' => (string) $phone, 'search' => trim($phone.' '.$ice),
+        ];
+        $liste = Fournisseur::orderBy('name')->get()->toBase()->map(fn ($f) => $ligne('f'.$f->id, trim((string) $f->name), 'Fournisseur', $f->phone, $f->ice));
+        if (auth()->user()->hasPermission('gestion_clients')) {
+            $liste = $liste->concat(Client::orderBy('name')->get()->toBase()->map(fn ($c) => $ligne('c'.$c->id, $c->full_name, 'Client', $c->phone, $c->ice)));
+        }
+
+        return $liste->filter(fn ($t) => $t['label'] !== '')->values();
+    }
+
+    /** a name touched in the list under « À l’ordre de qui ? » */
+    public function choisirBeneficiaire(string $nom): void
+    {
+        $nom = mb_substr(trim($nom), 0, 80);
+        if ($nom === '' || $this->etape !== 'beneficiaire') {
+            return;
+        }
+        $this->reponse = '';
+        $this->dire($nom, 'moi');
+        $this->noter('beneficiaire', $nom);
+        $this->chequeId = null;
+        $this->demander();
+    }
+
+    protected function estClient(): bool
+    {
+        $name = mb_strtolower(trim($this->beneficiaire));
+
+        return $name !== '' && auth()->user()->hasPermission('gestion_clients')
+            && Client::all()->contains(fn ($c) => mb_strtolower($c->full_name) === $name);
     }
 
     /** « Modifier » : ask one question again */
@@ -526,8 +564,9 @@ class Ecrire extends Component
             'dejaPartage' => $m && \App\Models\ChequeFormat::where('projet_source', auth()->user()->project_id)->where('banque', $m->banque)->where('statut', 'en_attente')->exists(),
             'photoUrl' => $m?->photo_path ? route('cheques.photo', $m->id).'?v='.$m->updated_at?->timestamp : null,
             'banques' => $this->banques(),
-            'beneficiaires' => Fournisseur::orderBy('name')->pluck('name'),
+            'tiers' => $this->manuel || $this->etape === 'beneficiaire' ? $this->tiers() : collect(),
             'fournisseurConnu' => (bool) $this->fournisseur(),
+            'estClient' => ! $this->fournisseur() && $this->estClient(),
             'choix' => $this->choix(),
             'derniers' => ChequeEffetFournisseur::with('fournisseur')->where('type', 'cheque')->latest('id')->take(5)->get(),
             'printUrl' => route('cheques.imprimer', $params),
