@@ -106,6 +106,28 @@ class FactureEnteteTest extends TestCase
         }
     }
 
+    public function test_the_stamp_sits_in_the_totals_and_the_invoice_can_have_its_own(): void
+    {
+        $this->societe();
+        $bl = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $fa = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==');
+        Storage::disk('public')->put('logos/cachet-bl.png', $bl);
+        Societe::current()->forceFill(['cachet_path' => 'logos/cachet-bl.png'])->save();
+        $this->assertSame(Societe::current()->cachetDataUri(), FactureEntete::cachet(Societe::current()));
+
+        Storage::disk('public')->put('logos/cachet-fa.png', $fa);
+        Societe::current()->forceFill(['facture_cachet_path' => 'logos/cachet-fa.png'])->save();
+        $this->assertSame('data:image/png;base64,'.base64_encode($fa), FactureEntete::cachet(Societe::current()));
+        $this->assertSame('data:image/png;base64,'.base64_encode($bl), Societe::current()->cachetDataUri());
+
+        // the top of the stamp is just under the last line: 7 rows for a short invoice, 9 for a full one
+        foreach ([1 => '482', 9 => '545'] as $n => $top) {
+            $f = $this->facture(array_fill(0, $n, ['TABLIT', 2, 50]), 40 + $n);
+            $html = view('pdf.facture_entete', FactureEntete::vue([$f], Societe::current()))->render();
+            $this->assertStringContainsString('left:121.75pt; top:'.$top.'pt; width:91.5pt; height:91.5pt;', $html);
+        }
+    }
+
     public function test_without_a_letterhead_nothing_changes_and_delivery_notes_keep_their_model(): void
     {
         $this->societe(false);

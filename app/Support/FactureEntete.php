@@ -29,12 +29,33 @@ class FactureEntete
             @mkdir(storage_path('fonts'), 0775, true);
         }
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.facture_entete', [
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.facture_entete', self::vue($factures, $societe))
+            ->setPaper('a4')->setOption('isFontSubsettingEnabled', true);
+    }
+
+    /** @param  iterable<Facture>  $factures */
+    public static function vue(iterable $factures, Societe $societe): array
+    {
+        $cachet = self::cachet($societe);
+        $taille = $cachet ? @getimagesize($cachet) : false;
+
+        return [
             'fond' => 'data:image/png;base64,'.base64_encode(Storage::disk('public')->get($societe->facture_fond_path)),
-            // the company stamp, the same as on the delivery notes (2026-12-28)
-            'cachet' => $societe->cachetDataUri(),
+            'cachet' => $cachet,
+            'cachetRatio' => $taille && $taille[1] ? $taille[0] / $taille[1] : 1.5,
             'docs' => collect($factures)->map(fn (Facture $f) => self::data($f, $societe))->all(),
-        ])->setPaper('a4')->setOption('isFontSubsettingEnabled', true);
+        ];
+    }
+
+    /** The stamp of the invoice: its own picture when the company has one, else the one of the delivery notes. */
+    public static function cachet(Societe $societe): ?string
+    {
+        $p = $societe->facture_cachet_path;
+        if ($p && Storage::disk('public')->exists($p)) {
+            return 'data:image/png;base64,'.base64_encode(Storage::disk('public')->get($p));
+        }
+
+        return $societe->cachetDataUri();
     }
 
     public static function data(Facture $f, Societe $societe): array
