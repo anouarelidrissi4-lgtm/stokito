@@ -30,8 +30,8 @@
     </div>
 
 
-    <div class="bg-white shadow rounded-lg overflow-hidden">
-        <div class="sp-band p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
+    <div class="bg-white shadow rounded-lg">
+        <div class="sp-band rounded-t-lg p-4 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-3 print:hidden">
             <div>
                 <h2 class="text-lg font-bold text-gray-900">{{ __('Liste des produits') }}</h2>
                 <p class="text-sm text-gray-400">{{ $totals['n'] }} produit(s)</p>
@@ -83,8 +83,8 @@
                 Étiquettes
             </a>
 
-            <div class="relative col-span-2 sm:col-span-1 sm:ms-auto" x-data="{ open: false, saving: false, draft: [],
-                    show() { this.draft = JSON.parse(JSON.stringify(this.$wire.columns)); this.open = !this.open },
+            <div class="relative col-span-2 sm:col-span-1 sm:ms-auto" x-data="{ open: false, saving: false, draft: [], haut: 320,
+                    show() { this.draft = JSON.parse(JSON.stringify(this.$wire.columns)); this.haut = Math.max(220, window.innerHeight - this.$el.getBoundingClientRect().bottom - 150); this.open = !this.open },
                     move(i, d) { const j = i + d; if (j < 0 || j >= this.draft.length) return; const t = this.draft[i]; this.draft[i] = this.draft[j]; this.draft[j] = t },
                     async save() { this.saving = true; await this.$wire.saveColumns(this.draft); this.saving = false; this.open = false } }">
                 <button @click="show()" type="button" class="w-full sm:w-auto justify-center flex items-center gap-1.5 border border-gray-300 text-gray-700 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-50">
@@ -99,7 +99,7 @@
                         <div class="font-semibold text-zinc-900">Colonnes à afficher</div>
                         <div class="text-xs text-zinc-500 mt-0.5">Cochez les colonnes et utilisez les flèches pour changer l'ordre.</div>
                     </div>
-                    <ul class="px-2 flex-1 sm:flex-none min-h-0 sm:max-h-[60vh] overflow-y-auto space-y-1">
+                    <ul class="px-2 flex-1 sm:flex-none min-h-0 sm:max-h-[60vh] overflow-y-auto space-y-1" :style="window.innerWidth >= 640 ? `max-height: ${haut}px` : ''">
                         <template x-for="(c, i) in draft" :key="c.key">
                             <li class="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors" :class="c.visible ? 'border-zinc-200 bg-white' : 'border-transparent bg-zinc-50'">
                                 <label class="flex-1 flex items-center gap-2.5 cursor-pointer min-w-0">
@@ -119,7 +119,7 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto" style="border-radius: 0 0 .5rem .5rem">
 <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
