@@ -3,6 +3,7 @@
 namespace App\Livewire\Caisse;
 
 use App\Livewire\Concerns\RequiresPermission;
+use App\Models\CaisseJournal;
 use App\Models\CaisseTicket;
 use App\Models\Client;
 use App\Models\Product;
@@ -39,6 +40,10 @@ class Pos extends Component
     public function mount(): void
     {
         self::guard();
+        // a till switched on at sign-up has no journal yet: it starts with the activation
+        if (auth()->user()->project_id && ! CaisseJournal::exists()) {
+            Caisse::activation();
+        }
     }
 
     public static function guard(string $permission = 'caisse'): void

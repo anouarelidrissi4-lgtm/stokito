@@ -295,6 +295,12 @@ class Caisse
         });
     }
 
+    /** Journal line of the till being switched on (« Ma Société », or the first visit of a new account). */
+    public static function activation(): CaisseJournal
+    {
+        return self::journal('ACTIVATION', 'Activation de la caisse (Stokito Caisse v'.self::VERSION.')');
+    }
+
     /** Logs a ticket print and returns 0 for the original, n for the n-th duplicate. */
     public static function impression(CaisseTicket $t): int
     {

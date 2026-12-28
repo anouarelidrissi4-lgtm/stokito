@@ -59,6 +59,8 @@ class CompanySignup
                 'name' => $v['company'], 'country' => $c['name'], 'phone' => $v['phone'] ?: null, 'email' => $email,
                 'currency' => $c['currency'], 'tva_rate_default' => $c['vat'], 'qty_decimals' => 2, 'price_decimals' => $c['decimals'],
                 'facture_type' => 'avec_entete', 'show_ref_facture' => true, 'show_ref_bl' => true, 'bons_chargement_enabled' => false,
+                // CAISSE-AT-SIGNUP (2026-12-28): a new account finds the till and « Vérifier un prix » in its menu
+                'caisse_enabled' => true,
             ]);
             $societe->forceFill(['project_id' => $project->id, 'is_demo' => false, 'country_code' => $v['country'],
                 'produit_form_hidden' => $hidden, 'produit_activite_libre' => $libre,

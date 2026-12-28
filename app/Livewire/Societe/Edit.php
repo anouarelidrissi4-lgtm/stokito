@@ -339,7 +339,7 @@ class Edit extends Component
         $this->societe->update($data);
         Societe::flushCurrent();
         if (! $wasCaisse && $this->caisse_enabled) {
-            \App\Support\Caisse::journal('ACTIVATION', 'Activation de la caisse (Stokito Caisse v'.\App\Support\Caisse::VERSION.')');
+            \App\Support\Caisse::activation();
         }
         $this->logo = null;
 
