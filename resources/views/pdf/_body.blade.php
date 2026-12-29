@@ -46,20 +46,43 @@
         $cote = $showPrices && $totals && $hasHt && $title === 'Facture';
         $cols = 4 + ($showPrices ? 2 + ($multiVat ? 1 : 0) : 0);   // N°, désignation, unité, quantité [, PU, TVA, total]
         $money = fn ($v) => \App\Support\Fmt::money($v);
+        $a5 = config('dompdf.options.default_paper_size') === 'a5';   // « Imprimer A5 »: short headings, wider columns
+        $logo = $withHeader ? $societe->logoDataUri() : null;
     @endphp
 
-    {{-- a small sheet needs bigger letters --}}
-    @if (config('dompdf.options.default_paper_size') === 'a5')
-        <style>.co-name { font-size: 18px; } .co p { font-size: 11.5px; } .place, table.meta td { font-size: 12px; } .title span { font-size: 20px; letter-spacing: 2px; } table.items th { font-size: 11.5px; } table.items td, table.items tr.t td.l { font-size: 12.5px; } table.items tr.g td.l, table.items tr.g td.r { font-size: 14px; } .words, .small { font-size: 12px; } table.meta td.k { white-space: normal; width: 78px; }</style>
+    {{-- a small sheet needs bigger letters, and air around them --}}
+    @if ($a5)
+        <style>
+            .co-name { font-size: 18px; margin-bottom: 6px; }
+            .co-act { font-size: 11px; font-weight: normal; line-height: 1.3; margin-bottom: 6px; }
+            .co p { font-size: 11.5px; line-height: 1.3; margin: 2px 0; }
+            .co p.co-act { font-size: 11px; margin-bottom: 6px; }
+            .logo img { max-width: 100%; max-height: 95px; }
+            .place { font-size: 12px; margin-bottom: 10px; }
+            table.meta td { font-size: 12px; line-height: 1.25; padding: 3px 0; }
+            table.meta td.k { width: 72px; color: #222; }
+            .title { margin: 18px 0 14px; }
+            .title span { font-size: 19px; letter-spacing: 2px; }
+            table.items th { font-size: 11.5px; line-height: 1.2; padding: 7px 4px; }
+            table.items td { font-size: 12.5px; line-height: 1.25; padding: 5px 5px; }
+            table.items tr.t td.l { font-size: 12px; }
+            table.items tr.g td.l, table.items tr.g td.r { font-size: 13.5px; padding-top: 7px; padding-bottom: 7px; }
+            .words, .small { font-size: 12px; line-height: 1.35; }
+            .sign { font-size: 11px; color: #222; }
+            .footer { font-size: 10px; }
+            .footer .l1 { font-size: 10.5px; }
+            .wm, .wm img { width: 320px; }
+            .wm { left: -55px; }
+        </style>
     @endif
     {{-- A5 (App\Support\PleinePage): tighter when only the signatures would fall on a new page --}}
     @if (! empty($a5Serre))
-        <style>.title { margin: 8px 0; } table.items th { padding: 3px 4px; } table.items td { padding: 2px 6px; } .sign { height: 52px; }</style>
+        <style>.title { margin: 9px 0 8px; } table.items th { padding: 4px; } table.items td { padding: 3px 5px; } .sign { height: 52px; }</style>
     @endif
     @if ($withHeader)<div class="topbar"></div>@endif
     <table class="head" @if (! $withHeader) style="margin-top:90px;" @endif>
         <tr>
-            <td style="width:38%;" class="co">
+            <td style="width:{{ $a5 ? ($logo ? '42%' : '54%') : '38%' }};" class="co">
                 @if ($withHeader)
                     <p class="co-name">{{ $societe->name }}</p>
                     @if ($societe->activite)<p class="co-act">{{ $societe->activite }}</p>@endif
@@ -69,13 +92,13 @@
                     @if ($societe->email)<p>{{ $societe->email }}</p>@endif
                 @endif
             </td>
-            <td style="width:24%;" class="logo">
-                @if ($withHeader && $societe->logoDataUri())<img src="{{ $societe->logoDataUri() }}">@endif
+            <td style="width:{{ $a5 ? ($logo ? '18%' : '4%') : '24%' }};" class="logo">
+                @if ($logo)<img src="{{ $logo }}">@endif
             </td>
-            <td style="width:38%;">
+            <td style="width:{{ $a5 ? ($logo ? '40%' : '42%') : '38%' }};">
                 <div class="place">{{ $societe->city ? $societe->city.', le' : 'Le' }} <strong>{{ $date }}</strong></div>
                 <table class="meta">
-                    <tr><td class="k">{{ $title }} N°</td><td class="v">{{ $numero }}</td></tr>
+                    <tr><td class="k">{{ $a5 ? 'N°' : $title.' N°' }}</td><td class="v">{{ $numero }}</td></tr>
                     @if (! empty($magasin))<tr><td class="k">Magasin</td><td>{{ $magasin }}</td></tr>@endif
                     <tr><td class="k">{{ $partyLabel }}</td><td class="v">{{ $partyName }}</td></tr>
                     @if ($party->address ?? false)<tr><td class="k">Adresse</td><td>{{ $party->address }}</td></tr>@endif
@@ -104,14 +127,14 @@
     <table class="items">
         <thead>
             <tr>
-                <th style="width:5%;">N°</th>
+                <th style="width:{{ $a5 ? '6%' : '5%' }};">N°</th>
                 <th>Désignation</th>
                 <th style="width:8%;">Unité</th>
-                <th style="width:10%;">Quantité</th>
+                <th style="width:{{ $a5 ? '8%' : '10%' }};">{{ $a5 ? 'Qté' : 'Quantité' }}</th>
                 @if ($showPrices)
-                    <th style="width:13%;">Prix unitaire{{ $hasHt ? ' HT' : '' }}</th>
+                    <th style="width:{{ $a5 ? '14%' : '13%' }};">{{ $a5 ? 'Prix U.' : 'Prix unitaire' }}{{ $hasHt ? ' HT' : '' }}</th>
                     @if ($multiVat)<th style="width:7%;">TVA</th>@endif
-                    <th style="width:15%;">Total{{ $hasHt ? ' HT' : '' }}</th>
+                    <th style="width:{{ $a5 ? '16%' : '15%' }};">Total{{ $hasHt ? ' HT' : '' }}</th>
                 @endif
             </tr>
         </thead>
