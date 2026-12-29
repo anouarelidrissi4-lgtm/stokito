@@ -262,7 +262,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="mb-5">La calculatrice écrit les nombres avec des tirets, comme le fait notre logiciel sur ses propres chèques. Il s’agit d’un usage courant de présentation, pas d’une règle de la banque.</p>
+        <p class="mb-5">La calculatrice écrit les nombres avec des tirets, comme le fait notre logiciel sur ses propres chèques. Il s’agit d’un usage courant de présentation, pas d’une règle de la banque. Pour un nombre hors chèque ou un montant en dirhams : le <a href="{{ route('seo.chiffre-lettre') }}" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-4">convertisseur de chiffre en lettre</a>.</p>
 
         <h2 id="date-lieu" class="{{ $h2 }}">La date, le lieu et la validité du chèque</h2>
         <p class="mb-5">Le chèque <a href="{{ $sp }}" class="{{ $a }}" rel="noopener" target="_blank">doit préciser le lieu et la date du jour de sa rédaction</a>. Si ces informations manquent ou si vous mettez une fausse date, vous risquez une <strong class="text-zinc-900">amende de 6 % du montant du chèque</strong>, avec un minimum de 0,75 €.</p>

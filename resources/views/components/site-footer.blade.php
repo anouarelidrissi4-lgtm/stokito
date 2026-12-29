@@ -36,6 +36,7 @@
             [route('seo.code-barre-pays'), __('Code barre pays')],
             [route('seo.calcul-marge'), __('Calcul de marge')],
             [route('seo.calcul-ht-ttc'), __('Calcul HT TTC')],
+            [route('seo.chiffre-lettre'), __('Chiffre en lettre')],
             [route('seo.stock-securite'), __('Calcul du stock de sécurité')],
             [route('seo.inventaire'), __('Inventaire de stock')],
             [route('seo.cump'), __('Calcul du CUMP')],

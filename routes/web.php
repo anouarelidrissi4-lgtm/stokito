@@ -31,6 +31,7 @@ Route::view('gestion-de-stock-excel', 'seo.gestion-de-stock-excel')->name('seo.s
 Route::view('calcul-stock-de-securite', 'seo.calcul-stock-securite')->name('seo.stock-securite');
 Route::view('calcul-de-marge', 'seo.calcul-marge')->name('seo.calcul-marge');
 Route::view('calcul-ht-ttc', 'seo.calcul-ht-ttc')->name('seo.calcul-ht-ttc');
+Route::view('chiffre-en-lettre', 'seo.chiffre-en-lettre')->name('seo.chiffre-lettre');
 Route::view('facture-pro-forma', 'seo.facture-pro-forma')->name('seo.pro-forma');
 Route::view('facture-d-avoir', 'seo.facture-avoir')->name('seo.facture-avoir');
 Route::view('facture-d-acompte', 'seo.facture-acompte')->name('seo.facture-acompte');
@@ -96,6 +97,7 @@ Route::get('llms.txt', function () {
         '- [Logiciel d’inventaire gratuit]('.route('seo.logiciel-inventaire').')',
         '- [Calcul de marge]('.route('seo.calcul-marge').')',
         '- [Calcul HT TTC]('.route('seo.calcul-ht-ttc').')',
+        '- [Chiffre en lettre]('.route('seo.chiffre-lettre').')',
         '- [Facture pro forma]('.route('seo.pro-forma').')',
         '- [Facture d’avoir]('.route('seo.facture-avoir').')',
         '- [Facture d’acompte]('.route('seo.facture-acompte').')',
@@ -163,6 +165,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.logiciel-inventaire'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-ht-ttc'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.chiffre-lettre'), 'lastmod' => '2026-12-29', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.pro-forma'), 'lastmod' => '2026-12-14', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facture-avoir'), 'lastmod' => '2026-12-18', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.facture-acompte'), 'lastmod' => '2026-12-18', 'changefreq' => 'monthly', 'priority' => '0.9'],

@@ -162,7 +162,7 @@
 
         <h2 id="facture" class="{{ $h2 }}">TVA sur vos devis et factures</h2>
         <p class="mb-5">Une facture doit montrer le prix unitaire HT, le taux de chaque ligne et les totaux HT et TTC. Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, une même facture peut mélanger plusieurs taux, avec une ligne de TVA par taux : les calculs se font tout seuls. Pour une seule facture, le <a href="{{ route('seo.generateur-facture') }}" class="{{ $a }}">générateur de facture PDF</a> suffit.</p>
-        <p class="mb-5">Pour fixer vos prix : le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge et de coefficient multiplicateur</a>. Pour la gestion complète : le <a href="{{ route('seo.logiciel-devis-facture') }}" class="{{ $a }}">logiciel devis facture</a>.</p>
+        <p class="mb-5">Pour fixer vos prix : le <a href="{{ route('seo.calcul-marge') }}" class="{{ $a }}">calcul de marge et de coefficient multiplicateur</a>. Pour la gestion complète : le <a href="{{ route('seo.logiciel-devis-facture') }}" class="{{ $a }}">logiciel devis facture</a>. Pour écrire le total en toutes lettres : <a href="{{ route('seo.chiffre-lettre') }}" class="font-semibold text-zinc-900 underline decoration-amber-400 decoration-2 underline-offset-4">chiffre en lettre</a>.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">
             <p class="text-xl font-bold">Des factures calculées sans erreur</p>
             <p class="mt-2 text-zinc-300">Stokito a un plan gratuit, sans carte bancaire : stock, devis, bons de livraison et {{ \App\Support\Plans::FREE_INVOICES_PER_MONTH }} factures par mois.</p>
