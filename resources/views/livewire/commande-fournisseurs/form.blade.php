@@ -129,7 +129,14 @@
 
         <div>
             <div class="sp-band-card rounded-lg px-3 py-2 flex flex-wrap gap-2 items-center justify-between mb-2">
-                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle')</div>
+                <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle', ['force' => true])
+                    @if ($avecTva)
+                        <label class="inline-flex items-center gap-1.5 text-sm text-gray-700">Taux
+                            <input wire:model.live.debounce.400ms="tva_rate" type="number" step="0.01" min="0" max="100" class="w-20 h-8 rounded-md border-gray-300 text-sm text-right"> %
+                        </label>
+                        @error('tva_rate') <span class="text-red-600 text-xs">{{ $message }}</span> @enderror
+                    @endif
+                </div>
                 <div class="flex flex-wrap gap-2 items-center gap-3">
                     <button type="button" wire:click="addItem" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border-2 border-[#16a34a] text-sm font-semibold bg-[#16a34a] !text-white hover:bg-[#15803d] transition whitespace-nowrap">+ Ajouter une ligne</button>
                     <x-barcode-scanner on-scan="onBarcodeScanned" label="Scanner un produit" />
@@ -152,8 +159,11 @@
                             @if ($useLength)
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Longueur (m)</th>
                             @endif
-                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ $avecTva ? 'Prix U. HT' : 'Prix Achat U.' }}</th>
+                            @if ($avecTva)
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix U. TTC</th>
+                            @endif
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ $avecTva ? 'Total HT' : 'Total' }}</th>
                             <th class="w-8"></th>
                         </tr>
                     </thead>
@@ -272,7 +282,7 @@
                                 @if ($useLength)
                                     @include('livewire.partials.line-length-cell', ['pad' => 'px-1.5'])
                                 @endif
-                                <td class="px-1.5 py-2" data-label="Prix Achat U.">
+                                <td class="px-1.5 py-2" data-label="{{ $avecTva ? 'Prix U. HT' : 'Prix Achat U.' }}">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                     @if (! empty($item['product_id']) && ($lastBuys[(int) $item['product_id']] ?? null))
                                         <p class="mt-1 md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500">Dernier P.U. : <b class="tabular-nums whitespace-nowrap">{{ \App\Support\Fmt::money($lastBuys[(int) $item['product_id']]['unit_price']) }}</b></p>
@@ -281,7 +291,10 @@
                                         <button type="button" wire:click="applyCataloguePrice({{ $index }})" title="Remettre le prix d’achat du catalogue sur la ligne" class="mt-1 block w-full md:w-24 md:ml-auto text-right text-[11px] leading-4 text-gray-500 hover:text-gray-900 hover:underline">Prix d’achat catalogue : <b class="tabular-nums whitespace-nowrap">{{ \App\Support\Fmt::money($lp->purchase_price) }}</b> <span class="text-gray-400">HT</span></button>
                                     @endif
                                 </td>
-                                <td class="px-2 py-2 text-right text-sm text-gray-900 pt-[1.05rem] whitespace-nowrap" data-label="Total">
+                                @if ($avecTva)
+                                    @include('livewire.partials.achat-ttc-cell')
+                                @endif
+                                <td class="px-2 py-2 text-right text-sm text-gray-900 pt-[1.05rem] whitespace-nowrap" data-label="{{ $avecTva ? 'Total HT' : 'Total' }}">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}
                                 </td>
                                 <td class="px-1 py-2 text-center pt-[1.05rem]" data-label="">

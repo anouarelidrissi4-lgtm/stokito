@@ -33,6 +33,8 @@ class Form extends Component
 
     public $due_date = null;
 
+    use \App\Livewire\Concerns\SaisitAchatTtc;
+
     public $tva_rate = 20;
 
     public $remise_type = 'fixed';

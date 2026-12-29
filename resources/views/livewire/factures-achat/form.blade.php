@@ -92,8 +92,11 @@
                             @if ($useLength)
                             <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Longueur (m)</th>
                             @endif
-                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix Achat U.</th>
-                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">Total</th>
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ $this->tauxAchat() > 0 ? 'Prix U. HT' : 'Prix Achat U.' }}</th>
+                            @if ($this->tauxAchat() > 0)
+                            <th class="px-1.5 py-2 text-right text-xs font-medium text-gray-500 uppercase">Prix U. TTC</th>
+                            @endif
+                            <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ $this->tauxAchat() > 0 ? 'Total HT' : 'Total' }}</th>
                             <th class="w-8"></th>
                         </tr>
                     </thead>
@@ -196,6 +199,9 @@
                                 <td class="px-4 py-2">
                                     <input wire:model.live="items.{{ $index }}.unit_price" type="number" step="0.01" class="w-full md:w-24 md:ml-auto md:block md:px-2 rounded-md border-gray-300 text-sm text-right">
                                 </td>
+                                @if ($this->tauxAchat() > 0)
+                                    @include('livewire.partials.achat-ttc-cell')
+                                @endif
                                 <td class="px-2 py-2 pt-[1.05rem] text-right text-sm text-gray-900 whitespace-nowrap">
                                     {{ \App\Support\Fmt::money((float) ($item['quantity'] ?? 0) * (float) ($item['unit_price'] ?? 0)) }}
                                 </td>

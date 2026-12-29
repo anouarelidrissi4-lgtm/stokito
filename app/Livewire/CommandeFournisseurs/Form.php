@@ -17,6 +17,8 @@ class Form extends Component
     use \App\Livewire\Concerns\HasLineDimensions;
     use \App\Livewire\Concerns\HasLineWeight;
 
+    use \App\Livewire\Concerns\SaisitAchatTtc;
+
     public ?CommandeFournisseur $commande = null;
 
     /** BL-ACHAT: the form of a supplier delivery note (always received) */
@@ -39,7 +41,8 @@ class Form extends Component
     /** Morocco: a new purchase order starts with the « TVA » box unchecked (owner, 2026-12-15) */
     protected function defaultAvecTva(): bool
     {
-        return \App\Support\Plans::currency() !== 'MAD';
+        // unchecked until the company saves a document with « TVA », then it stays as last chosen (2026-12-29)
+        return \App\Support\Plans::currency() !== 'MAD' || (bool) \App\Models\Societe::current()->achat_tva;
     }
 
     #[Validate('required|in:percent,fixed')]
@@ -716,6 +719,7 @@ class Form extends Component
             'remise_value' => 'nullable|numeric|min:0',
             'reference_fournisseur' => 'nullable|string|max:255',
             'status' => 'required|in:draft,ordered,received',
+            'tva_rate' => $this->avecTva ? 'required|numeric|min:0|max:100' : 'nullable',
         ]);
 
         if (empty($this->items)) {
@@ -768,6 +772,12 @@ class Form extends Component
         } else {
             $data['numero'] = \App\Support\Tenant::nextNumero(CommandeFournisseur::class, $this->bl ? CommandeFournisseur::PREFIXE_BL : 'CF-');
             $this->commande = CommandeFournisseur::create($data);
+            if (\App\Support\Plans::currency() === 'MAD') {
+                $societe = \App\Models\Societe::current();
+                if ((bool) $societe->achat_tva !== $this->avecTva) {
+                    $societe->forceFill(['achat_tva' => $this->avecTva])->save();
+                }
+            }
         }
 
         foreach ($this->items as $item) {
