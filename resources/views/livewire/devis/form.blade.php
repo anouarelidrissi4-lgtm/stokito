@@ -65,6 +65,9 @@
                 <a href="{{ route('devis.pdf', $devis->id) }}" target="_blank" class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-50">
                     Télécharger le PDF
                 </a>
+                <a href="{{ route('devis.pdf', [$devis->id, 'format' => 'a5']) }}" target="_blank" class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-50">
+                    Imprimer A5
+                </a>
                 <button wire:click="goToIndex" class="border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-gray-50">
                     Retour a la liste
                 </button>

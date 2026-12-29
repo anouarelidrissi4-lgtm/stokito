@@ -12,6 +12,7 @@
                                 @endif
                                 <a href="{{ route('devis.edit', $devis->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
                                 <a href="{{ route('devis.pdf', $devis->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
+                                <a href="{{ route('devis.pdf', [$devis->id, 'format' => 'a5']) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer A5</a>
                                 @if (! $converti && auth()->user()->hasPermission('devis_valider'))
                                     <button type="button" wire:click="convertToFacture({{ $devis->id }})"><x-sp-icon name="doc" class="w-4 h-4 shrink-0 text-zinc-500" /> Facturer</button>
                                 @endif

@@ -48,6 +48,14 @@
         $money = fn ($v) => \App\Support\Fmt::money($v);
     @endphp
 
+    {{-- a small sheet needs bigger letters --}}
+    @if (config('dompdf.options.default_paper_size') === 'a5')
+        <style>.co-name { font-size: 18px; } .co p { font-size: 11.5px; } .place, table.meta td { font-size: 12px; } .title span { font-size: 20px; letter-spacing: 2px; } table.items th { font-size: 11.5px; } table.items td, table.items tr.t td.l { font-size: 12.5px; } table.items tr.g td.l, table.items tr.g td.r { font-size: 14px; } .words, .small { font-size: 12px; } table.meta td.k { white-space: normal; width: 78px; }</style>
+    @endif
+    {{-- A5 (App\Support\PleinePage): tighter when only the signatures would fall on a new page --}}
+    @if (! empty($a5Serre))
+        <style>.title { margin: 8px 0; } table.items th { padding: 3px 4px; } table.items td { padding: 2px 6px; } .sign { height: 52px; }</style>
+    @endif
     @if ($withHeader)<div class="topbar"></div>@endif
     <table class="head" @if (! $withHeader) style="margin-top:90px;" @endif>
         <tr>
@@ -109,7 +117,7 @@
         </thead>
         <tbody>
             @foreach ($items as $i => $item)
-                <tr>
+                <tr @if ($loop->last) id="derniere-ligne" @endif>
                     <td class="c">{{ $loop->iteration }}</td>
                     <td>{{ $item['name'] }}</td>
                     <td class="c">{{ $item['unit'] ?: '-' }}</td>
@@ -121,6 +129,10 @@
                     @endif
                 </tr>
             @endforeach
+
+            @if (! empty($a5Vide))
+                <tr data-sp="vide"><td style="height:{{ $a5Vide }}px;"></td>@for ($v = 1; $v < $cols; $v++)<td></td>@endfor</tr>
+            @endif
 
             @if ($showPrices && $totals && ! $cote)
                 @php $lc = $cols - 3; @endphp
@@ -255,20 +267,20 @@
     @endif
 
     @if ($title === 'Facture')
-        <table class="items" data-sp="visas" style="width:100%; margin-top:42px; page-break-inside:avoid;">
+        <table class="items" data-sp="visas" style="width:100%; margin-top:{{ empty($a5Serre) ? 42 : 10 }}px; page-break-inside:avoid;">
             <thead>
                 <tr><th style="width:40%;">Observations</th><th style="width:25%;">Visa Client</th><th style="width:35%;">Visa {{ $societe->name }}</th></tr>
             </thead>
             <tbody>
                 <tr>
-                    <td style="height:80px; vertical-align:top; font-size:9.5px;">{{ $notes ?? '' }}</td>
+                    <td style="height:{{ empty($a5Serre) ? 80 : 40 }}px; vertical-align:top; font-size:9.5px;">{{ $notes ?? '' }}</td>
                     <td></td>
                     <td></td>
                 </tr>
             </tbody>
         </table>
     @else
-    <table style="width:100%; margin-top:26px; page-break-inside:avoid;">
+    <table style="width:100%; margin-top:{{ empty($a5Serre) ? 26 : 8 }}px; page-break-inside:avoid;">
         <tr>
             @if ($title === 'Devis')
                 <td></td>
@@ -287,3 +299,4 @@
         </tr>
     </table>
     @endif
+    <div id="fin-doc"></div>

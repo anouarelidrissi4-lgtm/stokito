@@ -10,6 +10,7 @@
     <a href="{{ route('factures.edit', $facture->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
     @endunless
     <a href="{{ route('factures.pdf', $facture->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
+    @unless (\App\Support\FactureEntete::enabled())<a href="{{ route('factures.pdf', [$facture->id, 'format' => 'a5']) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer A5</a>@endunless
     @if (\App\Support\FacturX::applicable())
         <a href="{{ route('factures.xml', $facture->id) }}" title="XML Factur-X (EN 16931) pour votre logiciel comptable ou votre plateforme agréée"><x-sp-icon name="download" class="w-4 h-4 shrink-0 text-zinc-500" /> XML Factur-X</a>
     @endif

@@ -30,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\TerrainSeulement::class,
             \App\Http\Middleware\TrackLastSeen::class,
             \App\Http\Middleware\ProtegeTelechargements::class,
+            // « Imprimer A5 » on the document PDFs
+            \App\Http\Middleware\FormatA5::class,
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
     })

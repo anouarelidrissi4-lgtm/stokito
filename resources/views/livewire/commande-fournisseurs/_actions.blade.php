@@ -1,6 +1,7 @@
 <x-row-actions>
     <button type="button" wire:click="toggleDetails({{ $commande->id }})" class="md:!hidden"><x-sp-icon name="eye" class="w-4 h-4 shrink-0 text-zinc-500" /> {{ in_array($commande->id, $openDetails) ? 'Cacher les articles' : 'Voir les articles' }}</button>
     <a href="{{ route('commande-fournisseurs.pdf', $commande->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
+    <a href="{{ route('commande-fournisseurs.pdf', [$commande->id, 'format' => 'a5']) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer A5</a>
     <a href="{{ route($commande->est_bl ? 'bl-achats.edit' : 'commande-fournisseurs.edit', $commande->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
     @if ($commande->status === 'received' && ! $commande->facture_achat_id)
     <a href="{{ route('factures-achat.create', ['bc' => $commande->id]) }}" wire:navigate class="!font-semibold"><x-sp-icon name="doc" class="w-4 h-4 shrink-0 text-zinc-500" /> Facturer (facture d’achat)</a>

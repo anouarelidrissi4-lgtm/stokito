@@ -69,6 +69,7 @@
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('bon-livraisons.ticket', $lastBl->id) }}" target="_blank" class="ind-h bg-zinc-900 text-white px-4 py-2 rounded-lg">Ticket 80 mm</a>
                 <a href="{{ route('bon-livraisons.pdf', [$lastBl->id, 'voir' => 1]) }}" target="_blank" class="ind-h border border-zinc-200 bg-white px-4 py-2 rounded-lg">Bon A4</a>
+                <a href="{{ route('bon-livraisons.pdf', [$lastBl->id, 'voir' => 1, 'format' => 'a5']) }}" target="_blank" class="ind-h border border-zinc-200 bg-white px-4 py-2 rounded-lg">Bon A5</a>
                 <button type="button" wire:click="$set('lastBlId', null)" class="ind-h border border-zinc-200 bg-white px-4 py-2 rounded-lg">Nouvelle vente</button>
             </div>
         </div>

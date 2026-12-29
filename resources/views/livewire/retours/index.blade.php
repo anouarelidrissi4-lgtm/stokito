@@ -56,6 +56,7 @@
                     </div>
                     <p class="text-sm font-bold tabular-nums text-gray-900">{{ $money($r->total) }}</p>
                     <a href="{{ route('retours-clients.pdf', $r->id) }}" target="_blank" rel="noopener" class="h-8 inline-flex items-center px-3 rounded-md bg-[#d92d20] text-white text-xs font-bold hover:bg-[#b42318]">PDF</a>
+                    <a href="{{ route('retours-clients.pdf', [$r->id, 'format' => 'a5']) }}" target="_blank" rel="noopener" class="h-8 inline-flex items-center px-3 rounded-md bg-[#d92d20] text-white text-xs font-bold hover:bg-[#b42318]">A5</a>
                     @if (auth()->user()->hasPermission('bl_supprimer'))
                         <button type="button" wire:click="supprimer({{ $r->id }})" wire:confirm="Supprimer ce retour ? La marchandise ressort du stock." title="Supprimer" class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-red-200 text-red-600 hover:bg-red-50"><x-sp-icon name="trash" class="w-4 h-4" /></button>
                     @endif

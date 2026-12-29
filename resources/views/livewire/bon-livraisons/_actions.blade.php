@@ -28,6 +28,7 @@
     @endif
     <a href="{{ route('bon-livraisons.edit', $bl->id) }}" wire:navigate><x-sp-icon name="pencil" class="w-4 h-4 shrink-0 text-zinc-500" /> Modifier</a>
     <a href="{{ route('bon-livraisons.pdf', $bl->id) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer</a>
+    <a href="{{ route('bon-livraisons.pdf', [$bl->id, 'format' => 'a5']) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer A5</a>
     <a href="{{ route('bon-livraisons.pdf', [$bl->id, 'sans_prix' => 1]) }}" target="_blank" rel="noopener"><x-sp-icon name="printer" class="w-4 h-4 shrink-0 text-zinc-500" /> Imprimer sans prix</a>
     <a href="{{ route('bon-livraisons.ticket', $bl->id) }}" target="_blank" rel="noopener"><x-sp-icon name="receipt" class="w-4 h-4 shrink-0 text-zinc-500" /> Ticket 80 mm</a>
     @if (! $bl->facture && $bl->status === 'delivered' && auth()->user()->hasPermission('bl_creer'))
