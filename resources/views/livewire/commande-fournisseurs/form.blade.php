@@ -132,7 +132,7 @@
                 <div class="flex flex-wrap items-center gap-4"><label class="block text-sm font-medium text-gray-700">Lignes</label>@include('livewire.partials.tva-toggle', ['force' => true])
                     @if ($avecTva)
                         <label class="inline-flex items-center gap-1.5 text-sm text-gray-700">Taux
-                            <input wire:model.live.debounce.400ms="tva_rate" type="number" step="0.01" min="0" max="100" class="w-20 h-8 rounded-md border-gray-300 text-sm text-right"> %
+                            <input wire:model.live.debounce.400ms="tva_rate" type="number" step="0.01" min="0" max="100" class="w-24 h-8 rounded-md border-gray-300 text-sm text-right"> %
                         </label>
                         @error('tva_rate') <span class="text-red-600 text-xs">{{ $message }}</span> @enderror
                     @endif
