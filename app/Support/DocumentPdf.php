@@ -172,7 +172,7 @@ class DocumentPdf
 
         return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.document', [
             'societe' => $societe,
-            'title' => 'Bon de commande',
+            'title' => $commande->est_bl ? 'Bon de livraison fournisseur' : 'Bon de commande',
             'sansTva' => (bool) $commande->sans_tva,
             'numero' => $commande->numero,
             'magasin' => \App\Support\Magasins::pdfLabel($commande),

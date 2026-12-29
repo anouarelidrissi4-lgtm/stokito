@@ -1,6 +1,6 @@
 {{-- footer of the « à encadrés » documents, position: fixed -> repeated on every page (2026-12-25) --}}
 @php
-    $achatF = ($title ?? '') === 'Bon de commande';
+    $achatF = in_array($title ?? '', ['Bon de commande', 'Bon de livraison fournisseur'], true);
     $phonesF = implode(' / ', array_filter([$societe->phone, $societe->phone2]));
     $numF = isset($numero) ? str_pad(preg_replace('/^[A-Za-z]+-/', '', (string) $numero), 7, '0', STR_PAD_LEFT) : null;
 @endphp

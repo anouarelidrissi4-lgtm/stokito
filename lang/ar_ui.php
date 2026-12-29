@@ -2,6 +2,16 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Ajouter un bon de livraison fournisseur' => 'إضافة وصل تسليم المورد',
+'Liste des bons de livraison fournisseur' => 'لائحة وصولات تسليم المورد',
+'Bons de livraison fournisseur' => 'وصولات تسليم المورد',
+'Nouveau bon de livraison fournisseur' => 'وصل تسليم جديد من المورد',
+'Modifier le bon de livraison fournisseur' => 'تعديل وصل تسليم المورد',
+'Transformer en bon de livraison' => 'تحويل إلى وصل تسليم',
+'BL / commande' => 'وصل التسليم / الطلب',
+'Bons de livraison et de commande reçus, pas encore facturés' => 'وصولات التسليم والطلب المستلمة وغير المفوترة',
+'En enregistrant, les quantités entrent en stock et le prix d’achat des produits est mis à jour.' => 'عند الحفظ تدخل الكميات إلى المخزون ويتحدّث ثمن شراء المنتجات.',
+'Marchandise déjà saisie dans un bon de commande « Reçue » ? Ne la saisissez pas une deuxième fois : dans la liste des bons de commande, choisissez « Transformer en bon de livraison ».' => 'هل سبق إدخال هذه السلعة في طلب شراء «مُستلَم»؟ لا تُدخلها مرة ثانية: من لائحة طلبات الشراء اختر «تحويل إلى وصل تسليم».',
 'Cherchez un nom, ou écrivez-le…' => 'ابحث عن اسم أو اكتبه…',
 'Choisir dans la liste, ou écrire le nom' => 'اختر من اللائحة أو اكتب الاسم',
 'Équipe terrain' => 'الفريق الميداني',

@@ -38,15 +38,15 @@
 
         @if ($facture && $commandesLiees->isNotEmpty())
             <p class="rounded-lg bg-[#fff3c4] border border-[#ffcc00] px-3 py-2 text-sm text-zinc-800">
-                Facture des bons de commande <strong>{{ $commandesLiees->pluck('numero')->join(', ') }}</strong> : le stock est déjà entré à la réception, cette facture ne le change pas.
+                Facture des bons <strong>{{ $commandesLiees->pluck('numero')->join(', ') }}</strong> : le stock est déjà entré à la réception, cette facture ne le change pas.
             </p>
         @elseif ($facture)
             <p class="rounded-lg bg-zinc-50 border border-zinc-200 px-3 py-2 text-sm text-zinc-700">Facture directe : ses produits sont entrés en stock à l’enregistrement (corrigé si vous modifiez les lignes).</p>
         @elseif ($fournisseur_id)
             <div class="rounded-lg border border-zinc-200 p-3">
-                <p class="text-sm font-semibold text-gray-900">Bons de commande reçus, pas encore facturés</p>
+                <p class="text-sm font-semibold text-gray-900">Bons de livraison et de commande reçus, pas encore facturés</p>
                 @if ($commandesDispo->isEmpty())
-                    <p class="text-sm text-gray-500 mt-1">Aucun pour ce fournisseur. Sans bon de commande, les produits de la facture entrent en stock à l’enregistrement.</p>
+                    <p class="text-sm text-gray-500 mt-1">Aucun pour ce fournisseur. Sans bon, les produits de la facture entrent en stock à l’enregistrement.</p>
                 @else
                     <p class="text-xs text-gray-500 mt-0.5">Cochez les bons que cette facture règle : leurs lignes sont reprises et le stock ne bouge pas (il est déjà entré à la réception).</p>
                     <div class="mt-2 flex flex-wrap gap-2">

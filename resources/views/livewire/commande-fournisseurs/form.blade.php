@@ -14,9 +14,13 @@
     }
 </style>
     <div class="flex items-center justify-between mb-6">
-        <h1 class="text-2xl font-bold text-gray-900">{{ $commande ? __('Modifier le bon de commande') : ($scannerPage ? __('Scanner une facture fournisseur') : __('Nouveau bon de commande')) }}</h1>
-        <a href="{{ route('commande-fournisseurs.index') }}" wire:navigate class="text-sm text-gray-500 hover:underline">&larr; Retour</a>
+        <h1 class="text-2xl font-bold text-gray-900">{{ $bl ? __($commande ? 'Modifier le bon de livraison fournisseur' : 'Nouveau bon de livraison fournisseur') : ($commande ? __('Modifier le bon de commande') : ($scannerPage ? __('Scanner une facture fournisseur') : __('Nouveau bon de commande'))) }}</h1>
+        <a href="{{ route($bl ? 'bl-achats.index' : 'commande-fournisseurs.index') }}" wire:navigate class="text-sm text-gray-500 hover:underline">&larr; Retour</a>
     </div>
+
+    @if ($bl && ! $commande)
+        <p class="mb-4 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm text-gray-700">Marchandise déjà saisie dans un bon de commande « Reçue » ? Ne la saisissez pas une deuxième fois : dans la liste des bons de commande, choisissez « Transformer en bon de livraison ».</p>
+    @endif
 
 
     @if (! $commande && ! auth()->user()->isDemo())
@@ -53,7 +57,7 @@
             @endif
         </div>
 
-        <div class="bg-white shadow rounded-lg p-4 mb-4">
+        <div class="bg-white shadow rounded-lg p-4 mb-4 {{ $bl ? 'hidden' : '' }}">
             <label class="block text-sm font-medium text-gray-700 mb-1">Rechercher une commande existante par numéro</label>
             <form wire:submit.prevent="searchByNumero" class="flex gap-2">
                 <input wire:model="numeroSearch" type="text" placeholder="N&deg; de commande..." class="w-full sm:w-64 rounded-md border-gray-300 text-sm">
@@ -96,7 +100,7 @@
                 @error('fournisseur_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">N° facture fournisseur</label>
+                <label class="block text-sm font-medium text-gray-700 mb-1">{{ $bl ? 'N° BL / facture fournisseur' : 'N° facture fournisseur' }}</label>
                 <input wire:model="reference_fournisseur" type="text" placeholder="Facultatif" class="w-full rounded-md border-gray-300 text-sm">
                 @error('reference_fournisseur') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
@@ -105,6 +109,12 @@
                 <input wire:model="date" type="date" class="w-full rounded-md border-gray-300 text-sm">
                 @error('date') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
+            @if ($bl)
+            <div>
+                <span class="block text-sm font-medium text-gray-700 mb-1">Stock</span>
+                <p class="text-xs text-gray-500">En enregistrant, les quantités entrent en stock et le prix d’achat des produits est mis à jour.</p>
+            </div>
+            @else
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
                 <select wire:model="status" class="w-full rounded-md border-gray-300 text-sm">
@@ -114,6 +124,7 @@
                 </select>
                 <p class="text-xs text-gray-500 mt-1">« Reçue » : les quantités entrent en stock et le prix d’achat des produits est mis à jour.</p>
             </div>
+            @endif
         </div>
 
         <div>
@@ -326,11 +337,11 @@
         </div>
 
         @if ($canPay)
-            @include('livewire.bon-livraisons._payments', ['payLater' => 'Ils seront enregistrés avec le bon de commande.'])
+            @include('livewire.bon-livraisons._payments', ['payLater' => $bl ? 'Ils seront enregistrés avec le bon de livraison.' : 'Ils seront enregistrés avec le bon de commande.'])
         @endif
 
         <div class="flex justify-end gap-2 pt-2 border-t">
-            <a href="{{ route('commande-fournisseurs.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>
+            <a href="{{ route($bl ? 'bl-achats.index' : 'commande-fournisseurs.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>
             <button wire:click="save" class="bg-[#16a34a] text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $commande?->exists ? 'Mise à jour' : 'Enregistrer' }}</button>
         </div>
     </div>

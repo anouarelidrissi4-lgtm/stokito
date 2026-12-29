@@ -33,7 +33,7 @@
                     <th class="px-3 py-3 text-end text-[13px] font-bold">Réglé</th>
                     <th class="px-3 py-3 text-end text-[13px] font-bold">Reste à payer</th>
                     <th class="px-3 py-3 text-center text-[13px] font-bold">Statut</th>
-                    <th class="px-3 py-3 text-center text-[13px] font-bold">Bon de commande</th>
+                    <th class="px-3 py-3 text-center text-[13px] font-bold">BL / commande</th>
                     <th class="px-3 py-3 text-end text-[13px] font-bold">Actions</th>
                 </tr>
             </thead>

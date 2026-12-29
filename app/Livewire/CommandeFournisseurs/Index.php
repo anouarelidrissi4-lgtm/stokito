@@ -13,6 +13,10 @@ class Index extends Component
     use \App\Livewire\Concerns\ScrollsList, RequiresPermission;
     use \App\Livewire\Concerns\TogglesDetails;
 
+    /** BL-ACHAT: the same page lists either the purchase orders or the supplier delivery notes */
+    #[\Livewire\Attributes\Locked]
+    public bool $bl = false;
+
     public string $search = '';
 
     public string $dateStart = '';
@@ -44,6 +48,7 @@ class Index extends Component
         $numero = trim($this->numero);
 
         return CommandeFournisseur::query()
+            ->where('est_bl', $this->bl)
             ->when($s !== '', fn ($q) => $q->where(fn ($w) => $w->where('numero', 'like', "%{$s}%")->orWhereHas('fournisseur', fn ($f) => $f->where('name', 'like', "%{$s}%"))))
             ->when((int) $this->clientId, fn ($q, $id) => $q->where('fournisseur_id', $id))
             ->when((int) $this->productId, fn ($q, $id) => $q->whereHas('items', fn ($i) => $i->where('product_id', $id)))
@@ -56,12 +61,25 @@ class Index extends Component
     public function mount()
     {
         $this->requirePermission('gestion_commandes_fournisseurs');
+        $this->bl = $this->bl || request()->routeIs('bl-achats.*');
+    }
+
+    /** « Transformer en bon de livraison » on a purchase order */
+    public function transformer($id)
+    {
+        $this->requirePermission('gestion_commandes_fournisseurs');
+        $commande = CommandeFournisseur::where('est_bl', false)->whereNull('facture_achat_id')->findOrFail($id);
+        $ancien = $commande->numero;
+        $commande->transformerEnBl();
+        session()->flash('success', $ancien.' est devenu le bon de livraison '.$commande->numero.'.');
+
+        return $this->redirect(route('bl-achats.index'), navigate: true);
     }
 
     public function delete($id)
     {
         if (\App\Support\Tenant::tryDelete(CommandeFournisseur::findOrFail($id))) {
-            session()->flash('success', 'Commande supprimée.');
+            session()->flash('success', $this->bl ? 'Bon de livraison supprimé.' : 'Commande supprimée.');
         }
     }
 

@@ -19,6 +19,10 @@ class Form extends Component
 
     public ?CommandeFournisseur $commande = null;
 
+    /** BL-ACHAT: the form of a supplier delivery note (always received) */
+    #[\Livewire\Attributes\Locked]
+    public bool $bl = false;
+
     #[Validate('required|exists:fournisseurs,id')]
     public $fournisseur_id = '';
 
@@ -130,11 +134,13 @@ class Form extends Component
     {
         $this->requirePermission('gestion_commandes_fournisseurs');
         $this->scannerPage = request()->routeIs('scanner.facture');
+        $this->bl = $this->bl || request()->routeIs('bl-achats.*');
 
         $this->date = now()->format('Y-m-d');
 
         if ($commandeId) {
             $this->commande = CommandeFournisseur::with('items')->findOrFail($commandeId);
+            $this->bl = (bool) $this->commande->est_bl;
             $this->fournisseur_id = $this->commande->fournisseur_id;
             $this->date = $this->commande->date->format('Y-m-d');
             $this->status = $this->commande->status;
@@ -369,6 +375,7 @@ class Form extends Component
 
         $this->numeroSearchResults = CommandeFournisseur::query()
             ->with('fournisseur')
+            ->where('est_bl', false)
             ->where('numero', 'like', '%'.$this->numeroSearch.'%')
             ->latest('date')
             ->limit(10)
@@ -742,7 +749,8 @@ class Form extends Component
         $data = [
             'fournisseur_id' => $this->fournisseur_id,
             'date' => $this->date,
-            'status' => $this->status,
+            'status' => $this->bl ? 'received' : $this->status,
+            'est_bl' => $this->bl,
             'tva_rate' => $this->avecTva ? $this->tva_rate : 0,
             'sans_tva' => ! $this->avecTva,
             'remise_type' => $this->remise_type,
@@ -758,7 +766,7 @@ class Form extends Component
             $this->commande->update($data);
             $this->commande->items()->delete();
         } else {
-            $data['numero'] = \App\Support\Tenant::nextNumero(CommandeFournisseur::class, 'CF-');
+            $data['numero'] = \App\Support\Tenant::nextNumero(CommandeFournisseur::class, $this->bl ? CommandeFournisseur::PREFIXE_BL : 'CF-');
             $this->commande = CommandeFournisseur::create($data);
         }
 
@@ -790,12 +798,12 @@ class Form extends Component
         \App\Support\StockSync::commandeFournisseur($this->commande, $wasReceived);
         $this->commande->applyPurchasePrices($before);
 
-        session()->flash('success', ($this->status === 'received'
-            ? 'Bon de commande enregistré : stock et prix d’achat mis à jour.'
+        session()->flash('success', ($this->commande->status === 'received'
+            ? $this->commande->libelle().' enregistré : stock et prix d’achat mis à jour.'
             : 'Bon de commande enregistré. Le stock changera quand il sera « Reçue ».')
             .($this->transfere ? ' '.$this->messageTransfert() : ''));
 
-        return $this->redirect(route('commande-fournisseurs.index'), navigate: true);
+        return $this->redirect(route($this->bl ? 'bl-achats.index' : 'commande-fournisseurs.index'), navigate: true);
     }
 
     public function render()

@@ -1,6 +1,6 @@
 {{-- Bon de livraison / bon d'achat « à encadrés » = the Yordis documents, same layout as their old software (2026-12-25). Same variables as pdf._body. --}}
 @php
-    $achat = $title === 'Bon de commande';
+    $achat = in_array($title, ['Bon de commande', 'Bon de livraison fournisseur'], true);
     $fact = $title === 'Facture';
     $words = null;
     if ($fact && ! empty($totals['ttc']) && class_exists(\NumberFormatter::class)) {

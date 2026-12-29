@@ -800,6 +800,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('commande-fournisseurs', \App\Livewire\CommandeFournisseurs\Index::class)->name('commande-fournisseurs.index');
     Route::get('commande-fournisseurs/create', \App\Livewire\CommandeFournisseurs\Form::class)->name('commande-fournisseurs.create');
     Route::get('commande-fournisseurs/{commandeId}/edit', \App\Livewire\CommandeFournisseurs\Form::class)->name('commande-fournisseurs.edit');
+    // BL-ACHAT (2026-12-29): supplier delivery notes, same components as the purchase orders
+    Route::get('bons-livraison-achat', \App\Livewire\CommandeFournisseurs\Index::class)->name('bl-achats.index');
+    Route::get('bons-livraison-achat/create', \App\Livewire\CommandeFournisseurs\Form::class)->name('bl-achats.create');
+    Route::get('bons-livraison-achat/{commandeId}/edit', \App\Livewire\CommandeFournisseurs\Form::class)->name('bl-achats.edit');
     // factures d'achat (2026-11-28)
     Route::get('factures-achat', \App\Livewire\FacturesAchat\Index::class)->name('factures-achat.index');
     Route::get('factures-achat/create', \App\Livewire\FacturesAchat\Form::class)->name('factures-achat.create');
@@ -816,7 +820,7 @@ Route::middleware(['auth'])->group(function () {
         $f = \App\Models\FactureAchat::with(['fournisseur', 'items.product', 'commandes'])->findOrFail($factureId);
         $notes = implode(' · ', array_filter([
             $f->numero_fournisseur ? 'N° facture fournisseur : '.$f->numero_fournisseur : null,
-            $f->commandes->isNotEmpty() ? 'Bon(s) de commande : '.$f->commandes->pluck('numero')->join(', ') : null,
+            $f->commandes->isNotEmpty() ? 'BL / bon(s) de commande : '.$f->commandes->pluck('numero')->join(', ') : null,
             'Réglé : '.\App\Support\Fmt::money($f->montant_paye).' · Reste à payer : '.\App\Support\Fmt::money($f->resteAPayer()),
             $f->notes,
         ]));

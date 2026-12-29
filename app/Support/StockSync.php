@@ -63,7 +63,7 @@ class StockSync
                 StockMovement::create([
                     'product_id' => $item->product_id, 'type' => 'entry', 'quantity' => $item->quantity,
                     'reference_type' => 'commande_fournisseur', 'reference_id' => $cf->id,
-                    'date' => $date, 'notes' => 'Bon de commande '.$cf->numero, 'magasin_id' => $cf->magasin_id,
+                    'date' => $date, 'notes' => $cf->libelle().' '.$cf->numero, 'magasin_id' => $cf->magasin_id,
                 ]);
             }
         });

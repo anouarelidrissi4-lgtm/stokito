@@ -29,7 +29,7 @@ class Index extends Component
         'commande' => ['Commande client', CommandeClient::class],
         'avoir' => ['Avoir client', AvoirClient::class],
         'reglement' => ['Règlement client', ReglementClient::class],
-        'achat' => ['Bon de commande', CommandeFournisseur::class],
+        'achat' => ['Bon de commande / livraison', CommandeFournisseur::class],
         'facture_achat' => ['Facture d’achat', FactureAchat::class],
         'reglement_f' => ['Règlement fournisseur', ReglementFournisseur::class],
         'avoir_f' => ['Avoir fournisseur', AvoirFournisseur::class],

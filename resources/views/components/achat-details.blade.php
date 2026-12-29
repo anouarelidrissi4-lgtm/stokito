@@ -14,7 +14,7 @@
         'Échéance' => $isFa ? $doc->due_date?->format('d/m/Y') : null,
         'N° facture fournisseur' => $ref,
         'Facture d’achat' => ! $isFa ? ($doc->factureAchat?->numero) : null,
-        'Bon(s) de commande' => $isFa ? $doc->commandes->pluck('numero')->join(', ') : null,
+        'BL / bon(s) de commande' => $isFa ? $doc->commandes->pluck('numero')->join(', ') : null,
     ]);
 @endphp
 <div class="p-4 sm:p-5 text-sm text-zinc-800 space-y-4">

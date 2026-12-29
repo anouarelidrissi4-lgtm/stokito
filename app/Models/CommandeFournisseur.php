@@ -13,13 +13,14 @@ class CommandeFournisseur extends Model
     use Concerns\Corbeille;
 
     protected $fillable = [
-        'sans_tva',
+        'sans_tva', 'est_bl', 'bc_numero',
         'fournisseur_id', 'facture_achat_id', 'numero', 'reference_fournisseur', 'date', 'status', 'total',
         'total_ht', 'tva_rate', 'remise_type', 'remise_value',
     ];
 
     protected $casts = [
         'sans_tva' => 'boolean',
+        'est_bl' => 'boolean',
         'date' => 'date',
     ];
 
@@ -29,6 +30,35 @@ class CommandeFournisseur extends Model
         static::deleted(fn (CommandeFournisseur $cf) => \App\Support\StockSync::commandeFournisseur($cf, deleting: true));
         // brought back from the trash: a received order puts its goods in the stock again
         static::restored(fn (CommandeFournisseur $cf) => \App\Support\StockSync::commandeFournisseur($cf));
+    }
+
+    /** BL-ACHAT (2026-12-29): a supplier's delivery note is a purchase order that is always received, with its own list */
+    public const PREFIXE_BL = 'BLF-';
+
+    public function libelle(): string
+    {
+        return $this->est_bl ? 'Bon de livraison' : 'Bon de commande';
+    }
+
+    /**
+     * The order becomes a delivery note: same lines, payments and stock movement, so the goods are never counted twice.
+     * An order not received yet is received now.
+     */
+    public function transformerEnBl(): void
+    {
+        if ($this->est_bl || $this->facture_achat_id) {
+            return;
+        }
+        \Illuminate\Support\Facades\DB::transaction(function () {
+            $this->update(['est_bl' => true, 'bc_numero' => $this->numero,
+                'numero' => \App\Support\Tenant::nextNumero(self::class, self::PREFIXE_BL)]);
+            if ($this->status !== 'received') {
+                $this->markReceived();
+            } elseif (\App\Models\StockMovement::where('reference_type', 'commande_fournisseur')->where('reference_id', $this->id)->exists()) {
+                \App\Models\StockMovement::where('reference_type', 'commande_fournisseur')->where('reference_id', $this->id)
+                    ->update(['notes' => $this->libelle().' '.$this->numero]);
+            }
+        });
     }
 
     public function fournisseur(): BelongsTo
