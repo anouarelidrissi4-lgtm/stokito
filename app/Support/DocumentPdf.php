@@ -24,7 +24,7 @@ class DocumentPdf
             'validUntil' => optional($devis->valid_until)->format('d/m/Y'),
             'status' => $devis->status,
             'partyLabel' => 'Client',
-            'party' => $devis->client,
+            'party' => $devis->client?->surDocument(),
             'items' => $devis->items->map(fn ($i) => [
                 'name' => ($i->product->name ?? '-').(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => \App\Support\Units::short($i->product->unit ?? ''),
@@ -70,7 +70,7 @@ class DocumentPdf
             'status' => str_replace('_', ' ', $facture->status),
             'showHeader' => $societe->facture_type !== 'sans_entete',
             'partyLabel' => 'Client',
-            'party' => $facture->client,
+            'party' => $facture->client?->surDocument(),
             'items' => $facture->items->map(fn ($i) => [
                 'name' => (($i->product->name ?? $i->designation ?? '-').($societe->show_ref_facture && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => \App\Support\Units::short($i->product->unit ?? ''),
@@ -128,7 +128,7 @@ class DocumentPdf
             'status' => null,
             'showHeader' => $societe->facture_type !== 'sans_entete',
             'partyLabel' => 'Client',
-            'party' => $avoir->client,
+            'party' => $avoir->client?->surDocument(),
             'items' => array_map(fn ($l) => [
                 'name' => $label,
                 'unit' => '',
@@ -217,7 +217,7 @@ class DocumentPdf
             'dueDate' => null,
             'status' => $bl->status,
             'partyLabel' => 'Client',
-            'party' => $bl->client,
+            'party' => $bl->client?->surDocument(),
             'items' => $bl->items->map(fn ($i) => [
                 'name' => (($i->product->name ?? '-').($societe->show_ref_bl && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($prices && $i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => \App\Support\Units::short($i->product->unit ?? ''),

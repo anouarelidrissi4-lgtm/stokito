@@ -11,6 +11,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use \App\Livewire\Concerns\OptionSansClient;
+
     use \App\Livewire\Concerns\AsksStock;
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
@@ -602,11 +604,11 @@ class Form extends Component
             return;
         }
         $this->validate([
-            'client_id' => 'required|exists:clients,id',
+            'client_id' => $this->sans_client ? 'nullable' : 'required|exists:clients,id',
             'date' => 'required|date',
             'remise_type' => 'required|in:percent,fixed',
             'remise_value' => 'nullable|numeric|min:0',
-        ]);
+        ], ['client_id.required' => 'Choisissez un client, ou cochez « Sans client ».']);
 
         if (empty($this->items)) {
             $this->addError('items', 'Ajoutez au moins une ligne.');
@@ -663,6 +665,10 @@ class Form extends Component
             $this->addError('status', 'Une facture émise ne revient pas en brouillon. Pour la corriger ou l’annuler, faites un avoir.');
 
             return;
+        }
+
+        if ($this->sans_client) {
+            $this->client_id = \App\Models\Client::comptoirId();
         }
 
         $data = [

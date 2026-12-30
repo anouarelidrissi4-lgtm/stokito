@@ -97,7 +97,7 @@ class FactureEntete
         $totaux[] = [$mixte ? 'TAUX TV' : 'TAUX TV '.DocTotals::label($taux).' %', $total($ttc - $ht)];
         $totaux[] = ['TOTALE TTC', $total($ttc)];
 
-        $c = $f->client;
+        $c = $f->client?->surDocument();
         $chiffres = preg_replace('/\D/', '', preg_replace('/^[A-Za-z]+-/', '', (string) $f->numero));
 
         return [

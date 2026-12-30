@@ -85,6 +85,9 @@
                 </div>
                 <div class="sm:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Clients *</label>
+                    @if ($sans_client)
+                    <input type="text" value="Sans client" disabled wire:key="sans-client" class="w-full rounded-md border-gray-300 bg-gray-100 text-sm">
+                    @else
                     <div class="flex gap-2">
                         <div class="relative flex-1" wire:key="client-pick-{{ $client_id }}-{{ $clients->count() }}" x-data="{ query: @js($this->selectedClientName), open: false }">
                             <input type="text" x-model="query" @focus="open = true" @input="open = true"
@@ -106,6 +109,7 @@
                             +
                         </button>
                     </div>
+                    @endif
                     @error('client_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
@@ -401,6 +405,8 @@
                 </div>
             </div>
         </div>
+
+        @include('livewire.partials.sans-client', ['texte' => 'Ce devis sortira sans client.'])
 
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('devis.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>

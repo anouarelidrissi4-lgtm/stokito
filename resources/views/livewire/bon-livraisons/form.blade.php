@@ -52,6 +52,10 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:items-end gap-4">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
+                @if ($sans_client)
+                <input type="text" value="Sans client" disabled wire:key="sans-client" class="w-full rounded-md border-gray-300 bg-gray-100 text-sm">
+                @else
+                <div wire:key="avec-client">
                 {{-- search by name, first name, code or phone (2026-11-27) --}}
                 @php $clientOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'code' => $c->code, 'phone' => $c->phone])->values(); @endphp
                 <div class="relative" @click.outside="open = false"
@@ -82,6 +86,8 @@
                         <p x-show="!results.length" class="px-3 py-2 text-sm text-zinc-500">Aucun client trouvé.</p>
                     </div>
                 </div>
+                </div>
+                @endif
                 @error('client_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
@@ -382,6 +388,8 @@
         @include('livewire.bon-livraisons._payments', ['deferred' => true])
 
         @include('livewire.partials.stock-question', ['existe' => (bool) $bonLivraison?->exists, 'concerne' => true])
+
+        @include('livewire.partials.sans-client', ['texte' => 'Ce bon sortira sans client.'])
 
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('bon-livraisons.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>

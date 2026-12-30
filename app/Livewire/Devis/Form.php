@@ -10,6 +10,8 @@ use Livewire\Component;
 
 class Form extends Component
 {
+    use \App\Livewire\Concerns\OptionSansClient;
+
     use RequiresPermission;
     use \App\Livewire\Concerns\CopilotPrefill;
     use \App\Livewire\Concerns\HasLineVat;
@@ -502,7 +504,7 @@ class Form extends Component
     public function save()
     {
         $this->validate([
-            'client_id' => 'required|exists:clients,id',
+            'client_id' => $this->sans_client ? 'nullable' : 'required|exists:clients,id',
             'date' => 'required|date',
             'valid_until' => 'nullable|date|after_or_equal:date',
             'remise_type' => 'required|in:percent,fixed',
@@ -513,7 +515,7 @@ class Form extends Component
                     $fail('Ce numéro est déjà utilisé par un autre devis.');
                 }
             }],
-        ], ['numero.regex' => 'Le numéro accepte les lettres, les chiffres, les espaces et - _ . / #'], ['numero' => 'numéro de devis']);
+        ], ['client_id.required' => 'Choisissez un client, ou cochez « Sans client ».', 'numero.regex' => 'Le numéro accepte les lettres, les chiffres, les espaces et - _ . / #'], ['numero' => 'numéro de devis']);
 
         if (empty($this->items)) {
             $this->addError('items', 'Ajoutez au moins une ligne.');
@@ -527,6 +529,10 @@ class Form extends Component
             'items.*.unit_price' => 'required|numeric|min:0',
             'items.*.tva_rate' => 'nullable|numeric|min:0|max:100',
         ]);
+
+        if ($this->sans_client) {
+            $this->client_id = \App\Models\Client::comptoirId();
+        }
 
         $data = [
             'tarif_gros' => $this->tarif_gros,

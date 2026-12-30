@@ -23,6 +23,21 @@ class Client extends Model
         });
     }
 
+    public const COMPTOIR = 'Client comptoir';
+
+    /** The one record behind every document saved « sans client ». */
+    public static function comptoirId(): int
+    {
+        return static::where('name', self::COMPTOIR)->orderBy('id')->value('id')
+            ?: static::create(['name' => self::COMPTOIR])->id;
+    }
+
+    /** What a printed document shows: no client at all for « sans client ». */
+    public function surDocument(): ?self
+    {
+        return $this->name === self::COMPTOIR ? null : $this;
+    }
+
     public static function nextCode(?int $projectId, bool $isDemo): string
     {
         $max = static::withoutGlobalScopes()->where('project_id', $projectId)->where('is_demo', $isDemo)

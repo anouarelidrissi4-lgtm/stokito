@@ -61,7 +61,11 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
                 @php $cliOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'sub' => implode(' · ', array_filter([$c->code, $c->phone])), 'search' => trim($c->code.' '.$c->phone.' '.$c->ice.' '.$c->email)])->values(); @endphp
-                <x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." />
+                @if ($sans_client)
+                    <input type="text" value="Sans client" disabled wire:key="sans-client" class="w-full rounded-md border-gray-300 bg-gray-100 text-sm">
+                @else
+                    <div wire:key="avec-client"><x-search-select model="client_id" :options="$cliOptions" placeholder="Nom, prénom, code ou téléphone…" empty="Aucun client trouvé." /></div>
+                @endif
                 @error('client_id') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
             </div>
             <div>
@@ -406,6 +410,10 @@
         </div>
 
         @include('livewire.partials.stock-question', ['existe' => (bool) $facture?->exists, 'concerne' => ! $bon_livraison_id && ! $caisse_ticket_id])
+
+        @if ($sans_client || (! $bon_livraison_id && ! $devis_id))
+            @include('livewire.partials.sans-client', ['texte' => 'Cette facture sortira sans client.'])
+        @endif
 
         <div class="flex justify-end gap-2 pt-2 border-t">
             <a href="{{ route('factures.index') }}" wire:navigate class="px-4 py-2 text-sm text-gray-600">Annuler</a>
