@@ -86,6 +86,36 @@ class CadresPdfTest extends TestCase
         $this->save('ba.pdf', $pdf);
     }
 
+    public function test_supplier_delivery_note_uses_the_purchase_model_too(): void
+    {
+        $this->setup_yordis('cadres');
+        $f = Fournisseur::create(['name' => 'Mhrach Abdelghani', 'phone' => '0661616161']);
+        $bl = CommandeFournisseur::create(['fournisseur_id' => $f->id, 'numero' => 'BLF-00001', 'est_bl' => true, 'date' => '2026-12-29', 'status' => 'received', 'sans_tva' => true, 'total_ht' => 29162, 'total' => 29162]);
+        foreach ([['Nutabella 900g', 150, 94.08], ['Tone pablo zit 80g', 140, 107.5]] as $n => [$nom, $q, $p]) {
+            $pr = $this->product('BLF-'.$n, 10, 5, $p);
+            $pr->update(['name' => $nom]);
+            $bl->items()->create(['product_id' => $pr->id, 'quantity' => $q, 'unit_price' => $p, 'total' => $q * $p]);
+        }
+        $html = null;
+        \Illuminate\Support\Facades\View::composer('pdf._cadres', function ($v) use (&$html) {
+            $html = $v->getData()['title'];
+        });
+
+        $pdf = $this->get(route('commande-fournisseurs.pdf', $bl->id))->assertOk()->getContent();
+
+        $this->assertSame('Bon de livraison fournisseur', $html);
+        // A5: both framed documents stay on one sheet, stamp and totals included
+        $a5 = $this->get(route('commande-fournisseurs.pdf', [$bl->id, 'format' => 'a5']))->assertOk()->getContent();
+        $vente = $this->get(route('bon-livraisons.pdf', [$this->bl()->id, 'format' => 'a5']))->assertOk()->getContent();
+        $this->assertSame(1, preg_match_all('#/Type /Page\b#', $a5));
+        $this->assertSame(1, preg_match_all('#/Type /Page\b#', $vente));
+        if ($dir = getenv('PREVIEW_DIR')) {
+            file_put_contents($dir.'/blf.pdf', $pdf);
+            file_put_contents($dir.'/blf-a5.pdf', $a5);
+            file_put_contents($dir.'/bl-a5.pdf', $vente);
+        }
+    }
+
     public function test_classic_layout_is_untouched(): void
     {
         $this->setup_yordis(null);

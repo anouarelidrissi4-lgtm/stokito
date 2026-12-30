@@ -22,7 +22,9 @@
     $phones = implode(' / ', array_filter([$societe->phone, $societe->phone2]));
     $partyName = trim(($party->full_name ?? null) ?: ($party->name ?? ''));
     $rows = collect($items)->values();
-    $blank = max(0, ($achat ? 14 : 13) - $rows->count());
+    // « Imprimer A5 »: the small sheet holds fewer empty lines, or the boxes fall on a second page
+    $a5 = config('dompdf.options.default_paper_size') === 'a5';
+    $blank = max(0, ($a5 ? 8 : ($achat ? 14 : 13)) - $rows->count());
     $net = ($showPrices && $totals) ? ($totals['ttc'] ?? null) : null;
     $cur = $societe->currency ?: 'MAD';
     $cur = $cur === 'MAD' ? 'DH' : $cur;
@@ -62,6 +64,15 @@
     .cd-bb { border: 1px solid {{ $line }}; border-top: 0; border-radius: 0 0 6px 6px; height: 92px; text-align: center; padding-top: 12px; font-size: 16px; font-weight: bold; }
     .cd-bb img { max-height: 72px; max-width: 170px; }
     .cd-bb small { display: block; font-size: 10px; font-weight: bold; color: {{ $ink }}; margin-bottom: 4px; }
+    @if ($a5)
+    .cd-box { height: 96px; }
+    table.cd-items { margin-top: 14px; }
+    table.cd-items th { padding: 6px 4px; }
+    table.cd-items td { height: 22px; }
+    table.cd-bottom { margin-top: 14px; }
+    .cd-bb { height: 74px; padding-top: 8px; }
+    .cd-bb img { max-height: 60px; }
+    @endif
 </style>
 <div class="cd" @if (! $achat) style="margin-top:22px;" @endif>
     <table style="width:100%;">

@@ -138,7 +138,7 @@ class Societe extends Model
     /** « Modèle à encadrés » (Ma Société): only for the delivery note and the purchase order (2026-12-24) */
     public function usesCadres(?string $title): bool
     {
-        return $this->pdf_layout === 'cadres' && in_array($title, ['Bon de Livraison', 'Bon de commande', 'Facture'], true);
+        return $this->pdf_layout === 'cadres' && in_array($title, ['Bon de Livraison', 'Bon de commande', 'Bon de livraison fournisseur', 'Facture'], true);
     }
 
     /** the company stamp printed in the « Magasinier » box of the « à encadrés » documents (2026-12-25) */
