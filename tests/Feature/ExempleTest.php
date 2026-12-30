@@ -60,6 +60,22 @@ class ExempleTest extends TestCase
         $this->assertFalse(ExampleData::showCard());          // own product + own quote: the card is gone
     }
 
+    public function test_the_card_leaves_once_the_company_is_filled(): void
+    {
+        $this->companyUser('MA', ['phone' => '0600000000']);
+        $this->assertTrue(ExampleData::showCard());           // sign-up already gives a name and a phone
+
+        $empty = ['address' => null, 'logo_path' => null, 'ice' => null];
+        foreach ([['address' => 'Casablanca'], ['logo_path' => 'logos/x.png'], ['ice' => '000000000000000']] as $saved) {
+            \App\Models\Societe::current()->update($saved + $empty);
+            $this->assertFalse(ExampleData::showCard());
+        }
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Démarrage')->assertDontSee('Supprimer les exemples');
+
+        ExampleData::create();                                // an old account that still has its examples
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Démarrage')->assertSee('Supprimer les exemples');
+    }
+
     public function test_remove_deletes_the_examples_and_keeps_real_data(): void
     {
         $this->companyUser('FR');

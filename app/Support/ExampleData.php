@@ -28,16 +28,39 @@ class ExampleData
         ];
     }
 
-    /** Show the getting-started card until the company has its own product and its own quote. */
+    /**
+     * Show the getting-started card until the company has filled « Ma Société », or has its own product and its own
+     * quote (2026-12-30: it stayed on the dashboard after the company, logo and details were saved).
+     */
     public static function showCard(): bool
     {
-        $u = auth()->user();
-        if (! $u || $u->is_demo || $u->is_superadmin || $u->project?->hide_start_card) {   // hide_start_card: account set up for the client
+        if (! self::concerned() || self::companyFilled()) {
             return false;
         }
         $s = self::state();
 
         return $s['products'] === 0 || ($s['devis'] === 0 && $s['factures'] === 0);
+    }
+
+    /** The card is gone but old examples are still in the lists: their delete button must stay reachable. */
+    public static function showCleanup(): bool
+    {
+        return self::concerned() && self::companyFilled() && Devis::where('is_example', true)->exists();
+    }
+
+    private static function concerned(): bool
+    {
+        $u = auth()->user();
+
+        return $u && ! $u->is_demo && ! $u->is_superadmin && ! $u->project?->hide_start_card;   // hide_start_card: account set up for the client
+    }
+
+    /** Sign-up already gives a name and a phone: a logo, an address or an ICE means « Ma Société » was filled. */
+    private static function companyFilled(): bool
+    {
+        $s = Societe::current();
+
+        return filled($s?->logo_path) || filled($s?->address) || filled($s?->ice);
     }
 
     /** Creates the example once; returns the quote (existing one if already there). */

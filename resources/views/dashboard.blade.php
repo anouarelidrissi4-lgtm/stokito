@@ -56,7 +56,7 @@
             </div>
         </div>
 
-        {{-- getting started (new self-service accounts, until the first product exists) --}}
+        {{-- getting started (new self-service accounts, until « Ma Société » is filled or the first quote exists) --}}
         @if (\App\Support\ExampleData::showCard())
             <div class="bg-white border border-zinc-200 shadow-lg shadow-zinc-900/5 rounded-xl">
                 <div class="p-5">
@@ -93,6 +93,11 @@
                     <p class="mt-4 text-sm text-zinc-600">{{ __('Besoin d’aide pour démarrer ?') }} <a href="https://wa.me/212676035777" target="_blank" rel="noopener" class="font-semibold underline decoration-amber-400 decoration-2">{{ __('Écrivez-nous sur WhatsApp') }}</a>.</p>
                 </div>
             </div>
+        @elseif (\App\Support\ExampleData::showCleanup())
+            <form method="POST" action="{{ route('exemple.supprimer') }}" class="flex justify-end">
+                @csrf
+                <button type="submit" class="text-sm font-semibold text-zinc-600 underline decoration-zinc-300 hover:text-zinc-900">{{ __('Supprimer les exemples') }}</button>
+            </form>
         @endif
 
         @include('dashboard._period')
