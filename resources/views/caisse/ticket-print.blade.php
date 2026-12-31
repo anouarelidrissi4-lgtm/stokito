@@ -66,7 +66,8 @@
     <div class="c">Merci de votre visite</div>
     <div class="c" style="margin-top:6px;font-size:10px">Stokito Caisse v{{ \App\Support\Caisse::VERSION }} · Signature {{ strtoupper(substr($t->hash, 0, 8)) }}</div>
 </div>
+@include('partials.ticket-bluetooth')
 <div class="bar"><button type="button" onclick="window.print()">Imprimer</button><button type="button" onclick="window.close()" style="background:#fff">Fermer</button></div>
-<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 250); });</script>
+<script>window.addEventListener('load', function () { setTimeout(function () { if (! window.ticketBluetooth) window.print(); }, 250); });</script>
 </body>
 </html>

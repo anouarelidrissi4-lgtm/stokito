@@ -57,6 +57,7 @@
     <div class="sep"></div>
     <div class="c" style="font-size:10px">Stokito Caisse v{{ \App\Support\Caisse::VERSION }} · Signature {{ strtoupper(substr($c->hash, 0, 8)) }}</div>
 </div>
+@include('partials.ticket-bluetooth')
 <div class="bar"><button type="button" onclick="window.print()">Imprimer</button></div>
 </body>
 </html>

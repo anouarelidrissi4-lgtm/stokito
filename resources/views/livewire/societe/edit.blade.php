@@ -216,6 +216,15 @@
                         <span class="text-sm text-gray-600">Afficher le crédit du client</span>
                     </label>
                 </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tickets : impression Bluetooth (Android)</label>
+                    <select wire:model="ticket_bluetooth" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">Désactivée</option>
+                        <option value="80">Activée, papier 80 mm</option>
+                        <option value="58">Activée, papier 58 mm</option>
+                    </select>
+                    <p class="mt-1 text-xs text-gray-500">Imprimante ticket Bluetooth ou USB. Installez l’application RawBT sur l’appareil.</p>
+                </div>
             </div>
         </div>
 

@@ -75,6 +75,8 @@ class Edit extends Component
 
     public $show_credit_bl = false;
 
+    public $ticket_bluetooth = '';
+
     public $bons_chargement_enabled = true;
 
     public $caisse_enabled = false;
@@ -152,6 +154,7 @@ class Edit extends Component
         $this->show_ref_facture = $this->societe->show_ref_facture === null ? true : (bool) $this->societe->show_ref_facture;
         $this->show_ref_bl = $this->societe->show_ref_bl === null ? true : (bool) $this->societe->show_ref_bl;
         $this->show_credit_bl = (bool) $this->societe->show_credit_bl;
+        $this->ticket_bluetooth = (string) $this->societe->ticket_bluetooth;
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
         $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
@@ -316,6 +319,7 @@ class Edit extends Component
             'show_ref_facture' => $this->show_ref_facture,
             'show_ref_bl' => $this->show_ref_bl,
             'show_credit_bl' => (bool) $this->show_credit_bl,
+            'ticket_bluetooth' => in_array($this->ticket_bluetooth, ['58', '80'], true) ? $this->ticket_bluetooth : null,
             'bons_chargement_enabled' => $this->bons_chargement_enabled,
             'caisse_enabled' => (bool) $this->caisse_enabled,
             'tva_franchise' => (bool) $this->tva_franchise,

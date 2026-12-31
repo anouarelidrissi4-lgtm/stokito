@@ -62,7 +62,8 @@
     <div class="sep"></div>
     <div class="c">Merci</div>
 </div>
+@include('partials.ticket-bluetooth')
 <div class="bar"><button type="button" onclick="window.print()">Imprimer</button><button type="button" onclick="window.close()" style="background:#fff">Fermer</button></div>
-<script>window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 250); });</script>
+<script>window.addEventListener('load', function () { setTimeout(function () { if (! window.ticketBluetooth) window.print(); }, 250); });</script>
 </body>
 </html>
