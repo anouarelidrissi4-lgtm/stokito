@@ -157,6 +157,14 @@
 
     @if ($words)<div style="margin-top:12px; font-size:11.5px;"><b>Arrêtée la présente facture à la somme de :</b> {{ $words }}.</div>@endif
 
+    @if (! empty($credit))
+        <div style="margin-top:12px; font-size:12.5px; page-break-inside:avoid;">
+            Ancien crédit : <b>{{ $money($credit['ancien']) }}</b> &nbsp;·&nbsp; Ce bon : <b>{{ $money($credit['bon']) }}</b>
+            @if ($credit['verse'] > 0.009) &nbsp;·&nbsp; Versé : <b>{{ $money($credit['verse']) }}</b>@endif
+            &nbsp;·&nbsp; Nouveau crédit : <b>{{ $money($credit['nouveau']) }} {{ $cur }}</b>
+        </div>
+    @endif
+
     <table class="cd-bottom" style="page-break-inside:avoid;">
         <tr>
             <td style="width:25%; padding-right:9px;"><div class="cd-bh">{{ $fact ? 'Cachet et signature' : 'Magasinier' }}</div><div class="cd-bb">@if ($cachet)<img src="{{ $cachet }}">@else &nbsp;@endif</div></td>

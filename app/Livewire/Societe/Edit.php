@@ -73,6 +73,8 @@ class Edit extends Component
 
     public $show_ref_bl = true;
 
+    public $show_credit_bl = false;
+
     public $bons_chargement_enabled = true;
 
     public $caisse_enabled = false;
@@ -149,6 +151,7 @@ class Edit extends Component
         $this->demander_stock = (bool) $this->societe->demander_stock;
         $this->show_ref_facture = $this->societe->show_ref_facture === null ? true : (bool) $this->societe->show_ref_facture;
         $this->show_ref_bl = $this->societe->show_ref_bl === null ? true : (bool) $this->societe->show_ref_bl;
+        $this->show_credit_bl = (bool) $this->societe->show_credit_bl;
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
         $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
@@ -312,6 +315,7 @@ class Edit extends Component
             'demander_stock' => (bool) $this->demander_stock,
             'show_ref_facture' => $this->show_ref_facture,
             'show_ref_bl' => $this->show_ref_bl,
+            'show_credit_bl' => (bool) $this->show_credit_bl,
             'bons_chargement_enabled' => $this->bons_chargement_enabled,
             'caisse_enabled' => (bool) $this->caisse_enabled,
             'tva_franchise' => (bool) $this->tva_franchise,

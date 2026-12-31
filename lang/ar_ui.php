@@ -2,6 +2,8 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Afficher le crédit du client' => 'إظهار دين الزبون',
+'Crédit du client' => 'دين الزبون',
 'Imprimer A5' => 'طباعة A5',
 'Bon A5' => 'وصل A5',
 'Ajouter un bon de livraison fournisseur' => 'إضافة وصل تسليم المورد',

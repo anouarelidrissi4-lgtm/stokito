@@ -207,6 +207,14 @@
                         </span>
                         <span class="text-sm text-gray-600">Afficher désignation et référence</span>
                     </label>
+                    <label class="mt-3 flex items-center gap-2 cursor-pointer">
+                        <span class="relative inline-block w-10 h-5 shrink-0">
+                            <input wire:model="show_credit_bl" type="checkbox" class="peer sr-only">
+                            <span class="absolute inset-0 rounded-full bg-zinc-300 peer-checked:bg-[#ffcc00] transition-colors"></span>
+                            <span class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
+                        </span>
+                        <span class="text-sm text-gray-600">Afficher le crédit du client</span>
+                    </label>
                 </div>
             </div>
         </div>

@@ -218,6 +218,7 @@ class DocumentPdf
             'status' => $bl->status,
             'partyLabel' => 'Client',
             'party' => $bl->client?->surDocument(),
+            'credit' => $prices && $societe->show_credit_bl && $bl->client?->surDocument() ? $bl->client->creditSurBl($bl) : null,
             'items' => $bl->items->map(fn ($i) => [
                 'name' => (($i->product->name ?? '-').($societe->show_ref_bl && ($i->product->reference ?? null) ? ' ('.$i->product->reference.')' : '').($prices && $i->remiseLabel() ? ' · '.$i->remiseLabel() : '')).(($d = \App\Support\Units::detail($i)) ? ' · '.$d : ''),
                 'unit' => \App\Support\Units::short($i->product->unit ?? ''),

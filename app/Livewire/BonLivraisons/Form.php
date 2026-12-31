@@ -753,7 +753,11 @@ class Form extends Component
 
     public function render()
     {
+        $creditOn = (bool) \App\Models\Societe::current()->show_credit_bl;
+
         return view('livewire.bon-livraisons.form', [
+            'creditOn' => $creditOn,
+            'credit' => $creditOn && ! $this->sans_client && $this->client_id ? Client::find($this->client_id)?->surDocument()?->solde() : null,
             'clients' => Client::orderBy('name')->get(),
             'products' => Product::with(['brand', 'category'])->orderBy('name')->get(),
             'categories' => \App\Models\Category::orderBy('name')->get(),

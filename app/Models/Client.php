@@ -96,6 +96,36 @@ class Client extends Model
         return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours - (float) $totalAcomptes;
     }
 
+    /**
+     * The customer's account as printed on one delivery note: what he owed before it, this note, what he paid until
+     * his next one, and what he owed then. So the « nouveau » of a note is the « ancien » of the next one, and on the
+     * latest note « nouveau » is the balance shown everywhere else.
+     *
+     * @return array{ancien: float, bon: float, verse: float, nouveau: float}
+     */
+    public function creditSurBl(BonLivraison $bl): array
+    {
+        $plusTard = $this->bonLivraisons()->with(['facture', 'retours'])->where('id', '>', $bl->id)->orderBy('id')->get();
+        $fin = $plusTard->first()?->created_at;
+        $valeur = fn (BonLivraison $b) => $b->facture ? (float) $b->facture->total_ttc : (float) $b->total - $b->montantRetour();
+
+        $verse = 0.0;
+        $apres = 0.0;   // money that came in from the next note on
+        foreach ([$this->reglements(), $this->avoirs()] as $q) {
+            $verse += (float) (clone $q)->where('created_at', '>=', $bl->created_at)->when($fin, fn ($x) => $x->where('created_at', '<', $fin))->sum('montant');
+            $apres += $fin ? (float) (clone $q)->where('created_at', '>=', $fin)->sum('montant') : 0.0;
+        }
+        $duPlusTard = $plusTard->sum($valeur) + (float) $this->factures()->whereNull('caisse_ticket_id')->whereNull('bon_livraison_id')
+            ->where('created_at', '>', $bl->created_at)->sum('total_ttc');
+
+        $bon = round($valeur($bl), 2);
+        $nouveau = round($this->solde() - $duPlusTard + $apres, 2);
+        $ancien = round($nouveau - $bon + $verse, 2);
+
+        // « + 0.0 » so that a rounding never prints « -0,00 »
+        return ['ancien' => $ancien + 0.0, 'bon' => $bon, 'verse' => round($verse, 2), 'nouveau' => $nouveau + 0.0];
+    }
+
     public function isOverCreditLimit(): bool
     {
         return $this->credit_limit !== null

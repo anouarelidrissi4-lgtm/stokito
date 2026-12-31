@@ -51,7 +51,12 @@
     <div class="bg-white shadow rounded-lg p-6 space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] lg:items-end gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Client</label>
+                <div class="mb-1 flex items-baseline justify-between gap-2">
+                    <label class="block text-sm font-medium text-gray-700">Client</label>
+                    @if ($credit !== null)
+                        <p class="text-xs text-gray-500 whitespace-nowrap"><span>Crédit du client</span> <span class="font-semibold {{ $credit > 0.009 ? 'text-red-600' : 'text-green-700' }}">{{ \App\Support\Fmt::money($credit) }}</span></p>
+                    @endif
+                </div>
                 @if ($sans_client)
                 <input type="text" value="Sans client" disabled wire:key="sans-client" class="w-full rounded-md border-gray-300 bg-gray-100 text-sm">
                 @else
@@ -59,7 +64,7 @@
                 {{-- search by name, first name, code or phone (2026-11-27) --}}
                 @php $clientOptions = $clients->map(fn ($c) => ['id' => $c->id, 'label' => trim($c->name.' '.($c->prenom ?? '')), 'code' => $c->code, 'phone' => $c->phone])->values(); @endphp
                 <div class="relative" @click.outside="open = false"
-                     x-data="{ list: @js($clientOptions), sel: @entangle('client_id'), q: '', open: false, hi: 0,
+                     x-data="{ list: @js($clientOptions), sel: @if ($creditOn) @entangle('client_id').live @else @entangle('client_id') @endif, q: '', open: false, hi: 0,
                         norm(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') },
                         get results() {
                             const q = this.norm(this.q).trim(), qd = q.replace(/[\s.\-+]/g, '');

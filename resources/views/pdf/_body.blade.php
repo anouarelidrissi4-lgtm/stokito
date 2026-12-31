@@ -273,6 +273,23 @@
         </table>
     @endif
 
+    {{-- the customer's credit on a delivery note (option in Ma Société) --}}
+    @if (! empty($credit))
+        <table style="width:100%; margin-top:14px; page-break-inside:avoid;">
+            <tr>
+                <td style="width:{{ $a5 ? '40%' : '52%' }}; padding:0;"></td>
+                <td style="padding:0;">
+                    <table class="items" data-sp="credit" style="width:100%;">
+                        <tr class="t"><td class="l" style="width:52%;">Ancien crédit</td><td class="r">{{ $money($credit['ancien']) }}</td></tr>
+                        <tr class="t"><td class="l">Ce bon</td><td class="r">{{ $money($credit['bon']) }}</td></tr>
+                        @if ($credit['verse'] > 0.009)<tr class="t"><td class="l">Versé</td><td class="r">- {{ $money($credit['verse']) }}</td></tr>@endif
+                        <tr class="t g"><td class="l">Nouveau crédit ({{ $cur }})</td><td class="r">{{ $money($credit['nouveau']) }}</td></tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    @endif
+
     @if ($words)
         <div class="words"><b>Arrêté{{ $title === 'Facture' ? 'e la présente facture' : ($title === 'Avoir' ? ' le présent avoir' : ' le présent devis') }} à la somme de :</b> {{ $words }}.</div>
     @endif
