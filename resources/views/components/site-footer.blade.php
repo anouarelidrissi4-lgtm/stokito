@@ -12,6 +12,7 @@
             [route('seo.caisse'), __('Logiciel de caisse gratuit')],
             [route('seo.caisse-hors-ligne'), __('Caisse sans internet')],
             [route('seo.pos-droguerie'), __('POS droguerie et quincaillerie')],
+            [route('seo.marchand-fer'), __('Logiciel marchand de fer')],
             [route('seo.scanner-facture'), __('Scanner de factures fournisseurs')],
             [route('seo.facturation-auto-entrepreneur'), __('Facturation auto-entrepreneur')],
             [route('seo.facturation-btp'), __('Facturation BTP')],

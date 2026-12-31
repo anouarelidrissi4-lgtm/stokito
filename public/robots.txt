@@ -10,6 +10,7 @@ Allow: /scanner-facture-fournisseur
 Allow: /logiciel-de-caisse-gratuit
 Allow: /logiciel-de-caisse-hors-ligne
 Allow: /pos-droguerie-quincaillerie
+Allow: /logiciel-marchand-de-fer
 Allow: /modele-bon-de-commande
 Allow: /modele-bon-de-livraison
 Allow: /generateur-code-barre

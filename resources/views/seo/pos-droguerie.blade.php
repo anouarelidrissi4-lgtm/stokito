@@ -122,7 +122,7 @@
             <li>elle ne commande pas l’ouverture d’un tiroir-caisse ;</li>
             <li>hors connexion, elle ne prend pas les chèques.</li>
         </ul>
-        <p>Pour aller plus loin : <a href="{{ url('/blog/gestion-de-stock-quincaillerie-btp') }}">les règles d’un stock de quincaillerie bien tenu</a> et la page <a href="{{ route('seo.caisse') }}">logiciel de caisse gratuit</a>.</p>
+        <p>Pour aller plus loin : <a href="{{ url('/blog/gestion-de-stock-quincaillerie-btp') }}">les règles d’un stock de quincaillerie bien tenu</a> et la page <a href="{{ route('seo.caisse') }}">logiciel de caisse gratuit</a>. Vous vendez surtout du fer ? Voir le <a href="{{ route('seo.marchand-fer') }}">logiciel marchand de fer</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

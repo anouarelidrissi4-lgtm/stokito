@@ -1,0 +1,135 @@
+{{-- SEO page (FR, Maroc), 2026-12-31 — « logiciel marchand de fer » / « gestion de stock fer » / « poids fer à béton ».
+     Features checked in the code (weight × price per kilo on purchase orders, lengths, credit on delivery notes, loading slips).
+     Bar weights: nominal masses of EN 10080. Screenshots: fictitious data. No competitor names, no testimonial. --}}
+@php
+    $url = route('seo.marchand-fer');
+    $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
+    $trial = \App\Support\Plans::TRIAL_DAYS;
+    $pro = \App\Support\Plans::price('pro', 'annee', 'MAD');
+    $premium = \App\Support\Plans::price('premium', 'annee', 'MAD');
+    $barres = [['Ø6', '0,222', '2,66'], ['Ø8', '0,395', '4,74'], ['Ø10', '0,617', '7,40'], ['Ø12', '0,888', '10,66'], ['Ø14', '1,21', '14,52'], ['Ø16', '1,58', '18,96'], ['Ø20', '2,47', '29,64']];
+    $faqs = [
+        ['Comment calculer le poids d’un fer à béton ?', 'Le poids au mètre, en kg, vaut à peu près le diamètre en millimètres au carré divisé par 162. Un fer Ø12 pèse environ 0,888 kg par mètre, soit 10,66 kg la barre de 12 m. Le poids réel peut varier légèrement selon l’aciérie.'],
+        ['Peut-on acheter le fer au kilo et le vendre à la barre ?', 'Oui. Sur le bon de commande, saisissez le poids d’une barre et le prix d’achat au kilo : Stokito calcule le prix de la barre et le poids total commandé. Vous vendez ensuite à la barre, à votre prix.'],
+        ['Peut-on vendre au kilo ?', 'Oui, pour un produit tenu en kilogrammes : la quantité accepte les décimales. Stokito ne convertit pas automatiquement des kilos en barres au moment de la vente.'],
+        ['Le crédit du client apparaît-il sur le bon de livraison ?', 'Oui, avec l’option « Afficher le crédit du client » de Ma Société : ancien crédit, montant du bon, versement et nouveau crédit sont imprimés sur chaque bon dont les prix sont affichés.'],
+        ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+    ];
+    $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
+        ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
+         'url' => url('/'), 'description' => 'Logiciel pour marchand de fer et négoce de métaux : achat au kilo, stock, bons de livraison avec crédit client et factures.',
+         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD']],
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel marchand de fer', 'item' => $url],
+        ]],
+        ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+@endphp
+@component('layouts.public', [
+    'title' => 'Logiciel marchand de fer au Maroc : stock, BL, crédit | Stokito',
+    'description' => 'Logiciel pour marchand de fer au Maroc : achat au kilo, stock à la barre ou au mètre, bons de livraison avec le crédit du client. Essai gratuit.',
+    'canonical' => $url,
+    'jsonLd' => $jsonLd,
+    'ogImage' => 'https://stokito.com/images/fer/commande-fer-au-kilo.webp',
+])
+<div>
+    <section class="bg-zinc-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+                <nav aria-label="Fil d’Ariane" class="ind-mono text-xs text-zinc-400">
+                    <a href="{{ url('/') }}" class="hover:text-zinc-900">Accueil</a> <span aria-hidden="true">/</span> <span class="text-[#d6d6d6]">Logiciel marchand de fer</span>
+                </nav>
+                <p class="mt-8 ind-mono text-xs text-amber-300">MAROC · MIS À JOUR {{ \Illuminate\Support\Str::upper(now()->translatedFormat('F Y')) }}</p>
+                <h1 class="mt-3 ind-h text-5xl sm:text-6xl leading-[0.92]">Logiciel pour <span class="text-amber-300">marchand de fer</span> au Maroc</h1>
+                <p class="mt-5 text-lg text-zinc-300 leading-relaxed">Vous achetez au kilo, vous vendez à la barre, et le client prend à crédit. Stokito calcule le prix de la barre, tient le stock et imprime le crédit sur le bon de livraison.</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
+                    <a href="{{ route('demo.login') }}" rel="nofollow" class="ind-btn bg-white text-zinc-900">Essayer la démo</a>
+                </div>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · PC, tablette et téléphone · sans installation</p>
+            </div>
+            <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
+                <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/commande-fournisseurs</div>
+                <img src="/images/fer/commande-fer-au-kilo.webp" width="1124" height="752" alt="Bon de commande de fer à béton dans Stokito : poids de la barre, prix d’achat au kilo, quantité, poids total et prix unitaire calculé" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Commande de fer à béton : le prix de la barre vient du kilo (données fictives).</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-[17px] leading-[1.85] text-zinc-700 [&_h2]:font-['Inter','Tajawal',sans-serif] [&_h2]:font-bold ]:tracking-tight [&_h2]:text-zinc-900 [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:leading-tight [&_h2]:mt-16 [&_h2]:mb-5 [&_h2]:pt-4 [&_h2]:border-t [&_h2]:border-zinc-200 [&_h2]:scroll-mt-24 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-zinc-900 [&_h3]:mt-8 [&_h3]:mb-2 [&_p]:mb-5 [&_strong]:text-zinc-900 [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:mb-6 [&_ul]:space-y-2 [&_a]:font-semibold [&_a]:text-zinc-900 [&_a]:underline [&_a]:decoration-[#ffcc00] [&_a]:decoration-2 [&_a]:underline-offset-4">
+
+        <p>Un <strong>logiciel pour marchand de fer</strong> doit suivre trois choses que les logiciels de magasin oublient souvent : le <strong>prix au kilo</strong> à l’achat, les <strong>longueurs</strong>, et le <strong>crédit des chantiers</strong>. Stokito est un logiciel en ligne, en dirhams, qui réunit achats, stock, devis, bons de livraison, factures et caisse.</p>
+
+        <h2 id="kilo">Acheter le fer au kilo, vendre à la barre</h2>
+        <p>Indiquez le <strong>poids</strong> d’une barre (ou d’un mètre) sur la fiche produit : le bon de commande et le bon de livraison fournisseur affichent alors le poids et le <strong>prix d’achat au kilo</strong> sur chaque ligne. Stokito en déduit le prix unitaire et affiche le poids total : 300 barres de 4,74 kg font 1 422 kg. Il rappelle aussi le dernier prix payé, chez quel fournisseur et à quelle date. Quand la commande est reçue, le stock et le prix d’achat se mettent à jour.</p>
+
+        <h3>Poids du fer à béton par diamètre</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Diamètre</th><th class="px-5 py-3 text-right">kg par mètre</th><th class="px-5 py-3 text-right">kg la barre de 12 m</th></tr></thead>
+                <tbody>
+                    @foreach ($barres as [$d, $m, $b])
+                        <tr class="{{ $loop->last ? '' : 'border-b border-zinc-200' }}"><td class="px-5 py-2 font-bold text-zinc-900">{{ $d }}</td><td class="px-5 py-2 text-right">{{ $m }}</td><td class="px-5 py-2 text-right">{{ $b }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <p class="text-sm text-zinc-500">Poids théoriques (masses nominales de la norme EN 10080) ; le poids réel peut varier légèrement.</p>
+
+        <h2 id="credit">Le bon de livraison dit ce que le client doit</h2>
+        <p>Entrez d’abord ce que chaque client vous doit déjà dans le champ <strong>« Solde d’ouverture »</strong> de sa fiche. Ensuite, avec l’option « Afficher le crédit du client », chaque bon de livraison imprime l’<strong>ancien crédit</strong>, le montant du bon, le versement et le <strong>nouveau crédit</strong>. Le chauffeur et le client lisent la même feuille.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/fer/bon-de-livraison-fer-credit.webp" width="1075" height="960" loading="lazy" alt="Bon de livraison de fer : barres, cornière et poutrelle IPE, total TTC, ancien crédit, versement et nouveau crédit du client" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Un bon de livraison avec le crédit du client (données fictives).</figcaption>
+        </figure>
+
+        <h2 id="vente">Vendre : devis, livraison, facture</h2>
+        <ul>
+            <li>le <strong>devis</strong> devient bon de livraison puis facture, sans ressaisie ; le stock sort à la livraison ;</li>
+            <li>chaque bon de livraison a son <strong>bon de chargement</strong> pour le magasinier ou le chauffeur ;</li>
+            <li>un <strong>prix de gros</strong> pour les revendeurs sur les bons de livraison et les factures ;</li>
+            <li>les articles au <strong>mètre linéaire</strong> ou au <strong>mètre carré</strong> (tube coupé, tôle) : saisissez le nombre et les dimensions, la quantité se calcule ;</li>
+            <li>la <a href="{{ route('seo.caisse') }}">caisse</a> pour la vente au comptoir, même <a href="{{ route('seo.caisse-hors-ligne') }}">sans internet</a> ;</li>
+            <li>les <strong>chèques et effets</strong> des clients suivis par échéance.</li>
+        </ul>
+
+        <h2 id="stock">Le stock et les fournisseurs</h2>
+        <ul>
+            <li>importer le catalogue depuis <strong>Excel</strong> avec références, poids et prix d’achat ;</li>
+            <li>voir les produits en <strong>stock bas</strong> et faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a> ;</li>
+            <li>suivre ce que vous devez à chaque <strong>fournisseur</strong> ;</li>
+            <li>plusieurs <strong>magasins ou dépôts</strong> avec un stock séparé (plans Pro et Premium) ;</li>
+            <li>calculer votre <a href="{{ route('seo.prix-revient') }}">prix de revient</a> et votre <a href="{{ route('seo.calcul-marge') }}">marge</a>.</li>
+        </ul>
+
+        <h2 id="prix">Le prix</h2>
+        <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>
+
+        <h2 id="limites">Ce que Stokito ne fait pas</h2>
+        <ul>
+            <li>il ne convertit pas automatiquement des kilos en barres au moment de la vente ;</li>
+            <li>il ne se branche pas sur un pont-bascule : vous saisissez le poids ;</li>
+            <li>il ne calcule pas les plans de découpe ni les chutes.</li>
+        </ul>
+        <p>Vous vendez aussi de la droguerie ? Voir le <a href="{{ route('seo.pos-droguerie') }}">POS droguerie et quincaillerie</a>.</p>
+
+        <div class="my-12 bg-zinc-900 text-white shadow-sm">
+            <div class="p-7">
+                <p class="!mb-2 ind-h text-xl leading-none text-white">Essayez avant de créer un compte</p>
+                <p class="!mb-5 text-zinc-300">La démo contient des fers, des tubes et des tôles fictifs : faites un devis, livrez, facturez.</p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('demo.login') }}" rel="nofollow" class="ind-btn bg-[#ffcc00] !text-[#111] !no-underline">Ouvrir la démo</a>
+                    <a href="{{ route('register') }}" class="ind-btn bg-white !text-[#111] !no-underline">Créer un compte gratuit</a>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="faq">Questions fréquentes</h2>
+        @foreach ($faqs as [$q, $a])
+            <h3>{{ $q }}</h3>
+            <p>{{ $a }}</p>
+        @endforeach
+    </article>
+</div>
+@endcomponent
