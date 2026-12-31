@@ -51,4 +51,19 @@ class TicketBluetoothTest extends TestCase
         $edit->set('ticket_bluetooth', 'xx')->call('save')->assertHasNoErrors();
         $this->assertNull(Societe::current()->fresh()->ticket_bluetooth);
     }
+
+    public function test_printable_lists_get_the_button_too(): void
+    {
+        $this->companyUser('MA');
+        $this->client('Vendeur Hamza');
+
+        foreach (['dossier-clients.print', 'clients.print'] as $route) {
+            $this->get(route($route))->assertOk()->assertDontSee('Imprimer (Bluetooth)');
+        }
+
+        Societe::current()->update(['ticket_bluetooth' => '80']);
+        foreach (['dossier-clients.print', 'clients.print'] as $route) {
+            $this->get(route($route))->assertOk()->assertSee('Imprimer (Bluetooth)')->assertSee('window.ticketBluetooth) window.print()', false);
+        }
+    }
 }

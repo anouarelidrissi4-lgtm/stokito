@@ -1,5 +1,6 @@
-{{-- Till tickets sent straight to a Bluetooth/USB thermal printer on Android, through the RawBT app
-     (option in Ma Société, 2026-12-31). The ticket on screen is drawn as a picture, so Arabic and accents print as shown. --}}
+{{-- Till tickets and printable lists sent straight to a Bluetooth/USB thermal printer on Android, through the RawBT app
+     (option in Ma Société, 2026-12-31). The page is drawn as a picture, so Arabic and accents print as shown.
+     A ticket (.tk) keeps its layout; an A4 list (.sheet) is stacked: one block per line, « column : value ». --}}
 @if (in_array($s->ticket_bluetooth, ['58', '80'], true))
 <div class="bar" id="bt-bar" style="display:none;flex-direction:column;align-items:center">
     <button type="button" id="bt-print" data-dots="{{ $s->ticket_bluetooth === '58' ? 384 : 576 }}">Imprimer (Bluetooth)</button>
@@ -59,6 +60,46 @@
             });
         }
 
+        function pair(left, right, f, size, indent) {
+            if (width(left, f) + indent + GAP + width(right, f) <= W) {
+                put(left, f, indent, y, 'left');
+                put(right, f, W, y, 'right');
+                y += Math.round(size * 1.3);
+                return;
+            }
+            block(left, f, size, 'left', indent);
+            block(right, f, size, 'right', 0);
+        }
+
+        function dashes() {
+            var top = y + 8;
+            ops.push(function () { ctx.fillStyle = '#000'; for (var x = 0; x < W; x += 14) ctx.fillRect(x, top, 8, 2); });
+            y += 18;
+        }
+
+        function list(sheet) {
+            var big = Math.round(BASE * 1.25);
+            var head = sheet.querySelectorAll('header .co, header h1, header .muted');
+            Array.prototype.forEach.call(head, function (el) {
+                var t = clean(el).text, title = el.tagName === 'H1';
+                if (t) block(t, font(title ? big : BASE, title || el.classList.contains('co')), title ? big : BASE, 'center', 0);
+            });
+            Array.prototype.forEach.call(sheet.querySelectorAll('.totals > div'), function (el) {
+                pair(clean(el.querySelector('span')).text, clean(el.querySelector('b')).text, font(BASE, true), BASE, 0);
+            });
+            dashes();
+            var labels = Array.prototype.map.call(sheet.querySelectorAll('thead th'), function (th) { return clean(th).text; });
+            Array.prototype.forEach.call(sheet.querySelectorAll('tbody tr'), function (tr) {
+                Array.prototype.forEach.call(tr.cells, function (cell, i) {
+                    var t = clean(cell).text;
+                    if (! t || t === '\u2014') return;
+                    if (i === 0) block(t, font(BASE, true), BASE, 'left', 0);
+                    else pair(labels[i] + ' :', t, font(BASE, false), BASE, 0);
+                });
+                dashes();
+            });
+        }
+
         function row(tr) {
             var bold = tr.classList.contains('b');
             var size = tr.classList.contains('big') ? Math.round(BASE * 1.25) : BASE;
@@ -67,17 +108,7 @@
             if (cells.length === 1) { block(cells[0].text, f, size, 'left', cells[0].indent); return; }
             var widths = cells.map(function (c) { return width(c.text, f) + c.indent; });
             var total = widths.reduce(function (a, b) { return a + b; }, 0) + GAP * (cells.length - 1);
-            if (cells.length === 2) {
-                if (total <= W) {
-                    put(cells[0].text, f, cells[0].indent, y, 'left');
-                    put(cells[1].text, f, W, y, 'right');
-                    y += Math.round(size * 1.3);
-                } else {
-                    block(cells[0].text, f, size, 'left', cells[0].indent);
-                    block(cells[1].text, f, size, 'right', 0);
-                }
-                return;
-            }
+            if (cells.length === 2) { pair(cells[0].text, cells[1].text, f, size, cells[0].indent); return; }
             // tax table: shrink until the columns fit, spare room shared between them
             while (total > W && size > 12) {
                 size--; f = font(size, bold);
@@ -93,13 +124,10 @@
             y += Math.round(size * 1.3);
         }
 
-        Array.prototype.forEach.call(document.querySelector('.tk').children, function (el) {
-            if (el.classList.contains('sep')) {
-                var top = y + 8;
-                ops.push(function () { ctx.fillStyle = '#000'; for (var x = 0; x < W; x += 14) ctx.fillRect(x, top, 8, 2); });
-                y += 18;
-                return;
-            }
+        var ticket = document.querySelector('.tk');
+        if (! ticket) list(document.querySelector('.sheet'));
+        Array.prototype.forEach.call(ticket ? ticket.children : [], function (el) {
+            if (el.classList.contains('sep')) { dashes(); return; }
             if (el.tagName === 'TABLE') {
                 Array.prototype.forEach.call(el.rows, row);
                 return;
@@ -155,7 +183,10 @@
     window.ticketEscpos = function () { return btoa(escpos(draw())); };
 
     button.addEventListener('click', function () {
-        window.location.href = 'intent:base64,' + window.ticketEscpos() + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
+        var data = window.ticketEscpos();
+        // Android refuses to hand a very large job to another app
+        if (data.length > 700000) { window.alert('Trop long pour une imprimante ticket. Filtrez la liste (recherche ou dates), puis réessayez.'); return; }
+        window.location.href = 'intent:base64,' + data + '#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;';
     });
 })();
 </script>

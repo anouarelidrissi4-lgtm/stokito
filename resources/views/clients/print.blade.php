@@ -33,6 +33,7 @@
     </style>
 </head>
 <body>
+    @include('partials.ticket-bluetooth', ['s' => $societe])
     <div class="bar">
         <a href="{{ route('clients.index') }}">← {{ __('Clients') }}</a>
         <button type="button" onclick="window.print()">{{ __('Imprimer') }}</button>
@@ -78,6 +79,6 @@
         </table>
         <footer><span>Stokito</span><span>{{ now()->format('d/m/Y') }}</span></footer>
     </div>
-    <script>window.addEventListener('load', () => setTimeout(() => window.print(), 300));</script>
+    <script>window.addEventListener('load', () => setTimeout(() => { if (! window.ticketBluetooth) window.print(); }, 300));</script>
 </body>
 </html>
