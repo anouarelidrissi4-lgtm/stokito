@@ -11,6 +11,9 @@ Allow: /logiciel-de-caisse-gratuit
 Allow: /logiciel-de-caisse-hors-ligne
 Allow: /pos-droguerie-quincaillerie
 Allow: /logiciel-marchand-de-fer
+Allow: /logiciel-marchand-de-bois
+Allow: /logiciel-parapharmacie
+Allow: /logiciel-caisse-superette
 Allow: /modele-bon-de-commande
 Allow: /modele-bon-de-livraison
 Allow: /generateur-code-barre

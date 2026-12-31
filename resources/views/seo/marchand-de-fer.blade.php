@@ -112,7 +112,7 @@
             <li>il ne se branche pas sur un pont-bascule : vous saisissez le poids ;</li>
             <li>il ne calcule pas les plans de découpe ni les chutes.</li>
         </ul>
-        <p>Vous vendez aussi de la droguerie ? Voir le <a href="{{ route('seo.pos-droguerie') }}">POS droguerie et quincaillerie</a>.</p>
+        <p>Vous vendez aussi de la droguerie ? Voir le <a href="{{ route('seo.pos-droguerie') }}">POS droguerie et quincaillerie</a>. Et du bois ? Voir le <a href="{{ route('seo.marchand-bois') }}">logiciel marchand de bois</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
             <div class="p-7">

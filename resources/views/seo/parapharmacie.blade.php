@@ -1,0 +1,126 @@
+{{-- SEO page (FR, Maroc), 2026-12-31 — « logiciel parapharmacie » / « caisse parapharmacie maroc » / « gestion de stock parapharmacie ».
+     Features checked in the code. Screenshots: fictitious data. No competitor names, no testimonial. --}}
+@php
+    $url = route('seo.parapharmacie');
+    $free = \App\Support\Plans::FREE_INVOICES_PER_MONTH;
+    $trial = \App\Support\Plans::TRIAL_DAYS;
+    $pro = \App\Support\Plans::price('pro', 'annee', 'MAD');
+    $premium = \App\Support\Plans::price('premium', 'annee', 'MAD');
+    $marges = [['60 DH', '78 DH', '18 DH', '23,1 %', '30 %'], ['60 DH', '84 DH', '24 DH', '28,6 %', '40 %'], ['60 DH', '90 DH', '30 DH', '33,3 %', '50 %'], ['60 DH', '96 DH', '36 DH', '37,5 %', '60 %']];
+    $faqs = [
+        ['Quel matériel faut-il pour une caisse de parapharmacie ?', 'Un PC, une tablette ou un téléphone avec internet, un lecteur de codes-barres USB ou Bluetooth, et une imprimante ticket 80 mm (ou 58 mm en Bluetooth sur Android) si vous imprimez les reçus.'],
+        ['Peut-on imprimer des étiquettes code-barres ?', 'Oui. Stokito prépare des planches d’étiquettes A4 avec les codes-barres de vos produits.'],
+        ['Stokito suit-il les dates de péremption ?', 'Non. Stokito ne gère ni les dates de péremption ni les numéros de lot.'],
+        ['Est-ce un logiciel de pharmacie ?', 'Non. Il convient à une parapharmacie. Il ne gère pas les ordonnances, les mutuelles ni l’AMO d’une officine.'],
+        ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+    ];
+    $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
+        ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
+         'url' => url('/'), 'description' => 'Logiciel de caisse et de stock pour parapharmacie : code-barres, marques, alertes de stock, fournisseurs et factures.',
+         'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'MAD']],
+        ['@type' => 'BreadcrumbList', 'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => url('/')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel parapharmacie', 'item' => $url],
+        ]],
+        ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+    ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+@endphp
+@component('layouts.public', [
+    'title' => 'Logiciel parapharmacie au Maroc : caisse et stock | Stokito',
+    'description' => 'Logiciel pour parapharmacie au Maroc : caisse avec code-barres, stock par marque, alertes de réassort, fournisseurs et factures. Essai gratuit.',
+    'canonical' => $url,
+    'jsonLd' => $jsonLd,
+    'ogImage' => 'https://stokito.com/images/para/caisse-parapharmacie.webp',
+])
+<div>
+    <section class="bg-zinc-900 text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 grid lg:grid-cols-2 gap-10 items-center">
+            <div>
+                <nav aria-label="Fil d’Ariane" class="ind-mono text-xs text-zinc-400">
+                    <a href="{{ url('/') }}" class="hover:text-zinc-900">Accueil</a> <span aria-hidden="true">/</span> <span class="text-[#d6d6d6]">Logiciel parapharmacie</span>
+                </nav>
+                <p class="mt-8 ind-mono text-xs text-amber-300">MAROC · MIS À JOUR {{ \Illuminate\Support\Str::upper(now()->translatedFormat('F Y')) }}</p>
+                <h1 class="mt-3 ind-h text-5xl sm:text-6xl leading-[0.92]">Logiciel pour <span class="text-amber-300">parapharmacie</span> au Maroc</h1>
+                <p class="mt-5 text-lg text-zinc-300 leading-relaxed">Des centaines de références, des marques, des petits prix qui changent. Stokito encaisse au code-barres, tient le stock et vous montre ce qu’il faut recommander.</p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('register') }}" class="ind-btn bg-[#ffcc00] text-zinc-900">Créer un compte gratuit</a>
+                    <a href="{{ route('demo.login') }}" rel="nofollow" class="ind-btn bg-white text-zinc-900">Essayer la démo</a>
+                </div>
+                <p class="mt-4 ind-mono text-xs text-zinc-400">Sans carte bancaire · PC, tablette et téléphone · sans installation</p>
+            </div>
+            <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
+                <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/caisse</div>
+                <img src="/images/para/caisse-parapharmacie.webp" width="1000" height="825" alt="Caisse de parapharmacie dans Stokito : produits de soin et ticket en cours avec total en dirhams" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La caisse d’une parapharmacie (données fictives).</figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-[17px] leading-[1.85] text-zinc-700 [&_h2]:font-['Inter','Tajawal',sans-serif] [&_h2]:font-bold ]:tracking-tight [&_h2]:text-zinc-900 [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:leading-tight [&_h2]:mt-16 [&_h2]:mb-5 [&_h2]:pt-4 [&_h2]:border-t [&_h2]:border-zinc-200 [&_h2]:scroll-mt-24 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-zinc-900 [&_h3]:mt-8 [&_h3]:mb-2 [&_p]:mb-5 [&_strong]:text-zinc-900 [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:mb-6 [&_ul]:space-y-2 [&_a]:font-semibold [&_a]:text-zinc-900 [&_a]:underline [&_a]:decoration-[#ffcc00] [&_a]:decoration-2 [&_a]:underline-offset-4">
+
+        <p>Un <strong>logiciel pour parapharmacie</strong> doit aller vite au comptoir et dire chaque matin <strong>quoi recommander</strong>. Stokito est un logiciel en ligne, en dirhams, qui réunit la caisse, le stock, les achats et les factures.</p>
+
+        <h2 id="caisse">La caisse au code-barres</h2>
+        <ul>
+            <li>lecteur de codes-barres <strong>USB ou Bluetooth</strong>, ou la caméra de l’appareil ;</li>
+            <li><strong>Vérifier un prix</strong> sans commencer une vente ;</li>
+            <li>mettre une vente <strong>en attente</strong> et servir le client suivant ;</li>
+            <li>remise en %, espèces, carte ou chèque, rendu de monnaie calculé ;</li>
+            <li>ticket 80 mm (ou 58 mm en Bluetooth sur Android), et <a href="{{ route('seo.caisse-hors-ligne') }}">vente sans internet</a> si la connexion coupe ;</li>
+            <li>clôture de caisse (Z) en fin de journée.</li>
+        </ul>
+
+        <h2 id="stock">Le stock par marque et par rayon</h2>
+        <p>Chaque produit a son code-barres, sa marque, sa catégorie, sa photo et son <strong>seuil d’alerte</strong>. Quand il descend sous le seuil, vous le voyez dans la liste des stocks bas. Vous pouvez <strong>importer le catalogue depuis Excel</strong>, imprimer des <a href="{{ route('seo.etiquette-code-barre') }}">étiquettes code-barres</a> et faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a>.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/para/stock-parapharmacie.webp" width="1200" height="515" loading="lazy" alt="Liste des produits d’une parapharmacie dans Stokito avec marques, prix et stock" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Les produits, leurs marques et le stock (données fictives).</figcaption>
+        </figure>
+
+        <h2 id="marge">Fixer le prix de vente</h2>
+        <p>Pour un produit acheté 60 DH, voici ce que rapporte chaque prix de vente (montants hors taxes) :</p>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Achat</th><th class="px-5 py-3 text-right">Vente</th><th class="px-5 py-3 text-right">Marge</th><th class="px-5 py-3 text-right">Taux de marque</th><th class="px-5 py-3 text-right">Taux de marge</th></tr></thead>
+                <tbody>
+                    @foreach ($marges as $r)
+                        <tr class="{{ $loop->last ? '' : 'border-b border-zinc-200' }}"><td class="px-5 py-2 font-bold text-zinc-900">{{ $r[0] }}</td><td class="px-5 py-2 text-right">{{ $r[1] }}</td><td class="px-5 py-2 text-right">{{ $r[2] }}</td><td class="px-5 py-2 text-right">{{ $r[3] }}</td><td class="px-5 py-2 text-right">{{ $r[4] }}</td></tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <p>Le <strong>taux de marque</strong> compare la marge au prix de vente, le <strong>taux de marge</strong> au prix d’achat. Pour vos propres prix, utilisez le <a href="{{ route('seo.calcul-marge') }}">calcul de marge</a>.</p>
+
+        <h2 id="achats">Les fournisseurs</h2>
+        <p>Préparez les bons de commande, enregistrez les bons de livraison reçus, et suivez ce que vous devez à chaque fournisseur, avec les échéances des chèques et des effets.</p>
+
+        <h2 id="prix">Le prix</h2>
+        <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>
+
+        <h2 id="limites">Ce que Stokito ne fait pas</h2>
+        <ul>
+            <li>il ne suit pas les dates de péremption ni les numéros de lot ;</li>
+            <li>ce n’est pas un logiciel d’officine : ni ordonnances, ni mutuelles, ni AMO ;</li>
+            <li>il n’a pas de carte de fidélité.</li>
+        </ul>
+        <p>Vous tenez une supérette ? Voir la <a href="{{ route('seo.superette') }}">caisse pour supérette</a>.</p>
+
+        <div class="my-12 bg-zinc-900 text-white shadow-sm">
+            <div class="p-7">
+                <p class="!mb-2 ind-h text-xl leading-none text-white">Essayez avant de créer un compte</p>
+                <p class="!mb-5 text-zinc-300">La démo permet d’essayer la caisse, le stock et les factures avec des données fictives.</p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('demo.login') }}" rel="nofollow" class="ind-btn bg-[#ffcc00] !text-[#111] !no-underline">Ouvrir la démo</a>
+                    <a href="{{ route('register') }}" class="ind-btn bg-white !text-[#111] !no-underline">Créer un compte gratuit</a>
+                </div>
+            </div>
+        </div>
+
+        <h2 id="faq">Questions fréquentes</h2>
+        @foreach ($faqs as [$q, $a])
+            <h3>{{ $q }}</h3>
+            <p>{{ $a }}</p>
+        @endforeach
+    </article>
+</div>
+@endcomponent

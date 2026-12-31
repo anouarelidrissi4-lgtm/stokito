@@ -23,6 +23,9 @@ Route::view('logiciel-de-caisse-gratuit', 'seo.caisse')->name('seo.caisse');
 Route::view('logiciel-de-caisse-hors-ligne', 'seo.caisse-hors-ligne')->name('seo.caisse-hors-ligne');
 Route::view('pos-droguerie-quincaillerie', 'seo.pos-droguerie')->name('seo.pos-droguerie');
 Route::view('logiciel-marchand-de-fer', 'seo.marchand-de-fer')->name('seo.marchand-fer');
+Route::view('logiciel-marchand-de-bois', 'seo.marchand-de-bois')->name('seo.marchand-bois');
+Route::view('logiciel-parapharmacie', 'seo.parapharmacie')->name('seo.parapharmacie');
+Route::view('logiciel-caisse-superette', 'seo.superette')->name('seo.superette');
 Route::view('modele-bon-de-commande', 'seo.bon-de-commande')->name('seo.bon-de-commande');
 Route::view('modele-bon-de-livraison', 'seo.bon-de-livraison')->name('seo.bon-de-livraison');
 Route::view('generateur-code-barre', 'seo.code-barre')->name('seo.code-barre');
@@ -114,6 +117,9 @@ Route::get('llms.txt', function () {
         '- [Caisse sans internet (mode hors ligne)]('.route('seo.caisse-hors-ligne').')',
         '- [POS droguerie et quincaillerie (Maroc)]('.route('seo.pos-droguerie').')',
         '- [Logiciel marchand de fer (Maroc)]('.route('seo.marchand-fer').')',
+        '- [Logiciel marchand de bois (Maroc)]('.route('seo.marchand-bois').')',
+        '- [Logiciel parapharmacie (Maroc)]('.route('seo.parapharmacie').')',
+        '- [Logiciel de caisse supérette (Maroc)]('.route('seo.superette').')',
         '- [Blog]('.route('blog.index').')',
         '- [Durée de conservation des factures et documents]('.route('blog.show', 'duree-conservation-factures-documents-entreprise').')',
         '- [Rotation des stocks : formule et exemple]('.route('blog.show', 'rotation-des-stocks-formule-calcul').')',
@@ -151,6 +157,9 @@ $sitemapXml = function () {
         ['loc' => route('seo.caisse-hors-ligne'), 'lastmod' => '2026-12-26', 'changefreq' => 'monthly', 'priority' => '0.8'],
         ['loc' => route('seo.pos-droguerie'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.marchand-fer'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.marchand-bois'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.parapharmacie'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.superette'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-commande'), 'lastmod' => '2026-12-18', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-livraison'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
