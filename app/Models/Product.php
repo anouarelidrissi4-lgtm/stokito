@@ -92,6 +92,8 @@ class Product extends Model
         if (! $img) {
             return null;
         }
+        // PNG 8 bits / GIF : WebP refuse les images à palette.
+        imagepalettetotruecolor($img);
         if (function_exists('exif_read_data') && ($o = (int) (@exif_read_data($tmpPath)['Orientation'] ?? 1)) && ($a = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0)) {
             $img = imagerotate($img, $a, 0);
         }
