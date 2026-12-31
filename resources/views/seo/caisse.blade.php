@@ -74,7 +74,7 @@
 
         <h2 id="role">À quoi sert un logiciel de caisse</h2>
         <p>Un <strong>logiciel de caisse</strong> enregistre les ventes au comptoir : les articles, le prix, la TVA et le mode de paiement. Il calcule le rendu de monnaie, imprime le ticket et, le soir, fait la <strong>clôture de caisse</strong> (le « Z ») qui fige les totaux de la journée.</p>
-        <p>Relié à la gestion de stock, il fait une chose de plus : chaque article vendu sort du stock, sans ressaisie. C’est ce qui distingue une caisse d’une simple calculatrice à tickets, et c’est utile pour les quincailleries, négoces et magasins qui vendent à la fois au comptoir et sur facture.</p>
+        <p>Relié à la gestion de stock, il fait une chose de plus : chaque article vendu sort du stock, sans ressaisie. C’est ce qui distingue une caisse d’une simple calculatrice à tickets, et c’est utile pour les quincailleries, négoces et magasins qui vendent à la fois au comptoir et sur facture (voir le <a href="{{ route('seo.pos-droguerie') }}">POS droguerie et quincaillerie</a>).</p>
 
         <h2 id="loi">Logiciel de caisse obligatoire : ce que dit la loi en 2026</h2>
         <p>Rien n’oblige à utiliser un logiciel de caisse. Mais selon <a href="{{ $ig }}" target="_blank" rel="noopener">l’administration fiscale</a>, une entreprise <strong>assujettie à la TVA</strong> qui enregistre dans un logiciel les paiements de <strong>clients particuliers</strong> doit utiliser un logiciel qui garantit quatre conditions :</p>

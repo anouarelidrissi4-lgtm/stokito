@@ -21,6 +21,7 @@ Route::view('logiciel-devis-facture-gratuit', 'seo.logiciel-devis-facture')->nam
 Route::view('scanner-facture-fournisseur', 'seo.scanner-facture')->name('seo.scanner-facture');
 Route::view('logiciel-de-caisse-gratuit', 'seo.caisse')->name('seo.caisse');
 Route::view('logiciel-de-caisse-hors-ligne', 'seo.caisse-hors-ligne')->name('seo.caisse-hors-ligne');
+Route::view('pos-droguerie-quincaillerie', 'seo.pos-droguerie')->name('seo.pos-droguerie');
 Route::view('modele-bon-de-commande', 'seo.bon-de-commande')->name('seo.bon-de-commande');
 Route::view('modele-bon-de-livraison', 'seo.bon-de-livraison')->name('seo.bon-de-livraison');
 Route::view('generateur-code-barre', 'seo.code-barre')->name('seo.code-barre');
@@ -110,6 +111,7 @@ Route::get('llms.txt', function () {
         '- [Facturation BTP]('.route('seo.facturation-btp').')',
         '- [Caisse]('.route('seo.caisse').')',
         '- [Caisse sans internet (mode hors ligne)]('.route('seo.caisse-hors-ligne').')',
+        '- [POS droguerie et quincaillerie (Maroc)]('.route('seo.pos-droguerie').')',
         '- [Blog]('.route('blog.index').')',
         '- [Durée de conservation des factures et documents]('.route('blog.show', 'duree-conservation-factures-documents-entreprise').')',
         '- [Rotation des stocks : formule et exemple]('.route('blog.show', 'rotation-des-stocks-formule-calcul').')',
@@ -145,6 +147,7 @@ $sitemapXml = function () {
         ['loc' => route('seo.scanner-facture'), 'lastmod' => '2026-11-24', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.caisse'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.caisse-hors-ligne'), 'lastmod' => '2026-12-26', 'changefreq' => 'monthly', 'priority' => '0.8'],
+        ['loc' => route('seo.pos-droguerie'), 'lastmod' => '2026-12-31', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-commande'), 'lastmod' => '2026-12-18', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-livraison'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
