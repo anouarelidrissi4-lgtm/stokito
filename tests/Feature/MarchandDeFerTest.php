@@ -17,9 +17,9 @@ class MarchandDeFerTest extends TestCase
         $this->assertStringContainsString('<link rel="canonical" href="'.route('seo.marchand-fer').'">', $html);
         $this->assertSame(1, substr_count($html, '<h1'));
         preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
-        $this->assertCount(5, json_decode($m[1], true)['@graph'][2]['mainEntity']);
+        $this->assertCount(7, json_decode($m[1], true)['@graph'][2]['mainEntity']);
         preg_match_all('#<img[^>]+src="/(images/[^"?]+)#', $html, $i);
-        $this->assertCount(2, $i[1]);
+        $this->assertCount(3, $i[1]);
         foreach ($i[1] as $path) {
             $this->assertFileExists(public_path($path));
         }

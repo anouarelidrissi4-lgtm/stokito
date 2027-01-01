@@ -13,6 +13,8 @@
         ['Peut-on vendre au mètre ou au mètre carré ?', 'Oui. Donnez au produit l’unité « mètre linéaire » ou « mètre carré » : à la caisse, vous saisissez le nombre de pièces et les dimensions, et la quantité se calcule.'],
         ['La caisse fonctionne-t-elle si internet coupe ?', 'Oui, après l’avoir ouverte une première fois avec internet : ventes en espèces, par carte ou à crédit, et devis. Elles sont envoyées dès que la connexion revient. Les factures et les achats demandent une connexion.'],
         ['Faut-il un matériel spécial ?', 'Non. Un ordinateur, une tablette ou un téléphone suffit. Un lecteur de codes-barres USB ou Bluetooth et une imprimante de tickets 80 mm sont pratiques mais facultatifs ; la caméra du téléphone peut aussi scanner.'],
+        ['Comment gérer des articles coupés ou vendus au poids ?', 'Choisissez l’unité sur la fiche produit : mètre linéaire ou mètre carré pour les articles coupés, avec saisie des dimensions, et kilogramme pour le vrac.'],
+        ['Un vendeur peut-il encaisser sans voir les prix d’achat ?', 'Oui. Chaque compte a ses droits : encaisser, annuler un ticket, clôturer et voir les prix d’achat se cochent séparément.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
@@ -112,6 +114,38 @@
             <li>Ouvrez la caisse et vendez : le stock suit.</li>
             <li>Le soir, faites la clôture et regardez qui doit encore payer.</li>
         </ol>
+
+        <h2 id="references">Organiser des centaines de références</h2>
+        <p>Vis, raccords, peintures, électricité : la difficulté d’une droguerie n’est pas de vendre, c’est de retrouver l’article et son prix. Quelques règles simples font gagner du temps chaque jour.</p>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Type d’article</th><th class="px-5 py-3 text-right">Unité à choisir</th><th class="px-5 py-3 text-left">Exemple de désignation</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Pièces</td><td class="px-5 py-2 text-right">Unité</td><td class="px-5 py-2">Robinet d’arrêt 1/2 pouce</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Vrac pesé</td><td class="px-5 py-2 text-right">Kilogramme</td><td class="px-5 py-2">Pointes 70 mm</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Liquides</td><td class="px-5 py-2 text-right">Litre ou Unité</td><td class="px-5 py-2">Diluant cellulosique 1 L</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Coupé à la demande</td><td class="px-5 py-2 text-right">Mètre Linéaire</td><td class="px-5 py-2">Câble 2 × 2,5 mm²</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Surfaces</td><td class="px-5 py-2 text-right">Mètre Carré</td><td class="px-5 py-2">Verre clair 4 mm</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">En rouleau</td><td class="px-5 py-2 text-right">Rouleau</td><td class="px-5 py-2">Grillage 1 m × 25 m</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <ul>
+            <li>Écrivez la désignation dans le même ordre : <strong>article, matière, taille</strong>. « Coude PVC 40 mm » se trouve en trois lettres.</li>
+            <li>Donnez une <strong>référence</strong> courte par famille : PL pour la plomberie, EL pour l’électricité, PE pour la peinture.</li>
+            <li>Notez le <strong>conditionnement</strong> (boîte de 100, carton de 12) pour commander juste.</li>
+            <li>Fixez un <strong>seuil d’alerte</strong> sur les articles que le client n’accepte pas de ne pas trouver.</li>
+        </ul>
+        <h2 id="retours">Retours, prix de gros et gros clients</h2>
+        <p>Un client rapporte un raccord de trop ou un pot non ouvert : sur un bon livré et pas encore facturé, le <strong>bon de retour</strong> remet l’article en stock et réduit ce qu’il doit. Pour les plombiers et les revendeurs, renseignez un <strong>prix de gros</strong> sur les produits, et fixez à ceux qui achètent à crédit un <strong>plafond</strong> : l’état des plafonds signale qui le dépasse.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/screens/inventaire-quincaillerie.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’une quincaillerie dans Stokito : stock système, quantité comptée et écart par article" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Compter un rayon et voir les écarts (données fictives).</figcaption>
+        </figure>
+        <h2 id="inventaire">Compter le magasin rayon par rayon</h2>
+        <p>Personne ne ferme une droguerie pour compter. Choisissez une catégorie par jour, saisissez les quantités trouvées et validez : les produits non comptés ne changent pas. En quelques semaines, tout le stock a été vérifié, et la valeur des écarts montre où regarder : casse, erreur de saisie ou article servi sans être noté.</p>
+        <h2 id="equipe">Laisser un vendeur au comptoir</h2>
+        <p>Donnez-lui son propre compte et cochez ce qu’il peut faire : encaisser, annuler un ticket, clôturer, voir les prix d’achat. Vous gardez la marge pour vous et savez qui a fait chaque clôture.</p>
 
         <h2 id="prix">Le prix</h2>
         <p>La caisse est comprise dans le <strong>plan gratuit</strong> ({{ $free }} factures par mois, sans carte bancaire). <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>

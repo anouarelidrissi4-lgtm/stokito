@@ -13,6 +13,9 @@
         ['Stokito suit-il les dates de péremption ?', 'Non. Stokito ne gère ni les dates de péremption ni les numéros de lot.'],
         ['Est-ce un logiciel de pharmacie ?', 'Non. Il convient à une parapharmacie. Il ne gère pas les ordonnances, les mutuelles ni l’AMO d’une officine.'],
         ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+        ['Peut-on importer un catalogue depuis Excel ?', 'Oui : référence, code-barres, désignation, catégorie, marque, fournisseur, prix d’achat, prix de vente, stock et seuil d’alerte. Les fichiers .xlsx, .ods et .csv sont acceptés.'],
+        ['Comment fixer le seuil d’alerte d’un produit ?', 'Comptez ce que vous vendez pendant le délai de livraison du fournisseur et ajoutez une petite réserve. Le produit apparaît en stock bas quand il atteint ce seuil.'],
+        ['Que faire d’un article sans code-barres ?', 'Retrouvez-le par son nom ou sa référence à la caisse, ou imprimez vos propres étiquettes sur une planche A4.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
@@ -93,6 +96,42 @@
 
         <h2 id="achats">Les fournisseurs</h2>
         <p>Préparez les bons de commande, enregistrez les bons de livraison reçus, et suivez ce que vous devez à chaque fournisseur, avec les échéances des chèques et des effets.</p>
+
+        <h2 id="demarrer">Mettre son catalogue en place</h2>
+        <p>Une parapharmacie vend beaucoup de références proches : même gamme, contenances différentes. Un catalogue propre dès le départ évite les erreurs au comptoir.</p>
+        <h3>Un fichier Excel, une ligne par article</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Colonne</th><th class="px-5 py-3 text-left">Exemple</th><th class="px-5 py-3 text-left">Utile pour</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Référence</td><td class="px-5 py-2">SOL-50</td><td class="px-5 py-2">Retrouver l’article et le mettre à jour</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Code-barres</td><td class="px-5 py-2">celui de l’emballage</td><td class="px-5 py-2">Scanner à la caisse</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Désignation</td><td class="px-5 py-2">Écran solaire SPF 50+ 50 ml</td><td class="px-5 py-2">Distinguer les contenances</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Marque et Catégorie</td><td class="px-5 py-2">Marque A, Solaire</td><td class="px-5 py-2">Filtrer le stock et l’inventaire</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Fournisseur</td><td class="px-5 py-2">Votre grossiste</td><td class="px-5 py-2">Préparer les commandes</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Prix d’achat, Prix de vente TTC</td><td class="px-5 py-2">92 et 139</td><td class="px-5 py-2">Suivre ce que rapporte chaque article</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">Stock et Seuil d’alerte</td><td class="px-5 py-2">34 et 10</td><td class="px-5 py-2">Savoir quand recommander</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Si le fournisseur vous envoie un nouveau tarif, réimportez le fichier : les articles qui ont la <strong>même référence</strong> sont mis à jour au lieu d’être créés deux fois.</p>
+        <h3>Une bonne habitude pour les désignations</h3>
+        <p>Écrivez toujours dans le même ordre : type de produit, usage, contenance. « Shampooing antichute 200 ml » se cherche plus vite que « antichute grand modèle ».</p>
+        <h2 id="etiquettes">Les étiquettes code-barres</h2>
+        <p>Certains articles arrivent sans code lisible, ou vous préférez étiqueter vos coffrets. Choisissez les produits, le nombre d’étiquettes de chacun, puis imprimez une <strong>planche A4</strong>. Plusieurs formats courants sont proposés, de 14 à 65 étiquettes par feuille, et vous pouvez reprendre une planche déjà entamée à la bonne case.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/para/etiquettes-code-barres.webp" width="1000" height="756" loading="lazy" alt="Préparation d’une planche d’étiquettes code-barres pour des produits de parapharmacie dans Stokito" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La planche d’étiquettes avant impression (données fictives).</figcaption>
+        </figure>
+        <h2 id="reassort">Recommander au bon moment</h2>
+        <p>Le <strong>seuil d’alerte</strong> est la quantité en dessous de laquelle il faut recommander. Pour le fixer, regardez ce que vous vendez pendant le délai de livraison, puis ajoutez une petite réserve. Exemple : 3 flacons vendus par semaine et une livraison en 2 semaines donnent un seuil d’environ 8. La page <a href="{{ route('seo.stock-securite') }}">stock de sécurité</a> détaille le calcul.</p>
+        <p>En saison, remontez les seuils avant la demande, par exemple les écrans solaires au printemps, et baissez-les à la fin pour ne pas garder du stock qui dort.</p>
+        <h2 id="inventaire">L’inventaire par rayon</h2>
+        <p>Comptez un rayon à la fois : filtrez par catégorie, saisissez les quantités trouvées et vérifiez les écarts avant de valider. Les produits non comptés ne changent pas, et la saisie reste en brouillon si un client vous interrompt. La valeur de l’écart montre tout de suite si le problème vaut la peine d’être cherché.</p>
+        <h2 id="tarifs">Quand les prix changent</h2>
+        <p>Les tarifs des fournisseurs changent souvent. Modifiez le prix sur la fiche produit, ou réimportez le fichier Excel du nouveau tarif : la caisse applique aussitôt le nouveau prix. Pensez à remplacer les étiquettes en rayon, pour que le prix affiché et le prix encaissé restent les mêmes. Au comptoir, « Vérifier un prix » tranche en quelques secondes quand un client a un doute, et une remise en % reste possible sur la vente.</p>
+        <h2 id="comptoir">Au comptoir avec une équipe</h2>
+        <p>Chaque vendeuse ou vendeur a son compte, avec les droits que vous choisissez : encaisser, annuler un ticket, clôturer, voir les prix d’achat. Le soir, la <strong>clôture Z</strong> donne les ventes, la TVA par taux et le total par mode de paiement.</p>
 
         <h2 id="prix">Le prix</h2>
         <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>

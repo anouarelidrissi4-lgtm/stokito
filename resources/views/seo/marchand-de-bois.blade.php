@@ -13,6 +13,9 @@
         ['Peut-on vendre les panneaux au m² ?', 'Oui. Pour un article en mètre carré, saisissez le nombre, la longueur et la largeur. Un panneau de 2,50 × 1,22 m fait 3,05 m².'],
         ['Le crédit du menuisier apparaît-il sur le bon de livraison ?', 'Oui, avec l’option « Afficher le crédit du client » de Ma Société : ancien crédit, montant du bon, versement et nouveau crédit sont imprimés sur chaque bon dont les prix sont affichés.'],
         ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+        ['Combien de m² de panneau dans un mètre cube ?', 'Divisez 1 par l’épaisseur en mètres. En 18 mm, 1 m³ donne environ 55,6 m². En 22 mm, environ 45,5 m².'],
+        ['Comment passer d’un prix au m³ à un prix au mètre linéaire ?', 'Multipliez la section en mètres par le prix du m³. Une section de 8 × 8 cm à 4 000 DH le m³ revient à 25,60 DH le mètre, avant pertes et transport.'],
+        ['Peut-on limiter le crédit d’un menuisier ?', 'Vous pouvez fixer un plafond par client et suivre qui l’approche ou le dépasse. Le logiciel le signale mais ne bloque pas la vente.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
@@ -92,6 +95,64 @@
             <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Le stock d’un marchand de bois (données fictives).</figcaption>
         </figure>
 
+        <h2 id="surface">Du mètre cube au mètre carré et au mètre linéaire</h2>
+        <p>Le bois s’achète souvent au mètre cube et se vend au mètre ou au mètre carré. Deux calculs suffisent pour ne pas vendre à perte.</p>
+        <h3>Surface obtenue avec 1 m³, selon l’épaisseur</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Épaisseur</th><th class="px-5 py-3 text-right">Surface pour 1 m³</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">16 mm</td><td class="px-5 py-2 text-right">62,5 m²</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">18 mm</td><td class="px-5 py-2 text-right">55,6 m²</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">22 mm</td><td class="px-5 py-2 text-right">45,5 m²</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">27 mm</td><td class="px-5 py-2 text-right">37,0 m²</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">50 mm</td><td class="px-5 py-2 text-right">20,0 m²</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>Coût d’un mètre linéaire à partir du prix au m³</h3>
+        <p>Multipliez la section (en mètres) par le prix du mètre cube. Exemple avec un bois acheté 4 000 DH le m³, sans les pertes ni le transport :</p>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Section</th><th class="px-5 py-3 text-right">Volume d’un mètre</th><th class="px-5 py-3 text-right">Coût du mètre</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">8 × 8 cm</td><td class="px-5 py-2 text-right">0,0064 m³</td><td class="px-5 py-2 text-right">25,60 DH</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">4 × 11 cm</td><td class="px-5 py-2 text-right">0,0044 m³</td><td class="px-5 py-2 text-right">17,60 DH</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">5 × 15 cm</td><td class="px-5 py-2 text-right">0,0075 m³</td><td class="px-5 py-2 text-right">30,00 DH</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">8 × 23 cm</td><td class="px-5 py-2 text-right">0,0184 m³</td><td class="px-5 py-2 text-right">73,60 DH</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Saisissez ensuite ce coût comme prix d’achat du produit vendu au mètre, et ajoutez votre marge. La page <a href="{{ route('seo.prix-revient') }}">prix de revient</a> aide à compter le transport et la coupe.</p>
+        <h3>Surface des panneaux courants</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Format du panneau</th><th class="px-5 py-3 text-right">Surface</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">2,44 × 1,22 m</td><td class="px-5 py-2 text-right">2,98 m²</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">2,50 × 1,22 m</td><td class="px-5 py-2 text-right">3,05 m²</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">2,80 × 2,07 m</td><td class="px-5 py-2 text-right">5,80 m²</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h2 id="vente">Du devis à la facture</h2>
+        <p>Un atelier demande un prix pour une cuisine ou une charpente : faites un <strong>devis</strong> avec les mètres et les mètres carrés. S’il accepte, le devis devient <strong>bon de livraison</strong>, puis <strong>facture</strong>, sans ressaisir les lignes. Le stock sort à la livraison.</p>
+        <p>Le menuisier rapporte deux panneaux ? Sur un bon livré et pas encore facturé, un <strong>bon de retour</strong> remet la marchandise en stock et réduit ce qu’il doit. Si le bon est déjà facturé, on fait un avoir sur la facture.</p>
+        <h2 id="plafond">Savoir qui doit trop</h2>
+        <p>Donnez à chaque atelier un <strong>plafond de crédit</strong> sur sa fiche. L’état des plafonds montre les factures échues, les chèques encore en portefeuille et ce qui reste disponible, et signale les clients qui approchent ou dépassent la limite. La vente n’est pas bloquée toute seule : c’est vous qui décidez. Le relevé d’un client s’envoie par WhatsApp.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/bois/inventaire-bois.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’un marchand de bois dans Stokito : stock système, quantité comptée et écart" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">L’inventaire : ce que dit le logiciel et ce que vous comptez (données fictives).</figcaption>
+        </figure>
+        <h2 id="demarrer">Démarrer chez un marchand de bois</h2>
+        <ol class="list-decimal ps-6 mb-6 space-y-2">
+            <li>Créez un article par <strong>section</strong> ou par épaisseur : « Madrier sapin 8 × 23 cm », « MDF 18 mm ». Le prix au mètre ne change pas avec la longueur.</li>
+            <li>Choisissez la bonne <strong>unité</strong> : mètre linéaire, mètre carré, mètre cube ou unité.</li>
+            <li>Importez la liste depuis Excel, avec les prix d’achat et de vente.</li>
+            <li>Saisissez le <strong>solde d’ouverture</strong> de chaque atelier.</li>
+            <li>Comptez le dépôt une fois avec l’inventaire, puis travaillez normalement.</li>
+        </ol>
+
         <h2 id="prix">Le prix</h2>
         <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>
 
@@ -99,7 +160,8 @@
         <ul>
             <li>il ne calcule pas le cubage à partir de l’épaisseur, de la largeur et de la longueur ;</li>
             <li>il ne fait pas de plan de découpe ni de calcul des chutes ;</li>
-            <li>il ne suit pas les colis de bois, les lots ou le taux d’humidité.</li>
+            <li>il ne suit pas les colis de bois, les lots ou le taux d’humidité ;</li>
+            <li>la quantité en stock d’un produit se compte en nombres entiers.</li>
         </ul>
         <p>Vous vendez aussi du fer ? Voir le <a href="{{ route('seo.marchand-fer') }}">logiciel marchand de fer</a>.</p>
 

@@ -23,9 +23,9 @@ class PagesMetiersTest extends TestCase
             $this->assertStringContainsString('<link rel="canonical" href="'.route($name).'">', $html);
             $this->assertSame(1, substr_count($html, '<h1'), $path);
             preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
-            $this->assertCount(5, json_decode($m[1], true)['@graph'][2]['mainEntity'], $path);
+            $this->assertCount(8, json_decode($m[1], true)['@graph'][2]['mainEntity'], $path);
             preg_match_all('#<img[^>]+src="/(images/[^"?]+)#', $html, $i);
-            $this->assertCount(2, $i[1], $path);
+            $this->assertCount(3, $i[1], $path);
             foreach ($i[1] as $img) {
                 $this->assertFileExists(public_path($img));
             }

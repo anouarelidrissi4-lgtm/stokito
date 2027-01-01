@@ -14,6 +14,8 @@
         ['Peut-on vendre au kilo ?', 'Oui, pour un produit tenu en kilogrammes : la quantité accepte les décimales. Stokito ne convertit pas automatiquement des kilos en barres au moment de la vente.'],
         ['Le crédit du client apparaît-il sur le bon de livraison ?', 'Oui, avec l’option « Afficher le crédit du client » de Ma Société : ancien crédit, montant du bon, versement et nouveau crédit sont imprimés sur chaque bon dont les prix sont affichés.'],
         ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+        ['Comment calculer le poids d’une tôle ?', 'Multipliez la surface en m² par l’épaisseur en mm et par 7,85. Une tôle de 2 × 1 m en 2 mm pèse environ 31,4 kg.'],
+        ['Comment calculer le poids d’une cornière ?', 'Pour des ailes égales, poids au mètre ≈ (2 × aile − épaisseur) × épaisseur × 0,00785, les mesures en millimètres. Une cornière 40 × 40 × 4 fait environ 2,39 kg par mètre.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
@@ -103,6 +105,63 @@
             <li>calculer votre <a href="{{ route('seo.prix-revient') }}">prix de revient</a> et votre <a href="{{ route('seo.calcul-marge') }}">marge</a>.</li>
         </ul>
 
+        <h2 id="poids">Poids des tubes, plats, cornières et tôles</h2>
+        <p>L’acier pèse environ <strong>7,85 kg par décimètre cube</strong>. Les formules ci-dessous donnent un poids théorique, pratique pour vérifier une commande ou un devis. Les cornières et les tubes réels ont des angles arrondis et des tolérances : pesez en cas de doute.</p>
+        <h3>Fer plat : largeur × épaisseur × 0,00785</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Section (mm)</th><th class="px-5 py-3 text-right">kg par mètre</th><th class="px-5 py-3 text-right">kg la barre de 6 m</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">30 × 3</td><td class="px-5 py-2 text-right">0,71</td><td class="px-5 py-2 text-right">4,24</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">40 × 4</td><td class="px-5 py-2 text-right">1,26</td><td class="px-5 py-2 text-right">7,54</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">50 × 5</td><td class="px-5 py-2 text-right">1,96</td><td class="px-5 py-2 text-right">11,78</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">60 × 6</td><td class="px-5 py-2 text-right">2,83</td><td class="px-5 py-2 text-right">16,96</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>Cornière à ailes égales : (2 × aile − épaisseur) × épaisseur × 0,00785</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Cornière (mm)</th><th class="px-5 py-3 text-right">kg par mètre</th><th class="px-5 py-3 text-right">kg la barre de 6 m</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">30 × 30 × 3</td><td class="px-5 py-2 text-right">1,34</td><td class="px-5 py-2 text-right">8,05</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">40 × 40 × 4</td><td class="px-5 py-2 text-right">2,39</td><td class="px-5 py-2 text-right">14,32</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">50 × 50 × 5</td><td class="px-5 py-2 text-right">3,73</td><td class="px-5 py-2 text-right">22,37</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>Tube carré : 4 × (côté − épaisseur) × épaisseur × 0,00785</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Tube (mm)</th><th class="px-5 py-3 text-right">kg par mètre</th><th class="px-5 py-3 text-right">kg la barre de 6 m</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">30 × 30 × 2</td><td class="px-5 py-2 text-right">1,76</td><td class="px-5 py-2 text-right">10,55</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">40 × 40 × 2</td><td class="px-5 py-2 text-right">2,39</td><td class="px-5 py-2 text-right">14,32</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">50 × 50 × 2</td><td class="px-5 py-2 text-right">3,01</td><td class="px-5 py-2 text-right">18,09</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h3>Tôle : épaisseur en mm × 7,85 = kg par m²</h3>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Épaisseur</th><th class="px-5 py-3 text-right">kg par m²</th><th class="px-5 py-3 text-right">kg la tôle de 2 × 1 m</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">1 mm</td><td class="px-5 py-2 text-right">7,85</td><td class="px-5 py-2 text-right">15,70</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">2 mm</td><td class="px-5 py-2 text-right">15,70</td><td class="px-5 py-2 text-right">31,40</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">3 mm</td><td class="px-5 py-2 text-right">23,55</td><td class="px-5 py-2 text-right">47,10</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <h2 id="marge">Le prix au kilo bouge : surveiller la marge</h2>
+        <p>Quand l’acier augmente, le stock acheté hier et celui d’aujourd’hui n’ont pas le même coût. Avant de confirmer un devis, comparez votre prix de vente avec le <strong>dernier prix payé</strong>, affiché sur le bon de commande. Exemple : une barre Ø12 de 10,66 kg achetée 8 DH le kilo coûte 85,28 DH ; à 9 DH le kilo, elle coûte 95,94 DH. Un prix de vente resté à 95 DH ne couvre plus l’achat.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/fer/soldes-clients-fer.webp" width="1000" height="756" loading="lazy" alt="État des soldes clients d’un marchand de fer dans Stokito" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Ce que chaque client doit (données fictives).</figcaption>
+        </figure>
+        <h2 id="retours">Retours et dépassements de crédit</h2>
+        <p>Un chantier rapporte des barres non posées ? Sur un bon livré et pas encore facturé, un <strong>bon de retour</strong> remet la marchandise en stock et réduit la dette du client. Si le bon est déjà facturé, on fait un avoir sur la facture.</p>
+        <p>Vous pouvez aussi fixer un <strong>plafond de crédit</strong> par client. L’état des plafonds signale qui approche ou dépasse sa limite, avec les factures échues et les chèques encore en portefeuille. La vente n’est pas bloquée toute seule.</p>
+
         <h2 id="prix">Le prix</h2>
         <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>
 
@@ -110,7 +169,8 @@
         <ul>
             <li>il ne convertit pas automatiquement des kilos en barres au moment de la vente ;</li>
             <li>il ne se branche pas sur un pont-bascule : vous saisissez le poids ;</li>
-            <li>il ne calcule pas les plans de découpe ni les chutes.</li>
+            <li>il ne calcule pas les plans de découpe ni les chutes ;</li>
+            <li>la quantité en stock d’un produit se compte en nombres entiers.</li>
         </ul>
         <p>Vous vendez aussi de la droguerie ? Voir le <a href="{{ route('seo.pos-droguerie') }}">POS droguerie et quincaillerie</a>. Et du bois ? Voir le <a href="{{ route('seo.marchand-bois') }}">logiciel marchand de bois</a>.</p>
 

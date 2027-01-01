@@ -12,6 +12,9 @@
         ['La caisse marche-t-elle sans internet ?', 'Oui, Stokito a un mode caisse hors ligne : les ventes faites pendant la coupure sont envoyées quand la connexion revient.'],
         ['Peut-on brancher une balance ?', 'Non. Stokito ne se connecte pas à une balance et ne lit pas les étiquettes-poids.'],
         ['Stokito est-il gratuit ?', 'Le plan gratuit comprend les devis, les bons de livraison, le stock, la caisse et '.$free.' factures par mois, sans carte bancaire. Le plan Pro (factures illimitées) coûte '.$pro.' par an et le plan Premium '.$premium.' par an. L’inscription ouvre '.$trial.' jours d’essai Premium.'],
+        ['Comment reprendre le carnet de crédit existant ?', 'Créez une fiche par client et saisissez dans « Solde d’ouverture » le montant qu’il doit déjà. Pour beaucoup de clients, importez un fichier Excel avec la colonne « Solde de départ ».'],
+        ['Combien de temps faut-il pour démarrer ?', 'La caisse est utilisable dès que les premiers articles sont saisis ou importés. Commencez par les produits qui se vendent tous les jours et complétez au fil des livraisons.'],
+        ['Un caissier peut-il voir mes prix d’achat ?', 'Seulement si vous cochez ce droit sur son compte. Les droits d’encaisser, d’annuler un ticket et de clôturer se règlent aussi un par un.'],
     ];
     $jsonLd = json_encode(['@context' => 'https://schema.org', '@graph' => [
         ['@type' => 'SoftwareApplication', '@id' => 'https://stokito.com/#software', 'publisher' => ['@type' => 'Organization', '@id' => 'https://stokito.com/#org', 'name' => 'Stokito', 'url' => 'https://stokito.com/'], 'name' => 'Stokito', 'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web, Windows, macOS, Android, iOS',
@@ -84,6 +87,46 @@
             <li>un compte par <strong>caissier</strong>, avec ses droits ;</li>
             <li>plusieurs <strong>magasins</strong> avec un stock séparé (plans Pro et Premium).</li>
         </ul>
+
+        <h2 id="materiel">Le matériel d’une caisse de supérette</h2>
+        <p>Vous pouvez commencer avec ce que vous avez déjà. Le reste s’ajoute quand le besoin se fait sentir.</p>
+        <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
+            <table class="w-full text-[15px] leading-relaxed">
+                <thead><tr class="border-b-2 border-zinc-200 text-zinc-900"><th class="px-5 py-3 text-left">Matériel</th><th class="px-5 py-3 text-left">À quoi il sert</th></tr></thead>
+                <tbody>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Ordinateur, tablette ou téléphone (nécessaire)</td><td class="px-5 py-2">Ouvrir la caisse dans le navigateur</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Lecteur de codes-barres USB ou Bluetooth (conseillé)</td><td class="px-5 py-2">Passer les articles sans les chercher</td></tr>
+                    <tr class="border-b border-zinc-200"><td class="px-5 py-2 font-bold text-zinc-900">Imprimante ticket 80 mm (au choix)</td><td class="px-5 py-2">Remettre un reçu au client</td></tr>
+                    <tr><td class="px-5 py-2 font-bold text-zinc-900">Imprimante 58 mm Bluetooth (au choix)</td><td class="px-5 py-2">Un reçu depuis une tablette ou un téléphone Android</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Le lecteur USB fonctionne comme un clavier : on le branche et on scanne. Sur un téléphone, la <strong>caméra</strong> peut aussi lire le code-barres pour dépanner.</p>
+        <h2 id="demarrer">Mettre sa supérette dans le logiciel</h2>
+        <p>Le plus long, dans une supérette, ce sont les centaines de petits articles. Ne cherchez pas à tout saisir le premier jour.</p>
+        <ol class="list-decimal ps-6 mb-6 space-y-2">
+            <li><strong>Créez le compte</strong> et remplissez « Ma Société » : nom, adresse, identifiants. Ils s’impriment sur les tickets et les factures.</li>
+            <li><strong>Préparez un fichier Excel</strong> avec les colonnes Référence, Code-barres, Désignation, Catégorie, Prix d’achat, Prix de vente TTC, Stock et Seuil d’alerte, puis importez-le.</li>
+            <li><strong>Commencez par ce qui tourne</strong> : huile, sucre, thé, farine, lait, eau. Le reste s’ajoute au fil des livraisons.</li>
+            <li><strong>Reprenez le carnet</strong> : un client par fiche, avec ce qu’il doit dans « Solde d’ouverture ».</li>
+            <li><strong>Faites une première journée</strong> à côté de votre ancienne méthode et comparez le soir.</li>
+        </ol>
+        <p>Si vous importez à nouveau le fichier, les articles qui portent la <strong>même référence</strong> sont mis à jour au lieu d’être créés deux fois.</p>
+        <h2 id="journee">Une journée de caisse</h2>
+        <h3>Le matin : ce qu’il faut commander</h3>
+        <p>La liste des <strong>stocks bas</strong> montre les articles passés sous leur seuil. Préparez un bon de commande par fournisseur. À la réception, le stock monte et le prix d’achat est mis à jour, ce qui permet de repérer une hausse avant de vendre à perte.</p>
+        <h3>Dans la journée : servir sans bloquer la file</h3>
+        <p>Un client part chercher sa monnaie ? Mettez son ticket en attente. Un voisin demande « c’est combien ? » : « Vérifier un prix » répond sans ouvrir de vente. Si la connexion tombe, la caisse continue en mode hors ligne, après avoir été ouverte une première fois avec internet, pour les ventes en espèces, par carte ou à crédit.</p>
+        <h3>Le soir : la clôture</h3>
+        <p>La <strong>clôture Z</strong> additionne les ventes du jour, les annulations, la TVA par taux et le total par mode de paiement. Comptez le tiroir et comparez avec le total en espèces : un écart se voit le jour même, pas à la fin du mois.</p>
+        <h2 id="equipe">Quand un employé tient la caisse</h2>
+        <p>Chaque personne a son compte, et vous cochez ce qu’elle a le droit de faire : encaisser, annuler un ticket, faire la clôture, voir les prix d’achat. Un caissier peut donc vendre toute la journée sans voir votre marge ni effacer une vente.</p>
+        <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
+            <img src="/images/superette/inventaire-superette.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’une supérette dans Stokito : stock système, quantité comptée et écart par produit" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">L’inventaire compare le stock du logiciel et ce que vous comptez (données fictives).</figcaption>
+        </figure>
+        <h2 id="inventaire">Faire l’inventaire sans fermer le magasin</h2>
+        <p>Comptez un rayon à la fois : filtrez par catégorie et saisissez les quantités trouvées. Les produits laissés vides ne changent pas, et la saisie est gardée en brouillon si vous êtes interrompu. Avant de valider, vous voyez les écarts et leur valeur.</p>
 
         <h2 id="prix">Le prix</h2>
         <p>Le <strong>plan gratuit</strong> comprend les devis, les bons de livraison, le stock, la caisse et {{ $free }} factures par mois, sans carte bancaire. <strong>Pro</strong> : {{ $pro }} par an, factures illimitées. <strong>Premium</strong> : {{ $premium }} par an, avec en plus les outils IA et chèques. À l’inscription, vous avez <strong>{{ $trial }} jours d’essai Premium</strong>. Détail sur la page <a href="{{ route('seo.tarifs') }}">tarifs</a>.</p>

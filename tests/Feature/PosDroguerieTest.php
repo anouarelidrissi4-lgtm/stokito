@@ -19,7 +19,7 @@ class PosDroguerieTest extends TestCase
         preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
         $graph = json_decode($m[1], true)['@graph'];
         $this->assertSame('FAQPage', $graph[2]['@type']);
-        $this->assertCount(6, $graph[2]['mainEntity']);
+        $this->assertCount(8, $graph[2]['mainEntity']);
         $this->assertStringContainsString('999 DH', $html);
         $this->assertStringContainsString('1 499 DH', str_replace("\u{202F}", ' ', $html));
     }
