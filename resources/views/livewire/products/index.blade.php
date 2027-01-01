@@ -1,4 +1,4 @@
-<div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx x-data="{
+<div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx @if (auth()->user()->hasPermission('produits_edition') && array_diff(\App\Support\ProductFormFields::OPT_IN, $hiddenFields)) data-lot @endif x-on:lot-applique.window="$store.rows.clear()" x-data="{
         printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', marque: this.$wire.brandFilter || '', serie: this.$wire.serieFilter || '', couleur: this.$wire.couleurFilter || '', depot: this.$wire.depotFilter || '', photo: this.$wire.photoFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
     }">
     @php
@@ -410,6 +410,43 @@
                     <button wire:click="save" class="bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">{{ $editingId ? 'Mise à jour' : 'Enregistrer' }}</button>
                 </div>
             </div>
+        </div>
+    @endif
+
+    @if ($showLot)
+        <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4" x-data="{ bd: false }" @mousedown="bd = $event.target === $el" @click.self="if (bd) $wire.set('showLot', false)">
+            <form wire:submit="appliquerLot" class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md space-y-3">
+                <h2 class="text-lg font-semibold text-gray-900">{{ count($lotIds) }} produit(s) sélectionné(s)</h2>
+                <p class="text-sm text-gray-500">Remplissez seulement ce que vous voulez changer. Un champ vide reste comme il est.</p>
+                @unless (in_array('brand', $hiddenFields))
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Marque</label>
+                    <select wire:model="lotBrand" class="w-full rounded-md border-gray-300 text-sm">
+                        <option value="">Ne pas changer</option>
+                        @foreach ($brands as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+                    </select>
+                </div>
+                @endunless
+                @unless (in_array('serie', $hiddenFields))
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Série</label>
+                    <input wire:model="lotSerie" type="text" list="lot-series" maxlength="100" autocomplete="off" placeholder="Ex. : Galaxy, Omega…" class="w-full rounded-md border-gray-300 text-sm">
+                    <datalist id="lot-series">@foreach ($series as $v)<option value="{{ $v }}"></option>@endforeach</datalist>
+                </div>
+                @endunless
+                @unless (in_array('couleur', $hiddenFields))
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Couleur</label>
+                    <input wire:model="lotCouleur" type="text" list="lot-couleurs" maxlength="60" autocomplete="off" placeholder="Ex. : Blanc, Gris…" class="w-full rounded-md border-gray-300 text-sm">
+                    <datalist id="lot-couleurs">@foreach ($couleurs as $v)<option value="{{ $v }}"></option>@endforeach</datalist>
+                </div>
+                @endunless
+                @error('lotBrand') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" wire:click="$set('showLot', false)" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700">Annuler</button>
+                    <button type="submit" class="rounded-lg bg-[#16a34a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#15803d]">Enregistrer</button>
+                </div>
+            </form>
         </div>
     @endif
 

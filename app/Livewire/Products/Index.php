@@ -652,6 +652,52 @@ class Index extends Component
             ->distinct()->orderBy($col)->pluck($col);
     }
 
+    /** « Marque / Série / Couleur » on all the ticked rows at once (2027-01-01) */
+    public bool $showLot = false;
+
+    public array $lotIds = [];
+
+    public string $lotBrand = '';
+
+    public string $lotSerie = '';
+
+    public string $lotCouleur = '';
+
+    public function ouvrirLot(array $ids): void
+    {
+        $this->requirePermission('produits_edition');
+        $this->lotIds = Product::whereIn('id', array_map('intval', $ids))->pluck('id')->all();
+        $this->reset(['lotBrand', 'lotSerie', 'lotCouleur']);
+        $this->resetValidation();
+        $this->showLot = $this->lotIds !== [];
+    }
+
+    /** a field left empty is not touched */
+    public function appliquerLot(): void
+    {
+        $this->requirePermission('produits_edition');
+        $this->validate(['lotSerie' => 'nullable|string|max:100', 'lotCouleur' => 'nullable|string|max:60']);
+        $data = array_filter(['serie' => trim($this->lotSerie), 'couleur' => trim($this->lotCouleur)], fn ($v) => $v !== '');
+        $data = array_diff_key($data, array_flip($this->hiddenFields));
+        if ($this->lotBrand !== '' && ($brand = Brand::find((int) $this->lotBrand))) {
+            $data['brand_id'] = $brand->id;
+        }
+        if (! $data) {
+            $this->addError('lotBrand', __('Remplissez au moins un champ'));
+
+            return;
+        }
+        $n = 0;
+        foreach (Product::whereIn('id', array_map('intval', $this->lotIds))->get() as $product) {
+            $product->update($data);
+            $n++;
+        }
+        $this->showLot = false;
+        $this->lotIds = [];
+        $this->dispatch('lot-applique');
+        session()->flash('success', __(':n produit(s) modifié(s).', ['n' => $n]));
+    }
+
     public function render()
     {
         return view('livewire.products.index', [

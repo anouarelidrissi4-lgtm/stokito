@@ -2,6 +2,11 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+        'Marque / Série / Couleur' => 'الماركة / السلسلة / اللون',
+        'Ne pas changer' => 'بدون تغيير',
+        'Remplissez au moins un champ' => 'عمّر خانة وحدة على الأقل',
+        ':n produit(s) modifié(s).' => 'تم تعديل :n منتوج.',
+        'Remplissez seulement ce que vous voulez changer. Un champ vide reste comme il est.' => 'عمّر غير اللي بغيتي تبدل. الخانة الخاوية كتبقى كيفما هي.',
         'Série' => 'السلسلة',
         'Couleur' => 'اللون',
         'Toutes les marques' => 'كل الماركات',
