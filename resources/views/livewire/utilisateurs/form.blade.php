@@ -45,6 +45,18 @@
             </select>
         </div>
 
+        @if (\App\Models\Societe::current()->caisse_enabled && (auth()->user()->isAdmin() || ! $user?->isAdmin()))
+            <div class="w-full sm:w-64">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Code caisse (4 chiffres)</label>
+                <input wire:model="pin_code" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" placeholder="{{ $a_un_code ? 'Laisser vide pour ne pas changer' : 'Facultatif' }}" class="w-full rounded-md border-gray-300 text-sm">
+                <p class="text-xs text-gray-500 mt-1">Pour changer de caissier à la caisse, sans se déconnecter.</p>
+                @error('pin_code') <p class="text-red-600 text-xs mt-1">{{ $message }}</p> @enderror
+                @if ($a_un_code)
+                    <label class="mt-2 flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="retirer_code" class="rounded border-gray-300"> Retirer le code</label>
+                @endif
+            </div>
+        @endif
+
         <div class="border-t pt-6">
             <h2 class="text-base font-semibold text-gray-900 mb-3 flex items-center gap-2">
                 <span>&#128274;</span> Permissions

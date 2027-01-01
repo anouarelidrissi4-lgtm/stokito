@@ -31,6 +31,13 @@ class Form extends Component
 
     public array $permissions = [];
 
+    /** 4-digit till code (2027-01-01): never read back, only replaced or removed */
+    public $pin_code = '';
+
+    public bool $retirer_code = false;
+
+    public bool $a_un_code = false;
+
     public function mount($userId = null)
     {
         abort_if(auth()->user()->isSuperAdmin() && ! auth()->user()->project_id, 403);
@@ -44,6 +51,7 @@ class Form extends Component
             $this->email = $this->user->email;
             $this->status = $this->user->status ?? 'active';
             $this->permissions = $this->user->permissions ?? [];
+            $this->a_un_code = (bool) $this->user->pin_code;
         }
     }
 
@@ -78,6 +86,7 @@ class Form extends Component
             'email' => ($this->user?->phone ? 'nullable' : 'required').'|email|max:255|unique:users,email,'.($this->user?->id),
             'status' => 'required|in:active,inactive',
             'password' => $this->user ? 'nullable|min:8' : 'required|min:8',
+            'pin_code' => 'nullable|digits:4',
         ]);
 
         if ($this->user && $this->user->id === auth()->id() && $this->status === 'inactive') {
@@ -104,9 +113,19 @@ class Form extends Component
 
         if ($this->user) {
             $this->user->update($data);
+            $compte = $this->user;
         } else {
             $data['role'] = 'user';
-            User::create($data);
+            $compte = User::create($data);
+        }
+
+        // the code of an administrator is set by an administrator only
+        if (auth()->user()->isAdmin() || ! $compte->isAdmin()) {
+            if ($this->retirer_code) {
+                \App\Support\CodeCaisse::definir($compte, null);
+            } elseif ((string) $this->pin_code !== '') {
+                \App\Support\CodeCaisse::definir($compte, (string) $this->pin_code);
+            }
         }
 
         session()->flash('success', 'Utilisateur enregistré.');

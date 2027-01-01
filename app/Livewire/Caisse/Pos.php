@@ -16,6 +16,7 @@ use Livewire\Component;
 /** Point of sale screen (2026-11-25): search or scan, cart, payment, ticket. */
 class Pos extends Component
 {
+    use ChangeCaissier;
     use CreditEtAttente;
 
     use RequiresPermission;
@@ -44,6 +45,7 @@ class Pos extends Component
         if (auth()->user()->project_id && ! CaisseJournal::exists()) {
             Caisse::activation();
         }
+        $this->reprendrePanier();
     }
 
     public static function guard(string $permission = 'caisse'): void
@@ -286,6 +288,8 @@ class Pos extends Component
     {
         return view('livewire.caisse.pos', [
             'products' => $this->results(),
+            'peutChanger' => \App\Support\CodeCaisse::disponible(),
+            'equipe' => $this->caissierOpen ? \App\Support\CodeCaisse::equipe() : collect(),
             'attentes' => \App\Models\CaisseAttente::orderByDesc('id')->get(),
             'creditClient' => $this->creditOpen && $this->client_id ? Client::find($this->client_id) : null,
             'creditTotal' => $this->creditOpen ? \App\Support\VenteCredit::total($this->cartForTicket()) : 0,

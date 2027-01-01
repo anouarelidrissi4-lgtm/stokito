@@ -2,6 +2,22 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Changer de caissier' => 'تبديل الكاسيي',
+'Qui est à la caisse ?' => 'شكون فالكاسة؟',
+'pas encore de code' => 'ما عندوش كود',
+'Code de' => 'الكود ديال',
+'Effacer' => 'مسح',
+'Code incorrect.' => 'الكود غالط.',
+'Code enregistré.' => 'تسجل الكود.',
+'Mon code à 4 chiffres' => 'الكود ديالي (4 أرقام)',
+'Nouveau code' => 'كود جديد',
+'Mon mot de passe' => 'كلمة السر ديالي',
+'Vous n’avez pas encore de code : pour revenir à votre compte, il faudra votre mot de passe.' => 'مازال ما عندكش كود: باش ترجع للحساب ديالك غادي تحتاج كلمة السر.',
+'Les codes des autres : Administration → Utilisateurs.' => 'الأكواد ديال لوخرين: الإدارة ← المستخدمين.',
+'Code caisse (4 chiffres)' => 'كود الكاسة (4 أرقام)',
+'Pour changer de caissier à la caisse, sans se déconnecter.' => 'باش تبدل الكاسيي فالكاسة بلا ما تخرج من الحساب.',
+'Retirer le code' => 'حيد الكود',
+'Laisser vide pour ne pas changer' => 'خليها خاوية باش ما تبدلهاش',
         'Marque / Série / Couleur' => 'الماركة / السلسلة / اللون',
         'Ne pas changer' => 'بدون تغيير',
         'Remplissez au moins un champ' => 'عمّر خانة وحدة على الأقل',

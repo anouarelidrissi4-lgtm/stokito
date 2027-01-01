@@ -8,7 +8,10 @@
 <div class="p-3 sm:p-5 lg:p-6 max-w-7xl pb-28 lg:pb-6">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="ind-h text-3xl sm:text-4xl leading-none">Caisse</h1>
-        <div class="flex gap-2 text-sm font-semibold">
+        <div class="flex flex-wrap gap-2 text-sm font-semibold">
+            @if ($peutChanger)
+                <button type="button" wire:click="ouvrirCaissiers" data-sp="caissier" class="border border-[#111] bg-white px-3 py-1.5 hover:bg-[#fff3c4] rounded-lg"><x-sp-icon name="user" class="w-4 h-4 inline -mt-0.5" /> {{ auth()->user()->name }} · <span class="underline decoration-amber-400 decoration-2">Changer de caissier</span></button>
+            @endif
             <a href="{{ route('caisse.offline') }}" class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Mode hors ligne<span id="stk-hl-count" hidden class="rounded-full px-1.5 text-xs font-bold" style="background:#ffcc00;margin-inline-start:6px"></span></a>
             <a href="{{ route('caisse.tickets') }}" wire:navigate class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Tickets</a>
             @if (auth()->user()->hasPermission('caisse_cloturer'))
@@ -32,7 +35,7 @@
             if (!navigator.onLine) return;
             var c = null;
             try { c = JSON.parse(localStorage.getItem('stk_hl_cat_' + K)); } catch (e) {}
-            var fresh = c && Date.now() - new Date(c.at).getTime() < 600000, page = @json(route('caisse.offline', [], false));
+            var fresh = ! @json((bool) session('caisse_caissier')) && c && Date.now() - new Date(c.at).getTime() < 600000, page = @json(route('caisse.offline', [], false));
             if ('caches' in window) caches.open('stokito-offline-v2').then(function (cache) {
                 return cache.match(page).then(function (hit) {
                     if (hit && fresh) return;
@@ -263,6 +266,10 @@
                 </div>
             </div>
         </div>
+    @endif
+
+    @if ($caissierOpen && $peutChanger)
+        @include('livewire.caisse._caissier')
     @endif
 
     {{-- payment --}}

@@ -15,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
     'name', 'first_name', 'last_name', 'login', 'email', 'password',
     'role', 'status', 'permissions', 'project_id',
 ])]
-#[Hidden(['password', 'remember_token', 'verify_code', 'two_factor_secret', 'two_factor_recovery'])]
+#[Hidden(['password', 'remember_token', 'verify_code', 'two_factor_secret', 'two_factor_recovery', 'pin_code'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
