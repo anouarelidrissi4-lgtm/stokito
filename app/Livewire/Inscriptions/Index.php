@@ -682,7 +682,9 @@ class Index extends Component
 
     public function render()
     {
-        $all = DB::query()->fromSub($this->base(), 'x');
+        // the platform owner's own company is not a sign-up: out of the list and of the figures (2027-01-01)
+        $mine = User::where('is_superadmin', true)->whereNotNull('project_id')->pluck('project_id')->all();
+        $all = DB::query()->fromSub($this->base(), 'x')->whereNotIn('id', $mine);
         $stats = (clone $all)->selectRaw("count(*) as total,
             sum(created_at >= ?) as d7, sum(created_at >= ?) as d30,
             sum(nb_devis + nb_factures > 0) as actifs, sum(verified_at is not null or phone_verified_at is not null) as verifies,
@@ -704,7 +706,7 @@ class Index extends Component
         return view('livewire.inscriptions.index', [
             'rows' => $rows, 'stats' => $stats, 'pays' => $pays,
             'pays_liste' => Countries::options(),
-            'mine' => User::where('is_superadmin', true)->pluck('project_id')->all(),   // no trash button on these
+            'mine' => $mine,   // no trash button on these
             'g' => $this->gererId ? $this->details($this->gererId) : null,
         ])->layout('layouts.app');
     }
