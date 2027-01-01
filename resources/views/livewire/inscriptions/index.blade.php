@@ -51,19 +51,20 @@
         <label class="inline-flex items-center gap-2 text-sm"><input wire:model.live="actifs" type="checkbox" class="rounded border-gray-300"> Actives seulement</label>
     </div>
 
-    <div class="bg-white border border-zinc-200 overflow-x-auto rounded-lg">
+    {{-- the dots follow who is connected; no refresh while a panel is open --}}
+    <div class="bg-white border border-zinc-200 overflow-x-auto rounded-lg" @if (! $gererId && ! $cOpen) wire:poll.visible.60s @endif>
         <table class="min-w-full text-sm">
             <thead class="bg-zinc-50 text-zinc-500 text-xs border-b border-zinc-200">
                 <tr>
                     <th class="text-start px-2.5 py-3">Société</th>
                     <th class="text-start px-2.5 py-3">Contact</th>
-                    <th class="text-start px-2.5 py-3">Inscription</th>
+                    <th class="text-start px-2.5 py-3"><button type="button" wire:click="trier('inscription')" class="font-semibold underline decoration-dotted select-none whitespace-nowrap">Inscription {{ $tri === 'inscription' ? ($sens === 'desc' ? '▼' : '▲') : '' }}</button></th>
                     <th class="text-end px-2.5 py-3">Produits</th>
                     <th class="text-end px-2.5 py-3">Clients</th>
                     <th class="text-end px-2.5 py-3">Devis</th>
                     <th class="text-end px-2.5 py-3">Factures</th>
                     <th class="text-start px-2.5 py-3">Plan</th>
-                    <th class="text-start px-2.5 py-3">Dernière activité</th>
+                    <th class="text-start px-2.5 py-3"><button type="button" wire:click="trier('activite')" class="font-semibold underline decoration-dotted select-none whitespace-nowrap">Dernière activité {{ $tri === 'activite' ? ($sens === 'desc' ? '▼' : '▲') : '' }}</button></th>
                     <th class="px-2.5 py-3"></th>
                 </tr>
             </thead>
@@ -73,10 +74,13 @@
                         $last = collect([$r->last_facture, $r->last_devis])->filter()->max();
                         $wa = $r->contact_phone ? \App\Support\Relance::phone($r->contact_phone, $r->country_code ?: 'MA') : null;
                         $actif = ($r->nb_devis + $r->nb_factures) > 0;
+                        // last_seen_at is written at most every 5 minutes: under 6 minutes means connected now
+                        $vu = $r->last_seen ? \Illuminate\Support\Carbon::parse($r->last_seen) : null;
+                        $enLigne = $vu && $vu->gt(now()->subMinutes(6));
                     @endphp
                     <tr class="{{ $r->is_active ? '' : 'opacity-50' }}">
                         <td class="px-2.5 py-3">
-                            <div class="font-semibold text-slate-900">{{ $r->societe ?: $r->name }}</div>
+                            <div class="font-semibold text-slate-900">@if ($enLigne)<span class="relative inline-flex me-1.5 align-middle" style="width:10px;height:10px" title="En ligne" data-sp="en-ligne"><span class="animate-ping absolute inset-0 rounded-full opacity-75" style="background:#22c55e"></span><span class="relative inline-flex rounded-full" style="width:10px;height:10px;background:#16a34a"></span></span>@endif{{ $r->societe ?: $r->name }}</div>
                             <div class="text-xs text-slate-500">{{ $flags[$r->country_code ?: 'MA']['name'] ?? '—' }} · {{ $r->signup_source === 'self' ? 'libre-service' : 'créé par admin' }}@if ($r->signup_activite) · {{ $r->signup_activite }}@endif @if (! $r->is_active) · désactivé @endif</div>
                             @if ($r->notes)<div class="mt-0.5 max-w-[18rem] truncate text-xs text-slate-600" title="{{ $r->notes }}">{{ $r->notes }}</div>@endif
                         </td>
@@ -105,7 +109,8 @@
                             </button>
                         </td>
                         <td class="px-2.5 py-3 whitespace-nowrap">
-                            @if ($r->last_seen)<div class="text-xs text-slate-500">Vu {{ \Illuminate\Support\Carbon::parse($r->last_seen)->locale('fr')->diffForHumans() }}</div>@endif
+                            @if ($enLigne)<div class="text-xs font-semibold" style="color:#16a34a">En ligne</div>
+                            @elseif ($vu)<div class="text-xs text-slate-500" title="{{ $vu->copy()->timezone('Africa/Casablanca')->format('d/m/Y H:i') }}">Vu {{ $vu->locale('fr')->diffForHumans() }}</div>@endif
                             @if ($last)
                                 {{ \Illuminate\Support\Carbon::parse($last)->format('d/m/Y') }}
                             @else

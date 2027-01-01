@@ -42,6 +42,22 @@ class Index extends Component
     #[Url]
     public bool $actifs = false;
 
+    /** column the list is sorted by (inscription / activite) and its direction (2027-01-01) */
+    #[Url]
+    public string $tri = 'inscription';
+
+    #[Url]
+    public string $sens = 'desc';
+
+    public function trier(string $col): void
+    {
+        if (! in_array($col, ['inscription', 'activite'], true)) {
+            return;
+        }
+        $this->sens = $this->tri === $col && $this->sens === 'desc' ? 'asc' : 'desc';
+        $this->tri = $col;
+    }
+
     /** company opened in the « Gérer » panel (?gerer=ID opens it from the Projets page) */
     #[Url(as: 'gerer')]
     public ?int $gererId = null;
@@ -680,7 +696,10 @@ class Index extends Component
                 $t = '%'.trim($this->search).'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $t)->orWhere('societe', 'like', $t)->orWhere('admin_email', 'like', $t)->orWhere('admin_name', 'like', $t)->orWhere('contact_phone', 'like', $t)->orWhere('notes', 'like', $t));
             })
-            ->orderByDesc('created_at')->paginate(...$this->scrollPage());
+            // last connexion: those who never came stay at the bottom, whatever the direction
+            ->when($this->tri === 'activite', fn ($q) => $q->orderByRaw('last_seen is null')->orderBy('last_seen', $this->sens === 'asc' ? 'asc' : 'desc'))
+            ->orderBy('created_at', $this->tri === 'inscription' && $this->sens === 'asc' ? 'asc' : 'desc')
+            ->paginate(...$this->scrollPage());
 
         return view('livewire.inscriptions.index', [
             'rows' => $rows, 'stats' => $stats, 'pays' => $pays,
