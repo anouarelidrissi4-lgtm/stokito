@@ -26,14 +26,18 @@
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel marchand de bois', 'item' => $url],
         ]],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+        ['@type' => 'WebPage', '@id' => $url.'#page', 'url' => $url, 'inLanguage' => 'fr-MA', 'dateModified' => '2027-01-01',
+         'about' => ['@type' => 'Thing', 'name' => 'Logiciel de gestion de stock pour marchand de bois'],
+         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => 'https://stokito.com/images/bois/bon-de-livraison-marchand-de-bois.webp', 'caption' => 'Bon de livraison d’un marchand de bois : madriers au mètre linéaire, panneaux au m² et crédit du client']],
     ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 @component('layouts.public', [
     'title' => 'Logiciel marchand de bois au Maroc : stock, m², ml | Stokito',
-    'description' => 'Logiciel pour marchand de bois au Maroc : vente au mètre linéaire et au m², stock, bons de livraison avec le crédit du client. Essai gratuit.',
+    'description' => 'Logiciel marchand de bois au Maroc : stock au mètre linéaire et au m², devis, bons de livraison avec le crédit des menuisiers. Essai gratuit.',
     'canonical' => $url,
+    'ogImageAlt' => 'Bon de livraison d’un marchand de bois : madriers au mètre linéaire, panneaux au m² et crédit du client',
     'jsonLd' => $jsonLd,
-    'ogImage' => 'https://stokito.com/images/bois/bl-bois-credit.webp',
+    'ogImage' => 'https://stokito.com/images/bois/bon-de-livraison-marchand-de-bois.webp',
 ])
 <div>
     <section class="bg-zinc-900 text-white">
@@ -53,8 +57,8 @@
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">bon de livraison (PDF)</div>
-                <img src="/images/bois/bl-bois-credit.webp" width="1075" height="965" alt="Bon de livraison de bois dans Stokito : madriers au mètre linéaire, panneaux au mètre carré, dimensions, total et crédit du client" class="w-full">
-                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Un bon de livraison : dimensions et crédit (données fictives).</figcaption>
+                <img src="/images/bois/bon-de-livraison-marchand-de-bois.webp" width="1075" height="965" alt="Bon de livraison d’un marchand de bois : madriers au mètre linéaire, panneaux au m² et crédit du client" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Bon de livraison d’un marchand de bois : dimensions et crédit du client (données fictives).</figcaption>
             </figure>
         </div>
     </section>
@@ -82,7 +86,7 @@
         <h2 id="credit">Le menuisier prend à crédit</h2>
         <p>Entrez d’abord ce que chaque client vous doit déjà dans le champ <strong>« Solde d’ouverture »</strong> de sa fiche. Ensuite, avec l’option « Afficher le crédit du client », chaque bon de livraison imprime l’<strong>ancien crédit</strong>, le montant du bon, le versement et le <strong>nouveau crédit</strong>. Vous pouvez aussi donner un <strong>prix de gros</strong> aux ateliers, et préparer le <strong>bon de chargement</strong> pour le magasinier.</p>
 
-        <h2 id="stock">Le stock et les fournisseurs</h2>
+        <h2 id="stock">Gestion de stock bois et fournisseurs</h2>
         <ul>
             <li>importer le catalogue depuis <strong>Excel</strong> ;</li>
             <li>voir les articles en <strong>stock bas</strong> et faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a> ;</li>
@@ -91,12 +95,12 @@
             <li>la <a href="{{ route('seo.caisse') }}">caisse</a> pour la vente au comptoir.</li>
         </ul>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/bois/stock-bois.webp" width="1200" height="515" loading="lazy" alt="Liste des produits d’un marchand de bois dans Stokito : contreplaqué, MDF, madriers, avec catégories, prix de vente et stock" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Le stock d’un marchand de bois (données fictives).</figcaption>
+            <img src="/images/bois/gestion-de-stock-bois.webp" width="1200" height="515" loading="lazy" alt="Gestion de stock bois : contreplaqué, MDF et madriers avec prix de vente et quantités" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Gestion de stock bois : panneaux et bois massif (données fictives).</figcaption>
         </figure>
 
         <h2 id="surface">Du mètre cube au mètre carré et au mètre linéaire</h2>
-        <p>Le bois s’achète souvent au mètre cube et se vend au mètre ou au mètre carré. Deux calculs suffisent pour ne pas vendre à perte.</p>
+        <p>Le bois s’achète souvent au mètre cube et se vend au mètre ou au mètre carré. Deux calculs en <a href="https://fr.wikipedia.org/wiki/M%C3%A8tre_cube" target="_blank" rel="noopener">mètre cube</a> suffisent pour ne pas vendre à perte.</p>
         <h3>Surface obtenue avec 1 m³, selon l’épaisseur</h3>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
             <table class="w-full text-[15px] leading-relaxed">
@@ -136,13 +140,13 @@
             </table>
         </div>
         <h2 id="vente">Du devis à la facture</h2>
-        <p>Un atelier demande un prix pour une cuisine ou une charpente : faites un <strong>devis</strong> avec les mètres et les mètres carrés. S’il accepte, le devis devient <strong>bon de livraison</strong>, puis <strong>facture</strong>, sans ressaisir les lignes. Le stock sort à la livraison.</p>
+        <p>Un atelier demande un prix pour une cuisine ou une charpente en <a href="https://fr.wikipedia.org/wiki/Bois_d%27%C5%93uvre" target="_blank" rel="noopener">bois d’œuvre</a> : faites un <strong>devis</strong> avec les mètres et les mètres carrés. S’il accepte, le devis devient <strong>bon de livraison</strong>, puis <strong>facture</strong>, sans ressaisir les lignes. Le stock sort à la livraison.</p>
         <p>Le menuisier rapporte deux panneaux ? Sur un bon livré et pas encore facturé, un <strong>bon de retour</strong> remet la marchandise en stock et réduit ce qu’il doit. Si le bon est déjà facturé, on fait un avoir sur la facture.</p>
         <h2 id="plafond">Savoir qui doit trop</h2>
         <p>Donnez à chaque atelier un <strong>plafond de crédit</strong> sur sa fiche. L’état des plafonds montre les factures échues, les chèques encore en portefeuille et ce qui reste disponible, et signale les clients qui approchent ou dépassent la limite. La vente n’est pas bloquée toute seule : c’est vous qui décidez. Le relevé d’un client s’envoie par WhatsApp.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/bois/inventaire-bois.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’un marchand de bois dans Stokito : stock système, quantité comptée et écart" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">L’inventaire : ce que dit le logiciel et ce que vous comptez (données fictives).</figcaption>
+            <img src="/images/bois/inventaire-stock-marchand-de-bois.webp" width="1000" height="756" loading="lazy" alt="Inventaire de stock d’un marchand de bois : stock système, quantité comptée et écart" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Inventaire du stock de bois : ce que dit le logiciel et ce que vous comptez (données fictives).</figcaption>
         </figure>
         <h2 id="demarrer">Démarrer chez un marchand de bois</h2>
         <ol class="list-decimal ps-6 mb-6 space-y-2">
@@ -175,6 +179,8 @@
                 </div>
             </div>
         </div>
+
+        <x-liens-metiers sauf="seo.marchand-bois" />
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

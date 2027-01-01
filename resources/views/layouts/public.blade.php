@@ -21,6 +21,10 @@
         <meta property="og:site_name" content="Stokito">
         <meta property="og:image" content="{{ $ogImage ?? 'https://stokito.com/images/screens/screen-dashboard.webp?v=20261125m' }}">
         <meta property="og:title" content="{{ $title ?? 'Stokito' }}">
+        @isset($ogImageAlt)
+            <meta property="og:image:alt" content="{{ $ogImageAlt }}">
+        @endisset
+        <meta name="twitter:card" content="summary_large_image">
         <meta property="og:description" content="{{ $description ?? 'Logiciel de gestion de stock, ventes et achats pour les PME.' }}">
         <meta property="og:type" content="{{ $ogType ?? 'website' }}">
         <meta property="og:url" content="{{ url()->current() }}">

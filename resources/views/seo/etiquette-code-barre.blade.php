@@ -274,4 +274,5 @@
     </article>
 </div>
 <script src="/js/etiquette-code-barre.js?v=20261127c" defer></script>
+    <x-liens-metiers bloc />
 @endcomponent

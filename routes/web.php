@@ -155,11 +155,11 @@ $sitemapXml = function () {
         ['loc' => route('seo.scanner-facture'), 'lastmod' => '2026-11-24', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.caisse'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.caisse-hors-ligne'), 'lastmod' => '2026-12-26', 'changefreq' => 'monthly', 'priority' => '0.8'],
-        ['loc' => route('seo.pos-droguerie'), 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.marchand-fer'), 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.marchand-bois'), 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.parapharmacie'), 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
-        ['loc' => route('seo.superette'), 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.pos-droguerie'), 'images' => ['https://stokito.com/images/droguerie/pos-droguerie-caisse-maroc.webp', 'https://stokito.com/images/droguerie/logiciel-quincaillerie-tableau-de-bord.webp', 'https://stokito.com/images/droguerie/inventaire-stock-quincaillerie.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.marchand-fer'), 'images' => ['https://stokito.com/images/fer/logiciel-marchand-de-fer-commande-au-kilo.webp', 'https://stokito.com/images/fer/bon-de-livraison-marchand-de-fer.webp', 'https://stokito.com/images/fer/credit-clients-marchand-de-fer.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.marchand-bois'), 'images' => ['https://stokito.com/images/bois/bon-de-livraison-marchand-de-bois.webp', 'https://stokito.com/images/bois/gestion-de-stock-bois.webp', 'https://stokito.com/images/bois/inventaire-stock-marchand-de-bois.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.parapharmacie'), 'images' => ['https://stokito.com/images/para/logiciel-caisse-parapharmacie-maroc.webp', 'https://stokito.com/images/para/gestion-de-stock-parapharmacie.webp', 'https://stokito.com/images/para/etiquettes-code-barres-parapharmacie.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.superette'), 'images' => ['https://stokito.com/images/superette/logiciel-caisse-superette-maroc.webp', 'https://stokito.com/images/superette/caisse-superette-vente-a-credit.webp', 'https://stokito.com/images/superette/inventaire-stock-superette.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-commande'), 'lastmod' => '2026-12-18', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.bon-de-livraison'), 'lastmod' => '2026-12-03', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.code-barre'), 'lastmod' => '2026-11-27', 'changefreq' => 'monthly', 'priority' => '0.9'],
@@ -210,13 +210,16 @@ $sitemapXml = function () {
     }
 
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
-    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">'."\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'."\n";
     foreach ($urls as $entry) {
         $xml .= '    <url>'."\n";
         $xml .= '        <loc>'.e($entry['loc']).'</loc>'."\n";
         $xml .= '        <lastmod>'.e($entry['lastmod']).'</lastmod>'."\n";
         $xml .= '        <changefreq>'.e($entry['changefreq']).'</changefreq>'."\n";
         $xml .= '        <priority>'.e($entry['priority']).'</priority>'."\n";
+        foreach ($entry['images'] ?? [] as $image) {
+            $xml .= '        <image:image><image:loc>'.e($image).'</image:loc></image:image>'."\n";
+        }
         if (! empty($entry['video'])) {
             $xml .= '        <video:video>'."\n";
             $xml .= '            <video:thumbnail_loc>https://stokito.com/images/video/stokito-tout-general.jpg</video:thumbnail_loc>'."\n";

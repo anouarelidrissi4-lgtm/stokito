@@ -329,4 +329,5 @@
         <p class="mt-8 text-sm text-zinc-500">Ce calculateur donne une estimation à partir de vos chiffres ; il ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

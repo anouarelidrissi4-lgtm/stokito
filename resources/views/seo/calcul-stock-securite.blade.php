@@ -210,4 +210,5 @@
         </div>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

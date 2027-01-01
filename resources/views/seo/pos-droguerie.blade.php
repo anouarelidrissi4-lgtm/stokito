@@ -25,14 +25,18 @@
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'POS droguerie et quincaillerie', 'item' => $url],
         ]],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+        ['@type' => 'WebPage', '@id' => $url.'#page', 'url' => $url, 'inLanguage' => 'fr-MA', 'dateModified' => '2027-01-01',
+         'about' => ['@type' => 'Thing', 'name' => 'POS pour droguerie et quincaillerie'],
+         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => 'https://stokito.com/images/droguerie/pos-droguerie-caisse-maroc.webp', 'caption' => 'POS droguerie au Maroc : électrodes, diluant et fer à béton à la caisse, ticket en dirhams']],
     ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 @component('layouts.public', [
-    'title' => 'POS droguerie au Maroc : caisse et stock quincaillerie | Stokito',
-    'description' => 'POS pour droguerie et quincaillerie au Maroc : scan code-barres, vente au mètre, crédit clients, stock à jour et factures en dirhams. Essai gratuit.',
+    'title' => 'POS droguerie au Maroc : caisse quincaillerie | Stokito',
+    'description' => 'POS droguerie et quincaillerie au Maroc : caisse code-barres, vente au mètre, crédit clients, stock à jour et factures en dirhams. Essai gratuit.',
     'canonical' => $url,
+    'ogImageAlt' => 'POS droguerie au Maroc : électrodes, diluant et fer à béton à la caisse, ticket en dirhams',
     'jsonLd' => $jsonLd,
-    'ogImage' => 'https://stokito.com/images/screens/hero-caisse-ma.webp',
+    'ogImage' => 'https://stokito.com/images/droguerie/pos-droguerie-caisse-maroc.webp',
 ])
 <div>
     <section class="bg-zinc-900 text-white">
@@ -52,15 +56,15 @@
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/caisse</div>
-                <img src="/images/screens/hero-caisse-ma.webp" width="1440" height="900" alt="POS droguerie Stokito : électrodes, diluant et fer à béton à scanner, ticket en cours en dirhams avec vente à crédit" class="w-full">
-                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">L’écran de caisse (démo, données fictives).</figcaption>
+                <img src="/images/droguerie/pos-droguerie-caisse-maroc.webp" width="1440" height="900" alt="POS droguerie au Maroc : électrodes, diluant et fer à béton à la caisse, ticket en dirhams" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">POS droguerie : l’écran de caisse et le ticket en cours (démo, données fictives).</figcaption>
             </figure>
         </div>
     </section>
 
     <article class="max-w-3xl mx-auto px-4 sm:px-6 py-12 text-[17px] leading-[1.85] text-zinc-700 [&_h2]:font-['Inter','Tajawal',sans-serif] [&_h2]:font-bold ]:tracking-tight [&_h2]:text-zinc-900 [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:leading-tight [&_h2]:mt-16 [&_h2]:mb-5 [&_h2]:pt-4 [&_h2]:border-t [&_h2]:border-zinc-200 [&_h2]:scroll-mt-24 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-zinc-900 [&_h3]:mt-8 [&_h3]:mb-2 [&_p]:mb-5 [&_strong]:text-zinc-900 [&_ul]:list-disc [&_ul]:ps-6 [&_ul]:mb-6 [&_ul]:space-y-2 [&_a]:font-semibold [&_a]:text-zinc-900 [&_a]:underline [&_a]:decoration-[#ffcc00] [&_a]:decoration-2 [&_a]:underline-offset-4">
 
-        <p>Un <strong>POS droguerie</strong> est un logiciel de caisse fait pour le comptoir d’une droguerie ou d’une quincaillerie : il retrouve l’article (par code-barres, référence ou nom), affiche le prix, encaisse ou note le crédit, puis retire la quantité vendue du stock. Stokito est un POS en ligne, en dirhams, relié aux bons de livraison, aux factures et aux achats.</p>
+        <p>Un <strong>POS droguerie</strong> est un logiciel de caisse fait pour le comptoir d’une droguerie ou d’une <a href="https://fr.wikipedia.org/wiki/Quincaillerie" target="_blank" rel="noopener">quincaillerie</a> : il retrouve l’article (par code-barres, référence ou nom), affiche le prix, encaisse ou note le crédit, puis retire la quantité vendue du stock. Stokito est un POS en ligne, en dirhams, relié aux bons de livraison, aux factures et aux achats.</p>
 
         <h2 id="problemes">Ce qui bloque au comptoir d’une droguerie</h2>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg">
@@ -77,7 +81,7 @@
             @endforeach
         </div>
 
-        <h2 id="caisse">La caisse au quotidien</h2>
+        <h2 id="caisse">La caisse de la droguerie au quotidien</h2>
         <ul>
             <li><strong>Scanner</strong> avec un lecteur USB ou Bluetooth, ou avec la caméra du téléphone ;</li>
             <li>changer le <strong>prix</strong> ou faire une <strong>remise</strong> sur la ligne ;</li>
@@ -92,17 +96,17 @@
         <p>Entrez d’abord ce que chaque client vous doit déjà, dans le champ <strong>« Solde d’ouverture »</strong> de sa fiche. Les ventes à crédit et les règlements s’ajoutent ensuite, et le <strong>relevé du client</strong> montre le détail, à envoyer par WhatsApp.</p>
         <p>Pour les livraisons, une option de « Ma Société » imprime sur chaque <strong>bon de livraison</strong> l’ancien crédit, le montant du bon, le versement et le nouveau crédit. Les chèques des clients sont suivis par échéance.</p>
 
-        <h2 id="stock">Stock, achats et fournisseurs</h2>
+        <h2 id="stock">Gestion de stock quincaillerie, achats et fournisseurs</h2>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/screens/hero-dashboard-ma.webp" width="1440" height="900" loading="lazy" alt="Tableau de bord d’une quincaillerie dans Stokito : ventes, encaissements, impayés et produits en stock bas, en dirhams" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Ventes, impayés et stock bas sur un écran (données fictives).</figcaption>
+            <img src="/images/droguerie/logiciel-quincaillerie-tableau-de-bord.webp" width="1440" height="900" loading="lazy" alt="Logiciel quincaillerie : tableau de bord avec ventes, impayés et produits en stock bas" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Logiciel quincaillerie : ventes, impayés et stock bas sur un écran (données fictives).</figcaption>
         </figure>
         <ul>
             <li>importer votre catalogue depuis <strong>Excel</strong>, avec référence, code-barres, conditionnement et prix d’achat ;</li>
             <li>enregistrer le <strong>bon de commande</strong> ou le <strong>bon de livraison fournisseur</strong> : le stock et le prix d’achat se mettent à jour ;</li>
             <li>suivre ce que vous devez à chaque <strong>fournisseur</strong> ;</li>
             <li>faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a> et voir les écarts par produit ;</li>
-            <li>imprimer vos propres <a href="{{ route('seo.etiquette-code-barre') }}">étiquettes code-barres</a> pour les articles sans code ;</li>
+            <li>imprimer vos propres <a href="{{ route('seo.etiquette-code-barre') }}">étiquettes code-barres</a> pour les articles sans <a href="https://fr.wikipedia.org/wiki/Code_EAN" target="_blank" rel="noopener">code EAN</a> ;</li>
             <li>vendre aux revendeurs au <strong>prix de gros</strong> sur les bons de livraison et les factures.</li>
         </ul>
 
@@ -139,8 +143,8 @@
         <h2 id="retours">Retours, prix de gros et gros clients</h2>
         <p>Un client rapporte un raccord de trop ou un pot non ouvert : sur un bon livré et pas encore facturé, le <strong>bon de retour</strong> remet l’article en stock et réduit ce qu’il doit. Pour les plombiers et les revendeurs, renseignez un <strong>prix de gros</strong> sur les produits, et fixez à ceux qui achètent à crédit un <strong>plafond</strong> : l’état des plafonds signale qui le dépasse.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/screens/inventaire-quincaillerie.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’une quincaillerie dans Stokito : stock système, quantité comptée et écart par article" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Compter un rayon et voir les écarts (données fictives).</figcaption>
+            <img src="/images/droguerie/inventaire-stock-quincaillerie.webp" width="1000" height="756" loading="lazy" alt="Inventaire de stock d’une droguerie quincaillerie : quantité comptée et écart par article" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Inventaire de stock en quincaillerie : compter un rayon et voir les écarts (données fictives).</figcaption>
         </figure>
         <h2 id="inventaire">Compter le magasin rayon par rayon</h2>
         <p>Personne ne ferme une droguerie pour compter. Choisissez une catégorie par jour, saisissez les quantités trouvées et validez : les produits non comptés ne changent pas. En quelques semaines, tout le stock a été vérifié, et la valeur des écarts montre où regarder : casse, erreur de saisie ou article servi sans être noté.</p>
@@ -168,6 +172,8 @@
                 </div>
             </div>
         </div>
+
+        <x-liens-metiers sauf="seo.pos-droguerie" />
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

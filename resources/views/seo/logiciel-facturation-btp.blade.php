@@ -171,4 +171,5 @@
         <p class="text-sm text-zinc-500">Sources : <a href="{{ $artisanat }}" target="_blank" rel="noopener">Code de l’artisanat</a> ; <a href="{{ $assurances }}" target="_blank" rel="noopener">Code des assurances</a> ; <a href="{{ $tvaEco }}" target="_blank" rel="noopener">economie.gouv.fr, TVA à taux réduit</a> ; <a href="{{ $tvaMention }}" target="_blank" rel="noopener">BOFiP, modèle de mention</a>, consultées en novembre 2026. Ce guide ne remplace pas l’avis d’un expert-comptable ou d’un assureur.</p>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

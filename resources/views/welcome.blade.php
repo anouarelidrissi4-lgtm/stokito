@@ -1041,6 +1041,10 @@
     </div>
 </section>
 
+@if ($ma && $locale === 'fr')
+<x-liens-metiers bloc />
+@endif
+
 <section id="faq" class="py-20 sm:py-24 scroll-mt-20 bg-zinc-50">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
         <p class="text-sm text-zinc-500">{{ __('Questions') }}</p>

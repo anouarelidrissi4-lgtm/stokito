@@ -186,4 +186,5 @@
         <p>À lire aussi : <a href="{{ route('seo.calcul-marge') }}">Calcul de marge</a> · <a href="{{ route('seo.bon-de-livraison') }}">Modèle de bon de livraison</a> · <a href="{{ $gs }}">Gestion de stock : méthodes et calculs</a> · <a href="{{ route('blog.index') }}">tous les guides du blog</a>.</p>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

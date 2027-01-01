@@ -168,4 +168,5 @@
         <p class="mt-8 text-sm text-zinc-500">Informations générales vérifiées en décembre 2026, pour la France. Cette page ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

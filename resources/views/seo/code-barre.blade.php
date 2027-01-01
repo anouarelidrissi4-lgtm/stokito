@@ -299,4 +299,5 @@
     </article>
 </div>
 <script src="/js/code-barre.js?v=20261127" defer></script>
+    <x-liens-metiers bloc />
 @endcomponent

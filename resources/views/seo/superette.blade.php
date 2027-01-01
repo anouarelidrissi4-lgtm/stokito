@@ -25,14 +25,18 @@
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel de caisse supérette', 'item' => $url],
         ]],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+        ['@type' => 'WebPage', '@id' => $url.'#page', 'url' => $url, 'inLanguage' => 'fr-MA', 'dateModified' => '2027-01-01',
+         'about' => ['@type' => 'Thing', 'name' => 'Logiciel de caisse pour supérette'],
+         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => 'https://stokito.com/images/superette/logiciel-caisse-superette-maroc.webp', 'caption' => 'Logiciel de caisse supérette au Maroc : produits d’alimentation et ticket en dirhams dans Stokito']],
     ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 @component('layouts.public', [
-    'title' => 'Logiciel de caisse supérette au Maroc : stock, crédit | Stokito',
-    'description' => 'Logiciel de caisse pour supérette au Maroc : code-barres, vente à crédit à la place du carnet, stock, clôture de caisse. Essai gratuit.',
+    'title' => 'Logiciel de caisse supérette Maroc : stock, crédit | Stokito',
+    'description' => 'Logiciel de caisse supérette au Maroc : scan code-barres, carnet de crédit des clients, stock, inventaire et clôture de caisse. Essai gratuit.',
     'canonical' => $url,
+    'ogImageAlt' => 'Logiciel de caisse supérette au Maroc : produits d’alimentation et ticket en dirhams dans Stokito',
     'jsonLd' => $jsonLd,
-    'ogImage' => 'https://stokito.com/images/superette/caisse-superette.webp',
+    'ogImage' => 'https://stokito.com/images/superette/logiciel-caisse-superette-maroc.webp',
 ])
 <div>
     <section class="bg-zinc-900 text-white">
@@ -52,8 +56,8 @@
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/caisse</div>
-                <img src="/images/superette/caisse-superette.webp" width="1000" height="825" alt="Caisse de supérette dans Stokito : produits d’alimentation et ticket en cours avec total en dirhams" class="w-full">
-                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La caisse d’une supérette (données fictives).</figcaption>
+                <img src="/images/superette/logiciel-caisse-superette-maroc.webp" width="1000" height="825" alt="Logiciel de caisse supérette au Maroc : produits d’alimentation et ticket en dirhams dans Stokito" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Logiciel de caisse supérette : l’écran de vente (données fictives).</figcaption>
             </figure>
         </div>
     </section>
@@ -62,7 +66,7 @@
 
         <p>Un <strong>logiciel de caisse pour supérette</strong> ou épicerie doit encaisser en quelques secondes et ne rien oublier : ni un crédit, ni un produit qui manque. Stokito est un logiciel en ligne, en dirhams, sans installation.</p>
 
-        <h2 id="caisse">Encaisser vite</h2>
+        <h2 id="caisse">Une caisse de supérette pour encaisser vite</h2>
         <ul>
             <li>le <strong>lecteur de codes-barres</strong> ou la caméra de l’appareil ajoute l’article au ticket ;</li>
             <li>boutons de billets et <strong>rendu de monnaie</strong> calculé ;</li>
@@ -75,11 +79,11 @@
         <h2 id="carnet">Le carnet de crédit, sans le cahier</h2>
         <p>À la caisse, « <strong>Vente à crédit</strong> » enregistre la vente au nom du client. Vous voyez ce que chacun doit, vous encaissez ses paiements, et rien ne se perd avec une page arrachée. Pour commencer, saisissez l’ancien montant du carnet dans le champ <strong>« Solde d’ouverture »</strong> de sa fiche.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/superette/vente-a-credit.webp" width="1000" height="540" loading="lazy" alt="Vente à crédit à la caisse de Stokito : choix du client et montant qu’il doit" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La vente à crédit, à la place du carnet (données fictives).</figcaption>
+            <img src="/images/superette/caisse-superette-vente-a-credit.webp" width="1000" height="540" loading="lazy" alt="Caisse de supérette : vente à crédit au nom du client, à la place du carnet" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La vente à crédit à la caisse de la supérette, à la place du carnet (données fictives).</figcaption>
         </figure>
 
-        <h2 id="stock">Le stock et l’équipe</h2>
+        <h2 id="stock">Gestion de stock et équipe</h2>
         <ul>
             <li>importer les produits depuis <strong>Excel</strong>, avec leurs codes-barres ;</li>
             <li>liste des produits en <strong>stock bas</strong> et <a href="{{ route('seo.inventaire') }}">inventaire</a> ;</li>
@@ -101,7 +105,7 @@
                 </tbody>
             </table>
         </div>
-        <p>Le lecteur USB fonctionne comme un clavier : on le branche et on scanne. Sur un téléphone, la <strong>caméra</strong> peut aussi lire le code-barres pour dépanner.</p>
+        <p>Le lecteur USB fonctionne comme un clavier : on le branche et on scanne le <a href="https://fr.wikipedia.org/wiki/Code_EAN" target="_blank" rel="noopener">code EAN</a> de l’emballage. Sur un téléphone, la <strong>caméra</strong> peut aussi lire le code-barres pour dépanner.</p>
         <h2 id="demarrer">Mettre sa supérette dans le logiciel</h2>
         <p>Le plus long, dans une supérette, ce sont les centaines de petits articles. Ne cherchez pas à tout saisir le premier jour.</p>
         <ol class="list-decimal ps-6 mb-6 space-y-2">
@@ -122,10 +126,10 @@
         <h2 id="equipe">Quand un employé tient la caisse</h2>
         <p>Chaque personne a son compte, et vous cochez ce qu’elle a le droit de faire : encaisser, annuler un ticket, faire la clôture, voir les prix d’achat. Un caissier peut donc vendre toute la journée sans voir votre marge ni effacer une vente.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/superette/inventaire-superette.webp" width="1000" height="756" loading="lazy" alt="Inventaire d’une supérette dans Stokito : stock système, quantité comptée et écart par produit" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">L’inventaire compare le stock du logiciel et ce que vous comptez (données fictives).</figcaption>
+            <img src="/images/superette/inventaire-stock-superette.webp" width="1000" height="756" loading="lazy" alt="Inventaire de stock d’une supérette : stock système, quantité comptée et écart par produit" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Inventaire de stock d’une supérette : le logiciel et le comptage côte à côte (données fictives).</figcaption>
         </figure>
-        <h2 id="inventaire">Faire l’inventaire sans fermer le magasin</h2>
+        <h2 id="inventaire">Inventaire de stock sans fermer la supérette</h2>
         <p>Comptez un rayon à la fois : filtrez par catégorie et saisissez les quantités trouvées. Les produits laissés vides ne changent pas, et la saisie est gardée en brouillon si vous êtes interrompu. Avant de valider, vous voyez les écarts et leur valeur.</p>
 
         <h2 id="prix">Le prix</h2>
@@ -137,6 +141,7 @@
             <li>il n’a pas de carte de fidélité ni de promotions automatiques (3 pour 2) ;</li>
             <li>il ne suit pas les dates de péremption.</li>
         </ul>
+        <p>Les règles sanitaires des produits alimentaires au Maroc sont publiées par l’<a href="https://www.onssa.gov.ma" target="_blank" rel="noopener">ONSSA</a>.</p>
         <p>Vous vendez aussi des produits de soin ? Voir le <a href="{{ route('seo.parapharmacie') }}">logiciel parapharmacie</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
@@ -149,6 +154,8 @@
                 </div>
             </div>
         </div>
+
+        <x-liens-metiers sauf="seo.superette" />
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

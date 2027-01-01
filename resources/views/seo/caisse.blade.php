@@ -160,4 +160,5 @@
         <p class="text-sm text-zinc-500">Sources : <a href="{{ $ig }}" target="_blank" rel="noopener">impots.gouv.fr, champ d’application de l’obligation</a>, <a href="https://bofip.impots.gouv.fr/bofip/15035-PGP.html/ACTU-2026-00073" target="_blank" rel="noopener">BOFiP, rétablissement de l’attestation (loi de finances 2026)</a>, <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051203251" target="_blank" rel="noopener">Légifrance, article 1770 duodecies du CGI</a>, consultés en novembre 2026. Cette page ne remplace pas l’avis d’un expert-comptable.</p>
     </article>
 </div>
+    <x-liens-metiers bloc />
 @endcomponent

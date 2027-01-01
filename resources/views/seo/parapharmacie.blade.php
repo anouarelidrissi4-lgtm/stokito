@@ -26,14 +26,18 @@
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel parapharmacie', 'item' => $url],
         ]],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+        ['@type' => 'WebPage', '@id' => $url.'#page', 'url' => $url, 'inLanguage' => 'fr-MA', 'dateModified' => '2027-01-01',
+         'about' => ['@type' => 'Thing', 'name' => 'Logiciel de caisse et de stock pour parapharmacie'],
+         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => 'https://stokito.com/images/para/logiciel-caisse-parapharmacie-maroc.webp', 'caption' => 'Logiciel parapharmacie au Maroc : caisse avec produits de soin et ticket en dirhams']],
     ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 @component('layouts.public', [
     'title' => 'Logiciel parapharmacie au Maroc : caisse et stock | Stokito',
-    'description' => 'Logiciel pour parapharmacie au Maroc : caisse avec code-barres, stock par marque, alertes de réassort, fournisseurs et factures. Essai gratuit.',
+    'description' => 'Logiciel parapharmacie au Maroc : caisse code-barres, stock par marque, étiquettes, alertes de réassort, fournisseurs et factures. Essai gratuit.',
     'canonical' => $url,
+    'ogImageAlt' => 'Logiciel parapharmacie au Maroc : caisse avec produits de soin et ticket en dirhams',
     'jsonLd' => $jsonLd,
-    'ogImage' => 'https://stokito.com/images/para/caisse-parapharmacie.webp',
+    'ogImage' => 'https://stokito.com/images/para/logiciel-caisse-parapharmacie-maroc.webp',
 ])
 <div>
     <section class="bg-zinc-900 text-white">
@@ -53,8 +57,8 @@
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/caisse</div>
-                <img src="/images/para/caisse-parapharmacie.webp" width="1000" height="825" alt="Caisse de parapharmacie dans Stokito : produits de soin et ticket en cours avec total en dirhams" class="w-full">
-                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La caisse d’une parapharmacie (données fictives).</figcaption>
+                <img src="/images/para/logiciel-caisse-parapharmacie-maroc.webp" width="1000" height="825" alt="Logiciel parapharmacie au Maroc : caisse avec produits de soin et ticket en dirhams" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Logiciel parapharmacie : la caisse et le ticket en cours (données fictives).</figcaption>
             </figure>
         </div>
     </section>
@@ -63,7 +67,7 @@
 
         <p>Un <strong>logiciel pour parapharmacie</strong> doit aller vite au comptoir et dire chaque matin <strong>quoi recommander</strong>. Stokito est un logiciel en ligne, en dirhams, qui réunit la caisse, le stock, les achats et les factures.</p>
 
-        <h2 id="caisse">La caisse au code-barres</h2>
+        <h2 id="caisse">La caisse code-barres de la parapharmacie</h2>
         <ul>
             <li>lecteur de codes-barres <strong>USB ou Bluetooth</strong>, ou la caméra de l’appareil ;</li>
             <li><strong>Vérifier un prix</strong> sans commencer une vente ;</li>
@@ -73,11 +77,11 @@
             <li>clôture de caisse (Z) en fin de journée.</li>
         </ul>
 
-        <h2 id="stock">Le stock par marque et par rayon</h2>
+        <h2 id="stock">Gestion de stock par marque et par rayon</h2>
         <p>Chaque produit a son code-barres, sa marque, sa catégorie, sa photo et son <strong>seuil d’alerte</strong>. Quand il descend sous le seuil, vous le voyez dans la liste des stocks bas. Vous pouvez <strong>importer le catalogue depuis Excel</strong>, imprimer des <a href="{{ route('seo.etiquette-code-barre') }}">étiquettes code-barres</a> et faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a>.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/para/stock-parapharmacie.webp" width="1200" height="515" loading="lazy" alt="Liste des produits d’une parapharmacie dans Stokito avec marques, prix et stock" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Les produits, leurs marques et le stock (données fictives).</figcaption>
+            <img src="/images/para/gestion-de-stock-parapharmacie.webp" width="1200" height="515" loading="lazy" alt="Gestion de stock d’une parapharmacie : produits, marques, prix et quantités" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Gestion de stock de la parapharmacie : produits, marques et quantités (données fictives).</figcaption>
         </figure>
 
         <h2 id="marge">Fixer le prix de vente</h2>
@@ -118,10 +122,10 @@
         <h3>Une bonne habitude pour les désignations</h3>
         <p>Écrivez toujours dans le même ordre : type de produit, usage, contenance. « Shampooing antichute 200 ml » se cherche plus vite que « antichute grand modèle ».</p>
         <h2 id="etiquettes">Les étiquettes code-barres</h2>
-        <p>Certains articles arrivent sans code lisible, ou vous préférez étiqueter vos coffrets. Choisissez les produits, le nombre d’étiquettes de chacun, puis imprimez une <strong>planche A4</strong>. Plusieurs formats courants sont proposés, de 14 à 65 étiquettes par feuille, et vous pouvez reprendre une planche déjà entamée à la bonne case.</p>
+        <p>La plupart des produits portent un <a href="https://fr.wikipedia.org/wiki/Code_EAN" target="_blank" rel="noopener">code EAN</a> que le lecteur lit directement. Certains articles arrivent pourtant sans code lisible, ou vous préférez étiqueter vos coffrets. Choisissez les produits, le nombre d’étiquettes de chacun, puis imprimez une <strong>planche A4</strong>. Plusieurs formats courants sont proposés, de 14 à 65 étiquettes par feuille, et vous pouvez reprendre une planche déjà entamée à la bonne case.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/para/etiquettes-code-barres.webp" width="1000" height="756" loading="lazy" alt="Préparation d’une planche d’étiquettes code-barres pour des produits de parapharmacie dans Stokito" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">La planche d’étiquettes avant impression (données fictives).</figcaption>
+            <img src="/images/para/etiquettes-code-barres-parapharmacie.webp" width="1000" height="756" loading="lazy" alt="Étiquettes code-barres pour parapharmacie : planche A4 des produits de soin" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Les étiquettes code-barres de la parapharmacie avant impression (données fictives).</figcaption>
         </figure>
         <h2 id="reassort">Recommander au bon moment</h2>
         <p>Le <strong>seuil d’alerte</strong> est la quantité en dessous de laquelle il faut recommander. Pour le fixer, regardez ce que vous vendez pendant le délai de livraison, puis ajoutez une petite réserve. Exemple : 3 flacons vendus par semaine et une livraison en 2 semaines donnent un seuil d’environ 8. La page <a href="{{ route('seo.stock-securite') }}">stock de sécurité</a> détaille le calcul.</p>
@@ -142,6 +146,7 @@
             <li>ce n’est pas un logiciel d’officine : ni ordonnances, ni mutuelles, ni AMO ;</li>
             <li>il n’a pas de carte de fidélité.</li>
         </ul>
+        <p>Pour la réglementation des médicaments et des produits de santé au Maroc, la référence est l’<a href="https://ammps.sante.gov.ma" target="_blank" rel="noopener">AMMPS</a>.</p>
         <p>Vous tenez une supérette ? Voir la <a href="{{ route('seo.superette') }}">caisse pour supérette</a>.</p>
 
         <div class="my-12 bg-zinc-900 text-white shadow-sm">
@@ -154,6 +159,8 @@
                 </div>
             </div>
         </div>
+
+        <x-liens-metiers sauf="seo.parapharmacie" />
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])

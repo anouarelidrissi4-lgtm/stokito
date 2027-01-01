@@ -26,14 +26,18 @@
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Logiciel marchand de fer', 'item' => $url],
         ]],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]], $faqs)],
+        ['@type' => 'WebPage', '@id' => $url.'#page', 'url' => $url, 'inLanguage' => 'fr-MA', 'dateModified' => '2027-01-01',
+         'about' => ['@type' => 'Thing', 'name' => 'Logiciel de gestion pour marchand de fer'],
+         'primaryImageOfPage' => ['@type' => 'ImageObject', 'url' => 'https://stokito.com/images/fer/logiciel-marchand-de-fer-commande-au-kilo.webp', 'caption' => 'Logiciel marchand de fer : commande de fer à béton avec poids de la barre et prix au kilo']],
     ]], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 @endphp
 @component('layouts.public', [
-    'title' => 'Logiciel marchand de fer au Maroc : stock, BL, crédit | Stokito',
-    'description' => 'Logiciel pour marchand de fer au Maroc : achat au kilo, stock à la barre ou au mètre, bons de livraison avec le crédit du client. Essai gratuit.',
+    'title' => 'Logiciel marchand de fer au Maroc : stock, crédit | Stokito',
+    'description' => 'Logiciel marchand de fer au Maroc : achat au kilo, stock à la barre, poids des aciers, bons de livraison et crédit des clients. Essai gratuit.',
     'canonical' => $url,
+    'ogImageAlt' => 'Logiciel marchand de fer : commande de fer à béton avec poids de la barre et prix au kilo',
     'jsonLd' => $jsonLd,
-    'ogImage' => 'https://stokito.com/images/fer/commande-fer-au-kilo.webp',
+    'ogImage' => 'https://stokito.com/images/fer/logiciel-marchand-de-fer-commande-au-kilo.webp',
 ])
 <div>
     <section class="bg-zinc-900 text-white">
@@ -53,8 +57,8 @@
             </div>
             <figure class="border border-amber-300 bg-white shadow-sm rounded-lg">
                 <div class="h-8 flex items-center px-3 border-b border-zinc-200 bg-zinc-50 ind-mono text-[11px] text-zinc-500">stokito.com/commande-fournisseurs</div>
-                <img src="/images/fer/commande-fer-au-kilo.webp" width="1124" height="752" alt="Bon de commande de fer à béton dans Stokito : poids de la barre, prix d’achat au kilo, quantité, poids total et prix unitaire calculé" class="w-full">
-                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Commande de fer à béton : le prix de la barre vient du kilo (données fictives).</figcaption>
+                <img src="/images/fer/logiciel-marchand-de-fer-commande-au-kilo.webp" width="1124" height="752" alt="Logiciel marchand de fer : commande de fer à béton avec poids de la barre et prix au kilo" class="w-full">
+                <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Logiciel marchand de fer : le prix de la barre calculé depuis le kilo (données fictives).</figcaption>
             </figure>
         </div>
     </section>
@@ -77,13 +81,13 @@
                 </tbody>
             </table>
         </div>
-        <p class="text-sm text-zinc-500">Poids théoriques (masses nominales de la norme EN 10080) ; le poids réel peut varier légèrement.</p>
+        <p class="text-sm text-zinc-500">Poids théoriques du <a href="https://fr.wikipedia.org/wiki/Fer_%C3%A0_b%C3%A9ton" target="_blank" rel="noopener">fer à béton</a> (masses nominales de la norme EN 10080) ; le poids réel peut varier légèrement.</p>
 
         <h2 id="credit">Le bon de livraison dit ce que le client doit</h2>
         <p>Entrez d’abord ce que chaque client vous doit déjà dans le champ <strong>« Solde d’ouverture »</strong> de sa fiche. Ensuite, avec l’option « Afficher le crédit du client », chaque bon de livraison imprime l’<strong>ancien crédit</strong>, le montant du bon, le versement et le <strong>nouveau crédit</strong>. Le chauffeur et le client lisent la même feuille.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/fer/bon-de-livraison-fer-credit.webp" width="1075" height="960" loading="lazy" alt="Bon de livraison de fer : barres, cornière et poutrelle IPE, total TTC, ancien crédit, versement et nouveau crédit du client" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Un bon de livraison avec le crédit du client (données fictives).</figcaption>
+            <img src="/images/fer/bon-de-livraison-marchand-de-fer.webp" width="1075" height="960" loading="lazy" alt="Bon de livraison d’un marchand de fer : barres, cornière, poutrelle et crédit du client" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Bon de livraison d’un marchand de fer avec le crédit du client (données fictives).</figcaption>
         </figure>
 
         <h2 id="vente">Vendre : devis, livraison, facture</h2>
@@ -96,7 +100,7 @@
             <li>les <strong>chèques et effets</strong> des clients suivis par échéance.</li>
         </ul>
 
-        <h2 id="stock">Le stock et les fournisseurs</h2>
+        <h2 id="stock">Gestion de stock du fer et fournisseurs</h2>
         <ul>
             <li>importer le catalogue depuis <strong>Excel</strong> avec références, poids et prix d’achat ;</li>
             <li>voir les produits en <strong>stock bas</strong> et faire l’<a href="{{ route('seo.inventaire') }}">inventaire</a> ;</li>
@@ -106,7 +110,7 @@
         </ul>
 
         <h2 id="poids">Poids des tubes, plats, cornières et tôles</h2>
-        <p>L’acier pèse environ <strong>7,85 kg par décimètre cube</strong>. Les formules ci-dessous donnent un poids théorique, pratique pour vérifier une commande ou un devis. Les cornières et les tubes réels ont des angles arrondis et des tolérances : pesez en cas de doute.</p>
+        <p>L’<a href="https://fr.wikipedia.org/wiki/Acier" target="_blank" rel="noopener">acier</a> pèse environ <strong>7,85 kg par décimètre cube</strong>. Les formules ci-dessous donnent un poids théorique, pratique pour vérifier une commande ou un devis. Les cornières et les tubes réels ont des angles arrondis et des tolérances : pesez en cas de doute.</p>
         <h3>Fer plat : largeur × épaisseur × 0,00785</h3>
         <div class="my-6 bg-white border border-zinc-200 rounded-lg overflow-x-auto">
             <table class="w-full text-[15px] leading-relaxed">
@@ -155,8 +159,8 @@
         <h2 id="marge">Le prix au kilo bouge : surveiller la marge</h2>
         <p>Quand l’acier augmente, le stock acheté hier et celui d’aujourd’hui n’ont pas le même coût. Avant de confirmer un devis, comparez votre prix de vente avec le <strong>dernier prix payé</strong>, affiché sur le bon de commande. Exemple : une barre Ø12 de 10,66 kg achetée 8 DH le kilo coûte 85,28 DH ; à 9 DH le kilo, elle coûte 95,94 DH. Un prix de vente resté à 95 DH ne couvre plus l’achat.</p>
         <figure class="my-6 border border-zinc-200 bg-white shadow-xl shadow-zinc-900/10 rounded-xl">
-            <img src="/images/fer/soldes-clients-fer.webp" width="1000" height="756" loading="lazy" alt="État des soldes clients d’un marchand de fer dans Stokito" class="w-full">
-            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Ce que chaque client doit (données fictives).</figcaption>
+            <img src="/images/fer/credit-clients-marchand-de-fer.webp" width="1000" height="756" loading="lazy" alt="Crédit des clients d’un marchand de fer : état des soldes par chantier et par client" class="w-full">
+            <figcaption class="px-3 py-2 border-t border-zinc-200 text-xs text-zinc-600">Le crédit des clients du marchand de fer : ce que chacun doit (données fictives).</figcaption>
         </figure>
         <h2 id="retours">Retours et dépassements de crédit</h2>
         <p>Un chantier rapporte des barres non posées ? Sur un bon livré et pas encore facturé, un <strong>bon de retour</strong> remet la marchandise en stock et réduit la dette du client. Si le bon est déjà facturé, on fait un avoir sur la facture.</p>
@@ -184,6 +188,8 @@
                 </div>
             </div>
         </div>
+
+        <x-liens-metiers sauf="seo.marchand-fer" />
 
         <h2 id="faq">Questions fréquentes</h2>
         @foreach ($faqs as [$q, $a])
