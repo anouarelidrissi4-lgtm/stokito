@@ -37,7 +37,7 @@ class CompanyExport
         'bon_livraisons' => 'Bons de livraison', 'bon_livraison_items' => 'Bons de livraison - lignes',
         'bons_de_chargement' => 'Bons de chargement', 'bon_chargement_lignes' => 'Chargements - lignes', 'bon_chargement_items' => 'Chargements - BL',
         'bons_retour' => 'Bons de retour', 'bon_retour_items' => 'Bons de retour - lignes',
-        'factures' => 'Factures', 'facture_items' => 'Factures - lignes', 'avoirs_clients' => 'Avoirs clients', 'reglements_clients' => 'Règlements clients',
+        'factures' => 'Factures', 'facture_items' => 'Factures - lignes', 'avoirs_clients' => 'Avoirs clients', 'reglements_clients' => 'Règlements clients', 'client_operations' => 'Opérations clients',
         'commande_fournisseurs' => 'Bons de commande', 'commande_fournisseur_items' => 'Bons de commande - lignes',
         'factures_achat' => 'Factures d’achat', 'facture_achat_items' => 'Factures d’achat - lignes', 'avoirs_fournisseurs' => 'Avoirs fournisseurs',
         'reglements_fournisseurs' => 'Règlements fournisseurs', 'cheques_effets_fournisseurs' => 'Chèques fournisseurs',
@@ -54,7 +54,7 @@ class CompanyExport
      *  accounts, stores, employees, settings) are reference lists: they are always exported in full. Line tables follow their parent. */
     public const DATE_COLUMNS = [
         'devis' => 'date', 'commandes_clients' => 'date', 'bon_livraisons' => 'date', 'bons_de_chargement' => 'date', 'bons_retour' => 'date',
-        'factures' => 'date', 'avoirs_clients' => 'date', 'reglements_clients' => 'date',
+        'factures' => 'date', 'avoirs_clients' => 'date', 'reglements_clients' => 'date', 'client_operations' => 'date',
         'commande_fournisseurs' => 'date', 'factures_achat' => 'date', 'avoirs_fournisseurs' => 'date', 'reglements_fournisseurs' => 'date',
         'cheques_effets_fournisseurs' => 'date_emission', 'depenses' => 'date', 'mouvements_bancaires' => 'date', 'stock_movements' => 'date',
         'inventaires' => 'date', 'transferts' => 'date', 'employe_paies' => 'date_paiement', 'employe_avances' => 'date', 'employe_credits' => 'date',

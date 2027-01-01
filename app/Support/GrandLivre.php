@@ -72,6 +72,12 @@ class GrandLivre
             $rows[] = ['date' => $a->date, 'element' => 'Avoir', 'ref' => $a->numero, 'debit' => 0.0, 'credit' => (float) $a->montant, 'kind' => 'avoir', 'id' => $a->id, 'sort' => 2];
         }
 
+        // lines typed by hand: old debts and old payments of the notebook (2027-01-01)
+        foreach ($client->operations()->get() as $op) {
+            $rows[] = ['date' => $op->date, 'element' => $op->libelle, 'ref' => '—', 'debit' => $op->sens === 'debit' ? (float) $op->montant : 0.0,
+                'credit' => $op->sens === 'credit' ? (float) $op->montant : 0.0, 'kind' => 'operation', 'id' => $op->id, 'sort' => 0];
+        }
+
         usort($rows, fn ($x, $y) => [($x['date']?->format('Y-m-d') ?? ''), $x['sort'], $x['id']] <=> [($y['date']?->format('Y-m-d') ?? ''), $y['sort'], $y['id']]);
 
         $from = $from ? Carbon::parse($from)->startOfDay() : null;

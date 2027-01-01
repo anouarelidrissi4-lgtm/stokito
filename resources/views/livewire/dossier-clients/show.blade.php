@@ -31,7 +31,43 @@
         @if ($u->hasPermission('bl_creer'))<a href="{{ route('commandes-clients.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Commande</a>@endif
         @if ($u->hasPermission('factures_consulter'))<a href="{{ route('factures.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Facture</a>@endif
         @if ($u->hasPermission('gestion_reglements_clients'))<a href="{{ route('reglements-clients.create', ['client' => $client->id]) }}" wire:navigate class="{{ $btn }} bg-[#ffcc00] text-zinc-900 hover:bg-[#ffd633]"><x-sp-icon name="coins" class="w-4 h-4" /> Règlement</a>@endif
+        @if ($u->hasPermission('gestion_reglements_clients'))<button type="button" wire:click="toggleOperation" data-sp="operation-open" class="{{ $btn }} border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-900">+ Opération</button>@endif
     </div>
+
+    {{-- a line typed by hand: old debt or old payment of the notebook (2027-01-01) --}}
+    @if ($opOpen && $u->hasPermission('gestion_reglements_clients'))
+        <form wire:submit="addOperation" data-sp="operation-form" class="mb-4 bg-white shadow rounded-lg p-4">
+            <div class="flex flex-wrap items-start gap-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Date</label>
+                    <input wire:model="opDate" type="date" class="{{ $field }}">
+                    @error('opDate') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                </div>
+                <div class="flex-1 min-w-[14rem]">
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Détail</label>
+                    <input wire:model="opLibelle" type="text" maxlength="150" placeholder="Ex. : ancien bon n° 123, avance en espèces" class="{{ $field }} w-full">
+                    @error('opLibelle') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Montant</label>
+                    <input wire:model="opMontant" type="number" step="0.01" min="0.01" inputmode="decimal" class="{{ $field }} w-36">
+                    @error('opMontant') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Type</label>
+                    <select wire:model="opSens" class="{{ $field }}">
+                        <option value="debit">Il me doit</option>
+                        <option value="credit">Il m’a payé</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+                <button type="submit" class="{{ $btn }} bg-[#16a34a] text-white hover:bg-[#15803d]">Ajouter</button>
+                <button type="button" wire:click="toggleOperation" class="h-10 px-2 text-sm text-gray-600 underline">Fermer</button>
+                <p class="text-xs text-gray-500">Pour l’historique : ne touche ni le stock ni la caisse. Un paiement reçu aujourd’hui se saisit avec « Règlement ».</p>
+            </div>
+        </form>
+    @endif
 
     {{-- client --}}
     <div class="bg-white shadow rounded-lg overflow-hidden">
@@ -103,7 +139,9 @@
                     @forelse ($ledger['rows'] as $r)
                         <tr wire:key="gl-{{ $r['kind'] }}-{{ $r['id'] }}">
                             <td class="px-4 py-2.5 whitespace-nowrap text-gray-700">{{ $r['date']?->format('d/m/Y') }}</td>
-                            <td class="px-4 py-2.5 text-gray-900">{{ $r['element'] }}@if (! empty($r['detail']))<span class="block text-xs text-gray-400">{{ $r['detail'] }}</span>@endif</td>
+                            <td class="px-4 py-2.5 text-gray-900">{{ $r['element'] }}@if (! empty($r['detail']))<span class="block text-xs text-gray-400">{{ $r['detail'] }}</span>@endif
+                                @if ($r['kind'] === 'operation' && $u->hasPermission('gestion_reglements_clients'))<button type="button" wire:click="deleteOperation({{ $r['id'] }})" wire:confirm="Supprimer cette ligne ?" class="block text-xs text-red-600 underline">Supprimer</button>@endif
+                            </td>
                             <td class="px-4 py-2.5 whitespace-nowrap">
                                 @if ($r['kind'] === 'bl')<a href="{{ route('bon-livraisons.edit', $r['id']) }}" wire:navigate class="text-gray-900 hover:underline">{{ $r['ref'] }}</a>
                                 @elseif ($r['kind'] === 'facture')<a href="{{ route('factures.edit', $r['id']) }}" wire:navigate class="text-gray-900 hover:underline">{{ $r['ref'] }}</a>
@@ -131,6 +169,7 @@
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-gray-900">{{ $r['element'] }}</p>
                             <p class="text-xs text-gray-500">{{ $r['date']?->format('d/m/Y') }} · {{ $r['ref'] }}</p>
+                            @if ($r['kind'] === 'operation' && $u->hasPermission('gestion_reglements_clients'))<button type="button" wire:click="deleteOperation({{ $r['id'] }})" wire:confirm="Supprimer cette ligne ?" class="text-xs text-red-600 underline">Supprimer</button>@endif
                         </div>
                         <p class="text-sm font-bold tabular-nums {{ $r['debit'] > 0 ? 'text-red-600' : 'text-green-700' }}">{{ $r['debit'] > 0 ? '+ '.$money($r['debit']) : '− '.$money($r['credit']) }}</p>
                     </div>

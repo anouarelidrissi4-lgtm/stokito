@@ -39,7 +39,7 @@ class DemoReset extends Command
     protected array $tables = [
         'employe_avances', 'employe_credits', 'employe_paies', 'employe_presences', 'employes',
         'caisse_attentes', 'bons_retour', 'commandes_clients', 'depenses', 'depenses_recurrentes', 'caisse_journal', 'caisse_clotures', 'caisse_tickets',
-        'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
+        'client_operations', 'reglements_clients', 'reglements_fournisseurs', 'avoirs_clients', 'avoirs_fournisseurs',
         'cheques_effets_fournisseurs', 'cheque_modeles', 'mouvements_bancaires', 'bons_de_chargement',
         'factures', 'bon_livraisons', 'devis', 'commande_fournisseurs', 'factures_achat', 'transferts', 'stock_movements',
         'rappels', 'documents_externes', 'inventaire_brouillons', 'inventaires', 'product_stocks', 'products', 'categories', 'brands', 'clients',

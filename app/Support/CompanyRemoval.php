@@ -36,6 +36,7 @@ class CompanyRemoval
         'commandes_clients' => true,
         'bons_de_chargement' => true,
         'reglements_clients' => true,
+        'client_operations' => true,
         'cheques_effets_fournisseurs' => true,
         'cheque_modeles' => true,
         'reglements_fournisseurs' => true,

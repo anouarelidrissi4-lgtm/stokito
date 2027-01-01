@@ -2,6 +2,14 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'+ Opération' => '+ عملية',
+'Détail' => 'التفاصيل',
+'Il me doit' => 'عليه (دين)',
+'Il m’a payé' => 'خلّصني',
+'Supprimer cette ligne ?' => 'تمسح هاد السطر؟',
+'Opérations clients' => 'عمليات الزبناء',
+'Ex. : ancien bon n° 123, avance en espèces' => 'مثال: وصل قديم رقم 123، تسبيق نقدا',
+'Pour l’historique : ne touche ni le stock ni la caisse. Un paiement reçu aujourd’hui se saisit avec « Règlement ».' => 'للتاريخ القديم: ما كيمسّ لا السلعة لا الصندوق. الأداء ديال اليوم كيتسجل بـ«الأداء».',
 'Afficher le crédit du client' => 'إظهار دين الزبون',
 'Crédit du client' => 'دين الزبون',
 'Imprimer A5' => 'طباعة A5',

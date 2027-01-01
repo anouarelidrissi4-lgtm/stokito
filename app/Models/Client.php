@@ -78,6 +78,17 @@ class Client extends Model
         return $this->hasMany(AvoirClient::class);
     }
 
+    public function operations()
+    {
+        return $this->hasMany(ClientOperation::class);
+    }
+
+    /** lines typed by hand in the ledger: what he owes minus what he paid */
+    public function soldeOperations(): float
+    {
+        return (float) $this->operations()->selectRaw("coalesce(sum(case when sens = 'debit' then montant else -montant end), 0) as total")->value('total');
+    }
+
     public function solde(): float
     {
         $totalFactures = $this->factures()->whereNull('caisse_ticket_id')->sum('total_ttc');
@@ -93,7 +104,7 @@ class Client extends Model
         // a delivery note still to invoice is owed in full: its deposits are already counted as invoices (2026-12-04)
         $totalAcomptes = array_sum(\App\Support\Acompte::surBonsNonFactures((int) $this->id));
 
-        return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours - (float) $totalAcomptes;
+        return (float) $this->solde_ouverture + (float) $totalFactures - (float) $totalRegle - (float) $totalAvoirs - (float) $totalRetours - (float) $totalAcomptes + $this->soldeOperations();
     }
 
     /**
@@ -117,6 +128,18 @@ class Client extends Model
         }
         $duPlusTard = $plusTard->sum($valeur) + (float) $this->factures()->whereNull('caisse_ticket_id')->whereNull('bon_livraison_id')
             ->where('created_at', '>', $bl->created_at)->sum('total_ttc');
+
+        // lines typed by hand follow their own date, not the day they were typed
+        $suivant = $plusTard->first();
+        foreach ($this->operations()->whereDate('date', '>', $bl->date->toDateString())->get() as $op) {
+            if ($op->sens === 'debit') {
+                $duPlusTard += (float) $op->montant;
+            } elseif ($suivant && $op->date->gte($suivant->date)) {
+                $apres += (float) $op->montant;
+            } else {
+                $verse += (float) $op->montant;
+            }
+        }
 
         $bon = round($valeur($bl), 2);
         $nouveau = round($this->solde() - $duPlusTard + $apres, 2);

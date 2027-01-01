@@ -23,6 +23,48 @@ class Show extends Component
     #[Url(as: 'payes')]
     public bool $hidePaid = false;
 
+    public bool $opOpen = false;
+
+    public string $opDate = '';
+
+    public string $opLibelle = '';
+
+    public $opMontant = null;
+
+    public string $opSens = 'debit';
+
+    public function toggleOperation(): void
+    {
+        $this->opOpen = ! $this->opOpen;
+        $this->opDate = $this->opDate ?: now()->format('Y-m-d');
+        $this->resetValidation();
+    }
+
+    public function addOperation(): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $data = $this->validate([
+            'opDate' => 'required|date',
+            'opLibelle' => 'required|string|max:150',
+            'opMontant' => 'required|numeric|min:0.01|max:999999999',
+            'opSens' => 'required|in:debit,credit',
+        ], [], ['opDate' => 'date', 'opLibelle' => 'détail', 'opMontant' => 'montant', 'opSens' => 'type']);
+        $this->client->operations()->create([
+            'date' => $data['opDate'], 'libelle' => trim($data['opLibelle']), 'montant' => round((float) $data['opMontant'], 2), 'sens' => $data['opSens'],
+        ]);
+        if ($this->to !== '' && $data['opDate'] > $this->to) {
+            $this->to = $data['opDate'];
+        }
+        // the panel stays open: a page of the notebook is typed line after line
+        $this->reset('opLibelle', 'opMontant');
+    }
+
+    public function deleteOperation(int $id): void
+    {
+        $this->requirePermission('gestion_reglements_clients');
+        $this->client->operations()->findOrFail($id)->delete();
+    }
+
     public function mount($clientId)
     {
         $this->requirePermission('dossier_client');
