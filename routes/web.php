@@ -48,6 +48,9 @@ Route::view('relance-facture-impayee', 'seo.relance-facture-impayee')->name('seo
 Route::view('calcul-seuil-de-rentabilite', 'seo.calcul-seuil-de-rentabilite')->name('seo.seuil');
 Route::view('modele-de-devis', 'seo.modele-de-devis')->name('seo.modele-devis');
 Route::view('calcul-prix-de-revient', 'seo.calcul-prix-de-revient')->name('seo.prix-revient');
+Route::view('logiciel-gestion-commerciale', 'seo.gestion-commerciale')->name('seo.gestion-commerciale');
+Route::view('debourse-sec', 'seo.debourse-sec')->name('seo.debourse-sec');
+Route::view('calcul-beton', 'seo.calcul-beton')->name('seo.calcul-beton');
 Route::view('formation-excel', 'seo.formation-excel')->name('seo.formation-excel');
 Route::view('logiciel-inventaire-gratuit', 'seo.logiciel-inventaire')->name('seo.logiciel-inventaire');
 Route::view('facture-electronique-factur-x', 'seo.facture-electronique-factur-x')->name('seo.factur-x');
@@ -98,6 +101,9 @@ Route::get('llms.txt', function () {
         '- [Calcul du seuil de rentabilité]('.route('seo.seuil').')',
         '- [Modèle de devis]('.route('seo.modele-devis').')',
         '- [Calcul du prix de revient]('.route('seo.prix-revient').')',
+        '- [Logiciel de gestion commerciale]('.route('seo.gestion-commerciale').')',
+        '- [Calcul du déboursé sec]('.route('seo.debourse-sec').')',
+        '- [Calcul béton]('.route('seo.calcul-beton').')',
         '- [Formation Excel gratuite]('.route('seo.formation-excel').')',
         '- [Logiciel d’inventaire gratuit]('.route('seo.logiciel-inventaire').')',
         '- [Calcul de marge]('.route('seo.calcul-marge').')',
@@ -176,6 +182,9 @@ $sitemapXml = function () {
         ['loc' => route('seo.seuil'), 'lastmod' => '2026-12-21', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.modele-devis'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.prix-revient'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.gestion-commerciale'), 'images' => ['https://stokito.com/images/gestion-commerciale/logiciel-gestion-commerciale-tableau-de-bord.webp', 'https://stokito.com/images/gestion-commerciale/logiciel-gestion-commerciale-devis.webp', 'https://stokito.com/images/gestion-commerciale/logiciel-gestion-commerciale-credit-clients.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.debourse-sec'), 'images' => ['https://stokito.com/images/btp/debourse-sec-du-cout-au-prix-de-vente.webp', 'https://stokito.com/images/btp/debourse-sec-suivi-chantier.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
+        ['loc' => route('seo.calcul-beton'), 'images' => ['https://stokito.com/images/btp/calcul-beton-volume-dalle.webp', 'https://stokito.com/images/btp/calcul-beton-devis-ciment-sable-gravier.webp', 'https://stokito.com/images/btp/calcul-beton-stock-materiaux.webp'], 'lastmod' => '2027-01-01', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.formation-excel'), 'lastmod' => '2026-12-16', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.logiciel-inventaire'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],
         ['loc' => route('seo.calcul-marge'), 'lastmod' => '2026-12-22', 'changefreq' => 'monthly', 'priority' => '0.9'],

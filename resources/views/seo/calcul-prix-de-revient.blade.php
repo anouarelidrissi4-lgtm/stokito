@@ -300,6 +300,8 @@
             <li><strong class="text-zinc-900">Les prix qui changent</strong> : recalculez quand vos prix d’achat bougent. Le <a href="{{ route('seo.cump') }}" class="{{ $a }}">coût moyen unitaire pondéré</a> donne un prix d’achat moyen fiable.</li>
         </ul>
 
+        <p class="mb-5">Dans le bâtiment, ce calcul s’appelle l’étude de prix et part du <a href="{{ route('seo.debourse-sec') }}" class="{{ $a }}">déboursé sec</a> de chaque ouvrage.</p>
+
         <h2 id="stokito" class="{{ $h2 }}">Garder ses prix d’achat et sa marge à jour avec Stokito</h2>
         <p class="mb-5">Le prix de revient n’a de valeur que si vos prix d’achat sont justes. Dans <a href="{{ url('/') }}" class="{{ $a }}">Stokito</a>, chaque produit garde son prix d’achat et son prix de vente, et le tableau de bord suit la marge de vos ventes. Stokito ne calcule pas le prix de revient d’une fabrication : utilisez cette page avec vos chiffres. Voyez aussi le <a href="{{ route('seo.seuil') }}" class="{{ $a }}">seuil de rentabilité</a> pour savoir combien vendre pour couvrir vos charges fixes.</p>
         <div class="my-8 rounded-2xl bg-zinc-900 text-white p-6 sm:p-8">

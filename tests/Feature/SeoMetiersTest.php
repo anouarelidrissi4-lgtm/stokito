@@ -50,7 +50,7 @@ class SeoMetiersTest extends TestCase
     {
         $xml = $this->get(route('sitemap'))->getContent();
         $this->assertNotFalse(simplexml_load_string($xml));
-        $this->assertSame(15, substr_count($xml, '<image:image>'));
+        $this->assertSame(23, substr_count($xml, '<image:image>'));
         preg_match_all('#<image:loc>https://stokito.com/([^<]+)</image:loc>#', $xml, $m);
         foreach ($m[1] as $img) {
             $this->assertFileExists(public_path($img));

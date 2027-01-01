@@ -155,6 +155,9 @@
             </div>
         </div>
 
+        <h2 id="chiffrer">Chiffrer des travaux : déboursé sec et quantités</h2>
+        <p>Avant le devis, calculez ce que l’ouvrage vous coûte : la page <a href="{{ route('seo.debourse-sec') }}">déboursé sec</a> donne la formule et un calculateur jusqu’au prix de vente. Pour la maçonnerie, le <a href="{{ route('seo.calcul-beton') }}">calcul béton</a> donne les sacs de ciment, le sable et le gravier à commander.</p>
+
         <h2 id="electronique">Artisans et facture électronique</h2>
         <p>Depuis le 1er septembre 2026, toutes les entreprises doivent pouvoir recevoir des factures électroniques ; à partir du 1er septembre 2027, les TPE, PME et micro-entreprises devront aussi émettre celles destinées aux professionnels, via une <strong>plateforme agréée</strong>. Stokito crée vos factures au format <a href="{{ $factur }}">Factur-X</a> mais n’est pas lui-même une plateforme agréée.</p>
 
