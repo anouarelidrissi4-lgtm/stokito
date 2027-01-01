@@ -77,6 +77,7 @@ class DemoReset extends Command
             $user->password = Hash::make(Str::random(40)); // nobody logs in with it: /demo logs in directly
         }
         $user->forceFill(['project_id' => $project->id, 'is_demo' => true, 'is_superadmin' => false])->save();
+        $this->caissiers($project, $user, $ma);
 
         DB::transaction(function () use ($project, $user) {
             $this->wipe($project->id);
@@ -88,6 +89,31 @@ class DemoReset extends Command
         $this->info('Demo reset OK for project #'.$project->id.' (user #'.$user->id.').');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Two made-up colleagues and fixed 4-digit codes, so that a visitor can try « Changer de caissier » and the locked
+     * till (2027-01-01). The codes are written on the screen (CodeCaisse::DEMO); nobody knows their passwords.
+     */
+    protected function caissiers(Project $project, User $admin, bool $ma): void
+    {
+        $this->code($admin);
+        foreach ($ma ? ['Hamza', 'Salma'] : ['Julie', 'Thomas'] as $i => $nom) {
+            $login = ($ma ? 'demo-ma' : 'demo').'-caisse'.($i + 1);
+            $u = User::where('email', $login.'@stockpilot.cloud')->first() ?? new User();
+            $u->fill(['name' => $nom, 'first_name' => $nom, 'last_name' => 'Démo', 'login' => $login,
+                'email' => $login.'@stockpilot.cloud', 'role' => 'user', 'status' => 'active', 'permissions' => ['caisse']]);
+            if (! $u->exists) {
+                $u->password = Hash::make(Str::random(40));
+            }
+            $u->forceFill(['project_id' => $project->id, 'is_demo' => true, 'is_superadmin' => false, 'email_verified_at' => now()])->save();
+            $this->code($u);
+        }
+    }
+
+    private function code(User $u): void
+    {
+        \App\Support\CodeCaisse::definir($u, \App\Support\CodeCaisse::DEMO[$u->email] ?? null);
     }
 
     /** Module Personnel (2026-11-28): three workers, this month's attendance on working days, one advance (no expense: the demo result stays positive). */

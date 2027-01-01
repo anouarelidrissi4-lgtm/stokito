@@ -20,19 +20,25 @@ class CodeCaisse
 
     public const LOCK = 900;
 
-    /** the switch is offered to a real company account with at least two users at the till */
+    /** the made-up accounts of the public demos and their codes: written on the screen, set again by demo:reset */
+    public const DEMO = [
+        'demo@stockpilot.cloud' => '1234', 'demo-caisse1@stockpilot.cloud' => '2222', 'demo-caisse2@stockpilot.cloud' => '3333',
+        'demo-ma@stockpilot.cloud' => '1234', 'demo-ma-caisse1@stockpilot.cloud' => '2222', 'demo-ma-caisse2@stockpilot.cloud' => '3333',
+    ];
+
+    /** the switch is offered to a company account with at least two users at the till */
     public static function disponible(): bool
     {
         $u = auth()->user();
 
-        return $u && $u->project_id && ! $u->is_demo && ! $u->isSuperAdmin() && ! Impersonation::active()
+        return $u && $u->project_id && ! $u->isSuperAdmin() && ! Impersonation::active()
             && self::equipe()->count() > 1;
     }
 
-    /** the users of this company who may stand at the till (never an account protected by a second code) */
+    /** the users of this company who may stand at the till (never an account protected by a second code; the demo and the real accounts never see each other) */
     public static function equipe(): Collection
     {
-        return User::where('project_id', auth()->user()->project_id)->where('is_demo', false)->where('is_superadmin', false)
+        return User::where('project_id', auth()->user()->project_id)->where('is_demo', (bool) auth()->user()->is_demo)->where('is_superadmin', false)
             ->whereNull('terrain_role')->whereNull('two_factor_confirmed_at')->orderBy('name')->get()
             ->filter(fn (User $u) => $u->status !== 'inactive' && $u->hasPermission('caisse'))->values();
     }
@@ -74,6 +80,9 @@ class CodeCaisse
      */
     public static function creer(User $cible, string $mdp, string $code): ?string
     {
+        if ($cible->is_demo) {
+            return 'Action désactivée dans la démo.';
+        }
         if (! preg_match('/^\d{4}$/', $code)) {
             return 'Le code doit faire exactement 4 chiffres.';
         }
@@ -111,7 +120,8 @@ class CodeCaisse
     public static function verifier(User $cible, string $code): ?string
     {
         $cle = 'code-caisse:'.$cible->id;
-        if (RateLimiter::tooManyAttempts($cle, self::TRIES)) {
+        // the demo codes are on the screen and shared by all visitors: nothing to protect, and one must not lock the others
+        if (! $cible->is_demo && RateLimiter::tooManyAttempts($cle, self::TRIES)) {
             return 'Trop d’essais. Réessayez dans '.max(1, (int) ceil(RateLimiter::availableIn($cle) / 60))
                 .' min, ou passez par « Déconnexion » avec le mot de passe.';
         }
@@ -123,6 +133,12 @@ class CodeCaisse
         RateLimiter::clear($cle);
 
         return null;
+    }
+
+    /** the code shown next to a name, in the demo only */
+    public static function codeDemo(User $u): ?string
+    {
+        return $u->is_demo ? (self::DEMO[$u->email] ?? null) : null;
     }
 
     public static function definir(User $u, ?string $code): void

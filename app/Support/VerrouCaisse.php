@@ -26,12 +26,12 @@ class VerrouCaisse
         self::APRES_TICKET => 'Après chaque ticket (et après 2 minutes)',
     ];
 
-    /** a real company account (never the demo, the superadmin or a visit inside a client account) */
+    /** a company account, demo included (never the superadmin or a visit inside a client account) */
     public static function possible(): bool
     {
         $u = auth()->user();
 
-        return $u && $u->project_id && ! $u->is_demo && ! $u->isSuperAdmin() && ! Impersonation::active();
+        return $u && $u->project_id && ! $u->isSuperAdmin() && ! Impersonation::active();
     }
 
     /** what the company chose; 0 when the till is off */
@@ -39,7 +39,12 @@ class VerrouCaisse
     {
         $s = self::possible() ? Societe::current() : null;
 
-        return $s && $s->caisse_enabled ? (int) $s->caisse_verrou : 0;
+        if (! $s || ! $s->caisse_enabled) {
+            return 0;
+        }
+
+        // the demo is shared by all visitors: each one keeps their own choice, so that nobody locks the others
+        return auth()->user()->is_demo ? (int) session('demo_verrou', 0) : (int) $s->caisse_verrou;
     }
 
     /** the « Verrouiller » button is on the till */

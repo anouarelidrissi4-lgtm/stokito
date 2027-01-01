@@ -3,6 +3,8 @@
 return [
 'exact' => [
 'Verrouiller' => 'سد الكاسة',
+'Démo : le code est affiché sous chaque nom.' => 'تجريبي: الكود مكتوب تحت كل اسم.',
+'Action désactivée dans la démo.' => 'هذه العملية معطّلة في النسخة التجريبية.',
 'Choisissez votre compte' => 'ختار الحساب ديالك',
 'Changer d’utilisateur' => 'تبديل المستخدم',
 'Tapez le code à 4 chiffres' => 'دخل الكود ديال 4 أرقام',
@@ -2906,6 +2908,7 @@ return [
 '/^DUPLICATA\\s+N°\\s+(.+?)$/u' => 'نسخة مكررة رقم §',
 '/^Référence\\s+:\\s+(.+?)$/u' => 'المرجع: §',
 '/^Caissier\\s+:\\s+(.+?)$/u' => 'أمين الصندوق: §',
+'/^code\\s+(\\d{4})$/u' => 'الكود §',
 '/^Paiement\\s+·\\s+(.+?)$/u' => 'الدفع · §',
 '/^Salaire\\s+(.+?)\\s+\\*$/u' => 'الأجر § *',
 '/^Sélectionner\\s+(.+?)$/u' => 'تحديد §',

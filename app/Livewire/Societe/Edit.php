@@ -159,7 +159,7 @@ class Edit extends Component
         $this->ticket_bluetooth = (string) $this->societe->ticket_bluetooth;
         $this->bons_chargement_enabled = $this->societe->bons_chargement_enabled === null ? true : (bool) $this->societe->bons_chargement_enabled;
         $this->caisse_enabled = (bool) $this->societe->caisse_enabled;
-        $this->caisse_verrou = (int) $this->societe->caisse_verrou;
+        $this->caisse_verrou = auth()->user()->is_demo ? (int) session('demo_verrou', 0) : (int) $this->societe->caisse_verrou;
         $this->produit_form_shown = \App\Support\ProductFormFields::shownFor($this->societe->hiddenProductFields());
         $this->produit_activite_libre = (string) ($this->societe->produit_activite_libre ?? '');
         $this->depots_text = implode("\n", $this->societe->depotsList());
@@ -325,7 +325,8 @@ class Edit extends Component
             'ticket_bluetooth' => in_array($this->ticket_bluetooth, ['58', '80'], true) ? $this->ticket_bluetooth : null,
             'bons_chargement_enabled' => $this->bons_chargement_enabled,
             'caisse_enabled' => (bool) $this->caisse_enabled,
-            'caisse_verrou' => array_key_exists((int) $this->caisse_verrou, \App\Support\VerrouCaisse::CHOIX) ? (int) $this->caisse_verrou : 0,
+            'caisse_verrou' => auth()->user()->is_demo ? (int) $this->societe->caisse_verrou
+                : (array_key_exists((int) $this->caisse_verrou, \App\Support\VerrouCaisse::CHOIX) ? (int) $this->caisse_verrou : 0),
             'tva_franchise' => (bool) $this->tva_franchise,
             'penalites_taux' => trim((string) $this->penalites_taux) ?: null,
             'indemnite_40' => (bool) $this->indemnite_40,
@@ -338,6 +339,10 @@ class Edit extends Component
             'depots' => $this->depotsFromText() ?: null,
             'produit_activite_libre' => $this->produit_activite === 'autre' ? (trim($this->produit_activite_libre) ?: null) : null,
         ];
+
+        if (auth()->user()->is_demo) {   // kept for this visitor only, see VerrouCaisse::reglage()
+            session()->put('demo_verrou', array_key_exists((int) $this->caisse_verrou, \App\Support\VerrouCaisse::CHOIX) ? (int) $this->caisse_verrou : 0);
+        }
 
         if ($this->logo) {
             if ($this->societe->logo_path) {

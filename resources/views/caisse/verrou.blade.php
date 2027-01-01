@@ -18,12 +18,16 @@
             <p class="text-sm font-semibold">{{ $societe }}</p>
         </div>
         <div class="p-4 space-y-3">
+            @if ($moi->is_demo)
+                <p class="text-xs text-center text-zinc-500">Démo : le code est affiché sous chaque nom.</p>
+            @endif
             <div class="grid grid-cols-2 gap-2">
                 @foreach (collect([$moi])->concat($autres) as $m)
                     <button type="button" data-id="{{ $m->id }}" data-code="{{ $m->pin_code ? 1 : 0 }}" data-moi="{{ $m->id === $moi->id ? 1 : 0 }}" data-nom="{{ $m->name }}"
                         class="qui border border-zinc-200 rounded-lg px-3 py-3 text-start font-semibold leading-snug">
                         {{ $m->name }}
                         @if (! $m->pin_code)<span class="block text-xs font-normal text-zinc-500">pas encore de code</span>@endif
+                        @if ($code = \App\Support\CodeCaisse::codeDemo($m))<span class="block text-xs font-normal text-zinc-500">code {{ $code }}</span>@endif
                     </button>
                 @endforeach
             </div>
@@ -56,7 +60,7 @@
                         <input id="nouveau" name="nouveau" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
                     <button type="submit" class="w-full bg-[#16a34a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d]"><span id="bouton-autre">Créer le code et entrer</span><span id="bouton-moi" hidden>Entrer</span></button>
                 </div>
-                <div id="mdp" class="border-t border-zinc-200 pt-3">
+                <div id="mdp" class="border-t border-zinc-200 pt-3" @if ($moi->is_demo) hidden @endif>
                     <label class="block text-sm font-semibold" for="password">Ou avec mon mot de passe</label>
                     <div class="mt-1 flex gap-2">
                         <input id="password" name="password" type="password" autocomplete="new-password" readonly onpointerdown="this.removeAttribute('readonly')" onfocus="this.removeAttribute('readonly')" class="flex-1 min-w-0 rounded-md border-gray-300 text-sm">
@@ -86,7 +90,7 @@
                 var aCode = b.dataset.code === '1', moi = b.dataset.moi === '1';
                 pave.hidden = !aCode;
                 bloc.hidden = aCode;
-                mdp.hidden = !(aCode && moi);
+                mdp.hidden = !(aCode && moi) || {{ $moi->is_demo ? 'true' : 'false' }};
                 // only the fields on screen are sent
                 champ.name = mdp.hidden ? '' : 'password';
                 champNeuf.name = bloc.hidden ? '' : 'password';

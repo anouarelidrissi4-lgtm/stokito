@@ -124,6 +124,11 @@ trait ChangeCaissier
         abort_unless(CodeCaisse::disponible(), 403);
         $this->resetErrorBag();
         $this->codeEnregistre = false;
+        if (auth()->user()->is_demo) {   // the demo codes are fixed: all visitors share these accounts
+            $this->addError('monCode', 'Action désactivée dans la démo.');
+
+            return;
+        }
         if (! preg_match('/^\d{4}$/', $this->monCode)) {
             $this->addError('monCode', 'Le code doit faire exactement 4 chiffres.');
 

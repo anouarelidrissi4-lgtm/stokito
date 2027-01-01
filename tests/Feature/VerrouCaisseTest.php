@@ -138,14 +138,6 @@ class VerrouCaisseTest extends TestCase
         $this->withCookie(VerrouCaisse::COOKIE, (string) $this->patron->id)->get(route('dashboard'))->assertRedirect(route('caisse.verrou'));
     }
 
-    public function test_the_demo_is_never_locked(): void
-    {
-        $this->shop();
-        $this->patron->forceFill(['is_demo' => true])->save();
-        $this->post(route('caisse.verrou.poser'));
-        $this->assertNull(session('caisse_verrou'));
-    }
-
     public function test_the_ticket_being_typed_is_still_there_after_the_lock(): void
     {
         $this->shop();

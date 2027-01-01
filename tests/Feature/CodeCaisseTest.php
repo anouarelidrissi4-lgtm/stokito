@@ -83,7 +83,7 @@ class CodeCaisseTest extends TestCase
         }
     }
 
-    public function test_a_single_user_sees_no_button_and_the_demo_cannot_switch(): void
+    public function test_a_single_user_sees_no_button_and_the_demo_never_reaches_real_users(): void
     {
         $this->shop();
         Livewire::test(Pos::class)->assertDontSee('Changer de caissier');

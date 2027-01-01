@@ -21,6 +21,9 @@
             <span class="ind-h text-lg text-white">Qui est à la caisse ?</span>
         </div>
         <div class="p-4 space-y-3">
+            @if (auth()->user()->is_demo)
+                <p class="text-xs text-center text-zinc-500">Démo : le code est affiché sous chaque nom.</p>
+            @endif
             <div class="grid grid-cols-2 gap-2">
                 @foreach ($equipe as $m)
                     @continue($m->id === auth()->id())
@@ -29,6 +32,7 @@
                         class="border rounded-lg px-3 py-3 text-start font-semibold leading-snug">
                         {{ $m->name }}
                         @if (! $m->pin_code)<span class="block text-xs font-normal text-zinc-500">pas encore de code</span>@endif
+                        @if ($code = \App\Support\CodeCaisse::codeDemo($m))<span class="block text-xs font-normal text-zinc-500">code {{ $code }}</span>@endif
                     </button>
                 @endforeach
             </div>
@@ -59,6 +63,7 @@
             </div>
             @error('caissier') <p class="text-sm font-semibold text-center text-[#b42318]">{{ $message }}</p> @enderror
 
+            @unless (auth()->user()->is_demo)
             <div class="border-t border-zinc-200 pt-3">
                 @php $moi = auth()->user(); @endphp
                 @if ($codeEnregistre)
@@ -81,6 +86,7 @@
                     <p class="mt-2 text-xs text-zinc-500">Les codes des autres : Administration → Utilisateurs.</p>
                 @endif
             </div>
+            @endunless
         </div>
         <div class="p-4 pt-0">
             <button type="button" wire:click="$set('caissierOpen', false)" class="w-full ind-h border border-zinc-200 bg-white px-4 py-3 rounded-lg">Retour</button>

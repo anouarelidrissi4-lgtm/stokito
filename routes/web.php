@@ -353,6 +353,7 @@ Route::get('demo', function () {
 
     auth()->login($demo);
     request()->session()->regenerate();
+    \App\Support\VerrouCaisse::ouvrir();   // a lock cookie left by an earlier visit must not lock this one
     session()->flash('gtm_event', ['event' => 'demo_start']);   // GA4 (sent only with consent)
 
     return redirect()->route('dashboard');
@@ -387,6 +388,7 @@ Route::get('demo/maroc', function () {
 
     auth()->login($demo);
     request()->session()->regenerate();
+    \App\Support\VerrouCaisse::ouvrir();   // a lock cookie left by an earlier visit must not lock this one
     session()->flash('gtm_event', ['event' => 'demo_start']);
 
     return redirect()->route('dashboard');

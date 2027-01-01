@@ -21,6 +21,12 @@ class Index extends Component
 
     public function delete($id)
     {
+        if (auth()->user()->is_demo) {
+            session()->flash('error', 'Action désactivée dans la démo.');
+
+            return;
+        }
+
         if ($id === auth()->id()) {
             session()->flash('error', 'Vous ne pouvez pas supprimer votre propre compte.');
 
