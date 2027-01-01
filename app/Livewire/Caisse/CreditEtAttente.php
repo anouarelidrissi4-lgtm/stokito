@@ -50,6 +50,7 @@ trait CreditEtAttente
         $this->dispatch('pos-search', q: '');
         $this->lastTicketId = null;
         $this->lastBlId = $bl->id;
+        $this->ticketFini();
     }
 
     public function suspendre(): void
@@ -73,6 +74,9 @@ trait CreditEtAttente
     public function reprendre(int $id): void
     {
         self::guard();
+        if ($this->aConfirmer()) {
+            return;
+        }
         if ($this->cart) {
             $this->addError('attente', 'Terminez ou suspendez d’abord le ticket en cours.');
 

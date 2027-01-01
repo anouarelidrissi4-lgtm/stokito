@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // superadmin: second code after the password
             \App\Http\Middleware\EnsureSecondFactor::class,
             \App\Http\Middleware\EnsureProjectActive::class,
+            // a locked till shows nothing but its lock screen
+            \App\Http\Middleware\CaisseVerrouillee::class,
             \App\Http\Middleware\EnsureCodeVerified::class,
             // prévendeur, livreur, vendeur: their own page only
             \App\Http\Middleware\TerrainSeulement::class,

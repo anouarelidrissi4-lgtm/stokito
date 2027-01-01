@@ -52,6 +52,8 @@ class LoginForm extends Form
 
             throw ValidationException::withMessages(['form.email' => $message]);
         }
+
+        \App\Support\VerrouCaisse::ouvrir();   // signing in with the password unlocks the till
     }
 
     /**

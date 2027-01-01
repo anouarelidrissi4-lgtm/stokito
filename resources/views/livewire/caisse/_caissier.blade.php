@@ -1,12 +1,13 @@
 {{-- « Changer de caissier » (2027-01-01): pick a name, type the 4-digit code --}}
 <div wire:key="caissiers" data-sp="caissiers" class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
-    x-data="{ id: null, nom: '', code: '', envoi: false, bd: false,
-        choisir(i, n) { this.id = i; this.nom = n; this.code = '' },
+    x-data="{ id: null, nom: '', code: '', envoi: false, bd: false, aCode: true, mdp: '', neuf: '',
+        choisir(i, n, a) { this.id = i; this.nom = n; this.code = ''; this.aCode = a; this.mdp = ''; this.neuf = '' },
+        creer() { if (this.envoi) return; this.envoi = true; $wire.creerCodeEtEntrer(this.id, this.mdp, this.neuf).finally(() => { this.mdp = ''; this.envoi = false }) },
         taper(c) { if (this.envoi || this.code.length >= 4) return; this.code += c; if (this.code.length === 4) this.envoyer() },
         effacer() { this.code = this.code.slice(0, -1) },
         envoyer() { this.envoi = true; $wire.changerCaissier(this.id, this.code).finally(() => { this.code = ''; this.envoi = false }) },
         touche(e) {
-            if (! this.id || e.target.matches('input')) return;
+            if (! this.id || ! this.aCode || e.target.matches('input')) return;
             if (/^\d$/.test(e.key)) { e.preventDefault(); this.taper(e.key) }
             else if (e.key === 'Backspace') { e.preventDefault(); this.effacer() }
         } }"
@@ -23,16 +24,16 @@
             <div class="grid grid-cols-2 gap-2">
                 @foreach ($equipe as $m)
                     @continue($m->id === auth()->id())
-                    <button type="button" wire:key="cs-{{ $m->id }}" x-on:click="choisir({{ $m->id }}, @js($m->name))"
+                    <button type="button" wire:key="cs-{{ $m->id }}" x-on:click="choisir({{ $m->id }}, @js($m->name), {{ $m->pin_code ? 'true' : 'false' }})"
                         :class="id === {{ $m->id }} ? 'bg-[#ffcc00] border-[#111]' : 'bg-white border-zinc-200'"
-                        class="border rounded-lg px-3 py-3 text-start font-semibold leading-snug disabled:opacity-50" @disabled(! $m->pin_code)>
+                        class="border rounded-lg px-3 py-3 text-start font-semibold leading-snug">
                         {{ $m->name }}
                         @if (! $m->pin_code)<span class="block text-xs font-normal text-zinc-500">pas encore de code</span>@endif
                     </button>
                 @endforeach
             </div>
 
-            <div x-show="id" style="display:none">
+            <div x-show="id && aCode" style="display:none">
                 <p class="text-sm font-semibold text-center">Code de <span x-text="nom"></span></p>
                 <div class="my-3 flex justify-center gap-3" aria-hidden="true">
                     @for ($n = 1; $n <= 4; $n++)
@@ -47,6 +48,14 @@
                     <button type="button" x-on:click="taper('0')" class="h-14 border border-zinc-200 rounded-lg text-2xl font-bold bg-white active:bg-[#ffcc00]">0</button>
                     <button type="button" x-on:click="effacer()" class="h-14 border border-zinc-200 rounded-lg text-sm font-semibold bg-zinc-50">Effacer</button>
                 </div>
+            </div>
+            <div x-show="id && ! aCode" style="display:none" class="space-y-2">
+                <p class="text-sm font-semibold">Créer le code de <span x-text="nom"></span></p>
+                <label class="block text-xs text-zinc-600">Son mot de passe, ou celui de l’administrateur
+                    <input type="password" autocomplete="new-password" readonly x-on:pointerdown="$el.removeAttribute('readonly')" x-on:focus="$el.removeAttribute('readonly')" x-model="mdp" x-on:keydown.enter="creer()" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+                <label class="block text-xs text-zinc-600">Nouveau code à 4 chiffres
+                    <input type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" x-model="neuf" x-on:keydown.enter="creer()" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+                <button type="button" x-on:click="creer()" :disabled="envoi" class="w-full bg-[#16a34a] text-white px-4 py-2.5 rounded-lg text-sm font-semibold hover:bg-[#15803d] disabled:opacity-50">Créer le code et entrer</button>
             </div>
             @error('caissier') <p class="text-sm font-semibold text-center text-[#b42318]">{{ $message }}</p> @enderror
 
@@ -63,7 +72,7 @@
                         <label class="text-xs text-zinc-600">Nouveau code
                             <input type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" wire:model="monCode" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
                         <label class="text-xs text-zinc-600">Mon mot de passe
-                            <input type="password" autocomplete="current-password" wire:model="monMotDePasse" wire:keydown.enter="enregistrerMonCode" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
+                            <input type="password" autocomplete="new-password" readonly x-on:pointerdown="$el.removeAttribute('readonly')" x-on:focus="$el.removeAttribute('readonly')" wire:model="monMotDePasse" wire:keydown.enter="enregistrerMonCode" class="mt-1 w-full rounded-md border-gray-300 text-sm"></label>
                     </div>
                     @error('monCode') <p class="mt-1 text-sm font-semibold text-[#b42318]">{{ $message }}</p> @enderror
                     <button type="button" wire:click="enregistrerMonCode" class="mt-2 bg-[#16a34a] text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-[#15803d]">Enregistrer</button>

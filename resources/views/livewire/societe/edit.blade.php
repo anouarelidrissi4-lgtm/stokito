@@ -414,6 +414,15 @@
                     </span>
                     <span class="text-sm text-gray-600">Activer la caisse : tickets, paiements et clôtures Z</span>
                 </label>
+                <div class="mt-3">
+                    <label class="block text-sm font-medium text-gray-700 mb-1" for="caisse_verrou">Verrouiller la caisse</label>
+                    <select id="caisse_verrou" wire:model="caisse_verrou" class="w-full rounded-md border-gray-300 text-sm">
+                        @foreach (\App\Support\VerrouCaisse::CHOIX as $valeur => $texte)
+                            <option value="{{ $valeur }}">{{ $texte }}</option>
+                        @endforeach
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1">Pour que personne ne vende au nom d’un autre. Chacun ouvre avec son code à 4 chiffres ou son mot de passe.</p>
+                </div>
             </div>
         </div>
 

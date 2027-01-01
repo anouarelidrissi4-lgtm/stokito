@@ -44,24 +44,83 @@ class CodeCaisse
         $cible = self::equipe()->firstWhere('id', $id);
         abort_unless($cible && $cible->id !== auth()->id() && $cible->pin_code, 404);
 
-        $cle = 'code-caisse:'.$cible->id;
-        if (RateLimiter::tooManyAttempts($cle, self::TRIES)) {
-            return 'Trop d’essais. Réessayez dans '.max(1, (int) ceil(RateLimiter::availableIn($cle) / 60))
-                .' min, ou passez par « Déconnexion » avec le mot de passe.';
+        if ($refus = self::verifier($cible, $code)) {
+            return $refus;
         }
-        if (! preg_match('/^\d{4}$/', $code) || ! Hash::check($code, $cible->pin_code)) {
+
+        self::entrer($cible);
+
+        return null;
+    }
+
+    /** a colleague without a code chooses one on the till, then is signed in; never without a password */
+    public static function premierCode(int $id, string $mdp, string $code): ?string
+    {
+        abort_unless(self::disponible(), 403);
+        $cible = self::equipe()->firstWhere('id', $id);
+        abort_unless($cible && $cible->id !== auth()->id() && ! $cible->pin_code, 404);
+
+        if ($refus = self::creer($cible, $mdp, $code)) {
+            return $refus;
+        }
+        self::entrer($cible);
+
+        return null;
+    }
+
+    /**
+     * Sets a first code, with the password of that user or of an administrator of the company. Without that, anyone at
+     * the till could give the boss a code and enter their account.
+     */
+    public static function creer(User $cible, string $mdp, string $code): ?string
+    {
+        if (! preg_match('/^\d{4}$/', $code)) {
+            return 'Le code doit faire exactement 4 chiffres.';
+        }
+        $cle = 'nouveau-code:'.$cible->id;
+        if (RateLimiter::tooManyAttempts($cle, self::TRIES)) {
+            return 'Trop d’essais. Réessayez dans '.max(1, (int) ceil(RateLimiter::availableIn($cle) / 60)).' min.';
+        }
+        $admins = User::where('project_id', $cible->project_id)->where('role', 'admin')->where('is_demo', false)
+            ->where('is_superadmin', false)->whereNull('two_factor_confirmed_at')->get()
+            ->filter(fn (User $u) => $u->status !== 'inactive');
+        if ($mdp === '' || ! $admins->push($cible)->contains(fn (User $u) => Hash::check($mdp, $u->password))) {
             RateLimiter::hit($cle, self::LOCK);
 
-            return 'Code incorrect.';
+            return 'Mot de passe incorrect.';
         }
         RateLimiter::clear($cle);
+        self::definir($cible, $code);
+        Log::info('caisse.code_cree', ['par' => auth()->id(), 'pour' => $cible->id, 'projet' => $cible->project_id]);
 
+        return null;
+    }
+
+    private static function entrer(User $cible): void
+    {
         $avant = auth()->id();
         $garde = Auth::guard('web');
         // a « Se souvenir de moi » cookie must follow the new user, or the old one would come back when the session ends
         $garde->login($cible, request()->cookies->has($garde->getRecallerName()));
         session()->forget(['copilot.thread', 'auth.password_confirmed_at']);
+        VerrouCaisse::ouvrir();
         Log::info('caisse.caissier', ['de' => $avant, 'a' => $cible->id, 'projet' => $cible->project_id]);
+    }
+
+    /** the 4-digit code of one user, locked after TRIES wrong ones; returns the reason when it is refused */
+    public static function verifier(User $cible, string $code): ?string
+    {
+        $cle = 'code-caisse:'.$cible->id;
+        if (RateLimiter::tooManyAttempts($cle, self::TRIES)) {
+            return 'Trop d’essais. Réessayez dans '.max(1, (int) ceil(RateLimiter::availableIn($cle) / 60))
+                .' min, ou passez par « Déconnexion » avec le mot de passe.';
+        }
+        if (! $cible->pin_code || ! preg_match('/^\d{4}$/', $code) || ! Hash::check($code, $cible->pin_code)) {
+            RateLimiter::hit($cle, self::LOCK);
+
+            return 'Code incorrect.';
+        }
+        RateLimiter::clear($cle);
 
         return null;
     }

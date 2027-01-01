@@ -248,6 +248,7 @@
                     Livewire.hook('request', function (r) {
                         r.fail(function (f) {
                             if (f.status === 419) return;   // expired session: Livewire asks to reload
+                            if (f.status === 423) { f.preventDefault(); location.replace('/caisse/verrou'); return; }   // locked till
                             f.preventDefault();
                             stkToast('error', f.status === 403 ? 'Action non autorisée pour votre compte.' : 'Une erreur est survenue (' + f.status + '). Réessayez ou contactez le support.');
                         });
@@ -255,6 +256,7 @@
                 });
             })();
         </script>
+        <x-verrou-caisse />
         @livewireScripts
     </body>
 </html>

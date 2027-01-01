@@ -564,6 +564,14 @@ Route::post('logout', function () {
     return redirect('/');
 })->middleware('auth')->name('logout');
 
+// lock screen of the till (2027-01-01)
+Route::middleware('auth')->group(function () {
+    $v = \App\Http\Controllers\VerrouCaisseController::class;
+    Route::get('caisse/verrou', [$v, 'ecran'])->name('caisse.verrou');
+    Route::post('caisse/verrou', [$v, 'ouvrir'])->middleware('throttle:30,1')->name('caisse.verrou.ouvrir');
+    Route::post('caisse/verrou/poser', [$v, 'poser'])->name('caisse.verrou.poser');
+});
+
 // second code at sign-in, superadmin only (2026-12-25)
 Route::middleware('auth')->prefix('securite')->group(function () {
     $c = \App\Http\Controllers\SecondFactorController::class;

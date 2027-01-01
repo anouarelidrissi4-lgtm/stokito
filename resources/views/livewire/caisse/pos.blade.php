@@ -9,6 +9,9 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h1 class="ind-h text-3xl sm:text-4xl leading-none">Caisse</h1>
         <div class="flex flex-wrap gap-2 text-sm font-semibold">
+            @if ($peutVerrouiller)
+                <form method="POST" action="{{ route('caisse.verrou.poser') }}">@csrf<button type="submit" data-sp="verrouiller" class="border border-zinc-200 bg-white px-3 py-1.5 hover:bg-zinc-100 rounded-lg">Verrouiller</button></form>
+            @endif
             @if ($peutChanger)
                 <button type="button" wire:click="ouvrirCaissiers" data-sp="caissier" class="border border-[#111] bg-white px-3 py-1.5 hover:bg-[#fff3c4] rounded-lg"><x-sp-icon name="user" class="w-4 h-4 inline -mt-0.5" /> {{ auth()->user()->name }} · <span class="underline decoration-amber-400 decoration-2">Changer de caissier</span></button>
             @endif

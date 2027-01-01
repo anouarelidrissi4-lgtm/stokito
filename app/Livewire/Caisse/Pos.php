@@ -65,6 +65,9 @@ class Pos extends Component
 
             return;
         }
+        if ($this->aConfirmer($p->id)) {
+            return;
+        }
         $line = Caisse::lineFor($p);
         // linear / square metre products (2026-12-03): pieces x length (x width) = quantity
         if ($dims = Units::dimensions($p->unit)) {
@@ -273,6 +276,7 @@ class Pos extends Component
         $this->reset(['cart', 'client_id', 'pay', 'payOpen', 'search']);
         $this->dispatch('pos-search', q: '');
         $this->lastTicketId = $t->id;
+        $this->ticketFini();
     }
 
     protected function results()
@@ -290,6 +294,7 @@ class Pos extends Component
             'products' => $this->results(),
             'peutChanger' => \App\Support\CodeCaisse::disponible(),
             'equipe' => $this->caissierOpen ? \App\Support\CodeCaisse::equipe() : collect(),
+            'peutVerrouiller' => \App\Support\VerrouCaisse::bouton(),
             'attentes' => \App\Models\CaisseAttente::orderByDesc('id')->get(),
             'creditClient' => $this->creditOpen && $this->client_id ? Client::find($this->client_id) : null,
             'creditTotal' => $this->creditOpen ? \App\Support\VenteCredit::total($this->cartForTicket()) : 0,
