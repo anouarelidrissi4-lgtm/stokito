@@ -52,6 +52,7 @@
                 <div class="muted">
                     {{ $products->count() }} {{ __('produit(s)') }}
                     @if ($category) · {{ __('Catégorie') }} : {{ $category }} @endif
+                    @if ($variante !== '') · {{ $variante }} @endif
                     @if ($search !== '') · « {{ $search }} » @endif
                 </div>
             </div>

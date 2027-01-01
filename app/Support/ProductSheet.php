@@ -40,6 +40,8 @@ class ProductSheet
         'longueur' => 'Longueur (m)',
         'largeur' => 'Largeur (m)',
         'depot' => 'Dépôt',   // exported only when the company lists depots (2026-12-22)
+        'serie' => 'Série',   // exported only when the company uses them (2027-01-01)
+        'couleur' => 'Couleur',
     ];
 
     /** extra header spellings accepted on import (normalised, see norm()) */
@@ -50,6 +52,8 @@ class ProductSheet
             'nom produit', 'nom du produit', 'nom article', 'designation produit', 'designation article', 'libelle article', 'libelle produit'],
         'category' => ['categorie', 'category', 'famille'],
         'brand' => ['marque', 'brand'],
+        'serie' => ['serie', 'gamme', 'collection'],
+        'couleur' => ['couleur', 'coloris', 'color'],
         'fournisseur' => ['fournisseur', 'supplier'],
         'unit' => ['unite', 'unit'],
         'purchase_price' => ['prix achat', 'prix d achat', 'pa', 'cout', 'purchase price'],
@@ -74,10 +78,12 @@ class ProductSheet
         $sheet = $writer->getCurrentSheet();
         $sheet->setName('Produits');
         $withDepot = \App\Models\Societe::current()?->depotsList() !== [];
-        foreach ([1 => 16, 2 => 16, 3 => 42, 4 => 18, 5 => 16, 6 => 22, 7 => 10, 8 => 13, 9 => 16, 10 => 17, 11 => 10, 12 => 13, 13 => 16, 14 => 20, 15 => 13, 16 => 14, 17 => 14, 18 => 13, 19 => 18] as $col => $w) {
+        foreach ([1 => 16, 2 => 16, 3 => 42, 4 => 18, 5 => 16, 6 => 22, 7 => 10, 8 => 13, 9 => 16, 10 => 17, 11 => 10, 12 => 13, 13 => 16, 14 => 20, 15 => 13, 16 => 14, 17 => 14, 18 => 13, 19 => 18, 20 => 18, 21 => 14] as $col => $w) {
             $sheet->setColumnWidth($w, $col);
         }
-        $writer->addRow(Row::fromValues(array_values($withDepot ? self::HEADERS : array_diff_key(self::HEADERS, ['depot' => 1])), (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('107C41')));
+        $extras = array_values(array_diff(ProductFormFields::OPT_IN, \App\Models\Societe::current()?->hiddenProductFields() ?? []));
+        $absent = array_diff(array_merge(['depot'], ProductFormFields::OPT_IN), $withDepot ? ['depot'] : [], $extras);
+        $writer->addRow(Row::fromValues(array_values(array_diff_key(self::HEADERS, array_flip($absent))), (new Style())->setFontBold()->setFontColor('FFFFFF')->setBackgroundColor('107C41')));
         foreach ($products as $p) {
             $writer->addRow(Row::fromValues(array_merge([
                 (string) $p->reference,
@@ -98,7 +104,7 @@ class ProductSheet
                 $withPurchase && $p->prix_achat_kg !== null ? (float) $p->prix_achat_kg : '',
                 $p->longueur !== null ? (float) $p->longueur : '',
                 $p->largeur !== null ? (float) $p->largeur : '',
-            ], $withDepot ? [(string) ($p->depot ?? '')] : [])));
+            ], $withDepot ? [(string) ($p->depot ?? '')] : [], array_map(fn ($f) => (string) ($p->{$f} ?? ''), $extras))));
         }
         $writer->close();
 

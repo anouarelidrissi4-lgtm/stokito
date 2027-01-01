@@ -64,7 +64,7 @@ class Societe extends Model
     {
         $h = $this->produit_form_hidden;
         if ($h === null) {
-            return $this->produit_form_simple ? \App\Support\ProductFormFields::hiddenFor(\App\Support\ProductFormFields::SIMPLE_SHOWN) : [];
+            return $this->produit_form_simple ? \App\Support\ProductFormFields::hiddenFor(\App\Support\ProductFormFields::SIMPLE_SHOWN) : \App\Support\ProductFormFields::OPT_IN;
         }
 
         return array_values(array_intersect(array_keys(\App\Support\ProductFormFields::FIELDS), (array) $h));

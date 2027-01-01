@@ -114,14 +114,14 @@
                                                     'id' => $p->id,
                                                     'name' => $p->name,
                                                     'reference' => $p->reference ?? '',
-                                                    'search' => mb_strtolower($p->name.' '.($p->reference ?? '').' '.($p->brand->name ?? '')),
+                                                    'search' => $p->searchText(),
                                                 ])->values()),
                                                 open: false,
                                                 highlighted: 0,
                                                 menuStyle: '',
                                                 get filtered() {
                                                     const q = this.query.toLowerCase();
-                                                    return q === '' ? this.allProducts : this.allProducts.filter(p => p.search.includes(q));
+                                                    return q === '' ? this.allProducts : this.allProducts.filter(p => q.split(' ').every(w => p.search.includes(w)));
                                                 },
                                                 openMenu() {
                                                     this.open = true;

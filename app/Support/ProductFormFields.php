@@ -9,11 +9,16 @@ namespace App\Support;
  */
 class ProductFormFields
 {
+    /** not every shop needs them: hidden until the company ticks them (2027-01-01) */
+    public const OPT_IN = ['serie', 'couleur'];
+
     public const FIELDS = [
         'reference' => 'Référence',
         'barcode' => 'Code-barres',
         'category' => 'Catégorie',
         'brand' => 'Marque',
+        'serie' => 'Série',
+        'couleur' => 'Couleur',
         'photo' => 'Photo',
         'supplier' => 'Fournisseur',
         'unit' => 'Unité',

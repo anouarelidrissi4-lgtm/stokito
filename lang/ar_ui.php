@@ -2,6 +2,16 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+        'Série' => 'السلسلة',
+        'Couleur' => 'اللون',
+        'Toutes les marques' => 'كل الماركات',
+        'Toutes les séries' => 'كل السلاسل',
+        'Toutes les couleurs' => 'كل الألوان',
+        'Filtrer par marque' => 'تصفية حسب الماركة',
+        'Filtrer par série' => 'تصفية حسب السلسلة',
+        'Filtrer par couleur' => 'تصفية حسب اللون',
+        'Ex. : Galaxy, Omega…' => 'مثال : Galaxy، Omega…',
+        'Ex. : Blanc, Gris…' => 'مثال : أبيض، رمادي…',
 'Sans référence, le produit est retrouvé par sa désignation et Stokito lui donne une référence.' => 'بلا مرجع، كيتعرف على المنتج بالاسم ديالو و Stokito كيعطيه مرجع.',
 'Je lui dois' => 'كنسال ليه (دين عليا)',
 'Je l’ai payé' => 'خلّصتو',

@@ -43,7 +43,7 @@ class ProduitFormSimpleTest extends TestCase
 
         Livewire::test(Products::class)->call('create')->assertDontSee('Automatique si vide')
             ->call('basculerSimple')->assertSee('Automatique si vide')->assertSee('Formulaire simple');
-        $this->assertSame([], Societe::current()->fresh()->hiddenProductFields());
+        $this->assertSame(ProductFormFields::OPT_IN, Societe::current()->fresh()->hiddenProductFields());
     }
 
     public function test_company_can_keep_only_the_reference_and_the_name(): void
@@ -100,7 +100,7 @@ class ProduitFormSimpleTest extends TestCase
         $this->companyUser();
 
         $c = Livewire::test(SocieteEdit::class);
-        $this->assertSame(array_keys(ProductFormFields::FIELDS), $c->get('produit_form_shown'));
+        $this->assertSame(ProductFormFields::shownFor(ProductFormFields::OPT_IN), $c->get('produit_form_shown'));
 
         $c->call('produitPreset', 'reference')->assertSet('produit_form_shown', ['reference'])->call('save')->assertHasNoErrors();
         $this->assertSame(ProductFormFields::hiddenFor(['reference']), Societe::current()->fresh()->hiddenProductFields());
@@ -166,6 +166,6 @@ class ProduitFormSimpleTest extends TestCase
 
         Livewire::test(Products::class)->call('create')->assertDontSee('Formulaire simple')->assertDontSee('Choisir les champs')
             ->call('basculerSimple')->assertStatus(403);
-        $this->assertSame([], Societe::current()->fresh()->hiddenProductFields());
+        $this->assertSame(ProductFormFields::OPT_IN, Societe::current()->fresh()->hiddenProductFields());
     }
 }

@@ -10,7 +10,8 @@
         digits(s) { return (s || '').toString().replace(/[\s.\-+()]/g, '') },
         get results() {
             const q = this.norm(this.q).trim(), qd = this.digits(q), num = qd.length > 1 && /^\d+$/.test(qd);
-            return this.list.filter(o => !q || this.norm(o.label + ' ' + (o.search || '')).includes(q)
+            const words = q.split(' ').filter(w => w);
+            return this.list.filter(o => !q || words.every(w => this.norm(o.label + ' ' + (o.search || '')).includes(w))
                 || (num && this.digits(o.search).includes(qd))).slice(0, 30);
         },
         show(v) { const o = this.list.find(x => x.id == v); this.q = o ? o.label : '' },

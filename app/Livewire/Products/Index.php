@@ -28,6 +28,13 @@ class Index extends Component
     public string $search = '';
     public string $categoryFilter = '';
 
+    /** Marque → Série → Couleur, each list narrowed by the choice before it (2027-01-01) */
+    public string $brandFilter = '';
+
+    public string $serieFilter = '';
+
+    public string $couleurFilter = '';
+
     /** depot filter: '' = all, '__none' = products without depot (2026-12-22) */
     public string $depotFilter = '';
 
@@ -56,6 +63,23 @@ class Index extends Component
     }
 
     public function updatedCategoryFilter(): void
+    {
+        $this->shown = self::STEP;
+    }
+
+    public function updatedBrandFilter(): void
+    {
+        $this->reset(['serieFilter', 'couleurFilter']);
+        $this->shown = self::STEP;
+    }
+
+    public function updatedSerieFilter(): void
+    {
+        $this->reset(['couleurFilter']);
+        $this->shown = self::STEP;
+    }
+
+    public function updatedCouleurFilter(): void
     {
         $this->shown = self::STEP;
     }
@@ -89,7 +113,9 @@ class Index extends Component
         $s = \App\Models\Societe::current();
         abort_unless($s->exists, 403);
         $simple = \App\Support\ProductFormFields::hiddenFor(\App\Support\ProductFormFields::SIMPLE_SHOWN);
-        $s->update(['produit_form_hidden' => $s->hiddenProductFields() === [] ? $simple : []]);
+        // série / couleur stay hidden unless products already carry them
+        $unused = array_values(array_filter(\App\Support\ProductFormFields::OPT_IN, fn ($f) => ! Product::whereNotNull($f)->exists()));
+        $s->update(['produit_form_hidden' => array_diff($s->hiddenProductFields(), \App\Support\ProductFormFields::OPT_IN) === [] ? $simple : $unused]);
         \App\Models\Societe::flushCurrent();
         $this->hiddenFields = \App\Models\Societe::current()->hiddenProductFields();
     }
@@ -135,6 +161,10 @@ class Index extends Component
     public string $type = '';
 
     public string $conditionnement = '';
+
+    public string $serie = '';
+
+    public string $couleur = '';
 
     public $poids = null;
 
@@ -182,6 +212,8 @@ class Index extends Component
         $this->stock_alert_threshold = $p->stock_alert_threshold;
         $this->type = $p->type ?? '';
         $this->conditionnement = $p->conditionnement ?? '';
+        $this->serie = $p->serie ?? '';
+        $this->couleur = $p->couleur ?? '';
         $this->poids = $p->poids;
         $this->longueur = $p->longueur !== null ? (float) $p->longueur : null;
         $this->largeur = $p->largeur !== null ? (float) $p->largeur : null;
@@ -260,6 +292,8 @@ class Index extends Component
             'type' => 'nullable|string|max:100',
             'depot' => 'nullable|string|max:100',
             'conditionnement' => 'nullable|string|max:100',
+            'serie' => 'nullable|string|max:100',
+            'couleur' => 'nullable|string|max:60',
             'poids' => 'nullable|numeric|min:0',
             'longueur' => 'nullable|numeric|min:0|max:100000',
             'largeur' => 'nullable|numeric|min:0|max:100000',
@@ -301,6 +335,8 @@ class Index extends Component
             'image_path' => $newPath,
             'type' => trim($this->type) ?: null,
             'conditionnement' => trim($this->conditionnement) ?: null,
+            'serie' => trim($this->serie) ?: null,
+            'couleur' => trim($this->couleur) ?: null,
             'poids' => $this->poids === '' || $this->poids === null ? null : $this->poids,
             'longueur' => is_numeric($this->longueur) && $this->longueur > 0 ? $this->longueur : null,
             'largeur' => is_numeric($this->largeur) && $this->largeur > 0 ? $this->largeur : null,
@@ -364,6 +400,8 @@ class Index extends Component
         $this->stock_alert_threshold = null;
         $this->type = '';
         $this->conditionnement = '';
+        $this->serie = '';
+        $this->couleur = '';
         $this->poids = null;
         $this->longueur = null;
         $this->largeur = null;
@@ -374,9 +412,10 @@ class Index extends Component
     protected function filteredQuery()
     {
         return Product::with(['category', 'brand', 'fournisseur'])
-            ->when($this->search, fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$this->search}%")
-                ->orWhere('reference', 'like', "%{$this->search}%")
-                ->orWhere('barcode', $this->search)))
+            ->matching($this->search)
+            ->when($this->brandFilter, fn ($q) => $q->where('brand_id', $this->brandFilter))
+            ->when($this->serieFilter !== '', fn ($q) => $q->where('serie', $this->serieFilter))
+            ->when($this->couleurFilter !== '', fn ($q) => $q->where('couleur', $this->couleurFilter))
             ->when($this->categoryFilter, fn ($q) => $q->where('category_id', $this->categoryFilter))
             ->when($this->depotFilter === '__none', fn ($q) => $q->whereNull('depot'))
             ->when($this->depotFilter !== '' && $this->depotFilter !== '__none', fn ($q) => $q->where('depot', $this->depotFilter))
@@ -496,9 +535,9 @@ class Index extends Component
                     $errors[] = __('Ligne :n : dépôt non ajouté (30 dépôts au maximum)', ['n' => $r['_line']]);
                 }
             }
-            foreach (['type', 'conditionnement'] as $f) {
+            foreach (['type', 'conditionnement', 'serie', 'couleur'] as $f) {
                 if (($v = $str($r[$f] ?? null)) !== '') {
-                    $data[$f] = mb_substr($v, 0, 100);
+                    $data[$f] = mb_substr($v, 0, $f === 'couleur' ? 60 : 100);
                 }
             }
             if (($v = $str($r['unit'] ?? null)) !== '') {
@@ -557,6 +596,18 @@ class Index extends Component
             }
         }
 
+        $s = \App\Models\Societe::current();
+        if (($created || $updated) && $s->exists && auth()->user()->hasPermission('gestion_societe')) {
+            $brought = array_filter(\App\Support\ProductFormFields::OPT_IN, fn ($f) => in_array($f, $s->hiddenProductFields(), true)
+                && collect($sheet['rows'])->contains(fn ($r) => trim((string) ($r[$f] ?? '')) !== ''));
+            if ($brought) {
+                $s->update(['produit_form_hidden' => array_values(array_diff($s->hiddenProductFields(), $brought))]);
+                \App\Models\Societe::flushCurrent();
+                $this->hiddenFields = \App\Models\Societe::current()->hiddenProductFields();
+                $this->columns = ProductColumns::for(auth()->user());
+            }
+        }
+
         if ($depotsAdded) {
             \App\Models\Societe::current()->update(['depots' => array_values($depotKnown)]);
             \App\Models\Societe::flushCurrent();
@@ -588,12 +639,29 @@ class Index extends Component
         return ['n' => (int) ($row->n ?? 0), 'achat' => $achat, 'vente' => round((float) ($row->vente ?? 0), 2), 'marge' => round($venteHt - $achat, 2)];
     }
 
+    /** the séries / couleurs already typed, narrowed to a brand and a série when given */
+    private function valeurs(string $col, string $brand = '', string $serie = ''): \Illuminate\Support\Collection
+    {
+        if (in_array($col, $this->hiddenFields, true)) {
+            return collect();
+        }
+
+        return Product::whereNotNull($col)
+            ->when($brand !== '', fn ($q) => $q->where('brand_id', $brand))
+            ->when($serie !== '', fn ($q) => $q->where('serie', $serie))
+            ->distinct()->orderBy($col)->pluck($col);
+    }
+
     public function render()
     {
         return view('livewire.products.index', [
             'products' => $this->filteredQuery()->limit($this->shown)->get(),
             'categories' => Category::orderBy('name')->get(),
             'brands' => Brand::orderBy('name')->get(),
+            'series' => $this->valeurs('serie', $this->brandFilter),
+            'couleurs' => $this->valeurs('couleur', $this->brandFilter, $this->serieFilter),
+            'seriesForm' => $this->showModal ? $this->valeurs('serie', (string) $this->brand_id) : collect(),
+            'couleursForm' => $this->showModal ? $this->valeurs('couleur') : collect(),
             'depots' => \App\Models\Societe::current()?->depotsList() ?? [],
             'hasPhotos' => in_array('photo', array_column($this->columns, 'key'), true),
             'fournisseurs' => Fournisseur::orderBy('name')->get(),

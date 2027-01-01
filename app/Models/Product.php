@@ -20,7 +20,7 @@ class Product extends Model
     use Concerns\Corbeille;
 
     protected $fillable = [
-        'category_id', 'brand_id', 'fournisseur_id', 'reference', 'barcode', 'name', 'image_path', 'unit',
+        'category_id', 'brand_id', 'serie', 'couleur', 'fournisseur_id', 'reference', 'barcode', 'name', 'image_path', 'unit',
         'purchase_price', 'sale_price', 'wholesale_price', 'tva_rate', 'stock_qty', 'stock_alert_threshold',
         'type', 'conditionnement', 'poids', 'prix_achat_kg', 'longueur', 'largeur', 'depot',
     ];
@@ -32,6 +32,40 @@ class Product extends Model
         'poids' => 'decimal:3',
         'prix_achat_kg' => 'decimal:3',
     ];
+
+    /**
+     * Search by several words in any order: « galaxy blanc » finds a white product of the Galaxy series.
+     * Every word must be in the designation, reference, série, couleur or brand; a barcode matches whole.
+     */
+    public function scopeMatching($query, string $term)
+    {
+        $term = trim($term);
+        if ($term === '') {
+            return $query;
+        }
+        $words = array_slice(preg_split('/\s+/u', $term), 0, 8);
+
+        return $query->where(fn ($w) => $w->where('barcode', $term)->orWhere(function ($all) use ($words) {
+            foreach ($words as $word) {
+                $like = "%{$word}%";
+                $all->where(fn ($o) => $o->where('name', 'like', $like)->orWhere('reference', 'like', $like)
+                    ->orWhere('serie', 'like', $like)->orWhere('couleur', 'like', $like)
+                    ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', $like)));
+            }
+        }));
+    }
+
+    /** what the product pickers of the documents search in */
+    public function searchText(): string
+    {
+        return mb_strtolower(implode(' ', array_filter([$this->name, $this->reference, $this->brand?->name, $this->serie, $this->couleur])));
+    }
+
+    /** « Galaxy · Blanc », '' for a product without série nor couleur */
+    public function variante(): string
+    {
+        return implode(' · ', array_filter([$this->serie, $this->couleur]));
+    }
 
     /** one product per name in a company, case and spaces ignored (2026-11-25) */
     public static function nameTaken(string $name, ?int $ignoreId = null): bool

@@ -1,5 +1,5 @@
 <div class="py-6 px-4 sm:px-6 lg:px-8" data-xlsx x-data="{
-        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', depot: this.$wire.depotFilter || '', photo: this.$wire.photoFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
+        printUrl() { return '{{ route('products.print') }}?' + new URLSearchParams({ q: this.$wire.search || '', categorie: this.$wire.categoryFilter || '', marque: this.$wire.brandFilter || '', serie: this.$wire.serieFilter || '', couleur: this.$wire.couleurFilter || '', depot: this.$wire.depotFilter || '', photo: this.$wire.photoFilter || '', cols: this.$wire.columns.filter(c => c.visible).map(c => c.key).join(',') }) }
     }">
     @php
         $canBuy = auth()->user()->hasPermission('produits_prix_achat');
@@ -55,6 +55,26 @@
                     <option value="avec">Avec photo</option>
                     <option value="sans">Sans photo</option>
                 </select>
+                @endif
+                @if (! in_array('serie', $hiddenFields) || ! in_array('couleur', $hiddenFields))
+                    @if (! in_array('brand', $hiddenFields))
+                    <select wire:model.live="brandFilter" aria-label="Filtrer par marque" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                        <option value="">Toutes les marques</option>
+                        @foreach ($brands as $b)<option value="{{ $b->id }}">{{ $b->name }}</option>@endforeach
+                    </select>
+                    @endif
+                    @unless (in_array('serie', $hiddenFields))
+                    <select wire:model.live="serieFilter" wire:key="serie-f-{{ $brandFilter }}" aria-label="Filtrer par série" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                        <option value="">Toutes les séries</option>
+                        @foreach ($series as $v)<option value="{{ $v }}">{{ $v }}</option>@endforeach
+                    </select>
+                    @endunless
+                    @unless (in_array('couleur', $hiddenFields))
+                    <select wire:model.live="couleurFilter" wire:key="couleur-f-{{ $brandFilter }}-{{ $serieFilter }}" aria-label="Filtrer par couleur" class="w-full sm:w-44 rounded-md border-gray-300 text-sm">
+                        <option value="">Toutes les couleurs</option>
+                        @foreach ($couleurs as $v)<option value="{{ $v }}">{{ $v }}</option>@endforeach
+                    </select>
+                    @endunless
                 @endif
                 <div class="w-full sm:w-64" wire:key="cat-filter-{{ $categories->count() }}">
                     <x-search-select model="categoryFilter" :options="$categories->map(fn ($c) => ['id' => $c->id, 'label' => $c->name])" placeholder="Chercher une catégorie…" empty="Aucune catégorie trouvée." :live="true" />
@@ -174,7 +194,7 @@
                     <h2 class="text-lg font-semibold text-gray-900">{{ $editingId ? 'Modifier' : 'Nouveau' }} produit</h2>
                     @if (auth()->user()->hasPermission('gestion_societe'))
                         <a href="{{ route('societe.edit') }}#champs-produit" wire:navigate class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">Choisir les champs</a>
-                        <button type="button" wire:click="basculerSimple" class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">{{ $hiddenFields ? 'Tous les champs' : 'Formulaire simple' }}</button>
+                        <button type="button" wire:click="basculerSimple" class="shrink-0 text-xs font-semibold text-gray-600 underline hover:text-gray-900">{{ array_diff($hiddenFields, \App\Support\ProductFormFields::OPT_IN) ? 'Tous les champs' : 'Formulaire simple' }}</button>
                     @endif
                 </div>
                 <div class="grid grid-cols-2 gap-3">
@@ -218,7 +238,7 @@
                     <div x-data="{ adding: false }" x-on:quick-added.window="adding = false">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Marque</label>
                         <div x-show="!adding" class="flex gap-1.5 sm:gap-2">
-                            <select wire:model="brand_id" class="w-full rounded-md border-gray-300 text-sm">
+                            <select wire:model.live="brand_id" class="w-full rounded-md border-gray-300 text-sm">
                                 <option value="">Sans marque</option>
                                 @foreach ($brands as $brand)
                                     <option value="{{ $brand->id }}">{{ $brand->name }}</option>
@@ -234,6 +254,22 @@
                             <button type="button" x-on:click="adding = false" title="Annuler" class="shrink-0 rounded-md border border-gray-300 bg-white px-2.5 sm:px-3 text-sm font-semibold text-gray-700 hover:border-zinc-900">✕</button>
                         </div>
                         @error('newBrand') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    @endunless
+                    @unless (in_array('serie', $hiddenFields))
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Série</label>
+                        <input wire:model="serie" type="text" list="liste-series" maxlength="100" autocomplete="off" placeholder="Ex. : Galaxy, Omega…" class="w-full rounded-md border-gray-300 text-sm">
+                        <datalist id="liste-series">@foreach ($seriesForm as $v)<option value="{{ $v }}"></option>@endforeach</datalist>
+                        @error('serie') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
+                    </div>
+                    @endunless
+                    @unless (in_array('couleur', $hiddenFields))
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Couleur</label>
+                        <input wire:model="couleur" type="text" list="liste-couleurs" maxlength="60" autocomplete="off" placeholder="Ex. : Blanc, Gris…" class="w-full rounded-md border-gray-300 text-sm">
+                        <datalist id="liste-couleurs">@foreach ($couleursForm as $v)<option value="{{ $v }}"></option>@endforeach</datalist>
+                        @error('couleur') <p class="text-red-600 text-xs">{{ $message }}</p> @enderror
                     </div>
                     @endunless
                     <div class="col-span-2">

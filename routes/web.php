@@ -660,6 +660,9 @@ Route::middleware(['auth'])->group(function () {
         abort_unless(auth()->user()->hasPermission('produits_consulter'), 403);
         $search = trim((string) $request->query('q', ''));
         $cat = $request->query('categorie');
+        $marque = $request->query('marque');
+        $serie = trim((string) $request->query('serie', ''));
+        $couleur = trim((string) $request->query('couleur', ''));
         $depot = trim((string) $request->query('depot', ''));
         // columns in the order chosen in the list ("Colonnes" panel); default = the user's saved choice
         $all = array_values(array_filter(\App\Support\ProductColumns::for(auth()->user()), fn ($c) => $c['key'] !== 'photo'));   // no thumbnails on paper
@@ -668,8 +671,11 @@ Route::middleware(['auth'])->group(function () {
         $keys = $request->filled('cols') ? explode(',', (string) $request->query('cols')) : array_column(array_filter($all, fn ($c) => $c['visible']), 'key');
         $cols = array_values(array_filter(array_map(fn ($k) => $labels[$k] ?? null, array_unique($keys))));
         $products = \App\Models\Product::with(['category', 'brand', 'fournisseur'])
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('reference', 'like', "%{$search}%")->orWhere('barcode', $search)))
+            ->matching($search)
             ->when($cat, fn ($q) => $q->where('category_id', $cat))
+            ->when($marque, fn ($q) => $q->where('brand_id', $marque))
+            ->when($serie !== '', fn ($q) => $q->where('serie', $serie))
+            ->when($couleur !== '', fn ($q) => $q->where('couleur', $couleur))
             ->when($depot === '__none', fn ($q) => $q->whereNull('depot'))
             ->when($depot !== '' && $depot !== '__none', fn ($q) => $q->where('depot', $depot))
             ->when($photo === 'avec', fn ($q) => $q->whereNotNull('image_path'))
@@ -679,6 +685,7 @@ Route::middleware(['auth'])->group(function () {
         return view('products.print', [
             'products' => $products, 'cols' => $cols, 'search' => $search, 'tvaDefault' => \App\Models\Societe::current()?->tva_rate_default,
             'category' => $cat ? \App\Models\Category::find($cat)?->name : null,
+            'variante' => implode(' · ', array_filter([$marque ? \App\Models\Brand::find($marque)?->name : null, $serie, $couleur])),
             'societe' => \App\Models\Societe::current(),
         ]);
     })->name('products.print');

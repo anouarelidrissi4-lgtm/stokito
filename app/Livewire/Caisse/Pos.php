@@ -278,8 +278,8 @@ class Pos extends Component
         $q = trim($this->search);
 
         return Product::query()
-            ->when($q !== '', fn ($b) => $b->where(fn ($w) => $w->where('name', 'like', "%{$q}%")->orWhere('reference', 'like', "%{$q}%")->orWhere('barcode', $q)))
-            ->orderBy('name')->limit($q === '' ? 18 : 24)->get(['id', 'name', 'image_path', 'reference', 'sale_price', 'stock_qty', 'unit']);
+            ->matching($q)
+            ->orderBy('name')->limit($q === '' ? 18 : 24)->get(['id', 'name', 'image_path', 'reference', 'serie', 'couleur', 'sale_price', 'stock_qty', 'unit']);
     }
 
     public function render()

@@ -16,6 +16,8 @@
     @case('barcode'){{ $p->barcode ?: '—' }}@break
     @case('categorie'){{ $p->category?->name ?? '—' }}@break
     @case('marque'){{ $p->brand?->name ?? '—' }}@break
+    @case('serie'){{ $p->serie ?: '—' }}@break
+    @case('couleur'){{ $p->couleur ?: '—' }}@break
     @case('fournisseur'){{ $p->fournisseur?->name ?? '—' }}@break
     @case('depot'){{ $p->depot ?: '—' }}@break
     @case('unit'){{ $p->unit ?: '—' }}@break

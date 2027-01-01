@@ -42,7 +42,7 @@ class ProductsSheetTest extends TestCase
         $tmp = tempnam(sys_get_temp_dir(), 't').'.xlsx';
         $w = new \OpenSpout\Writer\XLSX\Writer();
         $w->openToFile($tmp);
-        $w->addRow(\OpenSpout\Common\Entity\Row::fromValues(['Réf', 'Désignation', 'Catégorie', 'Prix de vente TTC', 'Stock', 'Couleur']));
+        $w->addRow(\OpenSpout\Common\Entity\Row::fromValues(['Réf', 'Désignation', 'Catégorie', 'Prix de vente TTC', 'Stock', 'Observation']));
         $w->addRow(\OpenSpout\Common\Entity\Row::fromValues(['VIS-440', '', '', 12.5, '', 'rouge']));       // update price only
         $w->addRow(\OpenSpout\Common\Entity\Row::fromValues(['CHV-8', 'Chevilles 8 mm', 'Quincaillerie', '6,50', 40, '']));
         $w->addRow(\OpenSpout\Common\Entity\Row::fromValues(['', 'Sans référence', '', 3, 1, '']));
@@ -52,7 +52,7 @@ class ProductsSheetTest extends TestCase
             ->set('importFile', UploadedFile::fake()->createWithContent('produits.xlsx', file_get_contents($tmp)))
             ->call('importExcel')->assertHasNoErrors()
             ->assertSet('importReport.created', 2)->assertSet('importReport.updated', 1)
-            ->assertSet('importReport.unknown', ['Couleur']);
+            ->assertSet('importReport.unknown', ['Observation']);
         @unlink($tmp);
 
         $vis = Product::where('reference', 'VIS-440')->sole();

@@ -20,6 +20,8 @@ class ProductColumns
         'type' => ['Type', 'left', false, null],
         'categorie' => ['Catégorie', 'left', true, null],
         'marque' => ['Marque', 'left', true, null],
+        'serie' => ['Série', 'left', true, null],   // only for companies that use them (2027-01-01)
+        'couleur' => ['Couleur', 'left', true, null],
         'fournisseur' => ['Fournisseur', 'left', true, null],
         'depot' => ['Dépôt du produit', 'left', true, null],   // only for companies that list depots
         'unit' => ['Unité', 'left', false, null],
@@ -67,6 +69,18 @@ class ProductColumns
         if (isset($out['photo']) && ! in_array('photo', array_column($list, 'key'), true)) {
             $out = ['photo' => $out['photo']] + $out;
         }
+        // same for série and couleur: next to the brand, not at the end
+        foreach (['serie', 'couleur'] as $new) {
+            if (isset($out[$new]) && ! in_array($new, array_column($list, 'key'), true)) {
+                $after = $new === 'couleur' && isset($out['serie']) ? 'serie' : 'marque';
+                if (isset($out[$after])) {
+                    $visible = $out[$new];
+                    unset($out[$new]);
+                    $pos = array_search($after, array_keys($out), true) + 1;
+                    $out = array_slice($out, 0, $pos, true) + [$new => $visible] + array_slice($out, $pos, null, true);
+                }
+            }
+        }
         // a list without its name column is useless
         $out['name'] = $out['name'] ?? true;
         if (! array_filter($out)) {
@@ -102,6 +116,9 @@ class ProductColumns
             return false;
         }
         if ($key === 'photo' && ! \App\Models\Product::whereNotNull('image_path')->exists()) {
+            return false;
+        }
+        if (in_array($key, ProductFormFields::OPT_IN, true) && in_array($key, \App\Models\Societe::current()?->hiddenProductFields() ?? [], true)) {
             return false;
         }
         $perm = self::ALL[$key][3];
