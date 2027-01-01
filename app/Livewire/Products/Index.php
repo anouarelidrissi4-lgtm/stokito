@@ -418,8 +418,10 @@ class Index extends Component
 
     /**
      * Import .xlsx / .ods / .csv. Columns are found by their header name; a product is
-     * matched by its reference (created when new). On an existing product an empty cell
-     * keeps the current value, so a re-imported export never wipes data.
+     * matched by its reference (created when new). A list without references is matched
+     * by barcode, then by name, and new products get the next free reference (2027-01-01).
+     * On an existing product an empty cell keeps the current value, so a re-imported export
+     * never wipes data.
      */
     public function importExcel(): void
     {
@@ -450,13 +452,31 @@ class Index extends Component
         $cats = $brands = $fourns = [];
         $str = fn ($v) => $v === null ? '' : trim(is_float($v) && floor($v) == $v ? (string) (int) $v : (string) $v);
 
+        // lists without references: names already in stock, and the next free code (2027-01-01)
+        @set_time_limit(600);
+        $parNom = [];
+        foreach (Product::query()->get(['id', 'name']) as $p) {
+            $parNom[mb_strtolower(trim($p->name))] = $p->id;
+        }
+        $suivante = (int) substr(Product::nextReference(), 2);
+        $vus = [];
+
         foreach ($sheet['rows'] as $r) {
             $ref = $str($r['reference'] ?? null);
             $name = $str($r['name'] ?? null);
-            if ($ref === '') {
-                $errors[] = __('Ligne :n : référence manquante', ['n' => $r['_line']]);
+            if ($ref === '' && $name === '') {
+                $errors[] = __('Ligne :n : désignation manquante', ['n' => $r['_line']]);
 
                 continue;
+            }
+            $cle = mb_strtolower(trim(mb_substr($name, 0, 255)));
+            if ($ref === '') {
+                if (isset($vus[$cle])) {
+                    $errors[] = __('Ligne :n : désignation en double dans le fichier', ['n' => $r['_line']]);
+
+                    continue;
+                }
+                $vus[$cle] = true;
             }
             $data = [];
             if ($name !== '') {
@@ -500,9 +520,15 @@ class Index extends Component
             }
 
             try {
-                $product = Product::where('reference', $ref)->first();
+                if ($ref !== '') {
+                    $product = Product::where('reference', $ref)->first();
+                } else {
+                    $product = (isset($data['barcode']) ? Product::where('barcode', $data['barcode'])->first() : null)
+                        ?? (isset($parNom[$cle]) ? Product::find($parNom[$cle]) : null);
+                }
                 $newName = $data['name'] ?? ($product ? null : $ref);
-                if ($newName !== null && Product::nameTaken($newName, $product?->id)
+                // a new product without reference was not found by its name, so its name is free
+                if ($newName !== null && ($ref !== '' || $product) && Product::nameTaken($newName, $product?->id)
                     && ! ($product && mb_strtolower(trim($product->name)) === mb_strtolower($newName))) {
                     $errors[] = __('Ligne :n : un autre produit porte déjà ce nom', ['n' => $r['_line']]);
 
@@ -512,9 +538,16 @@ class Index extends Component
                     $product->update($data);
                     $updated++;
                 } else {
-                    Product::create($data + ['reference' => $ref, 'name' => $name !== '' ? mb_substr($name, 0, 255) : $ref,
+                    $code = $ref;
+                    if ($code === '') {
+                        do {
+                            $code = 'P-'.str_pad((string) ($suivante++), 5, '0', STR_PAD_LEFT);
+                        } while (Product::withTrashed()->where('reference', $code)->exists());
+                    }
+                    $neuf = Product::create($data + ['reference' => $code, 'name' => $name !== '' ? mb_substr($name, 0, 255) : $code,
                         'unit' => $data['unit'] ?? \App\Support\Units::DEFAULT, 'purchase_price' => $data['purchase_price'] ?? 0, 'sale_price' => $data['sale_price'] ?? 0,
                         'stock_qty' => $data['stock_qty'] ?? 0]);
+                    $parNom[mb_strtolower(trim($neuf->name))] = $neuf->id;
                     $created++;
                 }
             } catch (\Illuminate\Database\QueryException $e) {

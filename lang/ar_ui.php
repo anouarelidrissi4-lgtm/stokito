@@ -2,6 +2,7 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Sans référence, le produit est retrouvé par sa désignation et Stokito lui donne une référence.' => 'بلا مرجع، كيتعرف على المنتج بالاسم ديالو و Stokito كيعطيه مرجع.',
 'Je lui dois' => 'كنسال ليه (دين عليا)',
 'Je l’ai payé' => 'خلّصتو',
 'Achats / dû' => 'المشتريات / الدين',
@@ -1286,6 +1287,8 @@ return [
 'Ligne :n : ce code-barres est déjà utilisé par un autre produit' => 'السطر :n : هذا الباركود مستعمل لمنتج آخر',
 'Ligne :n : non enregistrée' => 'السطر :n : لم يُحفظ',
 'Ligne :n : référence manquante' => 'السطر :n : المرجع مفقود',
+'Ligne :n : désignation manquante' => 'السطر :n : اسم المنتج مفقود',
+'Ligne :n : désignation en double dans le fichier' => 'السطر :n : اسم المنتج مكرر في الملف',
 'Ligne :n : un autre produit porte déjà ce nom' => 'السطر :n : يوجد منتج آخر بنفس الاسم',
 'Lignes' => 'الأسطر',
 'Limite crédit' => 'حد الائتمان',

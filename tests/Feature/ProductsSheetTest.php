@@ -51,7 +51,7 @@ class ProductsSheetTest extends TestCase
         Livewire::test(Index::class)->call('openImport')
             ->set('importFile', UploadedFile::fake()->createWithContent('produits.xlsx', file_get_contents($tmp)))
             ->call('importExcel')->assertHasNoErrors()
-            ->assertSet('importReport.created', 1)->assertSet('importReport.updated', 1)
+            ->assertSet('importReport.created', 2)->assertSet('importReport.updated', 1)
             ->assertSet('importReport.unknown', ['Couleur']);
         @unlink($tmp);
 

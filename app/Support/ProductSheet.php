@@ -46,7 +46,8 @@ class ProductSheet
     private const ALIASES = [
         'reference' => ['ref', 'reference', 'code', 'sku', 'article'],
         'barcode' => ['code barres', 'codebarres', 'code barre', 'barcode', 'ean', 'gencod'],
-        'name' => ['designation', 'nom', 'libelle', 'produit', 'name', 'description'],
+        'name' => ['designation', 'nom', 'libelle', 'produit', 'name', 'description', 'designations', 'produits', 'articles', 'intitule',
+            'nom produit', 'nom du produit', 'nom article', 'designation produit', 'designation article', 'libelle article', 'libelle produit'],
         'category' => ['categorie', 'category', 'famille'],
         'brand' => ['marque', 'brand'],
         'fournisseur' => ['fournisseur', 'supplier'],
