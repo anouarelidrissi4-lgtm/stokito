@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Client;
+use App\Models\Fournisseur;
 use Illuminate\Support\Carbon;
 
 /**
@@ -12,6 +13,58 @@ use Illuminate\Support\Carbon;
  */
 class GrandLivre
 {
+    /** Same for a supplier (2027-01-01): purchases, payments, credit notes and lines typed by hand. Same total as Fournisseur::solde(). */
+    public static function fournisseur(Fournisseur $f): array
+    {
+        $rows = [];
+        $add = function ($date, string $element, ?string $ref, float $debit, float $credit, string $kind, int $id, int $sort, ?string $detail = null) use (&$rows) {
+            $rows[] = compact('date', 'element', 'ref', 'debit', 'credit', 'kind', 'id', 'sort', 'detail');
+        };
+        if ((float) $f->solde_ouverture != 0.0) {
+            $o = (float) $f->solde_ouverture;
+            $add($f->solde_ouverture_date ?? $f->created_at?->copy()->startOfDay(), 'Solde d’ouverture', '—', $o > 0 ? $o : 0.0, $o < 0 ? -$o : 0.0, 'ouverture', $f->id, -1);
+        }
+        foreach ($f->commandes()->whereNull('facture_achat_id')->get() as $c) {
+            $add($c->date, $c->est_bl ? 'Bon de livraison' : 'Bon de commande', $c->numero, (float) $c->total, 0.0, 'commande', $c->id, 0);
+        }
+        foreach ($f->facturesAchat()->get() as $a) {
+            $add($a->date, 'Facture d’achat', $a->numero, (float) $a->total_ttc, 0.0, 'facture_achat', $a->id, 0);
+        }
+        foreach ($f->reglements()->get() as $r) {
+            $detail = trim(implode(' · ', array_filter([$r->numero_cheque ? 'n° '.$r->numero_cheque : null, $r->banque]))) ?: null;
+            $add($r->date, 'Règlement '.$r->modeLabel(), '—', 0.0, (float) $r->montant, 'reglement', $r->id, 1, $detail);
+        }
+        foreach ($f->avoirs()->get() as $a) {
+            $add($a->date, 'Avoir', $a->numero, 0.0, (float) $a->montant, 'avoir', $a->id, 2);
+        }
+        foreach ($f->operations()->get() as $op) {
+            $add($op->date, $op->libelle, '—', $op->sens === 'debit' ? (float) $op->montant : 0.0, $op->sens === 'credit' ? (float) $op->montant : 0.0, 'operation', $op->id, 0);
+        }
+
+        usort($rows, fn ($x, $y) => [($x['date']?->format('Y-m-d') ?? ''), $x['sort'], $x['id']] <=> [($y['date']?->format('Y-m-d') ?? ''), $y['sort'], $y['id']]);
+
+        $balance = 0.0;
+        foreach ($rows as &$row) {
+            $balance += $row['debit'] - $row['credit'];
+            $row['balance'] = round($balance, 2);
+        }
+        unset($row);
+
+        $debits = array_sum(array_column($rows, 'debit'));
+        $credits = array_sum(array_column($rows, 'credit'));
+
+        return [
+            'rows' => $rows,
+            'report' => 0.0,
+            'hasReport' => false,
+            'documents' => count(array_filter($rows, fn ($r) => in_array($r['kind'], ['commande', 'facture_achat'], true))),
+            'debits' => round($debits, 2),
+            'credits' => round($credits, 2),
+            'soldePeriode' => round($debits - $credits, 2),
+            'soldeComptable' => round($f->solde(), 2),
+        ];
+    }
+
     public static function client(Client $client, ?string $from = null, ?string $to = null, bool $hidePaid = false): array
     {
         $rows = [];

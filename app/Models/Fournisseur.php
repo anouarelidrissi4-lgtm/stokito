@@ -38,6 +38,17 @@ class Fournisseur extends Model
         return $this->hasMany(ChequeEffetFournisseur::class);
     }
 
+    public function operations()
+    {
+        return $this->hasMany(FournisseurOperation::class);
+    }
+
+    /** lines typed by hand in the ledger: what we owe him minus what we paid */
+    public function soldeOperations(): float
+    {
+        return (float) $this->operations()->selectRaw("coalesce(sum(case when sens = 'debit' then montant else -montant end), 0) as total")->value('total');
+    }
+
     public function solde(): float
     {
         // an invoiced purchase order is counted through its purchase invoice, never twice (2026-11-28)
@@ -46,6 +57,6 @@ class Fournisseur extends Model
         $totalAvoirs = $this->avoirs()->sum('montant');
 
         // plus what we already owed him before using the app (2026-12-15)
-        return (float) $this->solde_ouverture + (float) $totalCommandes - (float) $totalRegle - (float) $totalAvoirs;
+        return (float) $this->solde_ouverture + (float) $totalCommandes - (float) $totalRegle - (float) $totalAvoirs + $this->soldeOperations();
     }
 }

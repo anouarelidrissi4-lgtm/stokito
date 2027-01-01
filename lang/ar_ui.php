@@ -2,6 +2,12 @@
 // Arabic UI dictionary for App\Support\ArabicUi (generated 2026-12-20). exact: French text => Arabic; patterns: regex => Arabic with § for each capture in order.
 return [
 'exact' => [
+'Je lui dois' => 'كنسال ليه (دين عليا)',
+'Je l’ai payé' => 'خلّصتو',
+'Achats / dû' => 'المشتريات / الدين',
+'Grand livre' => 'دفتر الحساب',
+'Opérations fournisseurs' => 'عمليات الموردين',
+'Pour l’historique : ne touche ni le stock ni la caisse. Un paiement fait aujourd’hui se saisit avec « Règlements fournisseurs ».' => 'للتاريخ القديم: ما كيمسّ لا السلعة لا الصندوق. الأداء ديال اليوم كيتسجل فـ«أداءات الموردين».',
 '+ Opération' => '+ عملية',
 'Détail' => 'التفاصيل',
 'Il me doit' => 'عليه (دين)',

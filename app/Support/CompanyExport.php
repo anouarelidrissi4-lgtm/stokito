@@ -40,7 +40,7 @@ class CompanyExport
         'factures' => 'Factures', 'facture_items' => 'Factures - lignes', 'avoirs_clients' => 'Avoirs clients', 'reglements_clients' => 'Règlements clients', 'client_operations' => 'Opérations clients',
         'commande_fournisseurs' => 'Bons de commande', 'commande_fournisseur_items' => 'Bons de commande - lignes',
         'factures_achat' => 'Factures d’achat', 'facture_achat_items' => 'Factures d’achat - lignes', 'avoirs_fournisseurs' => 'Avoirs fournisseurs',
-        'reglements_fournisseurs' => 'Règlements fournisseurs', 'cheques_effets_fournisseurs' => 'Chèques fournisseurs',
+        'reglements_fournisseurs' => 'Règlements fournisseurs', 'fournisseur_operations' => 'Opérations fournisseurs', 'cheques_effets_fournisseurs' => 'Chèques fournisseurs',
         'depenses' => 'Dépenses', 'chantiers' => 'Chantiers', 'chantier_sorties' => 'Chantiers - sorties de stock', 'depenses_recurrentes' => 'Dépenses récurrentes',
         'tresorerie_comptes' => 'Comptes', 'mouvements_bancaires' => 'Mouvements de trésorerie', 'stock_movements' => 'Mouvements de stock',
         'inventaires' => 'Inventaires', 'inventaire_items' => 'Inventaires - lignes',
@@ -55,7 +55,7 @@ class CompanyExport
     public const DATE_COLUMNS = [
         'devis' => 'date', 'commandes_clients' => 'date', 'bon_livraisons' => 'date', 'bons_de_chargement' => 'date', 'bons_retour' => 'date',
         'factures' => 'date', 'avoirs_clients' => 'date', 'reglements_clients' => 'date', 'client_operations' => 'date',
-        'commande_fournisseurs' => 'date', 'factures_achat' => 'date', 'avoirs_fournisseurs' => 'date', 'reglements_fournisseurs' => 'date',
+        'commande_fournisseurs' => 'date', 'factures_achat' => 'date', 'avoirs_fournisseurs' => 'date', 'reglements_fournisseurs' => 'date', 'fournisseur_operations' => 'date',
         'cheques_effets_fournisseurs' => 'date_emission', 'depenses' => 'date', 'mouvements_bancaires' => 'date', 'stock_movements' => 'date',
         'inventaires' => 'date', 'transferts' => 'date', 'employe_paies' => 'date_paiement', 'employe_avances' => 'date', 'employe_credits' => 'date',
         'employe_presences' => 'date', 'rappels' => 'due_date', 'documents_externes' => 'created_at',

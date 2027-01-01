@@ -40,6 +40,7 @@ class CompanyRemoval
         'cheques_effets_fournisseurs' => true,
         'cheque_modeles' => true,
         'reglements_fournisseurs' => true,
+        'fournisseur_operations' => true,
         'mouvements_bancaires' => true,
         'employe_avances' => true,
         'employe_credits' => true,

@@ -1017,6 +1017,15 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('soldes-fournisseurs', \App\Livewire\FournisseurReports\Index::class)->name('soldes-fournisseurs.index');
     Route::get('dossier-fournisseurs/{fournisseurId}', \App\Livewire\DossierFournisseurs\Show::class)->name('dossier-fournisseurs.show');
+    // grand livre fournisseur, printable (2027-01-01)
+    Route::get('dossier-fournisseurs/{fournisseurId}/pdf', function ($fournisseurId) {
+        abort_unless(auth()->user()->hasPermission('dossier_fournisseur'), 403);
+        $f = \App\Models\Fournisseur::findOrFail($fournisseurId);
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.grand-livre', ['societe' => \App\Models\Societe::current(), 'client' => $f, 'supplier' => true,
+            'ledger' => \App\Support\GrandLivre::fournisseur($f), 'from' => null, 'to' => null, 'hidePaid' => false])
+            ->stream('grand-livre-fournisseur-'.\Illuminate\Support\Str::slug($f->name).'-'.now()->format('Ymd').'.pdf');
+    })->whereNumber('fournisseurId')->name('dossier-fournisseurs.pdf');
 
     Route::get('bons-de-chargement', \App\Livewire\BonsDeChargement\Index::class)->name('bons-de-chargement.index');
     // loading slips: print one or the ticked ones, one per page (2026-11-27)

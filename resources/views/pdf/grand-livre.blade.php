@@ -1,6 +1,8 @@
 {{-- Grand livre client, printable (2026-11-27) — same layout as the user's model --}}
 @php
     $money = fn ($v) => \App\Support\Fmt::money($v);
+    $supplier = $supplier ?? false;   // same sheet for a supplier (2027-01-01)
+    $titre = $supplier ? 'Grand livre fournisseur' : 'Grand livre client';
     $phones = implode(' / ', array_filter([$client->phone, $client->phone2 ?? null]));
     $idLabel = \App\Support\Countries::for($societe)['client'];
     $clientName = trim($client->name.' '.($client->prenom ?? ''));
@@ -14,7 +16,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Grand livre client {{ $clientName }}</title>
+<title>{{ $titre }} {{ $clientName }}</title>
 <style>
     @page { margin: 28px 30px 46px; }
     body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1f2328; }
@@ -48,13 +50,13 @@
 <div class="foot">
     <table><tr>
         <td>Imprimé le {{ now()->format('d/m/Y H:i') }} · Stokito</td>
-        <td class="r">{{ $societe->name }} - Grand livre client {{ $clientName }}</td>
+        <td class="r">{{ $societe->name }} - {{ $titre }} {{ $clientName }}</td>
     </tr></table>
 </div>
 
 <table class="top">
     <tr>
-        <td><h1>Grand livre client</h1><div class="sub">État comptable client</div></td>
+        <td><h1>{{ $titre }}</h1><div class="sub">État comptable {{ $supplier ? 'fournisseur' : 'client' }}</div></td>
         <td class="co">
             <b>{{ $societe->name }}</b>
             @if ($societe->address)<br>{{ $societe->address }}@endif
@@ -64,7 +66,7 @@
 </table>
 <div class="rule"></div>
 
-<h2>Client</h2>
+<h2>{{ $supplier ? 'Fournisseur' : 'Client' }}</h2>
 <table class="info">
     <tr><td class="k">Nom</td><td style="width:37%;">{{ $clientName }}</td><td class="k">GSM</td><td>{{ $phones }}</td></tr>
     <tr><td class="k">Adresse</td><td>{{ $client->address }}</td><td class="k">{{ $idLabel }}</td><td>{{ $client->ice }}</td></tr>
@@ -72,8 +74,8 @@
 
 <table class="sum">
     <tr><td class="k">Filtre</td><td></td><td></td><td class="v">{{ $filtres ? implode(' · ', $filtres) : 'Toutes les opérations' }}</td></tr>
-    <tr><td class="k">Nombre de documents</td><td class="v">{{ $ledger['documents'] }}</td><td class="k">Total ventes</td><td class="v">{{ $money($ledger['debits']) }}</td></tr>
-    <tr><td class="k">Crédits</td><td class="v">{{ $money($ledger['credits']) }}</td><td class="k">Solde période</td><td class="v {{ $ledger['soldePeriode'] > 0.009 ? 'neg' : '' }}">{{ $money($ledger['soldePeriode']) }}</td></tr>
+    <tr><td class="k">Nombre de documents</td><td class="v">{{ $ledger['documents'] }}</td><td class="k">{{ $supplier ? 'Total achats' : 'Total ventes' }}</td><td class="v">{{ $money($ledger['debits']) }}</td></tr>
+    <tr><td class="k">{{ $supplier ? 'Payé' : 'Crédits' }}</td><td class="v">{{ $money($ledger['credits']) }}</td><td class="k">Solde période</td><td class="v {{ $ledger['soldePeriode'] > 0.009 ? 'neg' : '' }}">{{ $money($ledger['soldePeriode']) }}</td></tr>
     <tr><td class="k">Solde comptable</td><td></td><td></td><td class="v {{ $ledger['soldeComptable'] > 0.009 ? 'neg' : '' }}">{{ $money($ledger['soldeComptable']) }}</td></tr>
 </table>
 
@@ -83,9 +85,9 @@
             <th style="width:12%;">Date</th>
             <th style="width:22%;">Élément</th>
             <th style="width:16%;">Référence</th>
-            <th class="r" style="width:15%;">Débit</th>
-            <th class="r" style="width:15%;">Crédit</th>
-            <th class="r" style="width:20%;">Balance</th>
+            <th class="r" style="width:15%;">{{ $supplier ? 'Achats / dû' : 'Débit' }}</th>
+            <th class="r" style="width:15%;">{{ $supplier ? 'Payé' : 'Crédit' }}</th>
+            <th class="r" style="width:20%;">{{ $supplier ? 'Reste à payer' : 'Balance' }}</th>
         </tr>
     </thead>
     <tbody>
