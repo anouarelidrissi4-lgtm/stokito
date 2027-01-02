@@ -413,6 +413,12 @@ Route::get('dashboard', function () {
     // A non-admin staff member without the "Dashboard" permission is sent to
     // the first module they do have access to, instead of a 403 right after login.
     if (! auth()->user()->hasPermission('dashboard')) {
+        // a cashier goes straight to the till (2027-01-02: they met a 403 with no way out)
+        $societe = \App\Models\Societe::current();
+        if (auth()->user()->hasPermission('caisse') && $societe->caisse_enabled) {
+            return redirect()->route('caisse.pos');
+        }
+
         $fallbacks = [
             'devis_consulter' => 'devis.index',
             'bl_consulter' => 'bon-livraisons.index',
@@ -429,7 +435,14 @@ Route::get('dashboard', function () {
             }
         }
 
-        abort(403, "Vous n'avez acces a aucune page. Contactez votre administrateur.");
+        // any other right: the first page of the menu that it opens
+        foreach (\App\Support\MenuItems::ALL as $item) {
+            if ($item['permission'] && $item['permission'] !== 'dashboard' && \App\Support\MenuItems::visibleFor($item, auth()->user(), $societe)) {
+                return redirect()->route($item['route']);
+            }
+        }
+
+        abort(403, __("Vous n'avez accès à aucune page. Contactez votre administrateur."));
     }
 
     // « simple home » of a company (projects.simple_home, 2026-12-20): 4 big buttons + stock/sales summary
